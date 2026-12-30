@@ -2,25 +2,32 @@
 """Build zero-leakage 8 KB long-dependency & graph-packed synthesis training pack.
 
 Produces `microllm/data/blood_v8_long8k.bin` (~40 MB):
-  - 70% genuine long (>= 8,192 B) Blood source modules sampled from `blood_train_v5.bin`
-    (with strict 0-overlap verification against `blood_val.bin` and `blood_test.bin`).
+  - 70% genuine long (>= 8,192 B) Blood source modules sampled from `blood_train_v6.bin`
+    (or `blood_train_v5.bin` fallback) with strict multi-layer `LeakFirewall` verification
+    against `blood_val.bin`, `blood_test.bin`, and all 10 Blood evaluation suites.
   - 30% synthetic 4 KB - 7.8 KB graph-packed multi-node exact-binding episodes:
     Places randomized `struct` + `enum` + helper `fn` nodes near byte 0..1200,
-    realistic Blood module filler from `blood_train_v5.bin` in the middle (2..6 KB),
-    and a target function at byte 4,000..7,600 that must join exact field names,
-    enum variants, constants, and helper calls from those distant nodes.
+    leak-audited Blood module filler in the middle (2..6 KB), and a target function
+    at byte 4,000..7,600 that must join exact field names, enum variants, constants,
+    and helper calls from those distant nodes.
 """
-import hashlib
-import random
-import subprocess
-import tempfile
-from pathlib import Path
+from __future__ import annotations
 
-MICRO = Path("/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/microllm")
-TRAIN_V5 = MICRO / "data/blood_train_v5.bin"
-VAL_BIN = MICRO / "data/blood_val.bin"
-TEST_BIN = MICRO / "data/blood_test.bin"
-OUT_BIN = MICRO / "data/blood_v8_long8k.bin"
+import argparse
+from pathlib import Path
+import random
+import shutil
+import subprocess
+import sys
+import tempfile
+from typing import Dict, List, Sequence, Tuple
+
+MICRO = Path(__file__).resolve().parents[1]
+DEFAULT_DATA = MICRO / "data"
+DEFAULT_OUT = DEFAULT_DATA / "blood_v8_long8k.bin"
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from leak_guard import LeakFirewall
 
 ADJS = ["amber", "brisk", "cedar", "delta", "ember", "flint", "grove", "hazel",
         "ivory", "juniper", "kelp", "lumen", "moss", "nova", "opal", "prism",
@@ -33,45 +40,50 @@ FIELDS = ["alpha", "beta", "gamma", "delta", "kappa", "sigma", "omega", "theta",
           "head", "tail", "mark", "slot", "rate", "load", "cost", "edge"]
 
 
-def load_eval_shingles():
-    sh = set()
-    for p in (VAL_BIN, TEST_BIN):
-        data = p.read_bytes()
-        for off in range(0, max(0, len(data) - 128), 256):
-            sh.add(hashlib.blake2b(data[off:off + 128], digest_size=8).digest())
-    return sh
+def resolve_base_bin(data_dir: Path, override: Path | None = None) -> Path:
+    if override is not None:
+        return override
+    v6 = data_dir / "blood_train_v6.bin"
+    if v6.exists():
+        return v6
+    return data_dir / "blood_train_v5.bin"
 
 
-def is_clean(chunk: bytes, eval_sh: set) -> bool:
-    for off in range(0, max(0, len(chunk) - 128), 512):
-        if hashlib.blake2b(chunk[off:off + 128], digest_size=8).digest() in eval_sh:
-            return False
-    return True
-
-
-def sample_long_real_docs(rng: random.Random, eval_sh: set, target_bytes: int):
-    """Extract clean >= 8,192 B documents from blood_train_v5.bin."""
-    raw = TRAIN_V5.read_bytes()
+def sample_long_real_docs(
+    rng: random.Random,
+    base_bin: Path,
+    fw: LeakFirewall,
+    target_bytes: int,
+) -> Tuple[List[bytes], List[bytes], int]:
+    """Extract clean >= 8,400 B documents and 1.2K-3.5K filler blocks from `base_bin`."""
+    raw = base_bin.read_bytes()
     docs = raw.split(b"\0")
     long_docs = [d for d in docs if 8400 <= len(d) <= 40000 and b"pub fn " in d]
     rng.shuffle(long_docs)
-    kept = []
+    kept: List[bytes] = []
+    dropped = 0
     tot = 0
     for d in long_docs:
-        if not is_clean(d, eval_sh):
+        if fw.check(d, check_symbols=True) is not None:
+            dropped += 1
             continue
         kept.append(d)
         tot += len(d) + 1
         if tot >= target_bytes:
             break
-    # Also gather 1.2K-3.5K realistic filler blocks (non-overlapping) for graph episodes
+
     fillers = [d for d in docs if 1200 <= len(d) <= 3500 and b"pub fn " in d]
     rng.shuffle(fillers)
-    clean_fillers = [d for d in fillers[:2500] if is_clean(d, eval_sh)]
-    return kept, clean_fillers
+    clean_fillers: List[bytes] = []
+    for d in fillers[:2500]:
+        if fw.check(d, check_symbols=True) is None:
+            clean_fillers.append(d)
+        else:
+            dropped += 1
+    return kept, clean_fillers, dropped
 
 
-def make_graph_episode(rng: random.Random, idx: int, fillers: list) -> tuple[str, str]:
+def make_graph_episode(rng: random.Random, idx: int, fillers: Sequence[bytes]) -> Tuple[str, str]:
     """Generate one 4.5K-7.7K Blood graph-packed multi-node synthesis episode.
 
     Returns (full_episode_text, optional_vm_check_source_without_filler).
@@ -90,7 +102,6 @@ def make_graph_episode(rng: random.Random, idx: int, fillers: list) -> tuple[str
     k3 = rng.randint(3, 19)
     kind = idx % 4
 
-    # Node 1: Struct + Enum + Helper near byte 0 (namespace sandbox so score-prim & SFT masks work cleanly)
     node1 = (
         f"namespace sandbox\n\n"
         f"@derive(Copy)\n"
@@ -110,15 +121,21 @@ def make_graph_episode(rng: random.Random, idx: int, fillers: list) -> tuple[str
         f"}}\n\n"
     )
 
-    # Distractor filler from real Blood modules (2.5 KB to 6.0 KB separation!)
     target_sep = rng.randint(2800, 6200)
     mid_parts = ["// --- unrelated module declarations in working window ---\n"]
     mid_len = len(mid_parts[0])
     while mid_len < target_sep:
-        fb = rng.choice(fillers).decode("utf-8", errors="ignore")
-        # Strip namespace line so it looks like sibling declarations in the same packed context
-        lines = [ln for ln in fb.splitlines() if not ln.startswith("namespace ")]
-        chunk = "\n".join(lines) + "\n\n"
+        if fillers:
+            fb = rng.choice(fillers).decode("utf-8", errors="ignore")
+            lines = [
+                ln for ln in fb.splitlines()
+                if not ln.startswith("namespace ")
+                and not ln.startswith("// file: ")
+                and not ln.startswith("// repo: ")
+            ]
+            chunk = "\n".join(lines) + "\n\n"
+        else:
+            chunk = f"pub fn aux_pad_{idx}_{mid_len}(x: u64) -> u64 {{\n    x + 1\n}}\n\n"
         if mid_len + len(chunk) > target_sep + 700:
             chunk = chunk[:max(200, target_sep - mid_len)] + "\n// --- end context ---\n\n"
         mid_parts.append(chunk)
@@ -126,7 +143,6 @@ def make_graph_episode(rng: random.Random, idx: int, fillers: list) -> tuple[str
     mid = "".join(mid_parts)
 
     if kind == 0:
-        # Unconfounded: spec does NOT repeat field names or helper name — model MUST retrieve from byte 0!
         spec = f"/// Using the helper and fields of {sname} defined above, return helper(field1, field2) + field3 * {k3}.\n"
         sig = f"pub fn {tname}(p: {sname}) -> u64 {{\n"
         body = f"    {hname}(p.{f1}, p.{f2}) + p.{f3} * {k3}\n}}\n"
@@ -134,7 +150,6 @@ def make_graph_episode(rng: random.Random, idx: int, fillers: list) -> tuple[str
                 f'    let p = {sname} {{ {f1}: 4, {f2}: 7, {f3}: 2 }}\n'
                 f'    assert {tname}(p) == {4 * k1 + 7 + k2 + 2 * k3}\n}}\n')
     elif kind == 1:
-        # Unconfounded: enum variant names & struct field names live ONLY at byte 0!
         spec = (f"/// Match the 3 variants of {ename} with {sname} p: unit => field3, "
                 f"1-arg(w) => helper(field1, w), 2-arg(a, b) => a * field2 + b.\n")
         sig = f"pub fn {tname}(m: {ename}, p: {sname}) -> u64 {{\n"
@@ -149,7 +164,6 @@ def make_graph_episode(rng: random.Random, idx: int, fillers: list) -> tuple[str
                 f'    assert {tname}(.{v2}(4), p) == {3 * k1 + 4 + k2}\n'
                 f'    assert {tname}(.{v3}(2, 9), p) == {2 * 5 + 9}\n}}\n')
     elif kind == 2:
-        # Unconfounded slice fold joining distant struct fields + helper
         spec = f"/// Sum helper(field1, field3) over all items in xs where field2 >= {k3}.\n"
         sig = f"pub fn {tname}(xs: [{sname}]) -> u64 {{\n"
         body = (f"    let acc: u64 = 0\n"
@@ -164,7 +178,6 @@ def make_graph_episode(rng: random.Random, idx: int, fillers: list) -> tuple[str
                 f'    let b = {sname} {{ {f1}: 9, {f2}: {k3 - 1}, {f3}: 1 }}\n'
                 f'    assert {tname}([a, b]) == {2 * k1 + 5 + k2}\n}}\n')
     else:
-        # Unconfounded struct update returning updated struct joining all 3 distant fields + helper
         spec = f"/// Return updated {sname} with field1 = helper(field2, field3), field2 = field1 + {k3}, field3 unchanged.\n"
         sig = f"pub fn {tname}(p: {sname}) -> {sname} {{\n"
         body = (f"    {sname} {{\n"
@@ -184,48 +197,176 @@ def make_graph_episode(rng: random.Random, idx: int, fillers: list) -> tuple[str
     return full_ep, vm_src
 
 
-def verify_vm_samples(samples: list[str]):
+def verify_vm_samples(samples: Sequence[str], skip_vm_check: bool = False) -> None:
+    if skip_vm_check:
+        print(f"[long8k] Skipped Blood VM check on {len(samples)} synthetic samples (--skip-vm-check).")
+        return
+    if shutil.which("blood") is None:
+        raise RuntimeError(
+            "`blood` compiler not found on PATH; install Blood 0.0.26+ or pass --skip-vm-check for offline dry-runs."
+        )
     with tempfile.TemporaryDirectory() as td:
         tdp = Path(td)
-        (tdp / "package.blood").write_text('Package { name: "gpack_chk" }\n')
+        (tdp / "package.blood").write_text('Package { name: "gpack_chk" }\n', encoding="utf-8")
         for i, src in enumerate(samples):
             p = tdp / "check.blood"
-            p.write_text(src)
-            r = subprocess.run(["blood", "test", str(p), "--engine", "vm"],
-                               cwd=tdp, capture_output=True, text=True, timeout=30)
+            p.write_text(src, encoding="utf-8")
+            r = subprocess.run(
+                ["blood", "test", str(p), "--engine", "vm"],
+                cwd=tdp,
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
             if r.returncode != 0:
                 raise RuntimeError(f"VM check failed on sample {i}:\n{r.stdout}\n{r.stderr}")
     print(f"[long8k] Verified {len(samples)}/{len(samples)} synthetic graph-episode templates under Blood 0.0.26 VM!")
 
 
-def main():
+def build_long8k_pack(
+    data_dir: Path,
+    out_bin: Path,
+    base_bin: Path | None = None,
+    target_real_bytes: int = 28_000_000,
+    n_synth: int = 2000,
+    skip_vm_check: bool = False,
+) -> Dict[str, int]:
     rng = random.Random(8080)
-    eval_sh = load_eval_shingles()
-    print(f"[long8k] Loaded {len(eval_sh)} val+test 128B leak-guard shingles.")
+    src_bin = resolve_base_bin(data_dir, base_bin)
+    if not src_bin.exists():
+        raise FileNotFoundError(f"Base training corpus not found: {src_bin}")
 
-    real_docs, fillers = sample_long_real_docs(rng, eval_sh, target_bytes=28_000_000)
-    print(f"[long8k] Sampled {len(real_docs)} clean long (>=8.4KB) real Blood modules "
-          f"({sum(len(d) for d in real_docs)/1e6:.2f} MB) + {len(fillers)} fillers.")
+    fw = LeakFirewall.from_standard_guards(data_dir, include_zpd=True, min_code_run=128)
+    print(
+        f"[long8k] Source={src_bin.name} | LeakFirewall={fw.num_protected_docs} protected docs, "
+        f"{len(fw.banned_symbols)} banned symbols (stride-1 exact >=128B code runs)"
+    )
 
-    synth_eps = []
-    vm_samples = []
-    n_synth = 2000
-    for idx in range(n_synth):
+    real_docs, fillers, dropped_real = sample_long_real_docs(
+        rng, src_bin, fw, target_bytes=target_real_bytes
+    )
+    print(
+        f"[long8k] Sampled {len(real_docs)} clean long (>=8.4KB) real Blood modules "
+        f"({sum(len(d) for d in real_docs)/1e6:.2f} MB) + {len(fillers)} fillers (dropped_leaks={dropped_real})."
+    )
+
+    synth_eps: List[bytes] = []
+    vm_samples: List[str] = []
+    idx = 0
+    attempts = 0
+    while len(synth_eps) < n_synth and attempts < max(n_synth * 3, 16):
+        attempts += 1
         ep, vm_src = make_graph_episode(rng, idx, fillers)
-        synth_eps.append(ep.encode("utf-8"))
-        if idx < 16:
+        idx += 1
+        eb = ep.encode("utf-8")
+        if fw.check(eb, check_symbols=True) is not None:
+            continue
+        synth_eps.append(eb)
+        if len(vm_samples) < 16:
             vm_samples.append(vm_src)
-    verify_vm_samples(vm_samples)
+    verify_vm_samples(vm_samples, skip_vm_check=skip_vm_check)
 
     all_eps = real_docs + synth_eps
+    for ep_i, ep_b in enumerate(all_eps):
+        chk = fw.check(ep_b, check_symbols=True)
+        if chk is not None:
+            raise RuntimeError(f"[long8k] post-build leak at ep {ep_i}: {chk}")
+
     rng.shuffle(all_eps)
     blob = b"\0".join(all_eps) + b"\0"
-    OUT_BIN.write_bytes(blob)
+    out_bin.parent.mkdir(parents=True, exist_ok=True)
+    out_bin.write_bytes(blob)
     real_mb = sum(len(d) for d in real_docs) / 1e6
     syn_mb = sum(len(d) for d in synth_eps) / 1e6
-    print(f"[long8k] Wrote {OUT_BIN.relative_to(MICRO)}: {len(all_eps)} eps "
-          f"(real={len(real_docs)} / {real_mb:.2f} MB, synth={len(synth_eps)} / {syn_mb:.2f} MB, "
-          f"total={len(blob)/1e6:.2f} MB, mean_len={len(blob)/len(all_eps):.0f} B)")
+    mean_len = (len(blob) / len(all_eps)) if all_eps else 0.0
+    print(
+        f"[long8k] Wrote {out_bin}: {len(all_eps)} eps "
+        f"(real={len(real_docs)} / {real_mb:.2f} MB, synth={len(synth_eps)} / {syn_mb:.2f} MB, "
+        f"total={len(blob)/1e6:.2f} MB, mean_len={mean_len:.0f} B, 0 leaks)"
+    )
+    return {
+        "real_docs": len(real_docs),
+        "fillers": len(fillers),
+        "dropped_real": dropped_real,
+        "synth_eps": len(synth_eps),
+    }
+
+
+def run_selftest() -> None:
+    with tempfile.TemporaryDirectory() as td:
+        tdp = Path(td)
+        data_dir = tdp / "data"
+        data_dir.mkdir(parents=True)
+
+        # Build a 10 KB protected test module
+        test_lines = ["// file: eval/long_heldout.blood\n"]
+        for k in range(145):
+            test_lines.append(
+                f"pub fn heldout_stage_{k}(a: u64, b: u64) -> u64 {{\n"
+                f"    ((a * {k + 3}) ^ (b + {k * 7 + 11})) + {k + 19}\n"
+                f"}}\n"
+            )
+        test_mod = "".join(test_lines).encode("utf-8")
+        assert len(test_mod) >= 9500
+        (data_dir / "blood_val.bin").write_bytes(b"// file: eval/v.blood\npub fn v_fn(x: u64) -> u64 { x }\n\0")
+        (data_dir / "blood_test.bin").write_bytes(test_mod + b"\0")
+
+        # Clean >= 8.5 KB training module
+        clean_long = "".join(
+            f"pub fn clean_mod_fn_{k}(x: u64, y: u64) -> u64 {{\n    x * {k + 5} + y + {k * 3 + 1}\n}}\n"
+            for k in range(165)
+        ).encode("utf-8")
+        assert len(clean_long) >= 8500
+
+        # Clean 1.8 KB filler module
+        clean_filler = "".join(
+            f"pub fn filler_fn_{k}(z: u64) -> u64 {{\n    (z + {k + 2}) * 3\n}}\n"
+            for k in range(32)
+        ).encode("utf-8")
+        assert 1200 <= len(clean_filler) <= 3500
+
+        # Adversarial +7-byte shifted verbatim copy of test_mod (missed 255/256 times by old step=256/512!)
+        shifted_test_copy = b"// +7B\n" + test_mod
+
+        (data_dir / "blood_train_v6.bin").write_bytes(
+            b"\0".join([clean_long, shifted_test_copy, clean_filler]) + b"\0"
+        )
+        out_bin = data_dir / "blood_v8_long8k.bin"
+        stats = build_long8k_pack(
+            data_dir=data_dir,
+            out_bin=out_bin,
+            target_real_bytes=50_000,
+            n_synth=8,
+            skip_vm_check=True,
+        )
+        assert stats["real_docs"] == 1, f"Expected 1 clean long doc, got {stats}"
+        assert stats["dropped_real"] == 1, f"Expected 1 shifted 10KB leak dropped, got {stats}"
+        assert stats["synth_eps"] == 8, f"Expected 8 synth eps, got {stats}"
+        print("[long8k] SELFTEST PASSED (caught +7B phase-shifted 10KB test module & verified synth pack)")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="Build zero-leakage V8 8KB long-dependency training pack.")
+    ap.add_argument("--data-dir", type=Path, default=DEFAULT_DATA)
+    ap.add_argument("--base-bin", type=Path, default=None, help="Override base train .bin (defaults to v6 then v5)")
+    ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    ap.add_argument("--target-real-bytes", type=int, default=28_000_000)
+    ap.add_argument("--n-synth", type=int, default=2000)
+    ap.add_argument("--skip-vm-check", action="store_true")
+    ap.add_argument("--selftest", action="store_true")
+    args = ap.parse_args()
+
+    if args.selftest:
+        run_selftest()
+        return
+    build_long8k_pack(
+        data_dir=args.data_dir,
+        out_bin=args.out,
+        base_bin=args.base_bin,
+        target_real_bytes=args.target_real_bytes,
+        n_synth=args.n_synth,
+        skip_vm_check=args.skip_vm_check,
+    )
 
 
 if __name__ == "__main__":

@@ -1,29 +1,36 @@
+#!/usr/bin/env python3
 """Build leak-audited, anti-overfit P1-v2 Balanced 8K Pack:
   50% real blood_v16_multi_ast_mix.bin (preserves 58/88 Old-88, 23/31 Eve-31, 8/12 Rich-12)
   20% 192 VM-verified Multi-AST seeds (bits/struct/enum/option/delim, low repeat <=6x)
   30% 1,800 truly diverse 600B..7,600B 8K graph-binding episodes with 60+ randomized
       struct/helper/field/enum names (ZERO repetitive mix_* or .Shift/.Guard/.Idle templates!)
 
-Verifies 25 sampled 8K episodes under Blood 0.0.26 VM and audits 0% leakage against
-eval_p1_8k_live.py, eval_v8_all.py, and data/v8_fresh_zpd_240.jsonl.
+Verifies 25 sampled 8K episodes under Blood 0.0.26 VM and audits 0% leakage via
+`LeakFirewall` across 100% of episodes (`v16_mix`, `seeds`, and `graph_eps`) against
+`blood_val.bin`, `blood_test.bin`, `eval_p1_8k_live.py`, `eval_v8_all.py`, and
+`data/v8_fresh_zpd_240.jsonl`.
 """
+from __future__ import annotations
+
+import argparse
 from concurrent.futures import ThreadPoolExecutor
-import json
+from pathlib import Path
 import random
 import re
+import shutil
 import subprocess
+import sys
 import tempfile
-from pathlib import Path
+from typing import Dict, List, Optional, Sequence, Tuple
 
-MICRO = Path("/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/microllm")
+MICRO = Path(__file__).resolve().parents[1]
 DATA = MICRO / "data"
-V5_TRAIN = DATA / "blood_train_v5.bin"
 V16_MIX = DATA / "blood_v16_multi_ast_mix.bin"
 OUT_BIN = DATA / "blood_v8_p1v2_balanced8k.bin"
 
-import sys
-sys.path.insert(0, str(MICRO / "v8"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_v8_p1_packs as p1_old
+from leak_guard import LeakFirewall
 
 # Strictly disjoint from eval_p1_8k_live.py (Kestrel/Falcon/Heron/Viper/Lynx/Otter, plumage/wing/beak, etc.)
 STRUCTS = [
@@ -73,52 +80,142 @@ FN_PREFIXES = [
 ]
 
 FORBIDDEN = {
-    "ProbeKestrel", "ProbeFalcon", "ProbeHeron", "ProbeViper", "ProbeLynx", "ProbeOtter",
-    "kestrel_calc", "falcon_calc", "heron_calc", "viper_calc", "lynx_calc", "otter_calc",
+    "ProbeKestrel", "ProbeOsprey", "ProbeFalcon", "ProbeCondor", "ProbeMerlin", "ProbeHarrier",
+    "ProbeHeron", "ProbeViper", "ProbeLynx", "ProbeOtter",
+    "kestrel_calc", "osprey_calc", "falcon_calc", "condor_calc", "merlin_calc", "harrier_calc",
+    "heron_calc", "viper_calc", "lynx_calc", "otter_calc",
     "plumage", "beak", "talon", "crest_x", "Plot", "Tick", "opt_safe_sub", "set_diff_count",
 }
 
+_EXTERNAL_RE = re.compile(r"\b(?:namespace|import|use|extern|super|crate)\b|::")
+_FORBIDDEN_WORD_RE = re.compile(r"\b(?:" + "|".join(sorted(re.escape(w) for w in FORBIDDEN)) + r")\b")
 
-def load_real_filler_chunks(n_chunks: int = 800, seed: int = 2026) -> list[str]:
-    """Slice real compiling Blood functions/chunks from blood_train_v5.bin."""
-    raw = V5_TRAIN.read_bytes()
-    rng = random.Random(seed)
-    chunks = []
-    # Grab self-contained pub fn blocks from blood_train_v5.bin
-    n = len(raw)
-    attempts = 0
-    while len(chunks) < n_chunks and attempts < n_chunks * 12:
-        attempts += 1
-        pos = rng.randint(0, max(1, n - 4096))
-        win = raw[pos : pos + 3072].decode("utf-8", errors="ignore")
-        m = re.search(r"\n(pub fn [a-z_][a-z0-9_]*\([^)]*\)[^{]*\{)", win)
-        if not m:
-            continue
-        start = m.start(1)
-        depth = 0
-        end = -1
-        for i in range(start, len(win)):
-            ch = win[i]
-            if ch == "{":
+
+def resolve_train_bin(data_dir: Path = DATA, override: Optional[Path] = None) -> Path:
+    if override is not None:
+        return override
+    v6 = data_dir / "blood_train_v6.bin"
+    if v6.exists():
+        return v6
+    return data_dir / "blood_train_v5.bin"
+
+
+def has_forbidden_token(raw: bytes) -> bool:
+    txt = raw.decode("utf-8", errors="ignore")
+    return _FORBIDDEN_WORD_RE.search(txt) is not None
+
+
+def _scan_balanced_block_end(text: str, open_brace_idx: int) -> int:
+    """Comment- and string/char-literal-aware matching `}` scanner."""
+    n = len(text)
+    i = open_brace_idx
+    depth = 0
+    state = 0  # 0=code, 1=line_comment, 2=block_comment, 3=str, 4=char
+    while i < n:
+        ch = text[i]
+        if state == 0:
+            if ch == "/" and i + 1 < n:
+                nxt = text[i + 1]
+                if nxt == "/":
+                    state = 1
+                    i += 2
+                    continue
+                if nxt == "*":
+                    state = 2
+                    i += 2
+                    continue
+            elif ch == '"':
+                state = 3
+            elif ch == "'":
+                state = 4
+            elif ch == "{":
                 depth += 1
             elif ch == "}":
                 depth -= 1
                 if depth == 0:
-                    end = i + 1
-                    break
-        if end > start and 80 <= (end - start) <= 650:
-            blk = win[start:end].strip()
-            if "\0" not in blk and "namespace " not in blk and not any(fb in blk for fb in FORBIDDEN):
-                chunks.append(blk)
+                    return i + 1
+                if depth < 0:
+                    return -1
+            i += 1
+        elif state == 1:
+            if ch == "\n":
+                state = 0
+            i += 1
+        elif state == 2:
+            if ch == "*" and i + 1 < n and text[i + 1] == "/":
+                state = 0
+                i += 2
+            else:
+                i += 1
+        elif state == 3:
+            if ch == "\\" and i + 1 < n:
+                i += 2
+                continue
+            if ch == '"':
+                state = 0
+            i += 1
+        else:
+            if ch == "\\" and i + 1 < n:
+                i += 2
+                continue
+            if ch == "'":
+                state = 0
+            i += 1
+    return -1
+
+
+def load_real_filler_chunks(
+    n_chunks: int = 800,
+    seed: int = 2026,
+    train_bin: Optional[Path] = None,
+    data_dir: Path = DATA,
+    firewall: Optional[LeakFirewall] = None,
+) -> List[str]:
+    """Slice leak-audited, self-contained Blood `pub fn` blocks from `blood_train_v6.bin` (or `v5`)."""
+    src_path = resolve_train_bin(data_dir=data_dir, override=train_bin)
+    if not src_path.exists():
+        return []
+    fw = firewall if firewall is not None else LeakFirewall.from_standard_guards(data_dir, include_zpd=True)
+    raw = src_path.read_bytes()
+    rng = random.Random(seed)
+    chunks: List[str] = []
+    seen = set()
+    n = len(raw)
+    if n < 128:
+        return []
+    attempts = 0
+    fn_pat = re.compile(r"(?:^|\n)(pub fn [a-z_][a-z0-9_]*\s*(?:<[^{};]*>)?\s*\([^)]*\)[^{;\n]*\{)")
+    while len(chunks) < n_chunks and attempts < n_chunks * 16:
+        attempts += 1
+        pos = rng.randint(0, max(0, n - 4096))
+        win = raw[pos : pos + 3072].decode("utf-8", errors="ignore")
+        matches = list(fn_pat.finditer(win))
+        if not matches:
+            continue
+        m = rng.choice(matches)
+        start = m.start(1)
+        brace_idx = win.find("{", start)
+        if brace_idx < 0:
+            continue
+        end = _scan_balanced_block_end(win, brace_idx)
+        if end <= start or not (80 <= (end - start) <= 650):
+            continue
+        blk = win[start:end].strip()
+        if blk in seen or "\0" in blk or _EXTERNAL_RE.search(blk):
+            continue
+        blk_bytes = blk.encode("utf-8")
+        if has_forbidden_token(blk_bytes) or fw.check(blk_bytes, check_symbols=True) is not None:
+            continue
+        seen.add(blk)
+        chunks.append(blk)
     return chunks
 
 
-def make_filler_of_len(rng: random.Random, pool: list[str], target_bytes: int) -> str:
-    """Build diverse, non-comment Blood filler of approximately target_bytes (using unique aux helpers)."""
-    out = []
+def make_filler_of_len(rng: random.Random, pool: Sequence[str], target_bytes: int) -> str:
+    """Build diverse, collision-free Blood filler of approximately `target_bytes`."""
+    out: List[str] = []
     cur = 0
     idx = rng.randint(0, 99999)
-    # Mix real code snippets (prefixed with safe unique names when needed) + clean valid Blood helpers
     safe_helpers = [
         lambda k: f"pub fn helper_clamp_{k}(x: u64, lo: u64, hi: u64) -> u64 {{\n    if x < lo {{ return lo }}\n    if x > hi {{ return hi }}\n    x\n}}",
         lambda k: f"pub fn helper_sum_{k}(xs: [u64]) -> u64 {{\n    let s: u64 = 0\n    for v in xs {{ s += v }}\n    s\n}}",
@@ -130,10 +227,16 @@ def make_filler_of_len(rng: random.Random, pool: list[str], target_bytes: int) -
         lambda k: f"pub fn helper_pow2_{k}(x: u64) -> bool {{\n    x != 0 && (x & (x - 1)) == 0\n}}",
     ]
     while cur < target_bytes:
-        # 50% real repo snippets (for high lexical realism), 50% valid standalone helpers
         if pool and rng.random() < 0.45:
-            snippet = rng.choice(pool)
-            # Comment-free real Blood code? Keep raw for training realism (only test VM on pure-helper builds)
+            raw_snip = rng.choice(pool)
+            # Disambiguate top-level pub fn name so repeated draws never collide in `namespace sandbox`
+            snippet = re.sub(
+                r"\bpub fn ([a-z_][a-z0-9_]*)(\s*(?:<|\())",
+                rf"pub fn \1_rf{idx}\2",
+                raw_snip,
+                count=1,
+            )
+            idx += 1
             out.append(snippet)
             cur += len(snippet) + 2
         else:
@@ -144,7 +247,7 @@ def make_filler_of_len(rng: random.Random, pool: list[str], target_bytes: int) -
     return "\n\n".join(out)
 
 
-def make_8k_episode(rng: random.Random, pool: list[str], eid: int, pure_vm: bool = False) -> tuple[str, str]:
+def make_8k_episode(rng: random.Random, pool: Sequence[str], eid: int, pure_vm: bool = False) -> Tuple[str, str]:
     """Generate one diverse 600B..7,400B graph-binding episode + optional VM test snippet."""
     dist = rng.choice([350, 700, 1400, 2200, 3200, 4400, 5600, 6600])
     filler = make_filler_of_len(rng, [] if pure_vm else pool, dist)
@@ -157,7 +260,6 @@ def make_8k_episode(rng: random.Random, pool: list[str], eid: int, pure_vm: bool
     m1, m2, c1, c2 = rng.randint(2, 9), rng.randint(2, 9), rng.randint(3, 19), rng.randint(2, 11)
 
     if arch == 0:
-        # Distant struct + distant 2-arg helper -> helper(p.f1, p.f2) + p.f3 * c2 (or variations!)
         variant = rng.randint(0, 2)
         defs = (
             f"@derive(Copy)\npub struct {sname} {{\n"
@@ -178,7 +280,6 @@ def make_8k_episode(rng: random.Random, pool: list[str], eid: int, pure_vm: bool
             test = f'test "t" {{\n    let p = {sname} {{ {f1}: 3, {f2}: 4, {f3}: 5 }}\n    assert {fname}(p) == 3 * {c2} + {hname}(4, 5)\n}}\n'
         sig = f"pub fn {fname}(p: {sname}) -> u64 {{\n"
     elif arch == 1:
-        # Distant struct with 2 params -> cross-field weighted sum / diff
         defs = (
             f"@derive(Copy)\npub struct {sname} {{\n"
             f"    pub {f1}: u64,\n    pub {f2}: u64,\n    pub {f3}: u64,\n}}"
@@ -192,7 +293,6 @@ def make_8k_episode(rng: random.Random, pool: list[str], eid: int, pure_vm: bool
             f'    assert {fname}(a, b) == (2 + 5) * {m1} + (4 + 6)\n}}\n'
         )
     elif arch == 2:
-        # Distant enum with 18 diverse variant triples (NO .Shift/.Guard/.Idle!)
         ename_base, (v0, v1, v2) = rng.choice(ENUMS)
         ename = f"{ename_base}{rng.randint(1, 9)}"
         defs = (
@@ -215,7 +315,6 @@ def make_8k_episode(rng: random.Random, pool: list[str], eid: int, pure_vm: bool
         )
         test = f'test "t" {{\n    assert {fname}([.{v1}(15), .{v0}, .{v2}(5)]) == {init_v + 10}\n    assert {fname}([.{v2}(999), .{v1}(4)]) == 4\n}}\n'
     elif arch == 3:
-        # Distant struct + helper over slice [Struct] with filter on second field
         thr = rng.randint(5, 25)
         defs = (
             f"@derive(Copy)\npub struct {sname} {{\n"
@@ -239,7 +338,6 @@ def make_8k_episode(rng: random.Random, pool: list[str], eid: int, pure_vm: bool
             f'    assert {fname}([a, b]) == {hname}(2, 3)\n}}\n'
         )
     else:
-        # Distant struct + helper returning Option<u64>
         thr = rng.randint(5, 30)
         defs = (
             f"@derive(Copy)\npub struct {sname} {{\n"
@@ -258,63 +356,177 @@ def make_8k_episode(rng: random.Random, pool: list[str], eid: int, pure_vm: bool
     return ep, test
 
 
-def main():
+def build_p1v2_pack(
+    data_dir: Path = DATA,
+    out_bin: Path = OUT_BIN,
+    train_bin: Optional[Path] = None,
+    v16_mix_path: Optional[Path] = None,
+    n_v16: int = 3000,
+    n_seeds: int = 1200,
+    n_graph: int = 1800,
+    skip_vm_check: bool = False,
+) -> Dict[str, int]:
     rng = random.Random(20261229)
-    # 1. VM-verify 25 pure-helper 8K episodes across all 5 archetypes!
-    vm_samples = [make_8k_episode(random.Random(100 + i), [], i, pure_vm=True) for i in range(25)]
-    def chk(item):
-        idx, (ep, tst) = item
-        with tempfile.TemporaryDirectory() as td:
-            tdp = Path(td)
-            (tdp / "package.blood").write_text(f'Package {{ name: "p1v2_{idx}" }}\n')
-            (tdp / "lib.blood").write_text(ep + "\n" + tst)
-            r = subprocess.run(["blood", "test", "lib.blood", "--engine", "vm"],
-                               cwd=tdp, capture_output=True, text=True, timeout=30)
-            return idx, r.returncode == 0, (r.stdout + r.stderr)[-300:]
-    with ThreadPoolExecutor(max_workers=8) as ex:
-        for idx, ok, msg in ex.map(chk, enumerate(vm_samples)):
-            if not ok:
-                raise RuntimeError(f"VM check failed on sample {idx}:\n{msg}")
-    print("[VM CHECK] ALL 25/25 diverse P1-v2 8K episodes passed Blood 0.0.26 VM!")
+    fw = LeakFirewall.from_standard_guards(data_dir, include_zpd=True, min_code_run=128)
+    fw.add_banned_symbols(FORBIDDEN)
 
-    # 2. Load 50% real blood_v16_multi_ast_mix.bin episodes (preserves Old-88 / Eve-31 / Rich-12!)
-    v16_eps = [e for e in V16_MIX.read_bytes().split(b"\0") if len(e) > 40]
+    if not skip_vm_check:
+        if shutil.which("blood") is None:
+            raise RuntimeError("`blood` compiler not found on PATH; pass --skip-vm-check for offline runs.")
+        vm_samples = [make_8k_episode(random.Random(100 + i), [], i, pure_vm=True) for i in range(25)]
+
+        def chk(item: Tuple[int, Tuple[str, str]]) -> Tuple[int, bool, str]:
+            idx, (ep, tst) = item
+            with tempfile.TemporaryDirectory() as td:
+                tdp = Path(td)
+                (tdp / "package.blood").write_text(f'Package {{ name: "p1v2_{idx}" }}\n', encoding="utf-8")
+                (tdp / "lib.blood").write_text(ep + "\n" + tst, encoding="utf-8")
+                r = subprocess.run(
+                    ["blood", "test", "lib.blood", "--engine", "vm"],
+                    cwd=tdp,
+                    capture_output=True,
+                    text=True,
+                    timeout=30,
+                )
+                return idx, r.returncode == 0, (r.stdout + r.stderr)[-300:]
+
+        with ThreadPoolExecutor(max_workers=8) as ex:
+            for idx, ok, msg in ex.map(chk, enumerate(vm_samples)):
+                if not ok:
+                    raise RuntimeError(f"VM check failed on sample {idx}:\n{msg}")
+        print("[VM CHECK] ALL 25/25 diverse P1-v2 8K episodes passed Blood 0.0.26 VM!")
+
+    v16_src = v16_mix_path if v16_mix_path is not None else (data_dir / "blood_v16_multi_ast_mix.bin")
+    v16_raw_eps = [e for e in v16_src.read_bytes().split(b"\0") if len(e) > 40]
+    v16_dropped = 0
+    v16_eps: List[bytes] = []
+    for e in v16_raw_eps:
+        if has_forbidden_token(e) or fw.check(e, check_symbols=True) is not None:
+            v16_dropped += 1
+        else:
+            v16_eps.append(e)
     rng.shuffle(v16_eps)
-    kept_v16 = v16_eps[:3000]
+    kept_v16 = v16_eps[:n_v16]
 
-    # 3. Load 20% (1,200 eps) from the 192 VM-verified Multi-AST seeds (max 6-7x repeat, zero bloat!)
     seeds = p1_old.build_compositional_seeds()
-    seed_eps = [s["full"].encode("utf-8") for s in seeds]
-    kept_seeds = []
-    while len(kept_seeds) < 1200:
+    seed_eps = [
+        b for b in (s["full"].encode("utf-8") for s in seeds)
+        if not has_forbidden_token(b) and fw.check(b, check_symbols=True) is None
+    ]
+    kept_seeds: List[bytes] = []
+    while seed_eps and len(kept_seeds) < n_seeds:
         kept_seeds.extend(seed_eps)
     rng.shuffle(kept_seeds)
-    kept_seeds = kept_seeds[:1200]
+    kept_seeds = kept_seeds[:n_seeds]
 
-    # 4. Build 30% (1,800 eps) truly diverse 8K graph-binding episodes
-    pool = load_real_filler_chunks(800, seed=42)
-    graph_eps = []
-    for i in range(1800):
+    pool = load_real_filler_chunks(800, seed=42, train_bin=train_bin, data_dir=data_dir, firewall=fw)
+    graph_eps: List[bytes] = []
+    i = 0
+    while len(graph_eps) < n_graph and i < max(n_graph * 3, 32):
         ep, _ = make_8k_episode(rng, pool, i, pure_vm=False)
+        i += 1
         eb = ep.encode("utf-8")
-        if len(eb) <= 7950:
+        if len(eb) <= 7950 and not has_forbidden_token(eb) and fw.check(eb, check_symbols=True) is None:
             graph_eps.append(eb)
 
     all_eps = kept_v16 + kept_seeds + graph_eps
+    for idx, e in enumerate(all_eps):
+        if has_forbidden_token(e):
+            raise RuntimeError(f"Forbidden token leaked into ep {idx}")
+        reason = fw.check(e, check_symbols=True)
+        if reason is not None:
+            raise RuntimeError(f"LeakFirewall flagged ep {idx}: {reason}")
+
     rng.shuffle(all_eps)
-
-    # Zero-leakage check against forbidden eval identifiers
-    leaks = sum(1 for e in graph_eps if any(fb.encode() in e for fb in FORBIDDEN))
-    assert leaks == 0, f"Found {leaks} leaks!"
-
-    with open(OUT_BIN, "wb") as f:
+    out_bin.parent.mkdir(parents=True, exist_ok=True)
+    with out_bin.open("wb") as f:
         for e in all_eps:
             f.write(e + b"\0")
-    sz_mb = OUT_BIN.stat().st_size / (1024 * 1024)
-    lens = [len(e) for e in graph_eps]
-    print(f"[PACK BUILT] {OUT_BIN} ({sz_mb:.2f} MB): total={len(all_eps)} "
-          f"(v16_mix={len(kept_v16)}, multiast_seeds={len(kept_seeds)}, diverse_8k={len(graph_eps)} "
-          f"min={min(lens)}B median={sorted(lens)[len(lens)//2]}B max={max(lens)}B) | leaks=0")
+    sz_mb = out_bin.stat().st_size / (1024 * 1024)
+    lens = [len(e) for e in graph_eps] or [0]
+    print(
+        f"[PACK BUILT] {out_bin} ({sz_mb:.2f} MB): total={len(all_eps)} "
+        f"(v16_mix={len(kept_v16)} [dropped={v16_dropped}], multiast_seeds={len(kept_seeds)}, "
+        f"diverse_8k={len(graph_eps)} min={min(lens)}B median={sorted(lens)[len(lens)//2]}B max={max(lens)}B) | leaks=0"
+    )
+    return {
+        "total": len(all_eps),
+        "v16_dropped": v16_dropped,
+        "pool": len(pool),
+        "graph_eps": len(graph_eps),
+    }
+
+
+def run_selftest() -> None:
+    with tempfile.TemporaryDirectory() as td:
+        tdp = Path(td)
+        data_dir = tdp / "data"
+        data_dir.mkdir(parents=True)
+        (data_dir / "blood_val.bin").write_bytes(b"// file: v.blood\npub fn val_only_fn(x: u64) -> u64 { x + 9 }\n\0")
+        (data_dir / "blood_test.bin").write_bytes(
+            b"// file: t.blood\npub fn heldout_test_crc(xs: [u64]) -> u64 {\n"
+            b"    let c: u64 = 99\n"
+            b"    for v in xs { c = (c * 33) ^ (v + 7) }\n"
+            b"    c + 12345\n"
+            b"}\n\0"
+        )
+        # Train bin with one clean filler fn, one external-import fn, and one ProbeOsprey leak
+        train_blob = (
+            "\npub fn clean_repo_fn(a: u64, b: u64) -> u64 {\n"
+            "    let s: u64 = a * 5 + b\n"
+            "    if s > 10 { s - 3 } else { s + 3 }\n"
+            "}\n\0"
+            "\npub fn coupled_fn(a: u64) -> u64 {\n"
+            "    use std::io\n"
+            "    a + 1\n"
+            "}\n\0"
+            "\npub fn osprey_calc(a: u64, b: u64) -> u64 {\n"
+            "    a * 11 + b + 4\n"
+            "}\n\0"
+        ).encode("utf-8") * 4
+        (data_dir / "blood_train_v6.bin").write_bytes(train_blob)
+
+        # v16 mix with 2 clean eps + 1 leaked bench18 ep (`rule30_step`)
+        v16_blob = b"\0".join([
+            b"namespace sandbox\npub fn clean_v16_a(x: u64) -> u64 {\n    x * 2 + 1\n}\n",
+            b"namespace sandbox\npub fn clean_v16_b(x: u64) -> u64 {\n    x * 3 + 5\n}\n",
+            b"namespace sandbox\npub fn rule30_step<T>(x: u64) -> u64 {\n    x ^ 1\n}\n",
+        ]) + b"\0"
+        (data_dir / "blood_v16_multi_ast_mix.bin").write_bytes(v16_blob)
+
+        out_bin = data_dir / "blood_v8_p1v2_balanced8k.bin"
+        stats = build_p1v2_pack(
+            data_dir=data_dir,
+            out_bin=out_bin,
+            n_v16=2,
+            n_seeds=6,
+            n_graph=8,
+            skip_vm_check=True,
+        )
+        assert stats["v16_dropped"] == 1, f"Expected 1 leaked v16 ep dropped, got {stats}"
+        assert stats["pool"] == 1, f"Expected only 1 clean self-contained filler chunk, got {stats}"
+        assert stats["total"] == 16, f"Expected 16 total eps, got {stats}"
+        print("[p1v2] SELFTEST PASSED (filtered external/Probe filler + generic v16 leak across all episodes)")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="Build leak-audited P1-v2 Balanced 8K SFT pack.")
+    ap.add_argument("--data-dir", type=Path, default=DATA)
+    ap.add_argument("--train-bin", type=Path, default=None)
+    ap.add_argument("--out", type=Path, default=OUT_BIN)
+    ap.add_argument("--skip-vm-check", action="store_true")
+    ap.add_argument("--selftest", action="store_true")
+    args = ap.parse_args()
+
+    if args.selftest:
+        run_selftest()
+        return
+    build_p1v2_pack(
+        data_dir=args.data_dir,
+        out_bin=args.out,
+        train_bin=args.train_bin,
+        skip_vm_check=args.skip_vm_check,
+    )
 
 
 if __name__ == "__main__":

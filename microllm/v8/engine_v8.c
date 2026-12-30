@@ -20,6 +20,7 @@ static const char *g_neg_bin_override = "";
 static float g_neg_alpha = 0.12f;
 static float g_grad_sign_scale = 1.0f;
 static const char *g_mix_bin_override = "";
+static const char *g_replay_bin_override = "";
 static float g_mix_ratio = 0.0f;
 static int g_wsd_mode = 0; /* 0=normal (80/20), 1=flat (warmup+stable), 2=decay-only (100% 1-sqrt cooldown) */
 static int g_save_every_override = 0;
@@ -5413,6 +5414,15 @@ static void run_bench_arm(ArmKind kind, int steps, int B, int T, int grad_accum,
         snprintf(p_tr,  sizeof(p_tr),  "%s/blood_train_v5.bin", data_dir);
         snprintf(p_va,  sizeof(p_va),  "%s/blood_val.bin",      data_dir);
         snprintf(p_ood, sizeof(p_ood), "%s/fw_val.bin",         data_dir);
+    } else if (strcmp(dataset, "blood_v6") == 0) {
+        if (g_train_bin_override && g_train_bin_override[0])
+            snprintf(p_tr, sizeof(p_tr), "%s", g_train_bin_override);
+        else
+            snprintf(p_tr, sizeof(p_tr), "%s/blood_train_v6.bin", data_dir);
+        snprintf(p_va,  sizeof(p_va),  "%s/blood_val.bin",      data_dir);
+        snprintf(p_ood, sizeof(p_ood), "%s/fw_val.bin",         data_dir);
+        if (access(p_ood, R_OK) != 0)
+            snprintf(p_ood, sizeof(p_ood), "%s/blood_val.bin",  data_dir);
     } else if (strcmp(dataset, "blood_v4") == 0) {
         snprintf(p_tr,  sizeof(p_tr),  "%s/blood_train_v4.bin", data_dir);
         snprintf(p_va,  sizeof(p_va),  "%s/blood_val.bin",      data_dir);
@@ -5485,9 +5495,15 @@ static void run_bench_arm(ArmKind kind, int steps, int B, int T, int grad_accum,
             printf("[rlvr] loaded neg_tr=%zu eps (alpha=%.3f)\n", neg_tr_idx.n_eps, g_neg_alpha);
         }
         if (use_prim_mix) {
-            char p_v5[512];
-            snprintf(p_v5, sizeof(p_v5), "%s/blood_train_v5.bin", data_dir);
-            replay_v5_bd = data_open(p_v5);
+            char p_rep[512];
+            if (g_replay_bin_override && g_replay_bin_override[0]) {
+                snprintf(p_rep, sizeof(p_rep), "%s", g_replay_bin_override);
+            } else {
+                snprintf(p_rep, sizeof(p_rep), "%s/blood_train_v6.bin", data_dir);
+                if (access(p_rep, R_OK) != 0)
+                    snprintf(p_rep, sizeof(p_rep), "%s/blood_train_v5.bin", data_dir);
+            }
+            replay_v5_bd = data_open(p_rep);
         }
     }
     if (use_curr4) {
@@ -5936,7 +5952,17 @@ int main(int argc, char **argv) {
         fprintf(stderr, "Usage: %s <verify|bench|mqar> [opts]\n", argv[0]);
         return 1;
     }
-    const char *base_dir = "/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/microllm";
+    const char *base_dir = NULL;
+    for (int i = 2; i < argc; i++) {
+        if (strcmp(argv[i], "--micro-dir") == 0 && i + 1 < argc) base_dir = argv[++i];
+    }
+    if (!base_dir || !base_dir[0]) base_dir = getenv("SPINOR_MICRO_DIR");
+    if (!base_dir || !base_dir[0]) {
+        if (access("src/kernels_v2.cu", R_OK) == 0) base_dir = ".";
+        else if (access("microllm/src/kernels_v2.cu", R_OK) == 0) base_dir = "microllm";
+        else if (access("../src/kernels_v2.cu", R_OK) == 0) base_dir = "..";
+        else base_dir = "/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/microllm";
+    }
     char cu_path[512], ptx_path[512], data_dir[512], out_path[512];
     snprintf(cu_path,  sizeof(cu_path),  "%s/src/kernels_v2.cu", base_dir);
     snprintf(ptx_path, sizeof(ptx_path), "%s/src/kernels_v2.ptx", base_dir);
@@ -5976,8 +6002,10 @@ int main(int argc, char **argv) {
         else if (strcmp(argv[i], "--fp16") == 0) g_fp16 = MIXED_HALF;
         else if (strcmp(argv[i], "--bf16") == 0) g_fp16 = MIXED_BFLOAT;
         else if (strcmp(argv[i], "--muon-lr") == 0 && i + 1 < argc) muon_lr = (float)atof(argv[++i]);
+        else if (strcmp(argv[i], "--micro-dir") == 0 && i + 1 < argc) { ++i; }
         else if (strcmp(argv[i], "--dataset") == 0 && i + 1 < argc) dataset = argv[++i];
         else if (strcmp(argv[i], "--train-bin") == 0 && i + 1 < argc) g_train_bin_override = argv[++i];
+        else if (strcmp(argv[i], "--replay-bin") == 0 && i + 1 < argc) g_replay_bin_override = argv[++i];
         else if (strcmp(argv[i], "--neg-bin") == 0 && i + 1 < argc) g_neg_bin_override = argv[++i];
         else if (strcmp(argv[i], "--neg-alpha") == 0 && i + 1 < argc) g_neg_alpha = (float)atof(argv[++i]);
         else if (strcmp(argv[i], "--mix-bin") == 0 && i + 1 < argc) g_mix_bin_override = argv[++i];

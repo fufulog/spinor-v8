@@ -7,20 +7,28 @@
       modules (4.2KB..7.5KB)
   - 20% (1,200 eps) Short Standalone 1K v16 + 8-Family Multi-AST episodes
       (prevents short-prompt catastrophic forgetting on Old-88 / Eve-31 / Rich-12)
+
+Audits 100% of `graph_eps`, `packed_eps`, and `short_eps` through `LeakFirewall`.
 """
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
 import random
 import re
 import sys
-from pathlib import Path
+import tempfile
+from typing import Dict, List, Optional, Sequence
 
-MICRO = Path("/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/microllm")
+MICRO = Path(__file__).resolve().parents[1]
 DATA = MICRO / "data"
 V16_MIX = DATA / "blood_v16_multi_ast_mix.bin"
 OUT_8K = DATA / "blood_v8_p1v4_joint8k.bin"
 
-sys.path.insert(0, str(MICRO / "v8"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_v8_p1_packs as p1_old
 import build_v8_p1v2_packs as p1v2
+from leak_guard import LeakFirewall
 
 DIST_BUCKETS = [450, 1200, 2100, 3100, 4100, 5100, 6100, 7000, 7350]
 
@@ -30,15 +38,15 @@ def strip_ns(ep: str) -> str:
     if s.startswith("namespace "):
         nl = s.find("\n")
         if nl >= 0:
-            s = s[nl + 1:].lstrip("\n")
+            s = s[nl + 1 :].lstrip("\n")
     return s.strip()
 
 
 def rename_decl_prefix(body: str, suffix: str) -> str:
-    return re.sub(r"\bpub fn ([a-z_][a-z0-9_]*)\(", rf"pub fn \1_{suffix}(", body)
+    return re.sub(r"\bpub fn ([a-z_][a-z0-9_]*)(\s*(?:<|\())", rf"pub fn \1_{suffix}\2", body)
 
 
-def make_8k_episode_dist(rng: random.Random, pool: list[str], eid: int, dist: int) -> bytes:
+def make_8k_episode_dist(rng: random.Random, pool: Sequence[str], eid: int, dist: int) -> bytes:
     """Reuse p1v2.make_8k_episode archetypes with explicit target distance up to 7,350 B."""
     filler = p1v2.make_filler_of_len(rng, pool, dist)
     arch = rng.randint(0, 4)
@@ -124,35 +132,68 @@ def make_8k_episode_dist(rng: random.Random, pool: list[str], eid: int, dist: in
     return f"namespace sandbox\n\n{defs}\n\n{filler}\n\n{doc}\n{sig}{body}".encode("utf-8")
 
 
-def main():
+def build_p1v4_pack(
+    data_dir: Path = DATA,
+    out_8k: Path = OUT_8K,
+    train_bin: Optional[Path] = None,
+    n_graph: int = 3000,
+    n_packed: int = 1800,
+    n_short: int = 1200,
+) -> Dict[str, int]:
     rng = random.Random(20261231)
-    v16_raw = [e.decode("utf-8", errors="ignore") for e in V16_MIX.read_bytes().split(b"\0") if len(e) > 40]
-    seeds = [s["full"] for s in p1_old.build_compositional_seeds()]
-    pool = p1v2.load_real_filler_chunks(900, seed=99)
+    fw = LeakFirewall.from_standard_guards(data_dir, include_zpd=True, min_code_run=128)
+    fw.add_banned_symbols(p1v2.FORBIDDEN)
 
-    # 1. 3,000 distance-balanced 8K graph-binding episodes (450B..7,350B, biased to cold range!)
-    graph_eps = []
+    v16_path = data_dir / "blood_v16_multi_ast_mix.bin"
+    v16_all = [e for e in v16_path.read_bytes().split(b"\0") if len(e) > 40]
+    v16_raw: List[str] = []
+    v16_dropped = 0
+    for eb in v16_all:
+        if p1v2.has_forbidden_token(eb) or fw.check(eb, check_symbols=True) is not None:
+            v16_dropped += 1
+            continue
+        v16_raw.append(eb.decode("utf-8", errors="ignore"))
+
+    seeds: List[str] = []
+    for s in p1_old.build_compositional_seeds():
+        sb = s["full"].encode("utf-8")
+        if not p1v2.has_forbidden_token(sb) and fw.check(sb, check_symbols=True) is None:
+            seeds.append(s["full"])
+
+    if not v16_raw or not seeds:
+        raise RuntimeError(f"Insufficient clean v16 ({len(v16_raw)}) or seed ({len(seeds)}) episodes")
+
+    pool = p1v2.load_real_filler_chunks(900, seed=99, train_bin=train_bin, data_dir=data_dir, firewall=fw)
+
+    # 1. Distance-balanced 8K graph-binding episodes (450B..7,350B, biased to cold range)
+    graph_eps: List[bytes] = []
     i = 0
-    while len(graph_eps) < 3000:
+    while len(graph_eps) < n_graph and i < max(n_graph * 3, 32):
         dist = DIST_BUCKETS[i % len(DIST_BUCKETS)]
         eb = make_8k_episode_dist(rng, pool, i, dist)
         i += 1
-        if len(eb) <= 8080 and b"\npub fn " in eb:
+        if (
+            len(eb) <= 8080
+            and b"\npub fn " in eb
+            and not p1v2.has_forbidden_token(eb)
+            and fw.check(eb, check_symbols=True) is None
+        ):
             graph_eps.append(eb)
 
-    # 2. 1,800 packed multi-function v16 + 8-family Multi-AST modules (4.2KB..7.5KB)
+    # 2. Packed multi-function v16 + 8-family Multi-AST modules (4.2KB..7.5KB)
     v16_clean = [strip_ns(e) for e in v16_raw if "\npub fn " in e and len(e) <= 950]
     seed_clean = [strip_ns(e) for e in seeds if "\npub fn " in e and len(e) <= 950]
-    packed_eps = []
-    for k_ep in range(1800):
+    packed_eps: List[bytes] = []
+    for k_ep in range(n_packed):
         tgt_len = rng.randint(4200, 7400)
         target = rng.choice(seed_clean) if (k_ep % 4 == 0) else rng.choice(v16_clean)
-        parts = []
+        parts: List[str] = []
         cur = len("namespace sandbox\n\n") + len(target) + 2
         k = 0
         while cur < tgt_len and k < 24:
             cand = rng.choice(v16_clean)
-            if cand == target:
+            if cand == target and len(v16_clean) > 1:
+                k += 1
                 continue
             cand_u = rename_decl_prefix(cand, f"p{k}")
             if cur + len(cand_u) + 2 > 7950:
@@ -161,31 +202,124 @@ def main():
             cur += len(cand_u) + 2
             k += 1
         eb = ("namespace sandbox\n\n" + "\n\n".join(parts + [target])).encode("utf-8")
-        if len(eb) <= 8080 and b"\npub fn " in eb:
+        if (
+            len(eb) <= 8080
+            and b"\npub fn " in eb
+            and not p1v2.has_forbidden_token(eb)
+            and fw.check(eb, check_symbols=True) is None
+        ):
             packed_eps.append(eb)
 
-    # 3. 1,200 short standalone 1K v16 + 8-family Multi-AST episodes (prevents short-prompt forgetting!)
-    short_eps = []
-    for k_ep in range(1200):
+    # 3. Short standalone 1K v16 + 8-family Multi-AST episodes
+    short_eps: List[bytes] = []
+    for k_ep in range(n_short):
         src = rng.choice(seeds) if (k_ep % 4 == 0) else rng.choice(v16_raw)
         eb = src.encode("utf-8")
-        if len(eb) <= 1000 and b"\npub fn " in eb:
+        if (
+            len(eb) <= 1000
+            and b"\npub fn " in eb
+            and not p1v2.has_forbidden_token(eb)
+            and fw.check(eb, check_symbols=True) is None
+        ):
             short_eps.append(eb)
 
-    leaks = sum(1 for e in graph_eps if any(fb.encode() in e for fb in p1v2.FORBIDDEN))
-    assert leaks == 0, f"Found {leaks} eval leaks!"
-
     all_eps = graph_eps + packed_eps + short_eps
+    for idx, eb in enumerate(all_eps):
+        if p1v2.has_forbidden_token(eb):
+            raise RuntimeError(f"[p1v4] Forbidden token leaked at ep {idx}")
+        reason = fw.check(eb, check_symbols=True)
+        if reason is not None:
+            raise RuntimeError(f"[p1v4] LeakFirewall flagged ep {idx}: {reason}")
+
     rng.shuffle(all_eps)
-    with open(OUT_8K, "wb") as f:
+    out_8k.parent.mkdir(parents=True, exist_ok=True)
+    with out_8k.open("wb") as f:
         for e in all_eps:
             f.write(e + b"\0")
-    lens = sorted(len(e) for e in all_eps)
+    lens = sorted(len(e) for e in all_eps) or [0]
     gt4k = sum(1 for l in lens if l >= 4096)
     gt6k = sum(1 for l in lens if l >= 6144)
-    print(f"[PACK P1v4] {OUT_8K} ({OUT_8K.stat().st_size / 1e6:.2f} MB): total={len(all_eps)} "
-          f"(graph8k={len(graph_eps)}, packed={len(packed_eps)}, short1k={len(short_eps)} | "
-          f"min={lens[0]}B p50={lens[len(lens)//2]}B max={lens[-1]}B | >=4K:{gt4k} >=6K:{gt6k}) | leaks=0")
+    print(
+        f"[PACK P1v4] {out_8k} ({out_8k.stat().st_size / 1e6:.2f} MB): total={len(all_eps)} "
+        f"(graph8k={len(graph_eps)}, packed={len(packed_eps)}, short1k={len(short_eps)} [v16_dropped={v16_dropped}] | "
+        f"min={lens[0]}B p50={lens[len(lens)//2]}B max={lens[-1]}B | >=4K:{gt4k} >=6K:{gt6k}) | leaks=0"
+    )
+    return {
+        "total": len(all_eps),
+        "graph": len(graph_eps),
+        "packed": len(packed_eps),
+        "short": len(short_eps),
+        "v16_dropped": v16_dropped,
+    }
+
+
+def run_selftest() -> None:
+    with tempfile.TemporaryDirectory() as td:
+        tdp = Path(td)
+        data_dir = tdp / "data"
+        data_dir.mkdir(parents=True)
+        heldout_code = (
+            "pub fn heldout_matrix_trace(xs: [u64], stride: u64) -> u64 {\n"
+            "    let acc: u64 = 0\n"
+            "    let idx: u64 = 0\n"
+            "    while idx < xs.len() {\n"
+            "        acc = acc + (xs[idx] * 17) ^ (stride + idx)\n"
+            "        idx += stride\n"
+            "    }\n"
+            "    acc + 91\n"
+            "}\n"
+        )
+        (data_dir / "blood_val.bin").write_bytes(b"// file: v.blood\npub fn v_stub(x: u64) -> u64 { x }\n\0")
+        (data_dir / "blood_test.bin").write_bytes(("// file: t.blood\n" + heldout_code).encode("utf-8") + b"\0")
+        (data_dir / "blood_train_v6.bin").write_bytes(
+            (
+                "\npub fn clean_fill_z(a: u64, b: u64) -> u64 {\n"
+                "    let m: u64 = a * 9 + b\n"
+                "    m + 11\n"
+                "}\n\0"
+            ).encode("utf-8")
+            * 4
+        )
+        # Put a renamed copy of heldout_matrix_trace inside v16_mix to ensure packed_eps & short_eps reject it!
+        leaked_v16 = (
+            "namespace sandbox\n/// short leaked ep\n"
+            + heldout_code.replace("heldout_matrix_trace", "innocent_short_fn")
+        ).encode("utf-8")
+        v16_blob = b"\0".join([
+            b"namespace sandbox\n/// clean 1\npub fn p1v4_ok_a(x: u64) -> u64 {\n    x * 4 + 3\n}\n",
+            b"namespace sandbox\n/// clean 2\npub fn p1v4_ok_b(x: u64) -> u64 {\n    x * 6 + 7\n}\n",
+            leaked_v16,
+        ]) + b"\0"
+        (data_dir / "blood_v16_multi_ast_mix.bin").write_bytes(v16_blob)
+
+        stats = build_p1v4_pack(
+            data_dir=data_dir,
+            out_8k=data_dir / "p1v4_joint8k.bin",
+            n_graph=9,
+            n_packed=4,
+            n_short=4,
+        )
+        assert stats["v16_dropped"] == 1, f"Expected 1 leaked short/packed v16 ep dropped, got {stats}"
+        assert stats["graph"] == 9 and stats["packed"] == 4 and stats["short"] == 4, f"Unexpected stats: {stats}"
+        print("[p1v4] SELFTEST PASSED (audited graph_eps, packed_eps, and short_eps with 0 leaks)")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="Build leak-audited P1-v4 Joint 8K SFT pack.")
+    ap.add_argument("--data-dir", type=Path, default=DATA)
+    ap.add_argument("--train-bin", type=Path, default=None)
+    ap.add_argument("--out", type=Path, default=OUT_8K)
+    ap.add_argument("--selftest", action="store_true")
+    args = ap.parse_args()
+
+    if args.selftest:
+        run_selftest()
+        return
+    build_p1v4_pack(
+        data_dir=args.data_dir,
+        out_8k=args.out,
+        train_bin=args.train_bin,
+    )
 
 
 if __name__ == "__main__":
