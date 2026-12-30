@@ -5626,6 +5626,65 @@ extern "C" __global__ void muon_apply_update(
     w[i] = w[i] * (1.0f - lr * wd) - lr * scale * x[i];
 }
 
+extern "C" __global__ void real_scale_by_inv_sqrt(float *xr, const float *d_n2, int n) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i < n) xr[i] *= rsqrtf(d_n2[0] + 1e-12f);
+}
+
+extern "C" __global__ void muon_soft_stiefel_blend(
+    float *w, const float *q_polar, float rho, int n
+) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i >= n) return;
+    w[i] = (1.0f - rho) * w[i] + rho * q_polar[i];
+}
+
+extern "C" __global__ void muon_w3_col_floor_real(
+    float *w3, int D, int F, float tau_col
+) {
+    int c = blockIdx.x * blockDim.x + threadIdx.x;
+    if (c >= F || tau_col <= 0.0f) return;
+    float s2 = 0.0f;
+    for (int d = 0; d < D; d++) {
+        float v = w3[d * F + c];
+        s2 += v * v;
+    }
+    float norm = sqrtf(s2);
+    if (norm < tau_col) {
+        if (norm > 1e-12f) {
+            float sc = tau_col / norm;
+            for (int d = 0; d < D; d++) w3[d * F + c] *= sc;
+        } else {
+            w3[(c % D) * F + c] = tau_col;
+        }
+    }
+}
+
+extern "C" __global__ void muon_w3_col_floor_cx(
+    float *w3r, float *w3i, int D, int F, float tau_col
+) {
+    int c = blockIdx.x * blockDim.x + threadIdx.x;
+    if (c >= F || tau_col <= 0.0f) return;
+    float s2 = 0.0f;
+    for (int d = 0; d < D; d++) {
+        float vr = w3r[d * F + c];
+        float vi = w3i[d * F + c];
+        s2 += vr * vr + vi * vi;
+    }
+    float norm = sqrtf(s2);
+    if (norm < tau_col) {
+        if (norm > 1e-12f) {
+            float sc = tau_col / norm;
+            for (int d = 0; d < D; d++) {
+                w3r[d * F + c] *= sc;
+                w3i[d * F + c] *= sc;
+            }
+        } else {
+            w3r[(c % D) * F + c] = tau_col;
+        }
+    }
+}
+
 
 /* =========================================================================
    19. Stage 6B Pure-Spinor Breakthroughs:

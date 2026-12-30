@@ -195,7 +195,7 @@ cxx ?= c++
 $(build)/corpus_v6: v8/corpus_v6.cpp | $(build)
 	$(cxx) -O3 -std=c++17 -Wall -Wextra -Werror $< -o $@
 
-.PHONY: corpus-v6 eval-guards check-corpus-v6
+.PHONY: corpus-v6 eval-guards check-corpus-v6 check-slt-p0
 corpus-v6: $(build)/corpus_v6
 eval-guards:
 	python3 v8/export_eval_guards.py
@@ -209,3 +209,10 @@ check-corpus-v6: $(build)/corpus_v6
 	python3 v8/build_v8_p1v2_packs.py --selftest; \
 	python3 v8/build_v8_p1v3_packs.py --selftest; \
 	python3 v8/build_v8_p1v4_packs.py --selftest
+
+$(build)/test_slt_p0_muon: v8/test_slt_p0_muon.c v8/slt_opt.h | $(build)
+	cc -std=c11 -O3 -Wall -Wextra -Werror -Iv8 $< -o $@ -lm
+$(build)/engine_v8: v8/engine_v8.c v8/slt_opt.h src/spinor_stream.h src/gpu_rt.h | $(build)
+	cc -O3 -Wall -Wextra -Werror -Wno-unused-parameter -Wno-unused-function -Isrc -Iv8 $< -o $@ -ldl -lm -lpthread
+check-slt-p0: $(build)/test_slt_p0_muon $(build)/engine_v8
+	$(build)/test_slt_p0_muon
