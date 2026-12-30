@@ -281,7 +281,7 @@ VG v6_cert_attn_t1(const VWeights *w, const VState *s, VBuf *b, const VCertTMUDe
         float sum = 0.0f;
         #pragma unroll
         for (int i = 0; i < 4; i++) {
-            float4 kv = tex2D<float4>(texK, (float)(h * 32 + i * 8 + lane) + 0.5f, fy);
+            float4 kv = v8_kv_fetch(texK, (float)(h * 32 + i * 8 + lane) + 0.5f, fy);
             sum += dot6(q[i], make_float2(kv.x, kv.y));
         }
         #pragma unroll
@@ -332,7 +332,7 @@ VG v6_cert_attn_t1(const VWeights *w, const VState *s, VBuf *b, const VCertTMUDe
             m = nm;
             #pragma unroll
             for (int i = 0; i < 4; i++) {
-                float4 vv = tex2D<float4>(texV, (float)(h * 32 + i * 8 + lane) + 0.5f, fy);
+                float4 vv = v8_kv_fetch(texV, (float)(h * 32 + i * 8 + lane) + 0.5f, fy);
                 a[i] = mplus(mscale(a[i], eo), mscale(make_float2(vv.x, vv.y), en));
             }
         }
@@ -475,7 +475,7 @@ VG v6_cert_fallback_dense(const VWeights *w, const VState *s, VBuf *b, const VCe
         float sum = 0.0f;
         #pragma unroll
         for (int i = 0; i < 4; i++) {
-            float4 kv = tex2D<float4>(texK, (float)(h * 32 + i * 8 + lane) + 0.5f, fy);
+            float4 kv = v8_kv_fetch(texK, (float)(h * 32 + i * 8 + lane) + 0.5f, fy);
             sum += dot6(q[i], make_float2(kv.x, kv.y));
         }
         #pragma unroll
@@ -489,7 +489,7 @@ VG v6_cert_fallback_dense(const VWeights *w, const VState *s, VBuf *b, const VCe
             m = nm;
             #pragma unroll
             for (int i = 0; i < 4; i++) {
-                float4 vv = tex2D<float4>(texV, (float)(h * 32 + i * 8 + lane) + 0.5f, fy);
+                float4 vv = v8_kv_fetch(texV, (float)(h * 32 + i * 8 + lane) + 0.5f, fy);
                 a[i] = mplus(mscale(a[i], eo), mscale(make_float2(vv.x, vv.y), en));
             }
         }
@@ -653,7 +653,7 @@ __device__ __forceinline__ void v6_cert_timed_impl(const VWeights *w, const VSta
         float sum = 0.0f;
         #pragma unroll
         for (int i = 0; i < 4; i++) {
-            float4 kv = tex2D<float4>(texK, (float)(h * 32 + i * 8 + lane) + 0.5f, fy);
+            float4 kv = v8_kv_fetch(texK, (float)(h * 32 + i * 8 + lane) + 0.5f, fy);
             sum += dot6(q[i], make_float2(kv.x, kv.y));
         }
         #pragma unroll
@@ -699,7 +699,7 @@ __device__ __forceinline__ void v6_cert_timed_impl(const VWeights *w, const VSta
             m = nm;
             #pragma unroll
             for (int i = 0; i < 4; i++) {
-                float4 vv = tex2D<float4>(texV, (float)(h * 32 + i * 8 + lane) + 0.5f, fy);
+                float4 vv = v8_kv_fetch(texV, (float)(h * 32 + i * 8 + lane) + 0.5f, fy);
                 a[i] = mplus(mscale(a[i], eo), mscale(make_float2(vv.x, vv.y), en));
             }
         }

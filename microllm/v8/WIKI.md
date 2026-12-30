@@ -6,6 +6,10 @@
 
 `microllm/v8/` implements the **pure byte-level (`V=256`, no tokenizer)** dense-first **`Spinor-V8-12L-27M`** (`v8_12l_d256_f896_ng65k`: `12L × Dc=256 × H=8 × F=896`, `23.2M` dense + `4.3M` `65K×32` `Z4` n-gram = `27,504,006` params) training engine, bit-exact CUDA-graph FP16 streaming + live Blood `0.0.26` KV-closure runtime, Clue 3 spectral auditor, zero-leakage mid-training/RLVR data builders, and sharded evaluation harness.
 
+## Persistent 256 KiB Session Prototype
+
+A resident byte-stream runner keeps up to 262,144 byte positions addressable in one V8 session, with explicit append, generation, branch, rollback and reset operations. It uses the released 8K coder; this is an experimental KV retrieval path, not a model retrained or validated for general 256 KiB reasoning. Build it from `microllm/` with `make -f v8/Makefile session` (or `session-fp16`). See [CONTEXT_256K.md](CONTEXT_256K.md) for the interface, measurements, limits and next experiments.
+
 ```mermaid
 flowchart LR
     V5["blood_v5 (3.11 GB)"] --> E8["engine_v8.c<br/>(Stage 1 + 2A/2B WSD + SFT + RLVR)"]

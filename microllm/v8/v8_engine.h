@@ -172,7 +172,7 @@ typedef struct {
     int far_lay_heads[VMAXL];
     uint64_t far_mask;
     CUdeviceptr profile; int rep;
-    /* Hardware BC5_SNORM TMU Cold-KV Tier (Hot 1K FP16 + Cold up to 64K TMU) */
+    /* A hot FP16 ring plus horizontally tiled cold KV. */
     int tmu_on, tmu_max_tok, tmu_horizon, tmu_pos, tmu_committed;
     CUdeviceptr tmu_dev, tmu_G, tmu_stage_k, tmu_stage_v;
     V_CUarray tmu_arrK[VMAXL], tmu_arrV[VMAXL];
@@ -294,8 +294,21 @@ static void vtmu_enable(VEngine *e, int max_tok, int horizon) {
     memset(&hd, 0, sizeof hd);
     V_CUDA_ARRAY3D_DESC ad;
     memset(&ad, 0, sizeof ad);
-    ad.Width = VD; ad.Height = (size_t)max_tok; ad.Depth = 0;
+    ad.Width = (size_t)VD * ((max_tok - 1) / VTMU_ROWS + 1);
+    ad.Height = max_tok < VTMU_ROWS ? max_tok : VTMU_ROWS;
+    int max_w, max_h;
+    CU_CHK(G.cuDeviceGetAttribute(&max_w, 22, G.dev));
+    CU_CHK(G.cuDeviceGetAttribute(&max_h, 23, G.dev));
+    if (ad.Width > (size_t)max_w || ad.Height > (size_t)max_h) {
+        fprintf(stderr, "KV texture %zux%zu exceeds device limit %dx%d\n",
+                ad.Width, ad.Height, max_w, max_h);
+        exit(2);
+    }
+#ifdef V8_KV_FP16
+    ad.Format = 0x10; /* CU_AD_FORMAT_HALF */
+#else
     ad.Format = 0x9a; /* CU_AD_FORMAT_BC5_SNORM (verified SM 12.0) */
+#endif
     ad.NumChannels = 2; ad.Flags = 0;
     V_CUDA_TEX_DESC td;
     memset(&td, 0, sizeof td);
@@ -313,9 +326,9 @@ static void vtmu_enable(VEngine *e, int max_tok, int horizon) {
         hd.texV[l] = e->tmu_texV[l];
     }
     e->tmu_G = gpu_alloc((size_t)e->nl * VH * (size_t)max_tok * sizeof(float));
-    /* Staging buffer for up to 16 quads (64 tokens) x 12 layers x 64 blocks x 16 bytes */
-    e->tmu_stage_k = gpu_alloc((size_t)e->nl * 16ULL * 64ULL * 16ULL);
-    e->tmu_stage_v = gpu_alloc((size_t)e->nl * 16ULL * 64ULL * 16ULL);
+    size_t stage = (size_t)e->nl * 64 * VD * (ad.Format == 0x10 ? sizeof(VP) : 1);
+    e->tmu_stage_k = gpu_alloc(stage);
+    e->tmu_stage_v = gpu_alloc(stage);
     hd.G_dev = (unsigned long long)e->tmu_G;
     hd.max_tok = max_tok; hd.horizon = horizon; hd.committed = 0; hd.exact_cold = 0;
     e->tmu_dev = gpu_alloc(sizeof(VTMUDev));
@@ -334,26 +347,38 @@ static void vtmu_commit(VEngine *e, int target_pos) {
     int aligned = target_pos & ~3;
     while (e->tmu_committed + 4 <= aligned) {
         int pos0 = e->tmu_committed;
-        int rem_to_wrap = e->tmu_max_tok - (pos0 % e->tmu_max_tok);
+        int at = pos0 % e->tmu_max_tok;
+        int rem_to_wrap = e->tmu_max_tok - at;
+        int rem_to_page = VTMU_ROWS - at % VTMU_ROWS;
         int avail = aligned - pos0;
         int chunk = avail;
         if (chunk > 64) chunk = 64;
         if (chunk > rem_to_wrap) chunk = rem_to_wrap;
+        if (chunk > rem_to_page) chunk = rem_to_page;
         int n_quads = chunk >> 2;
         void *pa[] = {&e->s, &e->tmu_stage_k, &e->tmu_stage_v, &e->tmu_G, &e->tmu_max_tok, &pos0, &n_quads};
         launch_grid_s(gpu_fn(e->mod, "v6_tmu_pack_4"), (unsigned)n_quads, (unsigned)e->nl, 64, pa, e->stream);
-        size_t row_bytes = 64ULL * 16ULL; /* 1024 B per 4-token BC5 row */
-        size_t layer_stride = (size_t)n_quads * row_bytes;
-        size_t dst_y = (size_t)((pos0 % e->tmu_max_tok) >> 2);
+        /* CUDA copies BC5 arrays in 4x4 blocks. One 256-wide page is
+           64 blocks (1024 B), or 256 packed complex halves in FP16. */
+#ifdef V8_KV_FP16
+        const size_t rows_per_copy = 1;
+#else
+        const size_t rows_per_copy = 4;
+#endif
+        size_t row_bytes = VD * sizeof(VP);
+        size_t rows = (size_t)chunk / rows_per_copy;
+        size_t layer_stride = rows * row_bytes;
+        size_t dst_y = (at % VTMU_ROWS) / rows_per_copy;
         for (int l = 0; l < e->nl; l++) {
             V_CUDA_MEMCPY2D cp;
             memset(&cp, 0, sizeof cp);
             cp.srcMemoryType = 2; /* DEVICE */
             cp.srcPitch = row_bytes;
             cp.dstMemoryType = 3; /* ARRAY */
+            cp.dstXInBytes = (at / VTMU_ROWS) * row_bytes;
             cp.dstY = dst_y;
             cp.WidthInBytes = row_bytes;
-            cp.Height = (size_t)n_quads;
+            cp.Height = rows;
             cp.srcDevice = e->tmu_stage_k + (size_t)l * layer_stride;
             cp.dstArray = e->tmu_arrK[l];
             CU_CHK(VTMU_API.cuMemcpy2DAsync(&cp, e->stream));
@@ -451,6 +476,9 @@ static void vrecord(VEngine *e,int T,int spec) {
             void *ta[]={&e->w,&e->s,&e->b,&e->tmu_dev,&l,&T};
             if(T==1) launch_grid_s(gpu_fn(e->mod,"v6_tmu_attn_t1"),VH*VTMU_SPLITS,1,256,ta,e->loc);
             else     launch_grid_s(gpu_fn(e->mod,"v6_tmu_attn_q4"),VH*VTMU_SPLITS,(T+3)/4,256,ta,e->loc);
+#ifdef V8_SESSION
+            launch_grid_s(gpu_fn(e->mod,"session_focus"),VH,T,256,ta,e->loc);
+#endif
         } else if(e->far_mode && e->far && e->far_lay_heads[l]>0) {
             void *fa[]={&e->w,&e->s,&e->b,&e->far,&l,&T};
             launch_grid_s(gpu_fn(e->mod,"v6_far_clue2"),e->far_lay_heads[l],1,256,fa,e->loc);

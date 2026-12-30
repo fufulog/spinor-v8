@@ -1,5 +1,8 @@
 // Shared host/NVRTC layout for Spinor-V8-12L-27M (12L x Dc=256 x H=8 x F=896, ng=65536x32).
 #pragma once
+// Each CUDA 2-D texture page covers 64 KiB of byte positions. Stack pages
+// horizontally so the height never exceeds the device's 65,536-row limit.
+enum { VTMU_ROWS = 65536 };
 #ifdef V8_CTX8K
 enum { VD=256, VH=8, VF=896, VN=32, VNG=65536, VMAXL=12, VW=8192, VR=8320, VT=16, VS=65, VS_TOT=66, VQ=3*VD+2*VH,
        VFAR_MAX=12, VFAR_BLK=144, VFAR_TOK=VFAR_BLK*64, VTMU_SPLITS=1 };
@@ -75,11 +78,20 @@ typedef struct {
     ALIGNV VP blk_v[VFAR_MAX][VFAR_BLK][32];
     float     blk_G[VFAR_MAX][VFAR_BLK];
 } VFarState;
+#ifdef V8_SESSION
+typedef struct {
+    int begin, end, anchor;
+    float bias;
+} VFocus;
+#endif
 typedef struct {
     unsigned long long texK[VMAXL];
     unsigned long long texV[VMAXL];
     unsigned long long G_dev;
     int max_tok, horizon, committed, exact_cold;
+#ifdef V8_SESSION
+    VFocus focus;
+#endif
 } VTMUDev;
 typedef struct {
     float mr[(VT/4)*VH*1024],mi[(VT/4)*VH*1024],er[(VT/4)*VH*256],ei[(VT/4)*VH*256];

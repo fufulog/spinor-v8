@@ -164,3 +164,29 @@ v7cache: block-origin
 	@set -eu; for split in val test; do for W in 1024 4096; do $(build)/v7_block $$split $$W cold; done; done
 warmcache: block-origin
 	@set -eu; for split in val test; do for W in 1024 4096; do $(build)/v7_block $$split $$W warm; done; done
+
+# Reuse the same CUDA graph bindings and device math as V6. The runner must
+# dynamically load CUDA/NVRTC/cuBLAS, so use the system compiler for linking.
+session_src := v8/kv_session_v8.c v8/v8_engine.h v8/v8_layout.h v8/v8_shared.h v8/engine_v8.c src/gpu_rt.h runs/v6/build/api.h
+runs/v6/build/api.h: fast/fast_stream.h
+	$(MAKE) -f v6/Makefile $@
+runs/v6/build/stream.cu: fast/v6_layout.h fast/fast_kernels.cu fast/ridge_kernels.cu fast/v6_memory.cu fast/v6_stream.cu
+	$(MAKE) -f v6/Makefile $@
+$(build)/session.cu: v8/v8_layout.h runs/v6/build/stream.cu v8/v8_stream.cu v8/kv_session.cu | $(build)
+	{ echo '#define V8_SESSION 1'; cat v8/v8_layout.h; \
+	  sed -n '/^\/\* =====/,$$p' runs/v6/build/stream.cu | sed '/^\/\/ V6, prefix-causal/,$$d'; \
+	  cat v8/v8_stream.cu v8/kv_session.cu; } > $@.new
+	grep -q 'void rls_write(' $@.new
+	mv $@.new $@
+	$(RM) $(build)/session.ptx
+$(build)/session_fp16.cu: $(build)/session.cu
+	{ echo '#define V8_KV_FP16 1'; cat $<; } > $@.new
+	mv $@.new $@
+	$(RM) $(build)/session_fp16.ptx
+.PHONY: session session-fp16
+session: $(build)/kv_session_v8
+session-fp16: $(build)/kv_session_v8_fp16
+$(build)/kv_session_v8: $(session_src) $(build)/session.cu
+	$(cc) -O3 -march=native -Isrc -Iruns/v6/build $< -o $@ -ldl -lm -lpthread
+$(build)/kv_session_v8_fp16: $(session_src) $(build)/session_fp16.cu
+	$(cc) -O3 -march=native -DV8_KV_FP16 -Isrc -Iruns/v6/build $< -o $@ -ldl -lm -lpthread

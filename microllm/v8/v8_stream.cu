@@ -381,6 +381,19 @@ VDI unsigned long long v6_encode_bc4s_16(const float vals[16]) {
          | ((unsigned long long)(unsigned char)(signed char)e1<<8)
          | (idx_bits<<16);
 }
+// Logical row = byte position modulo the physical ring size. K and V use
+// the same coordinates for prefill, decode and the certified benchmark.
+VDI float4 v8_kv_fetch(cudaTextureObject_t tex, float x, float y) {
+    int page = (int)y / VTMU_ROWS;
+    x += (float)(page * VD);
+    y -= (float)(page * VTMU_ROWS);
+#ifdef V8_KV_FP16
+    float2 z = tex2D<float2>(tex, x, y);
+    return make_float4(z.x,z.y,0,0);
+#else
+    return tex2D<float4>(tex, x, y);
+#endif
+}
 // Pack n_quads x 4 tokens starting at pos0 from VState hot ring into 16B BC5_SNORM blocks
 // across all VMAXL layers in parallel (grid=(n_quads, nl), block=64).
 VG v6_tmu_pack_4(const VState *s,uint4 *out_k,uint4 *out_v,float *G_cold,int max_tok,int pos0,int n_quads) {
@@ -398,18 +411,31 @@ VG v6_tmu_pack_4(const VState *s,uint4 *out_k,uint4 *out_v,float *G_cold,int max
             kr[idx]=k.x; ki[idx]=k.y; vr[idx]=v.x; vi[idx]=v.y;
         }
     }
+#ifdef V8_KV_FP16
+    #pragma unroll
+    for(int dy=0;dy<4;dy++){
+        int base=((l*n_quads+by)*4+dy)*VD+h*32+c0;
+        #pragma unroll
+        for(int dx=0;dx<4;dx++){
+            int i=dy*4+dx;
+            ((VP*)out_k)[base+dx]=pack_u32_f16(kr[i],ki[i]);
+            ((VP*)out_v)[base+dx]=pack_u32_f16(vr[i],vi[i]);
+        }
+    }
+#else
     unsigned long long kbr=v6_encode_bc4s_16(kr), kbi=v6_encode_bc4s_16(ki);
     unsigned long long vbr=v6_encode_bc4s_16(vr), vbi=v6_encode_bc4s_16(vi);
     size_t boff=((size_t)l*(size_t)n_quads+(size_t)by)*64ULL+(size_t)bx;
     out_k[boff]=make_uint4((unsigned)kbr,(unsigned)(kbr>>32),(unsigned)kbi,(unsigned)(kbi>>32));
     out_v[boff]=make_uint4((unsigned)vbr,(unsigned)(vbr>>32),(unsigned)vbi,(unsigned)(vbi>>32));
+#endif
     if(bx<VH){
         float *gd=G_cold+((size_t)l*VH+(size_t)bx)*(size_t)max_tok;
         #pragma unroll
         for(int dy=0;dy<4;dy++) gd[(t0+dy)%max_tok]=st.G[bx][(t0+dy)%VR];
     }
 }
-// Hardware TMU BC5_SNORM cold-KV attention (Hot 1K FP16 ring + Cold 1K..64K TMU texture).
+// Hardware TMU cold-KV attention (hot FP16 ring plus all older positions).
 // ZERO-SPILL T=1 specialized kernel:
 //   - grid=(VH*VTMU_SPLITS, 1), block=256 (64 CTAs saturating all 20 SMs)
 //   - 4-row-per-warp interleaved BC5 schedule (4 subgroups x 8 lanes, ch = i*8 + lane)
@@ -450,7 +476,7 @@ VG v6_tmu_attn_t1(const VWeights *w,const VState *s,VBuf *b,const VTMUDev *tmu,i
         float sum=0.0f;
         #pragma unroll
         for(int i=0;i<4;i++){
-            float4 kv=tex2D<float4>(texK,(float)(h*32+i*8+lane)+0.5f,fy);
+            float4 kv=v8_kv_fetch(texK,(float)(h*32+i*8+lane)+0.5f,fy);
             sum+=dot6(q[i],make_float2(kv.x,kv.y));
         }
         #pragma unroll
@@ -471,7 +497,7 @@ VG v6_tmu_attn_t1(const VWeights *w,const VState *s,VBuf *b,const VTMUDev *tmu,i
             den=fmaf(den,eo,en); m=nm;
             #pragma unroll
             for(int i=0;i<4;i++){
-                float4 vv=tex2D<float4>(texV,(float)(h*32+i*8+lane)+0.5f,fy);
+                float4 vv=v8_kv_fetch(texV,(float)(h*32+i*8+lane)+0.5f,fy);
                 a[i]=mplus(mscale(a[i],eo),mscale(make_float2(vv.x,vv.y),en));
             }
         }
@@ -565,11 +591,11 @@ VG v6_tmu_attn_t1(const VWeights *w,const VState *s,VBuf *b,const VTMUDev *tmu,i
             for(int p2=1;p2>=0;p2--){
                 int jm=(j0+p2*2)&mask;
                 float fy=(float)jm+1.0f;
-                float4 kv=tex2D<float4>(texK,fx,fy);
+                float4 kv=v8_kv_fetch(texK,fx,fy);
                 float gj=0.5f*(G_lh[jm]+G_lh[(jm+1)&mask]);
                 float sc=beta*warp_sum32(q.x*kv.x+q.y*kv.y)-(g_now-gj)+0.69314718f;
                 if(exact_cold || sc>pk-18.0f){
-                    float4 vv=tex2D<float4>(texV,fx,fy);
+                    float4 vv=v8_kv_fetch(texV,fx,fy);
                     float np=fmaxf(pk,sc), eo=(pk>-1e29f)?__expf(pk-np):0.0f, en=__expf(sc-np);
                     dn=fmaf(dn,eo,en); acc.x=fmaf(acc.x,eo,en*vv.x); acc.y=fmaf(acc.y,eo,en*vv.y); pk=np;
                 }
@@ -577,14 +603,14 @@ VG v6_tmu_attn_t1(const VWeights *w,const VState *s,VBuf *b,const VTMUDev *tmu,i
             continue;
         } else if (coarse == 2) {
             int jm=j0&mask;
-            float4 k0=tex2D<float4>(texK,fx,(float)jm+1.0f);
-            float4 k1=tex2D<float4>(texK,fx,(float)((jm+2)&mask)+1.0f);
+            float4 k0=v8_kv_fetch(texK,fx,(float)jm+1.0f);
+            float4 k1=v8_kv_fetch(texK,fx,(float)((jm+2)&mask)+1.0f);
             float kx=0.5f*(k0.x+k1.x), ky=0.5f*(k0.y+k1.y);
             float gj=0.25f*(G_lh[jm]+G_lh[(jm+1)&mask]+G_lh[(jm+2)&mask]+G_lh[(jm+3)&mask]);
             float sc=beta*warp_sum32(q.x*kx+q.y*ky)-(g_now-gj)+1.38629436f;
             if(exact_cold || sc>pk-18.0f){
-                float4 v0=tex2D<float4>(texV,fx,(float)jm+1.0f);
-                float4 v1=tex2D<float4>(texV,fx,(float)((jm+2)&mask)+1.0f);
+                float4 v0=v8_kv_fetch(texV,fx,(float)jm+1.0f);
+                float4 v1=v8_kv_fetch(texV,fx,(float)((jm+2)&mask)+1.0f);
                 float vx=0.5f*(v0.x+v1.x), vy=0.5f*(v0.y+v1.y);
                 float np=fmaxf(pk,sc), eo=(pk>-1e29f)?__expf(pk-np):0.0f, en=__expf(sc-np);
                 dn=fmaf(dn,eo,en); acc.x=fmaf(acc.x,eo,en*vx); acc.y=fmaf(acc.y,eo,en*vy); pk=np;
@@ -597,10 +623,10 @@ VG v6_tmu_attn_t1(const VWeights *w,const VState *s,VBuf *b,const VTMUDev *tmu,i
             if(j<j_lo || j>j_hi) continue;
             int jm=j&mask;
             float fy=(float)jm+0.5f;
-            float4 kv=tex2D<float4>(texK,fx,fy);
+            float4 kv=v8_kv_fetch(texK,fx,fy);
             float sc=beta*warp_sum32(q.x*kv.x+q.y*kv.y)-(g_now-G_lh[jm]);
             if(exact_cold || sc>pk-18.0f){
-                float4 vv=tex2D<float4>(texV,fx,fy);
+                float4 vv=v8_kv_fetch(texV,fx,fy);
                 float np=fmaxf(pk,sc);
                 float eo=(pk>-1e29f)?__expf(pk-np):0.0f;
                 float en=__expf(sc-np);
@@ -703,7 +729,7 @@ VG v6_tmu_attn_q4(const VWeights *w,const VState *s,VBuf *b,const VTMUDev *tmu,i
             if(j<min_j_lo || j>max_j_hi) continue;
             int jm=j&mask;
             float fy=(float)jm+0.5f;
-            float4 kv=tex2D<float4>(texK,fx,fy);
+            float4 kv=v8_kv_fetch(texK,fx,fy);
             float gj=G_lh[jm];
             int v0=(j>=lo0 && j<=hi0), v1=(j>=lo1 && j<=hi1), v2=(j>=lo2 && j<=hi2), v3=(j>=lo3 && j<=hi3);
             float d0=v0?warp_sum32(q0.x*kv.x+q0.y*kv.y):-2.0f;
@@ -723,7 +749,7 @@ VG v6_tmu_attn_q4(const VWeights *w,const VState *s,VBuf *b,const VTMUDev *tmu,i
             int u2=v2&&(exact_cold||s2>pk2-18.0f);
             int u3=v3&&(exact_cold||s3>pk3-18.0f);
             if(u0||u1||u2||u3){
-                float4 vv=tex2D<float4>(texV,fx,fy);
+                float4 vv=v8_kv_fetch(texV,fx,fy);
                 if(u0){float np=fmaxf(pk0,s0),eo=(pk0>-1e29f)?__expf(pk0-np):0.0f,en=__expf(s0-np);dn0=fmaf(dn0,eo,en);a0.x=fmaf(a0.x,eo,en*vv.x);a0.y=fmaf(a0.y,eo,en*vv.y);pk0=np;}
                 if(u1){float np=fmaxf(pk1,s1),eo=(pk1>-1e29f)?__expf(pk1-np):0.0f,en=__expf(s1-np);dn1=fmaf(dn1,eo,en);a1.x=fmaf(a1.x,eo,en*vv.x);a1.y=fmaf(a1.y,eo,en*vv.y);pk1=np;}
                 if(u2){float np=fmaxf(pk2,s2),eo=(pk2>-1e29f)?__expf(pk2-np):0.0f,en=__expf(s2-np);dn2=fmaf(dn2,eo,en);a2.x=fmaf(a2.x,eo,en*vv.x);a2.y=fmaf(a2.y,eo,en*vv.y);pk2=np;}
