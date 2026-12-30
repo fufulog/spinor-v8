@@ -1,0 +1,13 @@
+{
+  "time": 1.0,
+  "nodes": 0,
+  "pairs": [
+    "emean-search:Stockfish",
+    "emean-search:h16-search"
+  ],
+  "openings": "legacy",
+  "threads": 1,
+  "hash": 64,
+  "skill": 20,
+  "limit": false
+}

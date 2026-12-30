@@ -1,0 +1,111 @@
+<svg viewBox="0 0 760 315" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Label-free Spinor geometric early-exit observability across algebraic grokking and real Blood code">
+<rect x="0" y="0" width="760" height="315" fill="#ffffff"/>
+<text x="209.0" y="22" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">(a) Algebraic Grokking: @30% GeomScore vs 100% OOD</text>
+<text x="209.0" y="35" text-anchor="middle" font-size="9.2" fill="#0f766e">n=28 runs, zero OOD peeking: Spearman &#x03C1; = +0.789 (t = +6.54)</text>
+<rect x="58" y="42" width="56.2" height="212" fill="#fef2f2" opacity="0.8"/>
+<rect x="114.2" y="42" width="245.8" height="212" fill="#f0fdf4" opacity="0.8"/>
+<line x1="114.2" y1="42" x2="114.2" y2="254" stroke="#0f766e" stroke-width="1.2" stroke-dasharray="4,3"/>
+<text x="86.1" y="56" text-anchor="middle" font-size="8.6" font-weight="600" fill="#991b1b">Pruned (8.1% OOD)</text>
+<text x="237.1" y="56" text-anchor="middle" font-size="8.6" font-weight="600" fill="#166534">Kept top-50% (48.1% OOD)</text>
+<line x1="58" y1="254.0" x2="360" y2="254.0" stroke="#e2e8f0" stroke-width="0.7"/>
+<text x="52" y="257.5" text-anchor="end" font-size="9.5" fill="#475569">0%</text>
+<line x1="58" y1="204.1" x2="360" y2="204.1" stroke="#e2e8f0" stroke-width="0.7"/>
+<text x="52" y="207.6" text-anchor="end" font-size="9.5" fill="#475569">20%</text>
+<line x1="58" y1="154.2" x2="360" y2="154.2" stroke="#e2e8f0" stroke-width="0.7"/>
+<text x="52" y="157.7" text-anchor="end" font-size="9.5" fill="#475569">40%</text>
+<line x1="58" y1="104.4" x2="360" y2="104.4" stroke="#e2e8f0" stroke-width="0.7"/>
+<text x="52" y="107.9" text-anchor="end" font-size="9.5" fill="#475569">60%</text>
+<line x1="58" y1="54.5" x2="360" y2="54.5" stroke="#e2e8f0" stroke-width="0.7"/>
+<text x="52" y="58.0" text-anchor="end" font-size="9.5" fill="#475569">80%</text>
+<text x="58.0" y="269" text-anchor="middle" font-size="9.5" fill="#475569">0.0</text>
+<text x="112.9" y="269" text-anchor="middle" font-size="9.5" fill="#475569">0.2</text>
+<text x="167.8" y="269" text-anchor="middle" font-size="9.5" fill="#475569">0.4</text>
+<text x="222.7" y="269" text-anchor="middle" font-size="9.5" fill="#475569">0.6</text>
+<text x="277.6" y="269" text-anchor="middle" font-size="9.5" fill="#475569">0.8</text>
+<text x="332.5" y="269" text-anchor="middle" font-size="9.5" fill="#475569">1.0</text>
+<line x1="58" y1="254" x2="360" y2="254" stroke="#334155" stroke-width="1.1"/>
+<line x1="58" y1="42" x2="58" y2="254" stroke="#334155" stroke-width="1.1"/>
+<text x="209.0" y="301" text-anchor="middle" font-size="10.2" font-weight="600" fill="#1e293b">Label-Free GeomScore at 30% Checkpoint</text>
+<text x="16" y="148.0" text-anchor="middle" font-size="10.2" font-weight="600" fill="#1e293b" transform="rotate(-90 16 148.0)">Final 100% OOD Acc (%)</text>
+<circle cx="107.2" cy="245.9" r="4.2" fill="#dc2626" fill-opacity="0.85" stroke="#ffffff" stroke-width="0.7"/>
+<circle cx="71.4" cy="247.2" r="4.2" fill="#dc2626" fill-opacity="0.85" stroke="#ffffff" stroke-width="0.7"/>
+<circle cx="103.2" cy="223.5" r="4.2" fill="#dc2626" fill-opacity="0.85" stroke="#ffffff" stroke-width="0.7"/>
+<circle cx="78.9" cy="223.8" r="4.2" fill="#dc2626" fill-opacity="0.85" stroke="#ffffff" stroke-width="0.7"/>
+<circle cx="66.9" cy="246.2" r="4.2" fill="#64748b" fill-opacity="0.85" stroke="#ffffff" stroke-width="0.7"/>
+<circle cx="63.8" cy="244.6" r="4.2" fill="#64748b" fill-opacity="0.85" stroke="#ffffff" stroke-width="0.7"/>
+<circle cx="66.1" cy="243.9" r="4.2" fill="#64748b" fill-opacity="0.85" stroke="#ffffff" stroke-width="0.7"/>
+<circle cx="64.2" cy="247.5" r="4.2" fill="#64748b" fill-opacity="0.85" stroke="#ffffff" stroke-width="0.7"/>
+<circle cx="149.0" cy="159.2" r="4.2" fill="#7c3aed" fill-opacity="0.85" stroke="#ffffff" stroke-width="0.7"/>
+<circle cx="110.7" cy="132.9" r="4.2" fill="#7c3aed" fill-opacity="0.85" stroke="#ffffff" stroke-width="0.7"/>
+<circle cx="124.7" cy="129.6" r="4.2" fill="#7c3aed" fill-opacity="0.85" stroke="#ffffff" stroke-width="0.7"/>
+<circle cx="106.8" cy="231.6" r="4.2" fill="#7c3aed" fill-opacity="0.85" stroke="#ffffff" stroke-width="0.7"/>
+<circle cx="81.5" cy="248.8" r="4.2" fill="#94a3b8" fill-opacity="0.85" stroke="#ffffff" stroke-width="0.7"/>
+<circle cx="91.1" cy="240.0" r="4.2" fill="#94a3b8" fill-opacity="0.85" stroke="#ffffff" stroke-width="0.7"/>
+<circle cx="76.7" cy="247.2" r="4.2" fill="#94a3b8" fill-opacity="0.85" stroke="#ffffff" stroke-width="0.7"/>
+<circle cx="63.9" cy="250.4" r="4.2" fill="#94a3b8" fill-opacity="0.85" stroke="#ffffff" stroke-width="0.7"/>
+<circle cx="146.4" cy="169.2" r="4.2" fill="#2563eb" fill-opacity="0.85" stroke="#ffffff" stroke-width="0.7"/>
+<circle cx="153.8" cy="108.2" r="4.2" fill="#2563eb" fill-opacity="0.85" stroke="#ffffff" stroke-width="0.7"/>
+<circle cx="143.3" cy="134.8" r="4.2" fill="#2563eb" fill-opacity="0.85" stroke="#ffffff" stroke-width="0.7"/>
+<circle cx="142.0" cy="148.5" r="4.2" fill="#2563eb" fill-opacity="0.85" stroke="#ffffff" stroke-width="0.7"/>
+<circle cx="268.6" cy="195.5" r="4.2" fill="#d97706" fill-opacity="0.85" stroke="#ffffff" stroke-width="0.7"/>
+<circle cx="282.2" cy="237.1" r="4.2" fill="#d97706" fill-opacity="0.85" stroke="#ffffff" stroke-width="0.7"/>
+<circle cx="355.6" cy="61.4" r="4.2" fill="#d97706" fill-opacity="0.85" stroke="#ffffff" stroke-width="0.7"/>
+<circle cx="360.0" cy="118.9" r="4.2" fill="#d97706" fill-opacity="0.85" stroke="#ffffff" stroke-width="0.7"/>
+<circle cx="117.8" cy="169.6" r="4.2" fill="#0f766e" fill-opacity="0.85" stroke="#ffffff" stroke-width="0.7"/>
+<circle cx="146.8" cy="99.1" r="4.2" fill="#0f766e" fill-opacity="0.85" stroke="#ffffff" stroke-width="0.7"/>
+<circle cx="146.8" cy="62.4" r="4.2" fill="#0f766e" fill-opacity="0.85" stroke="#ffffff" stroke-width="0.7"/>
+<circle cx="143.4" cy="84.8" r="4.2" fill="#0f766e" fill-opacity="0.85" stroke="#ffffff" stroke-width="0.7"/>
+<text x="585.0" y="22" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">(b) Real Blood Spinor-V8.5 (237K): Early Spearman &#x03C1;</text>
+<text x="585.0" y="35" text-anchor="middle" font-size="9.2" fill="#475569">n=18 runs -> Locked 264-File Test (-BPB)</text>
+<line x1="435" y1="254.0" x2="735" y2="254.0" stroke="#e2e8f0" stroke-width="0.7"/>
+<text x="429" y="257.5" text-anchor="end" font-size="9.5" fill="#475569">+0.0</text>
+<line x1="435" y1="206.9" x2="735" y2="206.9" stroke="#e2e8f0" stroke-width="0.7"/>
+<text x="429" y="210.4" text-anchor="end" font-size="9.5" fill="#475569">+0.2</text>
+<line x1="435" y1="159.8" x2="735" y2="159.8" stroke="#e2e8f0" stroke-width="0.7"/>
+<text x="429" y="163.3" text-anchor="end" font-size="9.5" fill="#475569">+0.4</text>
+<line x1="435" y1="112.7" x2="735" y2="112.7" stroke="#e2e8f0" stroke-width="0.7"/>
+<text x="429" y="116.2" text-anchor="end" font-size="9.5" fill="#475569">+0.6</text>
+<line x1="435" y1="65.6" x2="735" y2="65.6" stroke="#e2e8f0" stroke-width="0.7"/>
+<text x="429" y="69.1" text-anchor="end" font-size="9.5" fill="#475569">+0.8</text>
+<text x="435.0" y="269" text-anchor="middle" font-size="9.5" fill="#475569">10%</text>
+<text x="510.0" y="269" text-anchor="middle" font-size="9.5" fill="#475569">20%</text>
+<text x="585.0" y="269" text-anchor="middle" font-size="9.5" fill="#475569">30%</text>
+<text x="660.0" y="269" text-anchor="middle" font-size="9.5" fill="#475569">40%</text>
+<text x="735.0" y="269" text-anchor="middle" font-size="9.5" fill="#475569">50%</text>
+<line x1="435" y1="254" x2="735" y2="254" stroke="#334155" stroke-width="1.1"/>
+<line x1="435" y1="42" x2="435" y2="254" stroke="#334155" stroke-width="1.1"/>
+<text x="585.0" y="301" text-anchor="middle" font-size="10.2" font-weight="600" fill="#1e293b">Early Checkpoint (% of 1,600 Blood Windows)</text>
+<path d="M435.0,139.0 L510.0,135.5 L585.0,135.5 L660.0,133.2 L735.0,137.6" fill="none" stroke="#0f766e" stroke-width="2.6"/>
+<circle cx="435.0" cy="139.0" r="2.8" fill="#0f766e"/>
+<circle cx="510.0" cy="135.5" r="2.8" fill="#0f766e"/>
+<circle cx="585.0" cy="135.5" r="2.8" fill="#0f766e"/>
+<circle cx="660.0" cy="133.2" r="2.8" fill="#0f766e"/>
+<circle cx="735.0" cy="137.6" r="2.8" fill="#0f766e"/>
+<path d="M435.0,160.0 L510.0,154.1 L585.0,134.1 L660.0,126.3 L735.0,116.2" fill="none" stroke="#2563eb" stroke-width="2.0" stroke-dasharray="5,3"/>
+<circle cx="435.0" cy="160.0" r="2.8" fill="#2563eb"/>
+<circle cx="510.0" cy="154.1" r="2.8" fill="#2563eb"/>
+<circle cx="585.0" cy="134.1" r="2.8" fill="#2563eb"/>
+<circle cx="660.0" cy="126.3" r="2.8" fill="#2563eb"/>
+<circle cx="735.0" cy="116.2" r="2.8" fill="#2563eb"/>
+<path d="M435.0,196.3 L510.0,142.8 L585.0,154.1 L660.0,175.6 L735.0,190.2" fill="none" stroke="#7c3aed" stroke-width="1.9" stroke-dasharray="2,2"/>
+<circle cx="435.0" cy="196.3" r="2.8" fill="#7c3aed"/>
+<circle cx="510.0" cy="142.8" r="2.8" fill="#7c3aed"/>
+<circle cx="585.0" cy="154.1" r="2.8" fill="#7c3aed"/>
+<circle cx="660.0" cy="175.6" r="2.8" fill="#7c3aed"/>
+<circle cx="735.0" cy="190.2" r="2.8" fill="#7c3aed"/>
+<path d="M435.0,195.8 L510.0,65.6 L585.0,129.4 L660.0,118.1 L735.0,103.0" fill="none" stroke="#64748b" stroke-width="1.7" stroke-dasharray="6,3"/>
+<circle cx="435.0" cy="195.8" r="2.8" fill="#64748b"/>
+<circle cx="510.0" cy="65.6" r="2.8" fill="#64748b"/>
+<circle cx="585.0" cy="129.4" r="2.8" fill="#64748b"/>
+<circle cx="660.0" cy="118.1" r="2.8" fill="#64748b"/>
+<circle cx="735.0" cy="103.0" r="2.8" fill="#64748b"/>
+<rect x="535" y="180" width="194" height="68" rx="4" fill="#ffffff" fill-opacity="0.93" stroke="#cbd5e1" stroke-width="0.8"/>
+<line x1="543" y1="191" x2="561" y2="191" stroke="#0f766e" stroke-width="2.6"/>
+<text x="567" y="194" font-size="8.8" fill="#1e293b">ParsGeom (0-label)</text>
+<line x1="543" y1="207" x2="561" y2="207" stroke="#2563eb" stroke-width="2.0" stroke-dasharray="5,3"/>
+<text x="567" y="210" font-size="8.8" fill="#1e293b">-||W_ro||_F (parsimony)</text>
+<line x1="543" y1="223" x2="561" y2="223" stroke="#7c3aed" stroke-width="1.9" stroke-dasharray="2,2"/>
+<text x="567" y="226" font-size="8.8" fill="#1e293b">RstDelim (KR reset)</text>
+<line x1="543" y1="239" x2="561" y2="239" stroke="#64748b" stroke-width="1.7" stroke-dasharray="6,3"/>
+<text x="567" y="242" font-size="8.8" fill="#1e293b">-ProbeBPB (128w ref)</text>
+</svg>

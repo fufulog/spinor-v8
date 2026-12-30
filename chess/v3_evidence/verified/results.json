@@ -1,0 +1,643 @@
+{
+  "static": {
+    "0": [
+      1655,
+      1817,
+      427,
+      2000
+    ],
+    "1": [
+      1716,
+      1817,
+      566,
+      2000
+    ],
+    "2": [
+      1731,
+      1817,
+      562,
+      2000
+    ],
+    "3": [
+      1729,
+      1817,
+      566,
+      2000
+    ],
+    "4": [
+      1691,
+      1817,
+      429,
+      2000
+    ]
+  },
+  "paired": {
+    "field3_vs_astra3": {
+      "n": 20,
+      "wdl": [
+        6,
+        12,
+        2
+      ],
+      "points": 12.0,
+      "median": 107.5,
+      "max": 189,
+      "endings": {
+        "THREEFOLD_REPETITION": 12,
+        "CHECKMATE": 8
+      },
+      "castles": {
+        "field3": 3
+      },
+      "king_early": {
+        "astra3": 10,
+        "field3": 1
+      },
+      "pair_points": [
+        1.0,
+        1.5,
+        0.5,
+        2.0,
+        1.0,
+        1.5,
+        2.0,
+        1.0,
+        1.0,
+        0.5
+      ],
+      "clock": {},
+      "pair_interval": [
+        0.45,
+        0.75
+      ]
+    },
+    "field3_vs_mat3": {
+      "n": 20,
+      "wdl": [
+        17,
+        3,
+        0
+      ],
+      "points": 18.5,
+      "median": 67.5,
+      "max": 102,
+      "endings": {
+        "CHECKMATE": 17,
+        "THREEFOLD_REPETITION": 3
+      },
+      "castles": {
+        "mat3": 2,
+        "field3": 4
+      },
+      "king_early": {
+        "mat3": 13
+      },
+      "pair_points": [
+        2.0,
+        2.0,
+        1.5,
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        1.5,
+        1.5
+      ],
+      "clock": {},
+      "pair_interval": [
+        0.85,
+        1.0
+      ]
+    },
+    "field3_vs_local3": {
+      "n": 20,
+      "wdl": [
+        4,
+        12,
+        4
+      ],
+      "points": 10.0,
+      "median": 94.0,
+      "max": 189,
+      "endings": {
+        "THREEFOLD_REPETITION": 11,
+        "INSUFFICIENT_MATERIAL": 1,
+        "CHECKMATE": 8
+      },
+      "castles": {
+        "local3": 4,
+        "field3": 5
+      },
+      "king_early": {
+        "field3": 5,
+        "local3": 3
+      },
+      "pair_points": [
+        1.0,
+        1.5,
+        1.5,
+        1.0,
+        0.5,
+        1.5,
+        0.5,
+        1.5,
+        0.5,
+        0.5
+      ],
+      "clock": {},
+      "pair_interval": [
+        0.35,
+        0.625
+      ]
+    },
+    "field3_vs_Stockfish": {
+      "n": 20,
+      "wdl": [
+        0,
+        0,
+        20
+      ],
+      "points": 0.0,
+      "median": 53.0,
+      "max": 90,
+      "endings": {
+        "CHECKMATE": 20
+      },
+      "castles": {
+        "Stockfish": 9,
+        "field3": 6
+      },
+      "king_early": {
+        "Stockfish": 5,
+        "field3": 1
+      },
+      "pair_points": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "clock": {
+        "Stockfish": {
+          "time": 1.0,
+          "depth": 22,
+          "nps": 677909,
+          "elapsed": 1.0016099119675346
+        }
+      },
+      "pair_interval": [
+        0.0,
+        0.0
+      ]
+    },
+    "field-search_vs_mat3": {
+      "n": 20,
+      "wdl": [
+        20,
+        0,
+        0
+      ],
+      "points": 20.0,
+      "median": 37.5,
+      "max": 60,
+      "endings": {
+        "CHECKMATE": 20
+      },
+      "castles": {
+        "field-search": 3,
+        "mat3": 1
+      },
+      "king_early": {
+        "mat3": 12,
+        "field-search": 2
+      },
+      "pair_points": [
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0
+      ],
+      "clock": {
+        "field-search": {
+          "time": 1.0,
+          "depth": 21,
+          "nps": 840846,
+          "elapsed": 1.0011731489794329
+        }
+      },
+      "pair_interval": [
+        1.0,
+        1.0
+      ]
+    },
+    "field-search_vs_astra3": {
+      "n": 20,
+      "wdl": [
+        20,
+        0,
+        0
+      ],
+      "points": 20.0,
+      "median": 49.0,
+      "max": 96,
+      "endings": {
+        "CHECKMATE": 20
+      },
+      "castles": {
+        "field-search": 12,
+        "astra3": 2
+      },
+      "king_early": {
+        "astra3": 10,
+        "field-search": 1
+      },
+      "pair_points": [
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0
+      ],
+      "clock": {
+        "field-search": {
+          "time": 1.0,
+          "depth": 21,
+          "nps": 845658,
+          "elapsed": 1.0013830580282956
+        }
+      },
+      "pair_interval": [
+        1.0,
+        1.0
+      ]
+    },
+    "astra-search_vs_Stockfish": {
+      "n": 20,
+      "wdl": [
+        0,
+        0,
+        20
+      ],
+      "points": 0.0,
+      "median": 79.0,
+      "max": 114,
+      "endings": {
+        "CHECKMATE": 20
+      },
+      "castles": {
+        "Stockfish": 18,
+        "astra-search": 3
+      },
+      "king_early": {
+        "astra-search": 7,
+        "Stockfish": 1
+      },
+      "pair_points": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "clock": {
+        "Stockfish": {
+          "time": 1.0,
+          "depth": 23,
+          "nps": 714397,
+          "elapsed": 1.0015417060349137
+        },
+        "astra-search": {
+          "time": 1.0,
+          "depth": 20,
+          "nps": 974720,
+          "elapsed": 1.0013114510220475
+        }
+      },
+      "pair_interval": [
+        0.0,
+        0.0
+      ]
+    },
+    "field-search_vs_Stockfish": {
+      "n": 20,
+      "wdl": [
+        0,
+        1,
+        19
+      ],
+      "points": 0.5,
+      "median": 92.5,
+      "max": 136,
+      "endings": {
+        "CHECKMATE": 19,
+        "THREEFOLD_REPETITION": 1
+      },
+      "castles": {
+        "Stockfish": 12,
+        "field-search": 5
+      },
+      "king_early": {
+        "Stockfish": 2,
+        "field-search": 1
+      },
+      "pair_points": [
+        0.5,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "clock": {
+        "Stockfish": {
+          "time": 1.0,
+          "depth": 23.0,
+          "nps": 721888.5,
+          "elapsed": 1.0016438425227534
+        },
+        "field-search": {
+          "time": 1.0,
+          "depth": 19,
+          "nps": 914889,
+          "elapsed": 1.0013688540202565
+        }
+      },
+      "pair_interval": [
+        0.0,
+        0.075
+      ]
+    }
+  },
+  "holdout": {
+    "field3_vs_astra3": {
+      "n": 100,
+      "wdl": [
+        27,
+        56,
+        17
+      ],
+      "points": 55.0,
+      "median": 98.5,
+      "max": 194,
+      "endings": {
+        "CHECKMATE": 43,
+        "THREEFOLD_REPETITION": 55,
+        "ADJUDICATED": 2
+      },
+      "castles": {
+        "field3": 28,
+        "astra3": 1
+      },
+      "king_early": {
+        "astra3": 42,
+        "field3": 13
+      },
+      "pair_points": [
+        0.5,
+        2.0,
+        1.0,
+        1.5,
+        1.0,
+        2.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.5,
+        1.0,
+        1.0,
+        0.5,
+        1.5,
+        1.5,
+        0.5,
+        1.5,
+        1.0,
+        0.5,
+        0.5,
+        0.0,
+        1.5,
+        1.0,
+        1.0,
+        1.5,
+        1.5,
+        1.0,
+        1.5,
+        2.0,
+        0.5,
+        0.5,
+        1.0,
+        1.0,
+        1.5,
+        1.5,
+        1.0,
+        1.5,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.5,
+        1.0,
+        1.0,
+        0.5,
+        1.0,
+        1.5,
+        1.5,
+        0.5
+      ],
+      "clock": {},
+      "pair_interval": [
+        0.49,
+        0.61
+      ]
+    },
+    "field3_vs_local3": {
+      "n": 100,
+      "wdl": [
+        20,
+        59,
+        21
+      ],
+      "points": 49.5,
+      "median": 100.5,
+      "max": 194,
+      "endings": {
+        "CHECKMATE": 41,
+        "THREEFOLD_REPETITION": 58,
+        "ADJUDICATED": 1
+      },
+      "castles": {
+        "local3": 11,
+        "field3": 26
+      },
+      "king_early": {
+        "local3": 20,
+        "field3": 13
+      },
+      "pair_points": [
+        0.5,
+        1.0,
+        1.5,
+        1.5,
+        0.5,
+        1.0,
+        0.5,
+        1.5,
+        0.5,
+        0.5,
+        1.5,
+        1.0,
+        2.0,
+        1.0,
+        0.5,
+        1.0,
+        0.0,
+        1.0,
+        1.5,
+        1.5,
+        1.0,
+        1.5,
+        1.0,
+        1.5,
+        0.5,
+        1.5,
+        1.0,
+        1.0,
+        0.5,
+        1.0,
+        1.0,
+        1.0,
+        0.5,
+        1.0,
+        1.0,
+        0.5,
+        1.5,
+        1.0,
+        1.0,
+        0.5,
+        1.0,
+        0.5,
+        0.5,
+        1.0,
+        2.0,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        2.0
+      ],
+      "clock": {},
+      "pair_interval": [
+        0.43,
+        0.56
+      ]
+    },
+    "field3_vs_quiet3": {
+      "n": 100,
+      "wdl": [
+        79,
+        20,
+        1
+      ],
+      "points": 89.0,
+      "median": 74.5,
+      "max": 194,
+      "endings": {
+        "CHECKMATE": 79,
+        "THREEFOLD_REPETITION": 20,
+        "ADJUDICATED": 1
+      },
+      "castles": {
+        "field3": 21,
+        "quiet3": 19
+      },
+      "king_early": {
+        "field3": 9,
+        "quiet3": 22
+      },
+      "pair_points": [
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        1.5,
+        2.0,
+        1.5,
+        2.0,
+        2.0,
+        2.0,
+        1.0,
+        2.0,
+        2.0,
+        2.0,
+        1.5,
+        1.5,
+        1.5,
+        1.5,
+        2.0,
+        1.5,
+        1.5,
+        2.0,
+        1.5,
+        2.0,
+        1.0,
+        2.0,
+        1.5,
+        1.5,
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        1.0,
+        1.5,
+        1.5,
+        2.0,
+        2.0,
+        1.5,
+        2.0,
+        1.5,
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        1.5,
+        2.0,
+        2.0,
+        2.0,
+        2.0
+      ],
+      "clock": {},
+      "pair_interval": [
+        0.845,
+        0.93
+      ]
+    }
+  }
+}

@@ -1,0 +1,13 @@
+verify wide: zero gain identical, 19 prefix tests, grad rel 1.77544e-05, gain gradient -4.46948
+fit wide seed=137 labels=2048000 active=117001 physical=117002 gate=117001 KiB=64 attached=8061 threads=8
+step 100 bpb 5.1512832 gate 0.15244311 wall 6.096
+step 200 bpb 3.4779718 gate 0.37112784 wall 11.515
+step 300 bpb 3.1000040 gate 0.48566371 wall 17.241
+step 400 bpb 2.9417924 gate 0.51590198 wall 23.588
+step 500 bpb 2.8450569 gate 0.49123228 wall 29.599
+step 600 bpb 2.7630177 gate 0.45272705 wall 35.450
+step 700 bpb 2.7145710 gate 0.41846028 wall 41.388
+step 800 bpb 2.6484348 gate 0.40412453 wall 47.743
+step 900 bpb 2.5856187 gate 0.36463574 wall 54.135
+step 1000 bpb 2.4666874 gate 0.35779572 wall 59.895
+done wide 137 64 50 117001 0.357795715 3.06944379 59.895 34193.38

@@ -1,0 +1,54 @@
+runs/daughter/build/check
+263224 learned scalars, 1052912 model bytes, 1182032 file-state bytes
+Pauli phase and gradient checks, max error 0.00014478
+decoder vs replay, arch 0 copy 1, max nats 9.8018035e-07
+decoder vs replay, arch 0 copy 0, max nats 9.8018035e-07
+decoder vs replay, arch 2 copy 1, max nats 9.8018035e-07
+decoder vs replay, arch 1 copy 1, max nats 9.8018035e-07
+Daughter checks passed
+bash daughter/experiment.sh test
+runs/daughter/paths/m3.train.bin: OK
+runs/daughter/paths/v5.train.bin: OK
+runs/daughter/paths/m3.test.bin: OK
+runs/daughter/paths/v5.test.bin: OK
+data/blood_train.bin: OK
+data/blood_val.bin: OK
+data/blood_test.bin: OK
+ckpts/blood_10m_m3.bin: OK
+ckpts/blood_v5_w1024_memory.bin: OK
+runs/daughter/train/m3.spinor.42 (verified cache)
+m3 test rate 0.004, 231 files 3911680 bytes: base 0.8081168 copy 0.6991349 local 1.8091668 mix 0.6557480 neural 0.5983788, 1.87s
+runs/daughter/train/m3.spinor.43 (verified cache)
+m3 test rate 0.004, 231 files 3911680 bytes: base 0.8081168 copy 0.6991349 local 1.8091668 mix 0.6557480 neural 0.5980263, 1.79s
+runs/daughter/train/m3.spinor.44 (verified cache)
+m3 test rate 0.004, 231 files 3911680 bytes: base 0.8081168 copy 0.6991349 local 1.8091668 mix 0.6557480 neural 0.5983345, 1.82s
+runs/daughter/train/m3.real.42 (verified cache)
+m3 test rate 0.004, 231 files 3911680 bytes: base 0.8081168 copy 0.6991349 local 1.8091668 mix 0.6557480 neural 0.6016722, 1.96s
+runs/daughter/train/m3.real.43 (verified cache)
+m3 test rate 0.004, 231 files 3911680 bytes: base 0.8081168 copy 0.6991349 local 1.8091668 mix 0.6557480 neural 0.6023246, 2.00s
+runs/daughter/train/m3.real.44 (verified cache)
+m3 test rate 0.004, 231 files 3911680 bytes: base 0.8081168 copy 0.6991349 local 1.8091668 mix 0.6557480 neural 0.6018245, 1.98s
+runs/daughter/train/m3.linear.42 (verified cache)
+m3 test rate 0.004, 231 files 3911680 bytes: base 0.8081168 copy 0.6991349 local 1.8091668 mix 0.6557480 neural 0.6179231, 1.30s
+runs/daughter/train/m3.nocopy.42 (verified cache)
+m3 test rate 0.004, 231 files 3911680 bytes: base 0.8081168 copy 0.6991349 local 1.8091668 mix 0.6557480 neural 0.6009685, 1.74s
+m3 test rate 0, 231 files 3911680 bytes: base 0.8081168 copy 0.6991349 local 1.8091668 mix 0.6557480 neural 0.6226448, 1.50s
+m3 test rate 0.004, 231 files 3911680 bytes: base 0.8081168 copy 0.6991349 local 1.8091668 mix 0.6557480 neural 0.6214292, 1.68s
+runs/daughter/train/v5.spinor.42 (verified cache)
+v5 test rate 0.004, 231 files 3911680 bytes: base 0.8486138 copy 0.7743134 local 1.8091668 mix 0.7247698 neural 0.6764233, 1.80s
+runs/daughter/train/v5.spinor.43 (verified cache)
+v5 test rate 0.004, 231 files 3911680 bytes: base 0.8486138 copy 0.7743134 local 1.8091668 mix 0.7247698 neural 0.6757926, 2.04s
+runs/daughter/train/v5.spinor.44 (verified cache)
+v5 test rate 0.004, 231 files 3911680 bytes: base 0.8486138 copy 0.7743134 local 1.8091668 mix 0.7247698 neural 0.6758013, 2.26s
+runs/daughter/train/v5.real.42 (verified cache)
+v5 test rate 0.004, 231 files 3911680 bytes: base 0.8486138 copy 0.7743134 local 1.8091668 mix 0.7247698 neural 0.6800508, 2.12s
+runs/daughter/train/v5.real.43 (verified cache)
+v5 test rate 0.004, 231 files 3911680 bytes: base 0.8486138 copy 0.7743134 local 1.8091668 mix 0.7247698 neural 0.6808464, 2.13s
+runs/daughter/train/v5.real.44 (verified cache)
+v5 test rate 0.004, 231 files 3911680 bytes: base 0.8486138 copy 0.7743134 local 1.8091668 mix 0.7247698 neural 0.6799148, 2.38s
+runs/daughter/train/v5.linear.42 (verified cache)
+v5 test rate 0.004, 231 files 3911680 bytes: base 0.8486138 copy 0.7743134 local 1.8091668 mix 0.7247698 neural 0.7003469, 1.64s
+runs/daughter/train/v5.nocopy.42 (verified cache)
+v5 test rate 0.004, 231 files 3911680 bytes: base 0.8486138 copy 0.7743134 local 1.8091668 mix 0.7247698 neural 0.6787730, 2.24s
+v5 test rate 0, 231 files 3911680 bytes: base 0.8486138 copy 0.7743134 local 1.8091668 mix 0.7247698 neural 0.6936387, 1.96s
+v5 test rate 0.004, 231 files 3911680 bytes: base 0.8486138 copy 0.7743134 local 1.8091668 mix 0.7247698 neural 0.7019797, 2.31s

@@ -1,0 +1,4 @@
+history test rows=179 avg=4.4405 peak=145 peak_origins=7167 sec=3.800
+runs/v9/scores/history_far_raw test parent=0.63564639 restart=0.60196206 persist=0.59229262 guard=0.59223591 wrong=1.27258264 wrong_guard=0.63589053 cut=0.60849526
+runs/v9/scores/history_far_file test parent=0.59101130 restart=0.58886650 persist=0.58654538 guard=0.58624807 wrong=0.83315183 wrong_guard=0.59125544 cut=0.58885151
+runs/v9/scores/history_far_stack test parent=0.58575209 restart=0.58624883 persist=0.58568318 guard=0.58505914 wrong=0.72141529 wrong_guard=0.58599623 cut=0.58591511

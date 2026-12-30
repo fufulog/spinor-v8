@@ -1,0 +1,25 @@
+namespace sandbox
+
+/// Appends an ASCII line followed by newline (0x0a) to a PTX byte buffer.
+pub fn push_ptx_line(mut out: Vec<u8>, line: str) {
+    let bytes: [u8] = line
+    for i in 0u64..bytes.len() {
+        out.push(bytes[i])
+    }
+    out.push(0x0au8)
+}
+
+/// Emits a NUL-terminated minimal PTX header (.version 8.7 + .target <target> + .address_size 64).
+pub fn emit_ptx_hdr(target: str) -> Vec<u8> {
+    let out: Vec<u8> = Vec.with_capacity(target.len() + 1u64)
+    push_ptx_hdr(mut out, target)
+    out.push(0u8)
+    push_ptx(mut out, target.len() + 1u64)
+    out
+}
+
+test "test_kernel_ptx_line" {
+    let b = emit_ptx_hdr("sm_120")
+    assert b.len() > 20u64
+    assert b[b.len() - 1u64] == 0u8
+}

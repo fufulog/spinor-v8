@@ -1,0 +1,38 @@
+=======================================================================================================
+  SPINOR-V8 2-SEED ORTHO RANK & ONE-SIDED ABLATION (2L x Dc=64, H=4, Dh=16, F=128, 1000 steps x 2 seeds)
+=======================================================================================================
+    [mismatch ema_b     ] ana=-0.0001387 num=-0.0001442 rel=0.00554
+  VERIFY V7_full          | CausalErr=0.00e+00 | MaxGradRelErr=0.00554 (ema_b ana=-0.000139 num=-0.000144) | PASS
+  VERIFY V8_LTI_HYB_2S16  | CausalErr=0.00e+00 | MaxGradRelErr=0.00403 (rot.rg ana=-0.001152 num=-0.001143) | PASS
+  VERIFY V8_LTI_HYB_1S16  | CausalErr=0.00e+00 | MaxGradRelErr=0.00257 (rot.alpha ana=-0.001594 num=-0.001602) | PASS
+  VERIFY V8_LTI_HYB_1S8   | CausalErr=0.00e+00 | MaxGradRelErr=0.00304 (loc_gam ana=-0.003509 num=-0.003530) | PASS
+  VERIFY V8_LTI_HYB_1S4   | CausalErr=0.00e+00 | MaxGradRelErr=0.00358 (ema_a ana=-0.002291 num=-0.002275) | PASS
+    [mismatch rd_rl     ] ana=-0.0000481 num=-0.0000407 rel=0.00739
+  VERIFY V8_1S8_BUS       | CausalErr=0.00e+00 | MaxGradRelErr=0.00739 (rd_rl ana=-0.000048 num=-0.000041) | PASS
+  VERIFY V8_1S4_BUS       | CausalErr=0.00e+00 | MaxGradRelErr=0.00335 (ema_a ana=-0.002302 num=-0.002287) | PASS
+
+  Arm              Seed  Params    StKB   ms/st     tok/s    ValBPB   TestBPB   Sec
+  -----------------------------------------------------------------------------------------------
+  V7_full            42  200640  1036.0   54.62     37493   2.27053   2.23918  54.6
+  V8_LTI_HYB_2S16    42  198688   528.0   51.78     39549   2.22419   2.20301  51.8
+  V8_LTI_HYB_1S16    42  198688   528.0   47.08     43505   2.20083   2.19711  47.1
+  V8_LTI_HYB_1S8     42  202592   524.0   47.77     42876   2.19922   2.19121  47.8
+  V8_LTI_HYB_1S4     42  200448   522.0   46.25     44281   2.22330   2.19797  46.2
+  V8_1S8_BUS         42  202733   532.0   48.94     41847   2.13230   2.12312  48.9
+  V8_1S4_BUS         42  200589   530.0   48.48     42244   2.16610   2.13834  48.5
+  V7_full           137  200640  1036.0   54.91     37296   2.24973   2.21606  54.9
+  V8_LTI_HYB_2S16   137  198688   528.0   52.27     39178   2.20845   2.16616  52.3
+  V8_LTI_HYB_1S16   137  198688   528.0   47.53     43092   2.20912   2.19458  47.5
+  V8_LTI_HYB_1S8    137  202592   524.0   48.37     42336   2.22810   2.19686  48.4
+  V8_LTI_HYB_1S4    137  200448   522.0   46.68     43872   2.24068   2.22954  46.7
+  V8_1S8_BUS        137  202733   532.0   50.60     40472   2.14676   2.14650  50.6
+  V8_1S4_BUS        137  200589   530.0   48.40     42318   2.16447   2.14073  48.4
+
+=== 2-SEED MEAN SUMMARY (vs V7_full) ===
+  V7_full          | mean_ms=54.77 (1.00x) | mean_Val=2.26013 (+0.00000) | mean_Test=2.22762 (+0.00000)
+  V8_LTI_HYB_2S16  | mean_ms=52.03 (1.05x) | mean_Val=2.21632 (+0.04381) | mean_Test=2.18458 (+0.04304)
+  V8_LTI_HYB_1S16  | mean_ms=47.30 (1.16x) | mean_Val=2.20498 (+0.05516) | mean_Test=2.19584 (+0.03178)
+  V8_LTI_HYB_1S8   | mean_ms=48.07 (1.14x) | mean_Val=2.21366 (+0.04647) | mean_Test=2.19403 (+0.03359)
+  V8_LTI_HYB_1S4   | mean_ms=46.47 (1.18x) | mean_Val=2.23199 (+0.02814) | mean_Test=2.21376 (+0.01387)
+  V8_1S8_BUS       | mean_ms=49.77 (1.10x) | mean_Val=2.13953 (+0.12060) | mean_Test=2.13481 (+0.09281)
+  V8_1S4_BUS       | mean_ms=48.44 (1.13x) | mean_Val=2.16529 (+0.09485) | mean_Test=2.13953 (+0.08809)

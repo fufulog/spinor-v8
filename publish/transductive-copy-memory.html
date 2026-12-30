@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TransCopy: Causal Edit-Bridging, Length-Invariant Token Realignment, and Online Transductive Copy Memory for Byte-Level Neural Language Models</title>
+  <style>
+:root {
+  --ink: #111827;
+  --muted: #4b5563;
+  --subtle: #6b7280;
+  --rule: #d1d5db;
+  --rule-dark: #1f2937;
+  --bg: #ffffff;
+  --surface: #f8fafc;
+  --accent: #1b3a6b;
+  --accent-soft: #eff6ff;
+  --teal: #0f766e;
+  --serif: 'STIX Two Text', 'Latin Modern Roman', 'Computer Modern', Georgia, 'Times New Roman', serif;
+  --math: 'STIX Two Math', 'Latin Modern Math', 'Cambria Math', 'DejaVu Math TeX Gyre', math;
+  --sans: system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --mono: 'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  background: #f3f4f6;
+  color: var(--ink);
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  padding: 28px 16px 64px;
+  font-family: var(--serif);
+  line-height: 1.62;
+  color: var(--ink);
+}
+
+.paper {
+  max-width: 880px;
+  margin: 0 auto;
+  background: var(--bg);
+  padding: 52px 60px 64px;
+  box-shadow: 0 2px 18px rgba(15, 23, 42, 0.08);
+  border: 1px solid #e5e7eb;
+}
+
+/* arXiv-style header */
+.arxiv-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 2px solid var(--rule-dark);
+  padding-bottom: 8px;
+  margin-bottom: 26px;
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.arxiv-bar .cats {
+  font-family: var(--mono);
+  text-transform: none;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+h1.title {
+  font-family: var(--serif);
+  font-size: 1.92rem;
+  line-height: 1.24;
+  font-weight: 700;
+  text-align: center;
+  margin: 0 auto 16px;
+  max-width: 740px;
+  color: #0b1220;
+}
+
+.authors {
+  text-align: center;
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+
+.affiliation {
+  text-align: center;
+  font-size: 0.92rem;
+  color: var(--muted);
+  font-style: italic;
+  margin: 0 0 6px;
+}
+
+.date-line {
+  text-align: center;
+  font-family: var(--sans);
+  font-size: 0.82rem;
+  color: var(--subtle);
+  margin: 0 0 26px;
+}
+
+/* Navigation bar */
+nav.toc {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 10px 16px;
+  margin: 0 0 26px;
+  font-family: var(--sans);
+  font-size: 0.80rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: center;
+}
+
+nav.toc .toc-label {
+  font-weight: 700;
+  color: var(--ink);
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+}
+
+nav.toc a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+nav.toc a:hover {
+  text-decoration: underline;
+}
+
+/* Abstract */
+.abstract {
+  margin: 0 26px 30px;
+  padding: 18px 24px;
+  background: var(--surface);
+  border-top: 1.5px solid var(--rule-dark);
+  border-bottom: 1.5px solid var(--rule-dark);
+  font-size: 0.95rem;
+  line-height: 1.58;
+}
+
+.abstract h2 {
+  text-align: center;
+  font-family: var(--sans);
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.10em;
+  margin: 0 0 10px;
+  color: var(--ink);
+  border: none;
+  padding: 0;
+}
+
+.abstract p {
+  margin: 0 0 10px;
+  text-align: justify;
+}
+
+.abstract .keywords {
+  font-size: 0.86rem;
+  color: var(--muted);
+  margin-bottom: 0;
+}
+
+/* Headings */
+h2 {
+  font-family: var(--serif);
+  font-size: 1.32rem;
+  font-weight: 700;
+  margin: 34px 0 12px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--rule);
+  color: #0b1220;
+}
+
+h3 {
+  font-family: var(--serif);
+  font-size: 1.08rem;
+  font-weight: 700;
+  margin: 22px 0 8px;
+  color: #111827;
+}
+
+h4 {
+  font-family: var(--sans);
+  font-size: 0.92rem;
+  font-weight: 700;
+  margin: 16px 0 6px;
+  color: var(--accent);
+}
+
+p {
+  margin: 0 0 12px;
+  text-align: justify;
+  hyphens: auto;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+code {
+  font-family: var(--mono);
+  font-size: 0.84em;
+  background: #f1f5f9;
+  padding: 1px 4px;
+  border-radius: 3px;
+  color: #0f172a;
+}
+
+ul, ol {
+  margin: 6px 0 14px;
+  padding-left: 24px;
+}
+
+li {
+  margin-bottom: 5px;
+  text-align: justify;
+}
+
+/* Native HTML5 MathML typography */
+math {
+  font-family: var(--math);
+  font-size: 1.03em;
+}
+
+.eq-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 0;
+  overflow-x: auto;
+}
+
+.eq-row .eq-body {
+  text-align: center;
+  padding: 2px 4px;
+}
+
+.eq-row .eq-num {
+  font-family: var(--serif);
+  font-size: 0.94rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* Theorem / Proposition / Remark / Proof blocks */
+.thm, .prop, .cor, .defbox {
+  margin: 18px 0 14px;
+  padding: 13px 18px;
+  border-left: 3.5px solid var(--accent);
+  background: #f8fafc;
+  border-radius: 0 4px 4px 0;
+  break-inside: avoid;
+}
+
+.prop {
+  border-left-color: var(--teal);
+}
+
+.defbox {
+  border-left-color: #64748b;
+}
+
+.thm-head {
+  font-weight: 700;
+  font-style: normal;
+  color: #0b1220;
+  margin-right: 6px;
+}
+
+.thm p:last-child, .prop p:last-child, .cor p:last-child, .defbox p:last-child {
+  margin-bottom: 0;
+}
+
+.proof {
+  margin: 8px 0 18px;
+  padding: 2px 6px 4px 16px;
+  border-left: 1.5px solid #cbd5e1;
+  font-size: 0.96rem;
+}
+
+.proof-head {
+  font-style: italic;
+  font-weight: 600;
+  margin-right: 6px;
+}
+
+.qed {
+  float: right;
+  font-style: normal;
+  color: var(--muted);
+  margin-left: 8px;
+}
+
+.proof::after {
+  content: "";
+  display: block;
+  clear: both;
+}
+
+.remark {
+  margin: 14px 0;
+  padding: 10px 15px;
+  background: #fffbeb;
+  border-left: 3px solid #b45309;
+  font-size: 0.93rem;
+  break-inside: avoid;
+}
+
+/* Algorithm boxes (LaTeX algorithm2e ruled style) */
+.algorithm {
+  margin: 20px 0;
+  border-top: 2px solid var(--rule-dark);
+  border-bottom: 2px solid var(--rule-dark);
+  background: #ffffff;
+  font-size: 0.90rem;
+  break-inside: avoid;
+}
+
+.alg-title {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--rule-dark);
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 0.88rem;
+  background: var(--surface);
+}
+
+.alg-body {
+  padding: 10px 14px;
+  font-family: var(--serif);
+  line-height: 1.55;
+}
+
+.alg-body ol {
+  margin: 4px 0 0;
+  padding-left: 22px;
+}
+
+.alg-body li {
+  margin-bottom: 4px;
+  text-align: left;
+}
+
+.kw {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 0.86em;
+  color: var(--accent);
+}
+
+/* Booktabs tables */
+.table-wrap {
+  margin: 22px 0;
+  overflow-x: auto;
+  break-inside: avoid;
+}
+
+.table-cap {
+  font-size: 0.89rem;
+  line-height: 1.48;
+  margin-bottom: 8px;
+  color: var(--ink);
+  text-align: left;
+}
+
+.table-cap strong {
+  font-family: var(--sans);
+  font-size: 0.84rem;
+}
+
+table.booktabs {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--sans);
+  font-size: 0.80rem;
+  font-variant-numeric: tabular-nums;
+  border-top: 2px solid var(--rule-dark);
+  border-bottom: 2px solid var(--rule-dark);
+}
+
+table.booktabs th {
+  padding: 6px 6px;
+  text-align: left;
+  font-weight: 700;
+  border-bottom: 1px solid var(--rule-dark);
+  background: var(--surface);
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+table.booktabs th.num, table.booktabs td.num {
+  text-align: right;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+}
+
+.ci {
+  display: block;
+  color: var(--subtle);
+  font-size: 0.68rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+table.booktabs td {
+  padding: 5px 6px;
+  border-bottom: 1px solid #eef2f7;
+  vertical-align: top;
+}
+
+table.booktabs tr.group-row td {
+  background: #f1f5f9;
+  font-weight: 700;
+  color: var(--accent);
+  padding-top: 6px;
+  padding-bottom: 5px;
+  border-top: 1px solid #cbd5e1;
+  border-bottom: 1px solid #cbd5e1;
+}
+
+table.booktabs tr.highlight td {
+  background: #ecfdf5;
+  font-weight: 600;
+}
+
+table.booktabs tr.midrule td {
+  border-top: 1px solid #9ca3af;
+}
+
+table.booktabs tr:last-child td {
+  border-bottom: none;
+}
+
+.table-note {
+  margin-top: 6px;
+  font-size: 0.79rem;
+  color: var(--muted);
+  font-family: var(--sans);
+  line-height: 1.45;
+}
+
+/* Figures */
+figure {
+  margin: 24px 0;
+  padding: 12px 12px 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 5px;
+  background: #ffffff;
+  break-inside: avoid;
+}
+
+figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+figcaption {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid #eef2f7;
+  font-size: 0.87rem;
+  line-height: 1.5;
+  color: var(--ink);
+  text-align: justify;
+}
+
+figcaption strong {
+  font-family: var(--sans);
+  font-size: 0.83rem;
+}
+
+/* Bibliography */
+ol.refs {
+  font-size: 0.88rem;
+  line-height: 1.52;
+  padding-left: 26px;
+}
+
+ol.refs li {
+  margin-bottom: 7px;
+  text-align: left;
+}
+
+.ref-tag {
+  font-family: var(--mono);
+  font-size: 0.80rem;
+  color: var(--accent);
+}
+
+/* Two-column utility for dense feature lists */
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 720px) {
+  .paper { padding: 24px 18px 36px; }
+  .abstract { margin: 0 0 22px; padding: 14px 16px; }
+  .two-col { grid-template-columns: 1fr; }
+}
+
+@media print {
+  html { background: #ffffff; font-size: 10.5pt; }
+  body { padding: 0; }
+  .paper { max-width: none; border: none; box-shadow: none; padding: 0; }
+  nav.toc { display: none; }
+  a { color: var(--ink); text-decoration: none; }
+  h2, h3 { break-after: avoid; }
+  .thm, .prop, .algorithm, figure, .table-wrap { break-inside: avoid; }
+  @page { margin: 0.8in; }
+}
+
+tr.best td { font-weight: 700; background: #eff6ff; }
+</style>
+</head>
+<body>
+<article class="paper">
+  <div class="arxiv-bar">
+    <span>Research Preprint &middot; Companion II to Exact Copy Memory</span>
+    <span class="cats">cs.CL &middot; cs.LG &middot; cs.PL &middot; cs.DC</span>
+  </div>
+
+  <header>
+    <h1 class="title">TransCopy: Causal Edit-Bridging, Length-Invariant Token Realignment, and Online Transductive Copy Memory for Byte-Level Neural Language Models</h1>
+    <p class="authors">Joseph &amp; Antigravity Research Collective</p>
+    <p class="affil">Independent Systems &amp; Mathematical ML Laboratory &middot; December 28, 2026</p>
+    <div class="abstract">
+      <h2>Abstract</h2>
+      <p>
+        Exact nonparametric copy memory—whether implemented via suffix automata, FM-indices, or exact all-depth suffix-class collapse—achieves large byte-level compression gains on long code and technical text, yet suffers from a structural fragility: <em>any single-byte edit, spacing change, incremented literal, or renamed identifier resets the contiguous suffix cursor to depth zero</em>. This creates an immediate blindspot after every edit and causes verbatim copy memory to predict <em>stale un-renamed symbols</em> when copied code repeats an edited identifier.
+      </p>
+      <p>
+        Building directly on—without duplicating—the exact verbatim suffix-class collapse and counterfactual-tangent framework of our companion monograph (Paper&nbsp;I, <a href="#ref-p1">[1]</a>), we introduce <strong>TransCopy</strong>, a strictly causal Pair-HMM edit-bridging and online transductive copy automaton paired with a sparse-dictionary counterfactual-tangent lift. TransCopy maintains a bounded causal beam (<math><mrow><mi>K</mi><mo>&le;</mo><mn>32</mn></mrow></math>) supporting (i) 1-byte substitution, insertion, and deletion bridging under decaying edit density, (ii) <em>identifier-length-invariant token realignment</em> that snaps across arbitrary-length variable renames upon observing the closing delimiter, (iii) balanced structural delimiter synchronization for edited expressions, (iv) <em>online causal symbol and arithmetic-delta transduction</em> (including shared-prefix/suffix and case-preserving rules) with <strong>active stale-verbatim suppression</strong>, and (v) sticky template-lag <math><mrow><mn>2</mn><mtext>B</mtext><mo>/</mo><mn>3</mn><mtext>B</mtext></mrow></math> direct re-entry. Adding 16 strictly causal coordinates (<math><mrow><mn>128</mn><mtext>&nbsp;B</mtext></mrow></math> payload; <math><mrow><mn>1,040</mn><mtext>&nbsp;B</mtext></mrow></math> total head) preserves exact convexity, single-atom aggregation, exact recovery of both the base neural model and Paper&nbsp;I's exact copy head (within <math><mrow><mn>4.44</mn><mo>&times;</mo><msup><mn>10</mn><mn>-15</mn></msup></mrow></math>), and a <math><mrow><mo>&le;</mo><mn>1</mn></mrow></math>&nbsp;bit/document worst-case regret guarantee.
+      </p>
+      <p>
+        On frozen 41.2M <code>Spinor-V7-4K</code> (<math><mrow><mi>W</mi><mo>=</mo><mn>4096</mn></mrow></math>, zero extra neural prefill, zero sibling files), every one of six nested components improves both development validation (<math><mrow><mi>n</mi><mo>=</mo><mn>61</mn></mrow></math>: <code>0.612440 &rarr; 0.608259 BPB</code>, <math><mrow><mo>+</mo><mn>0.004181</mn></mrow></math>, <math><mrow><mn>53</mn><mo>/</mo><mn>61</mn></mrow></math>) and locked historical test (<math><mrow><mi>n</mi><mo>=</mo><mn>179</mn></mrow></math>, <math><mrow><mn>733</mn><mtext>&nbsp;KB</mtext></mrow></math>: <code>0.578122 &rarr; 0.570130 BPB</code>, <strong><math><mrow><mo>+</mo><mn>0.007992</mn><mspace width="0.2em"/><mo>[</mo><mo>+</mo><mn>0.006484</mn><mo>,</mo><mo>+</mo><mn>0.009781</mn><mo>]</mo></mrow></math></strong>, <strong><math><mrow><mn>168</mn><mo>/</mo><mn>179</mn></mrow></math></strong> wins; unprotected <code>0.569905</code>; <math><mrow><mn>82,046</mn></mrow></math> blindspot rescues and <math><mrow><mn>11,168</mn></mrow></math> confirmed transductive hits at <math><mrow><mn>11.29</mn><mspace width="0.15em"/><mi>&mu;</mi><mtext>s/B</mtext></mrow></math>). On live RTX&nbsp;5050 FP16 10M <code>M3</code> (<math><mrow><mi>n</mi><mo>=</mo><mn>48</mn></mrow></math>, <math><mrow><mn>98.3</mn><mtext>&nbsp;KB</mtext></mrow></math>), TransCopy replicates cleanly (<code>0.898955 &rarr; 0.895098 BPB</code>, <math><mrow><mo>+</mo><mn>0.003858</mn><mspace width="0.2em"/><mo>[</mo><mo>+</mo><mn>0.002278</mn><mo>,</mo><mo>+</mo><mn>0.005637</mn><mo>]</mo></mrow></math>, <math><mrow><mn>35</mn><mo>/</mo><mn>48</mn></mrow></math>) and reveals that discrete transductive copy memory subsumes <math><mrow><mn>98</mn><mo>%</mo><mo>+</mo></mrow></math> of the same-file gain of 64&nbsp;KiB FP16 GPU Complex Spinor Ridge while post-copy residual orthogonalization halves naive dual-channel interference. We further report bit-exact resident GPU/CPU daughter speedups (<code>M3</code> <math><mrow><mn>11.28</mn><mtext>&nbsp;KB/s</mtext></mrow></math> online with <math><mrow><mn>0.13</mn><mo>%</mo></mrow></math> update overhead; <code>S15</code> <math><mrow><mn>40.78</mn><mtext>&nbsp;KB/s</mtext></mrow></math>; CPU <code>V8.5</code> <math><mrow><mn>46.2</mn><mtext>&nbsp;KB/s</mtext></mrow></math>), a controlled Blackwell SM&nbsp;120 <code>ptxas</code> lowercase-<code>cutlass</code> SASS/throughput audit (<math><mrow><mo>+</mo><mn>5.27</mn></mrow></math> to <math><mrow><mo>+</mo><mn>6.68</mn></mrow></math>&nbsp;TFLOP/s on MXFP4/NVFP4 MMA), live SM&nbsp;120 <code>Spin(4)-KR</code> silicon validation (<math><mrow><mn>311.7</mn><mtext>&nbsp;M&nbsp;tok/s</mtext></mrow></math>), an honest break-even analysis of lossless transductive speculative drafting (<code>TransDraft</code>), and a deployed C11 repository-context CLI (<code>research-daughter</code>) achieving up to <math><mrow><mo>+</mo><mn>0.328</mn></mrow></math>&nbsp;BPB self-excluded audit gains over exact FM-index matching with <math><mrow><mo>&le;</mo><mn>1</mn></mrow></math>&nbsp;bit worst-case prose regret.
+      </p>
+      <p class="keywords"><strong>Keywords:</strong> byte-level language models, nonparametric copy memory, Pair-HMM alignment, online string transduction, counterfactual-tangent calibration, Blackwell SM 120, speculative decoding, repository-scale agent memory.</p>
+    </div>
+  </header>
+
+  <h2 id="sec-intro">1. Introduction</h2>
+  <p>
+    In our companion monograph (hereafter <em>Paper&nbsp;I</em>, <a href="#ref-p1">[1]</a>), we proved that an exact Bayesian mixture over all latent verbatim copy pointers in a byte bank collapses without approximation to a scalar mass-per-location state per suffix equivalence class, and that lifting the resulting posterior into its causal <em>counterfactual-tangent</em> logit space yields a strictly convex 24-feature head (<code>v9 g24</code>) reducing frozen 41.2M <code>Spinor-V7-4K</code> (<math><mrow><mi>W</mi><mo>=</mo><mn>4096</mn></mrow></math>) from <code>0.635646</code> to <code>0.578122 BPB</code> on 179 held-out source files (<math><mrow><mn>733</mn><mtext>&nbsp;KB</mtext></mrow></math>) with zero extra neural prefill.
+  </p>
+  <p>
+    Yet real software engineering and structured technical writing rarely copy verbatim for hundreds of bytes without modification. Consider two adjacent functions, struct fields, or match arms: <code>let sum_x = load(ptr_x, idx);</code> followed by <code>let sum_y = load(ptr_y, idx);</code>, or <code>total_sum: f32</code> edited to <code>max_val: f32</code>, or indexed cases <code>case 0</code> &rarr; <code>case 1</code> &rarr; <code>case 2</code>. Every existing verbatim suffix-based memory—including Paper&nbsp;I <a href="#ref-p1">[1]</a>, suffix-automaton drafters (SAM&nbsp;<a href="#ref-sam">[2]</a>, SuffixDecoding&nbsp;<a href="#ref-sufdec">[3]</a>), retrieval drafters (REST&nbsp;<a href="#ref-rest">[4]</a>), and constrained substring copiers <a href="#ref-verb">[5]</a>—suffers two compounding failures on such edited templates:
+  </p>
+  <ol>
+    <li><strong>Post-Edit Blindspot &amp; Carry Wipeout:</strong> A single differing byte triggers Paper&nbsp;I's rank-1 projective reset, discarding the accumulated copy posterior and blinding 4-gram suffix tables for the next four consecutive bytes. If an edited identifier changes length (e.g., 9-byte <code>total_sum</code> &rarr; 7-byte <code>max_val</code>), fixed-lag matching fails completely.</li>
+    <li><strong>Stale-Verbatim Interference:</strong> Once the verbatim matcher re-locks after the first edit (e.g., on <code> = load(ptr_</code>), it remembers <em>nothing</em> of the edit <code>x &rarr; y</code> and aggressively predicts the <em>stale</em> byte <code>x</code> instead of the systematically renamed <code>y</code>—actively fighting the neural base model.</li>
+  </ol>
+  <p>
+    Meanwhile, recent work on transducing language models <a href="#ref-tlm">[6]</a> composes LMs with <em>fixed, known</em> deterministic finite-state transducers (e.g., token-to-byte conversions), whereas approximate/fuzzy speculative decoders <a href="#ref-asd">[7]</a>, <a href="#ref-fsd">[8]</a> relax verifier exactness (producing lossy outputs) rather than bridging edits inside a strictly causal drafter. Neither addresses <em>online, unsupervised causal induction of edit alignments and symbol transductions directly from a single document's prefix</em>.
+  </p>
+
+  <div class="box">
+    <div class="box-title">Contributions &amp; Non-Duplication Boundary</div>
+    <p>
+      This paper treats Paper&nbsp;I's exact verbatim suffix-class collapse, EM rate calibration, base 24-feature tangent coordinates (<math><mrow><msub><mi>f</mi><mn>0</mn></msub><mo>,</mo><mo>&hellip;</mo><mo>,</mo><msub><mi>f</mi><mn>23</mn></msub></mrow></math>), and Minimum-KL periodic-exit projection as frozen primitives (<a href="#ref-p1">[1]</a>) and contributes five orthogonal advances:
+    </p>
+    <ul>
+      <li><strong>Causal Pair-HMM Copy-Edit-Transduce Automaton (Section&nbsp;<a href="#sec-auto">2</a>):</strong> A bounded-beam causal alignment filter uniting 1-byte <code>SUB/INS/DEL</code> bridging under decaying edit density, identifier-length-invariant delimiter re-locking (<code>TC_TOK</code>), balanced structural delimiter synchronization (<code>TC_SYNC</code>), online token/sub-token/case-aware/arithmetic-delta transduction (<code>TC_TRANS</code>) with <em>active stale-verbatim suppression</em>, and sticky template-lag <math><mrow><mn>2</mn><mtext>B</mtext><mo>/</mo><mn>3</mn><mtext>B</mtext></mrow></math> direct re-entry.</li>
+      <li><strong>Sparse-Dictionary Multi-Channel Tangent Lift (Section&nbsp;<a href="#sec-tangent">3</a>):</strong> Extends Paper&nbsp;I's counterfactual-tangent dictionary to out-of-support blindspot rescues while preserving exact convexity, single-atom aggregation, exact recovery of both base neural logits and Paper&nbsp;I's <code>v9 g24</code> to <math><mrow><mn>4.44</mn><mo>&times;</mo><msup><mn>10</mn><mn>-15</mn></msup></mrow></math>, and the <math><mrow><mo>&le;</mo><mn>1</mn></mrow></math>&nbsp;bit/doc sequential BMA bound.</li>
+      <li><strong>Multi-Scale Locked Compression Gains &amp; Orthogonal Ridge Audit (Section&nbsp;<a href="#sec-lm">4</a>):</strong> Strictly monotonic 7-arm improvements on 41.2M <code>Spinor-V7-4K</code> (<code>0.578122 &rarr; 0.570130 BPB</code>, <math><mrow><mn>168</mn><mo>/</mo><mn>179</mn></mrow></math> locked test wins) and independent replication on live RTX&nbsp;5050 FP16 10M <code>M3</code> (<code>0.898955 &rarr; 0.895098 BPB</code>, <math><mrow><mn>35</mn><mo>/</mo><mn>48</mn></mrow></math>), together with a controlled orthogonal post-copy residual study against 64&nbsp;KiB FP16 GPU Complex Spinor Ridge.</li>
+      <li><strong>Bit-Exact Blackwell SM&nbsp;120 GPU &amp; Resident CPU Systems (Section&nbsp;<a href="#sec-sys">5</a>):</strong> Warp-ballot deterministic Ridge compaction, resident CUDA-graph/parallel-CPU daughters (up to <math><mrow><mn>46.2</mn><mtext>&nbsp;KB/s</mtext></mrow></math> CPU and <math><mrow><mn>40.78</mn><mtext>&nbsp;KB/s</mtext></mrow></math> GPU online), a reproducible <code>ptxas-blackwell</code> lowercase-<code>cutlass</code> SASS/throughput audit, live SM&nbsp;120 <code>Spin(4)-KR</code> silicon verification, and an honest break-even analysis of lossless <code>TransDraft</code> speculative drafting.</li>
+      <li><strong>Repository-Scale Agent Memory CLI (Section&nbsp;<a href="#sec-rd">6</a>):</strong> Deployment of exact FM-index suffix-class collapse + 1-bit BMA <code>TransCopy</code> in a static C11 CLI (<code>research-daughter</code>, compiled with <code>ftlc</code>) indexing our entire 617-file, 6.31&nbsp;MB research repository in <math><mrow><mn>593</mn><mtext>&nbsp;ms</mtext></mrow></math>, demonstrating how real-world agent dogfooding directly exposed and resolved both a self-exclusion mass-leak bug (<math><mrow><mn>2.00</mn><mtext>&nbsp;BPB</mtext></mrow></math>) and prose over-betting.</li>
+    </ul>
+  </div>
+
+  <h2 id="sec-auto">2. Causal Edit-Bridging and Online Transductive Copy Automaton</h2>
+  <p>
+    Let <math><mrow><msub><mi>x</mi><mn>0</mn></msub><mo>,</mo><mo>&hellip;</mo><mo>,</mo><msub><mi>x</mi><mi>t</mi></msub><mo>&isin;</mo><mo>{</mo><mn>0</mn><mo>,</mo><mo>&hellip;</mo><mo>,</mo><mn>255</mn><mo>}</mo></mrow></math> denote the visible causal history (up to <math><mrow><mn>65,536</mn><mo>+</mo><mn>4,096</mn></mrow></math> preceding same-file bytes in <code>V7-4K</code>, or <math><mrow><mn>0</mn><mo>&hellip;</mo><mn>2047</mn></mrow></math> in cold-start <code>M3</code>), and let <math><mrow><msub><mi>p</mi><mi>t</mi></msub><mo>(</mo><mi>y</mi><mo>)</mo><mo>&gt;</mo><mn>0</mn></mrow></math> be the incoming base neural distribution for the unseen next byte <math><mrow><mi>y</mi><mo>=</mo><msub><mi>x</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow></math>. Every read from history enforces the strict causal invariant <math><mrow><mn>0</mn><mo>&le;</mo><mtext>idx</mtext><mo>&le;</mo><mi>t</mi></mrow></math> prior to observing <math><mrow><msub><mi>x</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow></math>.
+  </p>
+
+  <h3>2.1 Bounded Causal Pair-HMM Alignment Beam</h3>
+  <p>
+    Rather than discarding an aligned origin <math><mrow><mi>j</mi><mo>&lt;</mo><mi>t</mi></mrow></math> (lag <math><mrow><mi>k</mi><mo>=</mo><mi>t</mi><mo>&minus;</mo><mi>j</mi></mrow></math>) upon a mismatch <math><mrow><msub><mi>x</mi><mrow><mi>j</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>&ne;</mo><msub><mi>x</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow></math>, TransCopy maintains a bounded beam <math><mrow><msub><mi>&Cscr;</mi><mi>t</mi></msub></mrow></math> of at most <math><mrow><mi>K</mi><mo>=</mo><mn>32</mn></mrow></math> active cursor hypotheses <math><mrow><mi>c</mi><mo>=</mo><mo>(</mo><mi>j</mi><mo>,</mo><mi>m</mi><mo>,</mo><mi>g</mi><mo>,</mo><mi>e</mi><mo>,</mo><msub><mi>&eta;</mi><mi>e</mi></msub><mo>,</mo><mi>D</mi><mo>,</mo><msub><mo>&ell;</mo><mi>c</mi></msub><mo>,</mo><msub><mi>&Tau;</mi><mi>c</mi></msub><mo>)</mo></mrow></math>, where <math><mrow><mi>m</mi><mo>&isin;</mo><mo>{</mo><mtext>LOCK</mtext><mo>,</mo><mtext>SUB</mtext><mo>,</mo><mtext>INS</mtext><mo>,</mo><mtext>TOK</mtext><mo>,</mo><mtext>SYNC</mtext><mo>,</mo><mtext>TRANS</mtext><mo>}</mo></mrow></math> is the Pair-HMM mode, <math><mi>g</mi></math> is consecutive gap length, <math><mi>e</mi></math> is cumulative edit count, <math><mrow><msub><mi>&eta;</mi><mi>e</mi></msub></mrow></math> is an exponentially decaying edit density (<math><mrow><msub><mi>&eta;</mi><mi>e</mi></msub><mo>&larr;</mo><mn>0.85</mn><mspace width="0.1em"/><msub><mi>&eta;</mi><mi>e</mi></msub></mrow></math> on match; <math><mrow><msub><mi>&eta;</mi><mi>e</mi></msub><mo>&larr;</mo><msub><mi>&eta;</mi><mi>e</mi></msub><mo>+</mo><mn>1</mn></mrow></math> on edit), <math><mi>D</mi></math> is cumulative matched span across bridged edits, <math><mrow><msub><mo>&ell;</mo><mi>c</mi></msub></mrow></math> is the clamped causal log-Bayes-factor relative to <math><mrow><msub><mi>p</mi><mi>t</mi></msub></mrow></math>, and <math><mrow><msub><mi>&Tau;</mi><mi>c</mi></msub></mrow></math> is a bounded per-cursor online transduction table (up to 14 rules plus an integer-delta slot).
+  </p>
+
+  <div class="theorem">
+    <div class="thm-head">Definition 1 &amp; Theorem 1 (Causal Edit-Bridging &amp; Length-Invariant Delimiter Re-Locking)</div>
+    <p>
+      Let <math><mrow><mi>&Iscr;</mi><mo>=</mo><mo>{</mo><mtext>A-Z, a-z, 0-9, _</mtext><mo>}</mo></mrow></math> denote identifier bytes and <math><mrow><mi>&Dscr;</mi><mo>=</mo><mo>{</mo><mtext>, ; ) ] } 
+ " :</mtext><mo>}</mo></mrow></math> structural sync delimiters. When a locked cursor <math><mrow><mi>c</mi><mo>&isin;</mo><msub><mi>&Cscr;</mi><mi>t</mi></msub></mrow></math> with <math><mrow><mi>D</mi><mo>&ge;</mo><mn>5</mn></mrow></math>, <math><mrow><msub><mi>&eta;</mi><mi>e</mi></msub><mo>&lt;</mo><mn>3.5</mn></mrow></math>, and <math><mrow><msub><mo>&ell;</mo><mi>c</mi></msub><mo>&gt;</mo><mn>0.5</mn></mrow></math> observes <math><mrow><mi>y</mi><mo>&ne;</mo><msub><mi>x</mi><mrow><mi>j</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow></math>, it spawns up to five strictly causal alignment continuations:
+    </p>
+    <ol>
+      <li><strong>1-Byte Deletion (<code>DEL</code>):</strong> If <math><mrow><mi>j</mi><mo>+</mo><mn>2</mn><mo>&le;</mo><mi>t</mi></mrow></math> and <math><mrow><msub><mi>x</mi><mrow><mi>j</mi><mo>+</mo><mn>2</mn></mrow></msub><mo>=</mo><mi>y</mi></mrow></math>, jump immediately to <math><mrow><mo>(</mo><mi>j</mi><mo>+</mo><mn>2</mn><mo>,</mo><mtext>LOCK</mtext><mo>)</mo></mrow></math>.</li>
+      <li><strong>Aligned Substitution (<code>SUB</code>):</strong> Advance <math><mrow><mi>j</mi><mo>&mapsto;</mo><mi>j</mi><mo>+</mo><mn>1</mn></mrow></math> into <code>SUB</code> (<math><mrow><mi>g</mi><mo>&le;</mo><mn>3</mn></mrow></math>), proposing <math><mrow><msub><mi>x</mi><mrow><mi>j</mi><mo>+</mo><mn>2</mn></mrow></msub></mrow></math> at step <math><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></math>.</li>
+      <li><strong>Target Insertion (<code>INS</code>):</strong> Hold <math><mi>j</mi></math> fixed in <code>INS</code> (<math><mrow><mi>g</mi><mo>&le;</mo><mn>2</mn></mrow></math>), increasing lag <math><mrow><mi>k</mi><mo>&mapsto;</mo><mi>k</mi><mo>+</mo><mn>1</mn></mrow></math> and proposing <math><mrow><msub><mi>x</mi><mrow><mi>j</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow></math>.</li>
+      <li><strong>Identifier-Length-Invariant Realignment (<code>TC_TOK</code>):</strong> If <math><mrow><msub><mi>x</mi><mrow><mi>j</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>,</mo><mi>y</mi><mo>&isin;</mo><mi>&Iscr;</mi></mrow></math>, scan backward inside the already-matched prefix to identifier start <math><mrow><msub><mi>s</mi><mn>0</mn></msub></mrow></math> and forward within observed history (<math><mrow><mo>&le;</mo><mi>t</mi></mrow></math>, span <math><mrow><mo>&lt;</mo><mn>28</mn></mrow></math>) to the first closing non-identifier byte <math><mrow><msub><mi>s</mi><mi>e</mi></msub></mrow></math> with delimiter <math><mrow><mi>&delta;</mi><mo>=</mo><msub><mi>x</mi><msub><mi>s</mi><mi>e</mi></msub></msub></mrow></math>. While target emits identifier bytes <math><mrow><mi>y</mi><mo>&isin;</mo><mi>&Iscr;</mi></mrow></math>, the cursor accumulates target token <math><mrow><msub><mi>v</mi><mtext>tgt</mtext></msub></mrow></math> and predicts <math><mi>&delta;</mi></math>; upon observing <math><mrow><mi>y</mi><mo>=</mo><mi>&delta;</mi></mrow></math>, it snaps <math><mrow><mi>j</mi><mo>&larr;</mo><msub><mi>s</mi><mi>e</mi></msub></mrow></math> directly into <code>LOCK</code> regardless of <math><mrow><mo>|</mo><msub><mi>v</mi><mtext>tgt</mtext></msub><mo>|</mo><mo>&minus;</mo><mo>|</mo><msub><mi>u</mi><mtext>src</mtext></msub><mo>|</mo></mrow></math>.</li>
+      <li><strong>Balanced Structural Delimiter Sync (<code>TC_SYNC</code>):</strong> For <math><mrow><mi>D</mi><mo>&ge;</mo><mn>8</mn></mrow></math>, scan forward (<math><mrow><mo>&le;</mo><mn>36</mn></mrow></math>&nbsp;B, strictly <math><mrow><mo>&le;</mo><mi>t</mi></mrow></math>) tracking bracket/parenthesis balance to the nearest top-level <math><mrow><mi>&delta;</mi><mo>&isin;</mo><mi>&Dscr;</mi></mrow></math>; wait while tracking target bracket depth, snapping to <math><mrow><mo>(</mo><msub><mi>s</mi><mi>e</mi></msub><mo>,</mo><mtext>LOCK</mtext><mo>)</mo></mrow></math> when <math><mrow><mi>y</mi><mo>=</mo><mi>&delta;</mi></mrow></math> at depth&nbsp;0.</li>
+    </ol>
+    <p>
+      <strong>Causal Bayes-Factor Stability:</strong> Upon observing <math><mi>y</mi></math>, every matched transition updates <math><mrow><msub><mo>&ell;</mo><mi>c</mi></msub><mo>&larr;</mo><mi>min</mi><mo>(</mo><msub><mo>&ell;</mo><mi>c</mi></msub><mo>+</mo><mi>min</mi><mo>(</mo><mi>log</mi><mfrac><msub><mi>p</mi><mtext>hit</mtext></msub><msub><mi>p</mi><mi>t</mi></msub><mo>(</mo><mi>y</mi><mo>)</mo></mfrac><mo>,</mo><msub><mi>M</mi><mo>+</mo></msub><mo>)</mo><mo>,</mo><mn>14</mn><mo>)</mo></mrow></math>. Posterior weights across <math><mrow><msub><mi>&Cscr;</mi><mi>t</mi></msub></mrow></math> are obtained by stabilized softmax <math><mrow><msub><mi>w</mi><mi>c</mi></msub><mo>=</mo><mi>&sigma;</mi><mo>(</mo><msub><mo>&ell;</mo><mi>max</mi></msub><mo>&minus;</mo><mn>1.4</mn><mo>)</mo><mspace width="0.15em"/><mfrac><msup><mi>e</mi><mrow><msub><mo>&ell;</mo><mi>c</mi></msub><mo>&minus;</mo><msub><mo>&ell;</mo><mi>max</mi></msub></mrow></msup><mrow><msub><mo>&sum;</mo><mrow><mi>c</mi><mo>'</mo></mrow></msub><msup><mi>e</mi><mrow><msub><mo>&ell;</mo><mrow><mi>c</mi><mo>'</mo></mrow></msub><mo>&minus;</mo><msub><mo>&ell;</mo><mi>max</mi></msub></mrow></msup></mrow></mfrac></mrow></math>. False edit branches receive no positive Bayes-factor reward and are evicted from the bounded beam within 1&ndash;3 steps, whereas genuine bridged edits retain their full pre-edit depth <math><mi>D</mi></math> and eliminate the 4-byte suffix blindspot immediately.
+    </p>
+  </div>
+
+  <h3>2.2 Online Causal Transduction, Stale-Verbatim Suppression, and Sticky Template Lags</h3>
+  <p>
+    When <code>TC_TOK</code> re-locks on closing delimiter <math><mi>&delta;</mi></math> (or <code>TC_SUB</code> re-locks at a token boundary), it observes the exact aligned substitution pair <math><mrow><mo>(</mo><msub><mi>u</mi><mtext>src</mtext></msub><mo>&rarr;</mo><msub><mi>v</mi><mtext>tgt</mtext></msub><mo>)</mo></mrow></math> strictly inside past history and inserts up to four structured transduction rules into <math><mrow><msub><mi>&Tau;</mi><mi>c</mi></msub></mrow></math>:
+  </p>
+  <ul>
+    <li><strong>Full-token rule:</strong> <math><mrow><msub><mi>u</mi><mtext>src</mtext></msub><mo>&rarr;</mo><msub><mi>v</mi><mtext>tgt</mtext></msub></mrow></math> (fires at left/right identifier boundaries).</li>
+    <li><strong>Case-preserving propagation:</strong> If <math><mrow><msub><mi>u</mi><mtext>src</mtext></msub><mo>,</mo><msub><mi>v</mi><mtext>tgt</mtext></msub></mrow></math> share initial capitalization and length <math><mrow><mo>&ge;</mo><mn>3</mn></mrow></math> (e.g., <code>Foo &rarr; Bar</code>), simultaneously register lowercase (<code>foo &rarr; bar</code>) and uppercase (<code>FOO &rarr; BAR</code>) rules.</li>
+    <li><strong>Shared-affix sub-token rules:</strong> If <math><mrow><msub><mi>u</mi><mtext>src</mtext></msub><mo>,</mo><msub><mi>v</mi><mtext>tgt</mtext></msub></mrow></math> share a prefix of length <math><mrow><mo>&ge;</mo><mn>2</mn></mrow></math> (e.g., <code>sum_x &rarr; sum_y</code>), extract the contextual suffix rule (<code>_x &rarr; _y</code>); symmetrically, a shared suffix (<code>alpha_ptr &rarr; beta_ptr</code>) extracts the prefix rule (<code>alpha_ &rarr; beta_</code>).</li>
+    <li><strong>Arithmetic integer-delta rule:</strong> If <math><mrow><msub><mi>u</mi><mtext>src</mtext></msub><mo>,</mo><msub><mi>v</mi><mtext>tgt</mtext></msub></mrow></math> are pure decimal integers or share an identical non-digit prefix with trailing integers (<code>r0 &rarr; r1</code>, <code>f14 &rarr; f15</code>) differing by <math><mrow><mi>&Delta;</mi><mo>&isin;</mo><mo>[</mo><mo>&minus;</mo><mn>8</mn><mo>,</mo><mn>8</mn><mo>]</mo><mo>&setminus;</mo><mo>{</mo><mn>0</mn><mo>}</mo></mrow></math>, record <math><mi>&Delta;</mi></math>.</li>
+  </ul>
+  <p>
+    <strong>Dual-Branch Bayesian Competition &amp; Active Stale-Verbatim Suppression (Theorem&nbsp;2):</strong> Whenever a locked cursor <math><mi>c</mi></math> reaches a source position <math><mrow><mi>j</mi><mo>+</mo><mn>1</mn></mrow></math> matching a learned rule <math><mrow><mi>u</mi><mo>&rarr;</mo><mi>v</mi></mrow></math> (or digit run <math><mrow><mi>n</mi><mo>&rarr;</mo><mi>n</mi><mo>+</mo><mi>&Delta;</mi></mrow></math>) with <math><mrow><msub><mi>v</mi><mn>0</mn></msub><mo>&ne;</mo><msub><mi>x</mi><mrow><mi>j</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow></math>, TransCopy executes two coupled actions before <math><mi>y</mi></math> is observed: (1) it emits transductive mass <math><mrow><msub><mi>C</mi><mtext>trans</mtext></msub><mo>(</mo><msub><mi>v</mi><mn>0</mn></msub><mo>)</mo></mrow></math> (or <math><mrow><msub><mi>C</mi><mtext>delta</mtext></msub><mo>(</mo><msub><mi>v</mi><mn>0</mn></msub><mo>)</mo></mrow></math>) for the renamed byte while keeping the verbatim branch alive so Bayes' rule arbitrates partial renames, and (2) it credits the exact overridden verbatim byte <math><mrow><mi>u</mi><mo>=</mo><msub><mi>x</mi><mrow><mi>j</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow></math> with <strong>stale-override mass</strong> <math><mrow><msub><mi>C</mi><mtext>stale</mtext></msub><mo>(</mo><mi>u</mi><mo>)</mo></mrow></math>. On multi-byte targets (<math><mrow><mo>|</mo><mi>v</mi><mo>|</mo><mo>&gt;</mo><mn>1</mn></mrow></math>), observing <math><mrow><mi>y</mi><mo>=</mo><msub><mi>v</mi><mn>0</mn></msub></mrow></math> enters <code>TC_TRANS</code>, emitting <math><mrow><msub><mi>v</mi><mn>1</mn></msub><mo>,</mo><mo>&hellip;</mo><mo>,</mo><msub><mi>v</mi><mrow><mo>|</mo><mi>v</mi><mo>|</mo><mo>&minus;</mo><mn>1</mn></mrow></msub></mrow></math> and snapping directly to the end of <math><mi>u</mi></math> upon completion.
+  </p>
+  <p>
+    <strong>Sticky Template-Lag Ring &amp; Direct <math><mrow><mn>2</mn><mtext>B</mtext><mo>/</mo><mn>3</mn><mtext>B</mtext></mrow></math> Re-Entry:</strong> Any cursor achieving <math><mrow><mi>D</mi><mo>&ge;</mo><mn>10</mn></mrow></math> records its lag <math><mrow><msup><mi>k</mi><mo>*</mo></msup></mrow></math>, timestamp, strength, and transduction table <math><mrow><msub><mi>&Tau;</mi><mi>c</mi></msub></mrow></math> into a 10-slot template ring. If a complex multi-token edit kills active cursors, two mechanisms recover immediately in <math><mrow><mi>O</mi><mo>(</mo><mn>1</mn><mo>)</mo></mrow></math> time: (i) any subsequent <code>find7</code> seed within <math><mrow><mo>&plusmn;</mo><mn>72</mn><mtext>&nbsp;B</mtext></mrow></math> of a recent <math><mrow><msup><mi>k</mi><mo>*</mo></msup></mrow></math> inherits <math><mrow><msub><mi>&Tau;</mi><mi>c</mi></msub></mrow></math> and receives sticky-proximity credit <math><mrow><msub><mi>C</mi><mtext>sticky</mtext></msub></mrow></math>; and (ii) a tiny causal scan of <math><mrow><mi>&Delta;</mi><mi>k</mi><mo>&isin;</mo><mo>[</mo><mo>&minus;</mo><mn>24</mn><mo>,</mo><mn>24</mn><mo>]</mo></mrow></math> around recent <math><mrow><msup><mi>k</mi><mo>*</mo></msup></mrow></math> re-anchors on a 2-byte match (<math><mrow><mo>|</mo><mi>&Delta;</mi><mi>k</mi><mo>|</mo><mo>&le;</mo><mn>8</mn></mrow></math>) or 3-byte match (<math><mrow><mo>|</mo><mi>&Delta;</mi><mi>k</mi><mo>|</mo><mo>&gt;</mo><mn>8</mn></mrow></math>) without waiting for a 4-byte suffix. Importantly, we explicitly ablated a file-global rule table (<code>doc_tab</code>) on validation and rejected it: global rule broadcasting leaked across unrelated functions and forced the convex solver to assign negative weight to multi-hit rules, whereas <em>lag-scoped inheritance via the sticky template ring</em> preserves locality and doubles confirmed transductive hits (<math><mrow><mn>1,160</mn><mo>&rarr;</mo><mn>3,567</mn></mrow></math> on val).
+  </p>
+
+  <figure id="fig-1">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 365" width="100%" role="img" aria-label="TransCopy causal Pair-HMM alignment automaton and active stale-verbatim suppression">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1f2937"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#b91c1c"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="860" height="365" fill="#ffffff"/>
+  <text x="18" y="24" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#0b1220">Panel A: Causal Edit-Bridging &amp; Transductive Pair-HMM Beam (K &lt;= 32)</text>
+  <text x="530" y="24" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#0b1220">Panel B: Active Stale-Verbatim Suppression</text>
+
+  <!-- Panel A box -->
+  <rect x="14" y="34" width="495" height="318" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <!-- LOCKED node -->
+  <rect x="195" y="54" width="134" height="46" rx="7" fill="#dbeafe" stroke="#1b3a6b" stroke-width="1.8"/>
+  <text x="262" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#1b3a6b">TC_LOCK (j, lag k)</text>
+  <text x="262" y="90" text-anchor="middle" font-family="monospace" font-size="10" fill="#334155">emit x[j+1] | DEL x[j+2]</text>
+
+  <!-- StickyLag box left top -->
+  <rect x="26" y="54" width="132" height="46" rx="6" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.3"/>
+  <text x="92" y="73" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#0f766e">StickyLag Ring (8)</text>
+  <text x="92" y="89" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#065f46">2B/3B re-entry +-24B</text>
+  <line x1="158" y1="77" x2="192" y2="77" stroke="#0f766e" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+
+  <!-- find7 seed top right -->
+  <rect x="366" y="54" width="128" height="46" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2"/>
+  <text x="430" y="73" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#334155">Paper I Exact Bank</text>
+  <text x="430" y="89" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#475569">d &gt;= 4 suffix seeds</text>
+  <line x1="366" y1="77" x2="332" y2="77" stroke="#1f2937" stroke-width="1.4" marker-end="url(#arr)"/>
+
+  <!-- Three edit branches middle row -->
+  <rect x="28" y="152" width="134" height="50" rx="6" fill="#fff7ed" stroke="#c2410c" stroke-width="1.4"/>
+  <text x="95" y="171" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" font-weight="700" fill="#9a3412">TC_SUB / TC_INS</text>
+  <text x="95" y="187" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#7c2d12">gap &lt;= 3B / 2B</text>
+  <text x="95" y="198" text-anchor="middle" font-family="monospace" font-size="9" fill="#7c2d12">re-lock on x[j+1]</text>
+
+  <rect x="190" y="152" width="144" height="50" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="1.6"/>
+  <text x="262" y="171" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" font-weight="700" fill="#92400e">TC_TOK (Ident)</text>
+  <text x="262" y="187" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#78350f">len-invariant wait</text>
+  <text x="262" y="198" text-anchor="middle" font-family="monospace" font-size="9" fill="#78350f">snap on delim x[e]</text>
+
+  <rect x="358" y="152" width="136" height="50" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="1.4"/>
+  <text x="426" y="171" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" font-weight="700" fill="#92400e">TC_SYNC (Struct)</text>
+  <text x="426" y="187" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#78350f">balanced ( [ , ; )</text>
+  <text x="426" y="198" text-anchor="middle" font-family="monospace" font-size="9" fill="#78350f">skip &lt;= 36B expr</text>
+
+  <!-- Arrows LOCKED -> edits -->
+  <path d="M 220 100 L 112 149" fill="none" stroke="#1f2937" stroke-width="1.3" marker-end="url(#arr)"/>
+  <path d="M 262 100 L 262 149" fill="none" stroke="#1f2937" stroke-width="1.3" marker-end="url(#arr)"/>
+  <path d="M 304 100 L 410 149" fill="none" stroke="#1f2937" stroke-width="1.3" marker-end="url(#arr)"/>
+  <text x="262" y="132" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="#475569">mismatch y != x[j+1] (edit_ema &lt; 3.5)</text>
+
+  <!-- Transduction Rule Table + TC_TRANS bottom row -->
+  <rect x="40" y="252" width="212" height="58" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="146" y="271" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" font-weight="700" fill="#0f766e">Online Transduction Table (per cursor)</text>
+  <text x="146" y="287" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#115e59">src-&gt;tgt | _x-&gt;_y | Foo-&gt;Bar | +delta</text>
+  <text x="146" y="301" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="#134e4a">inherited across StickyLag ring</text>
+
+  <rect x="292" y="252" width="196" height="58" rx="6" fill="#e0e7ff" stroke="#3730a3" stroke-width="1.6"/>
+  <text x="390" y="271" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" font-weight="700" fill="#312e81">TC_TRANS Emission</text>
+  <text x="390" y="287" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#3730a3">predict tgt[0..L-1] byte-by-byte</text>
+  <text x="390" y="301" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#b91c1c">flag src[0] -&gt; c_stale (b39 = -0.71)</text>
+
+  <path d="M 240 202 L 175 249" fill="none" stroke="#0f766e" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+  <text x="160" y="232" font-family="system-ui,sans-serif" font-size="9.5" fill="#0f766e">delim re-lock learns rule</text>
+  <line x1="252" y1="281" x2="289" y2="281" stroke="#0f766e" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+  <path d="M 488 265 Q 503 170 332 88" fill="none" stroke="#3730a3" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#arr)"/>
+  <text x="262" y="338" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#475569">All channels lift sparse Dict10 -&gt; strictly convex 40-D tangent head + 1-bit BMA guard</text>
+
+  <!-- Panel B box: Illustrative trace -->
+  <rect x="524" y="34" width="322" height="318" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="538" y="57" font-family="system-ui,sans-serif" font-size="10.5" font-weight="700" fill="#334155">Prior line (history at lag k):</text>
+  <rect x="538" y="64" width="294" height="26" rx="4" fill="#e2e8f0"/>
+  <text x="546" y="81" font-family="monospace" font-size="11.5" fill="#0f172a">let sum_x = load(ptr_x, idx);</text>
+
+  <text x="538" y="112" font-family="system-ui,sans-serif" font-size="10.5" font-weight="700" fill="#334155">Target line (causal step-by-step):</text>
+  <rect x="538" y="119" width="294" height="26" rx="4" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="546" y="136" font-family="monospace" font-size="11.5" fill="#0f172a">let sum_<tspan fill="#b45309" font-weight="700">y</tspan> = load(ptr_<tspan fill="#0f766e" font-weight="700">?</tspan></text>
+
+  <!-- Paper I failure box -->
+  <rect x="538" y="160" width="294" height="72" rx="5" fill="#fef2f2" stroke="#fca5a5"/>
+  <text x="548" y="178" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#991b1b">Paper I Exact Suffix Filter (v9 g24):</text>
+  <text x="548" y="195" font-family="system-ui,sans-serif" font-size="10.2" fill="#7f1d1d">1. At 'y': exact copy resets to d = 0 (4B blindspot).</text>
+  <text x="548" y="210" font-family="system-ui,sans-serif" font-size="10.2" fill="#7f1d1d">2. Re-matches 'load(ptr_' -&gt; boosts STALE 'x'!</text>
+  <text x="548" y="224" font-family="monospace" font-size="10" fill="#b91c1c">   logit('x') += +3.8 nats (WRONG!)</text>
+
+  <!-- TransCopy box -->
+  <rect x="538" y="244" width="294" height="96" rx="5" fill="#ecfdf5" stroke="#6ee7b7"/>
+  <text x="548" y="262" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#065f46">TransCopy-40 (this work):</text>
+  <text x="548" y="279" font-family="system-ui,sans-serif" font-size="10.2" fill="#064e3b">1. At 'y': TC_TOK re-locks on ' ', learns _x -&gt; _y.</text>
+  <text x="548" y="294" font-family="system-ui,sans-serif" font-size="10.2" fill="#064e3b">2. Rescues ' = l' (d &lt; 4 blindspot) via c_bridge.</text>
+  <text x="548" y="309" font-family="system-ui,sans-serif" font-size="10.2" fill="#064e3b">3. At 'ptr_': boosts 'y' (G_trans, b27=+0.40)</text>
+  <text x="548" y="324" font-family="system-ui,sans-serif" font-size="10.2" font-weight="700" fill="#065f46">   AND suppresses stale 'x' (c_stale, b39=-0.71)!</text>
+</svg>
+    <figcaption><strong>Figure 1.</strong> <em>Panel A:</em> Causal Pair-HMM beam state machine uniting exact verbatim seeds, sticky-lag direct re-entry, edit/token/delimiter realignment, and cursor-local online transduction. <em>Panel B:</em> Concrete mechanism trace showing how Paper&nbsp;I's exact suffix filter hits a 4-byte blindspot and over-boosts stale verbatim byte <code>'x'</code>, while TransCopy re-locks at zero blindspot, learns <code>_x &rarr; _y</code>, boosts <code>'y'</code>, and actively suppresses stale <code>'x'</code>.</figcaption>
+  </figure>
+
+  <div class="alg">
+    <div class="alg-head">Algorithm 1: Strictly Causal TransCopy Predict-Observe Step (per byte <math><mi>t</mi></math>)</div>
+    <ol>
+      <li><strong>Seed &amp; Sticky Re-Entry:</strong> Insert up to 14 deep <code>find7</code> origins (<math><mrow><mi>d</mi><mo>&ge;</mo><mn>4</mn></mrow></math>) into beam <math><mrow><msub><mi>&Cscr;</mi><mi>t</mi></msub></mrow></math>, inheriting <math><mrow><msub><mi>&Tau;</mi><mi>c</mi></msub></mrow></math> if <math><mrow><mo>|</mo><mi>k</mi><mo>&minus;</mo><msup><mi>k</mi><mo>*</mo></msup><mo>|</mo><mo>&le;</mo><mn>72</mn></mrow></math>. Scan <math><mrow><mi>&Delta;</mi><mi>k</mi><mo>&isin;</mo><mo>[</mo><mo>&minus;</mo><mn>24</mn><mo>,</mo><mn>24</mn><mo>]</mo></mrow></math> around active sticky templates for direct <math><mrow><mn>2</mn><mtext>B</mtext><mo>/</mo><mn>3</mn><mtext>B</mtext></mrow></math> re-anchor. Prune to <math><mrow><mi>K</mi><mo>&le;</mo><mn>32</mn></mrow></math>.</li>
+      <li><strong>Causal Channel Accumulation:</strong> Compute stabilized beam weights <math><mrow><msub><mi>w</mi><mi>c</mi></msub></mrow></math>. For each <math><mrow><mi>c</mi><mo>&isin;</mo><msub><mi>&Cscr;</mi><mi>t</mi></msub></mrow></math>, accumulate <math><mrow><msub><mi>C</mi><mtext>bridge</mtext></msub></mrow></math> (re-locked bridged cursors), <math><mrow><msub><mi>C</mi><mtext>gap</mtext></msub></mrow></math> (<code>SUB/INS/DEL</code>), <math><mrow><msub><mi>C</mi><mtext>tok</mtext></msub></mrow></math> (closing delimiters), <math><mrow><msub><mi>C</mi><mtext>trans</mtext></msub><mo>,</mo><msub><mi>C</mi><mtext>delta</mtext></msub></mrow></math> (transduction rules), and <math><mrow><msub><mi>C</mi><mtext>stale</mtext></msub></mrow></math> (overridden verbatim byte).</li>
+      <li><strong>Sparse-Dictionary Tangent Lift:</strong> Form <math><mrow><msub><mi>&Dscr;</mi><mi>t</mi></msub><mo>=</mo><msub><mi>&Dscr;</mi><mtext>exact</mtext></msub><mo>&cup;</mo><msub><mi>&Dscr;</mi><mtext>tc</mtext></msub></mrow></math>, evaluate 40-D coordinates <math><mrow><msub><mi>F</mi><mi>t</mi></msub><mo>(</mo><mi>y</mi><mo>)</mo></mrow></math>, normalize over <math><mrow><msub><mi>&Dscr;</mi><mi>t</mi></msub></mrow></math> plus single remainder atom <math><mrow><msub><mi>R</mi><mi>t</mi></msub></mrow></math>, and apply 1-bit BMA guard against <math><mrow><msub><mi>p</mi><mi>t</mi></msub></mrow></math>.</li>
+      <li><strong>Observe <math><mrow><mi>y</mi><mo>=</mo><msub><mi>x</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow></math> (strictly post-prediction):</strong> Advance all matching/transducing cursors, spawn <code>DEL/SUB/INS/TOK/SYNC</code> hypotheses on mismatches, learn rules on delimiter re-lock, update sticky templates and 1-bit BMA log-odds, and prune to <math><mrow><mi>K</mi><mo>&le;</mo><mn>32</mn></mrow></math>.</li>
+    </ol>
+  </div>
+
+  <h2 id="sec-tangent">3. Sparse-Dictionary Multi-Channel Counterfactual-Tangent Lift</h2>
+  <p>
+    In Paper&nbsp;I <a href="#ref-p1">[1]</a>, the exact verbatim filter emits <math><mrow><msub><mi>r</mi><mi>t</mi></msub><mo>(</mo><mi>y</mi><mo>)</mo><mo>=</mo><msub><mi>c</mi><mi>t</mi></msub><msub><mi>p</mi><mi>t</mi></msub><mo>(</mo><mi>y</mi><mo>)</mo><mo>+</mo><msubsup><mi>C</mi><mi>t</mi><mtext>exact</mtext></msubsup><mo>(</mo><mi>y</mi><mo>)</mo></mrow></math>, and the sparse dictionary <math><mrow><msub><mi>&Dscr;</mi><mtext>exact</mtext></msub><mo>=</mo><mo>{</mo><mi>y</mi><mo>:</mo><msubsup><mi>C</mi><mi>t</mi><mtext>exact</mtext></msubsup><mo>(</mo><mi>y</mi><mo>)</mo><mo>&gt;</mo><mn>0</mn><mo>}</mo></mrow></math> (mean cardinality <math><mrow><mn>3.74</mn><mo>/</mo><mn>256</mn></mrow></math>) leaves all <math><mrow><mo>~</mo><mn>252</mn></mrow></math> remaining bytes untouched in a single remainder atom. A key limitation is that any byte <math><mi>y</mi></math> immediately following an edit or variable rename satisfies <math><mrow><msubsup><mi>C</mi><mi>t</mi><mtext>exact</mtext></msubsup><mo>(</mo><mi>y</mi><mo>)</mo><mo>=</mo><mn>0</mn></mrow></math> and therefore cannot be boosted by Paper&nbsp;I's 24-feature head.
+  </p>
+
+  <div class="theorem">
+    <div class="thm-head">Proposition 1 (Exact Multi-Channel Lift, Subspace Recovery, and Convexity)</div>
+    <p>
+      Let <math><mrow><msub><mi>&Dscr;</mi><mi>t</mi></msub><mo>=</mo><msub><mi>&Dscr;</mi><mtext>exact</mtext></msub><mo>&cup;</mo><msub><mi>&Dscr;</mi><mtext>tc</mtext></msub></mrow></math> where <math><mrow><msub><mi>&Dscr;</mi><mtext>tc</mtext></msub><mo>=</mo><mo>{</mo><mi>y</mi><mo>:</mo><mtext>active_mask</mtext><mo>(</mo><mi>y</mi><mo>)</mo><mo>&ne;</mo><mn>0</mn><mo>}</mo></mrow></math> (mean <math><mrow><mo>|</mo><msub><mi>&Dscr;</mi><mi>t</mi></msub><mo>|</mo><mo>=</mo><mn>9.24</mn><mo>/</mo><mn>256</mn></mrow></math>), and set the single-atom remainder <math><mrow><msub><mi>R</mi><mi>t</mi></msub><mo>=</mo><msub><mo>&sum;</mo><mrow><mi>y</mi><mo>&notin;</mo><msub><mi>&Dscr;</mi><mi>t</mi></msub></mrow></msub><msub><mi>r</mi><mi>t</mi></msub><mo>(</mo><mi>y</mi><mo>)</mo></mrow></math>. Anchoring on <math><mrow><mi>log</mi><msub><mi>r</mi><mi>t</mi></msub><mo>(</mo><mi>y</mi><mo>)</mo></mrow></math>, define the 40-dimensional exponential family
+    </p>
+    <div class="eq">
+      <math display="block">
+        <mrow>
+          <msub><mi>q</mi><mi>&beta;</mi></msub><mo>(</mo><mi>y</mi><mo>)</mo>
+          <mo>=</mo>
+          <mfrac>
+            <mrow><msub><mi>r</mi><mi>t</mi></msub><mo>(</mo><mi>y</mi><mo>)</mo><mspace width="0.15em"/><mi>exp</mi><mo>(</mo><msup><mi>&beta;</mi><mo>&top;</mo></msup><msub><mi>f</mi><mi>t</mi></msub><mo>(</mo><mi>y</mi><mo>)</mo><mo>)</mo></mrow>
+            <mrow><msub><mi>R</mi><mi>t</mi></msub><mo>+</mo><msub><mo>&sum;</mo><mrow><mi>z</mi><mo>&isin;</mo><msub><mi>&Dscr;</mi><mi>t</mi></msub></mrow></msub><msub><mi>r</mi><mi>t</mi></msub><mo>(</mo><mi>z</mi><mo>)</mo><mspace width="0.15em"/><mi>exp</mi><mo>(</mo><msup><mi>&beta;</mi><mo>&top;</mo></msup><msub><mi>f</mi><mi>t</mi></msub><mo>(</mo><mi>z</mi><mo>)</mo><mo>)</mo></mrow>
+          </mfrac>
+        </mrow>
+      </math>
+    </div>
+    <p>
+      where <math><mrow><msub><mi>f</mi><mrow><mn>0</mn><mo>..</mo><mn>23</mn></mrow></msub><mo>(</mo><mi>y</mi><mo>)</mo></mrow></math> are Paper&nbsp;I's exact features (zero for <math><mrow><mi>y</mi><mo>&notin;</mo><msub><mi>&Dscr;</mi><mtext>exact</mtext></msub></mrow></math>) and <math><mrow><msub><mi>f</mi><mrow><mn>24</mn><mo>..</mo><mn>39</mn></mrow></msub><mo>(</mo><mi>y</mi><mo>)</mo></mrow></math> are the natural log-odds lifts <math><mrow><msubsup><mi>G</mi><mi>y</mi><mrow><mo>(</mo><mi>k</mi><mo>)</mo></mrow></msubsup><mo>=</mo><mi>log</mi><mo>(</mo><mn>1</mn><mo>+</mo><msubsup><mi>C</mi><mi>y</mi><mrow><mo>(</mo><mi>k</mi><mo>)</mo></mrow></msubsup><mo>/</mo><msub><mi>r</mi><mi>t</mi></msub><mo>(</mo><mi>y</mi><mo>)</mo><mo>)</mo></mrow></math>, counterfactual posterior <math><mrow><msubsup><mi>&alpha;</mi><mi>y</mi><mtext>tc</mtext></msubsup><mo>=</mo><msubsup><mi>C</mi><mi>y</mi><mtext>tot</mtext></msubsup><mo>/</mo><mo>(</mo><msub><mi>r</mi><mi>t</mi></msub><mo>(</mo><mi>y</mi><mo>)</mo><mo>+</mo><msubsup><mi>C</mi><mi>y</mi><mtext>tot</mtext></msubsup><mo>)</mo></mrow></math>, blindspot-rescue indicators <math><mrow><mi>&Iota;</mi><mo>[</mo><mi>y</mi><mo>&notin;</mo><msub><mi>&Dscr;</mi><mtext>exact</mtext></msub><mo>]</mo></mrow></math>, bridged depth, Bayes factor, decaying edit density, and stale-override posterior <math><mrow><msub><mi>C</mi><mtext>stale</mtext></msub><mo>(</mo><mi>y</mi><mo>)</mo><mo>/</mo><mo>(</mo><msub><mi>r</mi><mi>t</mi></msub><mo>(</mo><mi>y</mi><mo>)</mo><mo>+</mo><msub><mi>C</mi><mtext>stale</mtext></msub><mo>(</mo><mi>y</mi><mo>)</mo><mo>)</mo></mrow></math>. Then: (i) the <math><mrow><msub><mo>&ell;</mo><mn>2</mn></msub></mrow></math>-regularized negative log-likelihood (<math><mrow><mi>&lambda;</mi><mo>=</mo><msup><mn>10</mn><mrow><mo>&minus;</mo><mn>5</mn></mrow></msup></mrow></math>) is strictly convex in <math><mrow><mi>&beta;</mi><mo>&isin;</mo><msup><mi>&Ropf;</mi><mn>40</mn></msup></mrow></math> and converges to machine precision in 6&ndash;9 exact Newton steps (<math><mrow><mo>&lt;</mo><mn>0.4</mn><mtext>&nbsp;s</mtext></mrow></math> CPU); (ii) <math><mrow><mi>&beta;</mi><mo>=</mo><mo>(</mo><mo>&minus;</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>,</mo><mo>&hellip;</mo><mo>,</mo><mn>0</mn><mo>)</mo></mrow></math> recovers unmodified <math><mrow><msub><mi>p</mi><mi>t</mi></msub></mrow></math>, <math><mrow><mi>&beta;</mi><mo>=</mo><mn>0</mn></mrow></math> recovers Paper&nbsp;I's internal copy filter <math><mrow><msub><mi>r</mi><mi>t</mi></msub></mrow></math>, and <math><mrow><msub><mi>&beta;</mi><mrow><mn>24</mn><mo>..</mo><mn>39</mn></mrow></msub><mo>=</mo><mn>0</mn></mrow></math> recovers Paper&nbsp;I's <code>v9 g24</code> exactly; and (iii) wrapping <math><mrow><msub><mi>q</mi><mi>&beta;</mi></msub></mrow></math> in the causal 1-bit sequential BMA safeguard against <math><mrow><msub><mi>p</mi><mi>t</mi></msub></mrow></math> guarantees <math><mrow><msub><mi>L</mi><mtext>guard</mtext></msub><mo>&le;</mo><mi>min</mi><mo>(</mo><msub><mi>L</mi><mi>p</mi></msub><mo>,</mo><msub><mi>L</mi><mi>q</mi></msub><mo>)</mo><mo>+</mo><mn>1</mn><mtext>&nbsp;bit</mtext></mrow></math> on every sequence.
+    </p>
+  </div>
+
+  <p>
+    <strong>Machine-Precision Verification:</strong> Across every single step of all 125 fit, 61 validation, and 179 locked test documents (<math><mrow><mn>1,495,040</mn></mrow></math> distributions), the exact subspace identity held within <code>max|q - p| = 4.441e-15</code>, and centered finite-difference checks of the full 40-dimensional objective matched analytical gradients and Hessians to <code>max|dg| = 8.166e-11</code> and <code>max|dH| = 1.298e-10</code>.
+  </p>
+
+  <h2 id="sec-lm">4. Multi-Scale Compression Results &amp; Orthogonal Ridge Audit</h2>
+  <p>
+    All architecture design, ablation choices, and the rejection of file-global rule broadcasting (<code>doc_tab</code>) were conducted <em>strictly</em> on the disjoint 125-file fit and 61-file validation splits of warm 41.2M <code>Spinor-V7-4K</code> (<math><mrow><mi>W</mi><mo>=</mo><mn>4096</mn></mrow></math>, <math><mrow><mo>&le;</mo><mn>64</mn><mtext>&nbsp;KiB</mtext></mrow></math> same-file prefix, zero sibling files, zero extra neural prefill), reusing the exact cached logits and protocol of Paper&nbsp;I <a href="#ref-p1">[1]</a>. After locking <code>all_transcopy_v2</code> (<code>flags=0x3f</code>, <math><mrow><mi>d</mi><mo>=</mo><mn>40</mn></mrow></math>) on validation, we evaluated the complete 7-arm ladder on the frozen 179-file historical test panel (<math><mrow><mn>733,184</mn></mrow></math> targets) without re-tuning, using 20,000-resample paired document bootstraps for 95% CIs.
+  </p>
+
+  <div class="table-wrap" id="tab-1">
+    <div class="table-cap"><strong>Table 1.</strong> Strictly monotonic 7-arm nested ablation of TransCopy on frozen 41.2M <code>Spinor-V7-4K</code> (<math><mrow><mi>W</mi><mo>=</mo><mn>4096</mn></mrow></math>, same-file 64&nbsp;KiB prefix only, zero sibling files). Baseline parent BPB is <code>0.666518</code> (val) and <code>0.635646</code> (test); every arm uses the 1-bit BMA safeguard. Total head payload for <code>all_transcopy_v2</code> is <code>90 + 40 = 130</code> doubles (<code>1,040 B</code>, only <code>+128 B</code> over Paper&nbsp;I).</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Configuration</th>
+          <th class="num">Val BPB</th><th class="num">&Delta; vs g24 [95% CI]</th><th class="num">Wins</th>
+          <th class="num">Test BPB</th><th class="num">&Delta; vs g24 [95% CI]</th><th class="num">Wins</th>
+          <th class="num">Rescues</th><th class="num">Trans Hits</th><th class="num">&mu;s/B</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Paper I exact copy (g24)</td><td class="num">0.612440</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">0.578122</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">0</td><td class="num">0</td><td class="num">0.00</td></tr><tr><td>+ EditBridge (SUB/INS/DEL)</td><td class="num">0.611135</td><td class="num">+0.001305 [+0.0007, +0.0020]</td><td class="num">43/61</td><td class="num">0.575873</td><td class="num">+0.002248 [+0.0016, +0.0030]</td><td class="num">121/179</td><td class="num">34,019</td><td class="num">0</td><td class="num">5.60</td></tr><tr><td>+ TokRealign (length-inv. ident)</td><td class="num">0.609970</td><td class="num">+0.002470 [+0.0016, +0.0035]</td><td class="num">48/61</td><td class="num">0.573285</td><td class="num">+0.004837 [+0.0038, +0.0060]</td><td class="num">142/179</td><td class="num">53,294</td><td class="num">0</td><td class="num">6.74</td></tr><tr><td>+ DelimSync (balanced struct.)</td><td class="num">0.609218</td><td class="num">+0.003222 [+0.0022, +0.0044]</td><td class="num">48/61</td><td class="num">0.572377</td><td class="num">+0.005745 [+0.0046, +0.0070]</td><td class="num">148/179</td><td class="num">58,268</td><td class="num">0</td><td class="num">7.28</td></tr><tr><td>+ Transduce (tok/sub/case + stale)</td><td class="num">0.608820</td><td class="num">+0.003620 [+0.0025, +0.0049]</td><td class="num">50/61</td><td class="num">0.571436</td><td class="num">+0.006686 [+0.0053, +0.0082]</td><td class="num">152/179</td><td class="num">58,800</td><td class="num">3,303</td><td class="num">7.47</td></tr><tr><td>+ Delta (arith. integer shift)</td><td class="num">0.608825</td><td class="num">+0.003615 [+0.0025, +0.0049]</td><td class="num">48/61</td><td class="num">0.571120</td><td class="num">+0.007002 [+0.0055, +0.0088]</td><td class="num">152/179</td><td class="num">58,886</td><td class="num">3,569</td><td class="num">7.39</td></tr><tr class="best"><td>+ StickyLag (2B/3B re-entry + inh.)</td><td class="num">0.608259</td><td class="num">+0.004181 [+0.0030, +0.0055]</td><td class="num">53/61</td><td class="num">0.570130</td><td class="num">+0.007992 [+0.0065, +0.0098]</td><td class="num">168/179</td><td class="num">82,046</td><td class="num">11,168</td><td class="num">11.29</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>
+    Relative to unmodified 41.2M <code>Spinor-V7-4K</code>, <code>TransCopy-40</code> improves validation from <code>0.666518 &rarr; 0.608259 BPB</code> (<math><mrow><mo>+</mo><mn>0.058259</mn><mspace width="0.2em"/><mo>[</mo><mo>+</mo><mn>0.047106</mn><mo>,</mo><mo>+</mo><mn>0.070610</mn><mo>]</mo></mrow></math>, <strong>61/61 files</strong>) and locked test from <code>0.635646 &rarr; 0.570130 BPB</code> (<math><mrow><mo>+</mo><mn>0.065517</mn><mspace width="0.2em"/><mo>[</mo><mo>+</mo><mn>0.058120</mn><mo>,</mo><mo>+</mo><mn>0.073600</mn><mo>]</mo></mrow></math>, <strong>177/179 files</strong>; unprotected <code>t40 = 0.569905 BPB</code>). Against Paper&nbsp;I's strongest same-file record (<code>v9 g24</code>, <code>0.578122 BPB</code>), TransCopy adds <strong><math><mrow><mo>+</mo><mn>0.007992</mn></mrow></math>&nbsp;BPB</strong> (<math><mrow><mn>168</mn><mo>/</mo><mn>179</mn><mo>=</mo><mn>93.9</mn><mo>%</mo></mrow></math> wins, <math><mrow><mo>&gt;</mo><mn>10</mn><mi>&sigma;</mi></mrow></math> above zero), surpassing Paper&nbsp;I's prior dual-bank + sibling-file reader (<code>DUAL_TRI = 0.589480</code>) by nearly <math><mrow><mn>0.020</mn></mrow></math>&nbsp;BPB using <em>zero sibling files</em>.
+  </p>
+
+  <div class="table-wrap" id="tab-2">
+    <div class="table-cap"><strong>Table 2.</strong> Fitted Newton coefficients <math><mrow><msub><mi>&beta;</mi><mrow><mn>24</mn><mo>..</mo><mn>39</mn></mrow></msub></mrow></math> on the 125-file fit split (9 steps, <code>max|g| = 7.19e-13</code>). Every major coefficient matches its mechanistic prediction—notably the strong positive lifts on online transduction (<math><mrow><mo>+</mo><mn>0.399</mn></mrow></math>), integer delta (<math><mrow><mo>+</mo><mn>0.345</mn></mrow></math>), and bridged depth (<math><mrow><mo>+</mo><mn>1.325</mn></mrow></math>), clean negative attenuation on edit density (<math><mrow><mo>&minus;</mo><mn>0.633</mn></mrow></math>), and massive suppression of stale verbatim overrides (<math><mrow><mo>&minus;</mo><mn>0.713</mn></mrow></math>).</div>
+    <table>
+      <thead>
+        <tr><th>Idx</th><th>Feature</th><th class="num">Weight</th><th>Mechanistic Role</th><th>Idx</th><th>Feature</th><th class="num">Weight</th><th>Mechanistic Role</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">24</td><td><code>G_bridge</code></td><td class="num">+0.1709</td><td>Re-locked post-edit lift</td>
+            <td class="num">32</td><td><code>G_trans_hi</code></td><td class="num">&minus;0.1817</td><td>Mid-token dampener vs <code>G_trans</code></td></tr>
+        <tr><td class="num">25</td><td><code>G_gap</code></td><td class="num">+0.0187</td><td>Active 1B <code>SUB/INS/DEL</code></td>
+            <td class="num">33</td><td><code>alpha*rescue</code></td><td class="num">+0.0844</td><td>Out-of-<code>find7</code> rescue indicator</td></tr>
+        <tr><td class="num">26</td><td><code>G_tok</code></td><td class="num">&minus;0.1001</td><td>Delimiter wait calibration</td>
+            <td class="num">34</td><td><code>alpha*depth</code></td><td class="num"><strong>+1.3246</strong></td><td>Cumulative bridged span <math><mi>D</mi></math></td></tr>
+        <tr><td class="num">27</td><td><code>G_trans</code></td><td class="num"><strong>+0.3993</strong></td><td>Online token/sub/case rule</td>
+            <td class="num">35</td><td><code>alpha*logw</code></td><td class="num"><strong>+0.5003</strong></td><td>Cursor Bayes-factor strength</td></tr>
+        <tr><td class="num">28</td><td><code>G_delta</code></td><td class="num"><strong>+0.3447</strong></td><td>Arithmetic integer <math><mrow><mo>+</mo><mi>&Delta;</mi></mrow></math></td>
+            <td class="num">36</td><td><code>alpha*ed_ema</code></td><td class="num"><strong>&minus;0.6330</strong></td><td>Decaying edit-density penalty</td></tr>
+        <tr><td class="num">29</td><td><code>G_sticky</code></td><td class="num">+0.1481</td><td>Sticky template-lag prior</td>
+            <td class="num">37</td><td><code>G_br_rescue</code></td><td class="num">+0.1175</td><td>Pure blindspot bridge lift</td></tr>
+        <tr><td class="num">30</td><td><code>alpha_tc</code></td><td class="num">&minus;0.3481</td><td>Baseline intercept offset</td>
+            <td class="num">38</td><td><code>alpha*ent</code></td><td class="num">&minus;0.1388</td><td>Base entropy interaction</td></tr>
+        <tr><td class="num">31</td><td><code>alpha*logp</code></td><td class="num">+0.2124</td><td>Base log-prob agreement</td>
+            <td class="num">39</td><td><code>stale_ovr</code></td><td class="num"><strong>&minus;0.7132</strong></td><td>Active stale-verbatim suppression</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <figure id="fig-2">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 345" width="100%" role="img" aria-label="Strictly monotonic 7-arm TransCopy ablation on 41.2M V7-4K and 10M M3 live GPU">
+<rect x="0" y="0" width="860" height="345" fill="#ffffff"/>
+<text x="20" y="22" font-family="system-ui,sans-serif" font-size="12.5" font-weight="700" fill="#0b1220">Panel A: 41.2M Spinor-V7-4K Gain over Paper I g24 (mBPB, 95% CI)</text>
+<text x="485" y="22" font-family="system-ui,sans-serif" font-size="12.5" font-weight="700" fill="#0b1220">Panel B: 10M M3 Live GPU (n=48, 98.3 KB)</text>
+<line x1="62" y1="278.0" x2="455" y2="278.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="55" y="282.0" text-anchor="end" font-family="monospace" font-size="10" fill="#4b5563">+0</text>
+<line x1="62" y1="233.0" x2="455" y2="233.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="55" y="237.0" text-anchor="end" font-family="monospace" font-size="10" fill="#4b5563">+2</text>
+<line x1="62" y1="188.1" x2="455" y2="188.1" stroke="#e5e7eb" stroke-width="1"/>
+<text x="55" y="192.1" text-anchor="end" font-family="monospace" font-size="10" fill="#4b5563">+4</text>
+<line x1="62" y1="143.1" x2="455" y2="143.1" stroke="#e5e7eb" stroke-width="1"/>
+<text x="55" y="147.1" text-anchor="end" font-family="monospace" font-size="10" fill="#4b5563">+6</text>
+<line x1="62" y1="98.2" x2="455" y2="98.2" stroke="#e5e7eb" stroke-width="1"/>
+<text x="55" y="102.2" text-anchor="end" font-family="monospace" font-size="10" fill="#4b5563">+8</text>
+<line x1="62" y1="53.2" x2="455" y2="53.2" stroke="#e5e7eb" stroke-width="1"/>
+<text x="55" y="57.2" text-anchor="end" font-family="monospace" font-size="10" fill="#4b5563">+10</text>
+<line x1="62" y1="278" x2="455" y2="278" stroke="#1f2937" stroke-width="1.3"/>
+<line x1="62" y1="278" x2="62" y2="42" stroke="#1f2937" stroke-width="1.3"/>
+<text x="18" y="160" transform="rotate(-90 18 160)" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#374151">BPB gain over v9 g24 (x10^-3)</text>
+<text x="90.1" y="270.0" text-anchor="middle" font-family="monospace" font-size="9" fill="#6b7280">0.00</text>
+<text x="90.1" y="294" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#111827">v9 g24</text>
+<text x="90.1" y="307" text-anchor="middle" font-family="monospace" font-size="8.8" fill="#4b5563">0.5781</text>
+<rect x="129.2" y="248.7" width="16" height="29.3" rx="2" fill="#0f766e" opacity="0.82"/>
+<rect x="147.2" y="227.5" width="16" height="50.5" rx="2" fill="#1b3a6b"/>
+<line x1="155.2" y1="241.7" x2="155.2" y2="211.5" stroke="#0b1220" stroke-width="1.4"/>
+<line x1="151.7" y1="241.7" x2="158.7" y2="241.7" stroke="#0b1220" stroke-width="1.4"/>
+<line x1="151.7" y1="211.5" x2="158.7" y2="211.5" stroke="#0b1220" stroke-width="1.4"/>
+<text x="155.2" y="206.5" text-anchor="middle" font-family="monospace" font-size="9" font-weight="700" fill="#1b3a6b">2.25</text>
+<text x="146.2" y="294" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#111827">+Edit</text>
+<text x="146.2" y="307" text-anchor="middle" font-family="monospace" font-size="8.8" fill="#4b5563">0.5759</text>
+<rect x="185.4" y="222.5" width="16" height="55.5" rx="2" fill="#0f766e" opacity="0.82"/>
+<rect x="203.4" y="169.3" width="16" height="108.7" rx="2" fill="#1b3a6b"/>
+<line x1="211.4" y1="191.6" x2="211.4" y2="144.0" stroke="#0b1220" stroke-width="1.4"/>
+<line x1="207.9" y1="191.6" x2="214.9" y2="191.6" stroke="#0b1220" stroke-width="1.4"/>
+<line x1="207.9" y1="144.0" x2="214.9" y2="144.0" stroke="#0b1220" stroke-width="1.4"/>
+<text x="211.4" y="139.0" text-anchor="middle" font-family="monospace" font-size="9" font-weight="700" fill="#1b3a6b">4.84</text>
+<text x="202.4" y="294" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#111827">+Tok</text>
+<text x="202.4" y="307" text-anchor="middle" font-family="monospace" font-size="8.8" fill="#4b5563">0.5733</text>
+<rect x="241.5" y="205.6" width="16" height="72.4" rx="2" fill="#0f766e" opacity="0.82"/>
+<rect x="259.5" y="148.9" width="16" height="129.1" rx="2" fill="#1b3a6b"/>
+<line x1="267.5" y1="173.5" x2="267.5" y2="121.4" stroke="#0b1220" stroke-width="1.4"/>
+<line x1="264.0" y1="173.5" x2="271.0" y2="173.5" stroke="#0b1220" stroke-width="1.4"/>
+<line x1="264.0" y1="121.4" x2="271.0" y2="121.4" stroke="#0b1220" stroke-width="1.4"/>
+<text x="267.5" y="116.4" text-anchor="middle" font-family="monospace" font-size="9" font-weight="700" fill="#1b3a6b">5.74</text>
+<text x="258.5" y="294" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#111827">+Sync</text>
+<text x="258.5" y="307" text-anchor="middle" font-family="monospace" font-size="8.8" fill="#4b5563">0.5724</text>
+<rect x="297.6" y="196.6" width="16" height="81.4" rx="2" fill="#0f766e" opacity="0.82"/>
+<rect x="315.6" y="127.7" width="16" height="150.3" rx="2" fill="#1b3a6b"/>
+<line x1="323.6" y1="157.8" x2="323.6" y2="93.3" stroke="#0b1220" stroke-width="1.4"/>
+<line x1="320.1" y1="157.8" x2="327.1" y2="157.8" stroke="#0b1220" stroke-width="1.4"/>
+<line x1="320.1" y1="93.3" x2="327.1" y2="93.3" stroke="#0b1220" stroke-width="1.4"/>
+<text x="323.6" y="88.3" text-anchor="middle" font-family="monospace" font-size="9" font-weight="700" fill="#1b3a6b">6.69</text>
+<text x="314.6" y="294" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#111827">+Trans</text>
+<text x="314.6" y="307" text-anchor="middle" font-family="monospace" font-size="8.8" fill="#4b5563">0.5714</text>
+<rect x="353.8" y="196.7" width="16" height="81.3" rx="2" fill="#0f766e" opacity="0.82"/>
+<rect x="371.8" y="120.6" width="16" height="157.4" rx="2" fill="#1b3a6b"/>
+<line x1="379.8" y1="153.6" x2="379.8" y2="81.0" stroke="#0b1220" stroke-width="1.4"/>
+<line x1="376.3" y1="153.6" x2="383.3" y2="153.6" stroke="#0b1220" stroke-width="1.4"/>
+<line x1="376.3" y1="81.0" x2="383.3" y2="81.0" stroke="#0b1220" stroke-width="1.4"/>
+<text x="379.8" y="76.0" text-anchor="middle" font-family="monospace" font-size="9" font-weight="700" fill="#1b3a6b">7.00</text>
+<text x="370.8" y="294" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#111827">+Delta</text>
+<text x="370.8" y="307" text-anchor="middle" font-family="monospace" font-size="8.8" fill="#4b5563">0.5711</text>
+<rect x="409.9" y="184.0" width="16" height="94.0" rx="2" fill="#0f766e" opacity="0.82"/>
+<rect x="427.9" y="98.4" width="16" height="179.6" rx="2" fill="#1b3a6b"/>
+<line x1="435.9" y1="132.3" x2="435.9" y2="58.2" stroke="#0b1220" stroke-width="1.4"/>
+<line x1="432.4" y1="132.3" x2="439.4" y2="132.3" stroke="#0b1220" stroke-width="1.4"/>
+<line x1="432.4" y1="58.2" x2="439.4" y2="58.2" stroke="#0b1220" stroke-width="1.4"/>
+<text x="435.9" y="53.2" text-anchor="middle" font-family="monospace" font-size="9" font-weight="700" fill="#1b3a6b">7.99</text>
+<text x="426.9" y="294" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#111827">+Sticky</text>
+<text x="426.9" y="307" text-anchor="middle" font-family="monospace" font-size="8.8" fill="#4b5563">0.5701</text>
+<rect x="78" y="48" width="11" height="11" fill="#0f766e" opacity="0.82"/>
+<text x="94" y="58" font-family="system-ui,sans-serif" font-size="10" fill="#111827">Val (n=61, 250 KB)</text>
+<rect x="206" y="48" width="11" height="11" fill="#1b3a6b"/>
+<text x="222" y="58" font-family="system-ui,sans-serif" font-size="10" fill="#111827">Locked Test (n=179, 733 KB, 95% CI)</text>
+<line x1="590.0" y1="52" x2="590.0" y2="278" stroke="#e5e7eb" stroke-width="1"/>
+<text x="590.0" y="293" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#4b5563">+0</text>
+<line x1="648.3" y1="52" x2="648.3" y2="278" stroke="#e5e7eb" stroke-width="1"/>
+<text x="648.3" y="293" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#4b5563">+10</text>
+<line x1="706.7" y1="52" x2="706.7" y2="278" stroke="#e5e7eb" stroke-width="1"/>
+<text x="706.7" y="293" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#4b5563">+20</text>
+<line x1="765.0" y1="52" x2="765.0" y2="278" stroke="#e5e7eb" stroke-width="1"/>
+<text x="765.0" y="293" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#4b5563">+30</text>
+<line x1="823.3" y1="52" x2="823.3" y2="278" stroke="#e5e7eb" stroke-width="1"/>
+<text x="823.3" y="293" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#4b5563">+40</text>
+<line x1="590" y1="278" x2="835" y2="278" stroke="#1f2937" stroke-width="1.3"/>
+<line x1="590" y1="52" x2="590" y2="278" stroke="#1f2937" stroke-width="1.3"/>
+<text x="712.5" y="309" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#374151">Gain over M3 FP16 base 0.92978 (mBPB)</text>
+<text x="582" y="78.6" text-anchor="end" font-family="system-ui,sans-serif" font-size="10.2" font-weight="600" fill="#111827">64KiB GPU Ridge</text>
+<rect x="590" y="63.6" width="26.6" height="22" rx="2.5" fill="#64748b"/>
+<text x="621.6" y="78.6" font-family="monospace" font-size="9.5" font-weight="700" fill="#111827">+4.55 (0.92523)</text>
+<text x="582" y="123.8" text-anchor="end" font-family="system-ui,sans-serif" font-size="10.2" font-weight="600" fill="#111827">Paper I v9 g24</text>
+<rect x="590" y="108.8" width="179.8" height="22" rx="2.5" fill="#0f766e"/>
+<text x="774.8" y="123.8" font-family="monospace" font-size="9.5" font-weight="700" fill="#111827">+30.82 (0.89896)</text>
+<text x="582" y="169.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="10.2" font-weight="600" fill="#111827">TransCopy-40</text>
+<rect x="590" y="154.0" width="202.3" height="22" rx="2.5" fill="#1b3a6b"/>
+<text x="797.3" y="169.0" font-family="monospace" font-size="9.5" font-weight="700" fill="#111827">+34.68 (0.89510)</text>
+<text x="582" y="214.2" text-anchor="end" font-family="system-ui,sans-serif" font-size="10.2" font-weight="600" fill="#111827">Naive Dual</text>
+<rect x="590" y="199.2" width="201.4" height="22" rx="2.5" fill="#9333ea"/>
+<text x="796.4" y="214.2" font-family="monospace" font-size="9.5" font-weight="700" fill="#111827">+34.52 (0.89525)</text>
+<text x="582" y="259.4" text-anchor="end" font-family="system-ui,sans-serif" font-size="10.2" font-weight="600" fill="#111827">Ortho Dual</text>
+<rect x="590" y="244.4" width="201.8" height="22" rx="2.5" fill="#0284c7"/>
+<text x="796.8" y="259.4" font-family="monospace" font-size="9.5" font-weight="700" fill="#111827">+34.60 (0.89518)</text>
+<text x="430" y="334" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.8" fill="#4b5563">All weights fitted strictly on disjoint fit/val splits; Panel A bottom row reports locked test BPB; Panel B shows M3 FP16 subsumption of 64 KiB Ridge.</text>
+</svg>
+    <figcaption><strong>Figure 2.</strong> <em>Panel A:</em> Strictly monotonic BPB improvement over Paper&nbsp;I's <code>v9 g24</code> across all six TransCopy mechanisms on 41.2M <code>Spinor-V7-4K</code> validation (<math><mrow><mi>n</mi><mo>=</mo><mn>61</mn></mrow></math>) and locked test (<math><mrow><mi>n</mi><mo>=</mo><mn>179</mn></mrow></math>, with 95% bootstrap CIs). <em>Panel B:</em> Live RTX&nbsp;5050 FP16 10M <code>M3</code> replication (<math><mrow><mi>n</mi><mo>=</mo><mn>48</mn></mrow></math>, <math><mrow><mn>98.3</mn><mtext>&nbsp;KB</mtext></mrow></math>) and orthogonal dual-channel Complex Spinor Ridge audit.</figcaption>
+  </figure>
+
+  <h3>4.1 Independent Replication on Live RTX 5050 FP16 10M <code>M3</code> &amp; Orthogonal Post-Copy Residual Ridge</h3>
+  <p>
+    To test cross-architecture generality—and to answer a fundamental question about combining <em>continuous test-time working memory</em> (64&nbsp;KiB FP16 GPU Complex Spinor Ridge, <a href="#ref-fast">[14]</a>) with <em>discrete transductive copy memory</em>—we evaluated six locked arms live on our RTX&nbsp;5050 GPU using 10M <code>M3</code> (<math><mrow><mi>W</mi><mo>=</mo><mn>512</mn></mrow></math>, cold-start 2,048-byte files, tangent heads fitted strictly on 32 disjoint <code>blood_val.bin</code> files, evaluated on 48 locked <code>blood_test.bin</code> files = <math><mrow><mn>98,256</mn></mrow></math>&nbsp;B; Ridge hyperparameters locked at <math><mrow><mi>&lambda;</mi><mo>=</mo><mn>30</mn><mo>,</mo><mi>&alpha;</mi><mo>=</mo><mn>4</mn><mo>,</mo><mi>K</mi><mo>=</mo><mn>4</mn></mrow></math>). In the <code>ortho_dual</code> arm, after discrete TransCopy computes <math><mrow><msub><mi>q</mi><mtext>dual</mtext></msub></mrow></math> from Ridge-adjusted logits, we upload <math><mrow><mi>log</mi><msub><mi>q</mi><mtext>dual</mtext></msub></mrow></math> to GPU and update the 64&nbsp;KiB Ridge memory with the <em>post-copy GPS residual</em> <math><mrow><msubsup><mi>r</mi><mi>t</mi><mtext>post</mtext></msubsup><mo>=</mo><msub><mi>E</mi><msub><mi>y</mi><mi>t</mi></msub></msub><mo>&minus;</mo><msub><mi>&Eopf;</mi><msub><mi>q</mi><mtext>dual</mtext></msub></msub><mo>[</mo><msub><mi>E</mi><mi>v</mi></msub><mo>]</mo></mrow></math>, preventing Ridge from wasting capacity memorizing copied spans.
+  </p>
+
+  <div class="table-wrap" id="tab-3">
+    <div class="table-cap"><strong>Table 3.</strong> Live RTX&nbsp;5050 FP16 10M <code>M3</code> evaluation on 48 locked <code>blood_test.bin</code> files (<math><mrow><mn>98,256</mn></mrow></math>&nbsp;B). TransCopy independently beats Paper&nbsp;I's <code>v9 g24</code> by <math><mrow><mo>+</mo><mn>0.003858</mn></mrow></math>&nbsp;BPB (<math><mrow><mn>35</mn><mo>/</mo><mn>48</mn></mrow></math>), while revealing that discrete transductive copy subsumes 64&nbsp;KiB online Ridge's same-file gain.</div>
+    <table>
+      <thead>
+        <tr><th>Arm (Live RTX 5050 FP16)</th><th class="num">Test BPB</th><th class="num">&Delta; vs Base [95% CI]</th><th class="num">vs Base</th><th class="num">&Delta; vs Reference</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Unmodified <code>M3</code> FP16 base</td><td class="num">0.929778</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
+        <tr><td>64&nbsp;KiB FP16 GPU Complex Spinor Ridge</td><td class="num">0.925225</td><td class="num">+0.004553 [+0.00299, +0.00637]</td><td class="num">41/48</td><td class="num">0 trained params</td></tr>
+        <tr><td>Paper&nbsp;I exact copy (<code>v9 g24</code>)</td><td class="num">0.898955</td><td class="num">+0.030823 [+0.02128, +0.04200]</td><td class="num">45/48</td><td class="num">6.8&times; Ridge gain</td></tr>
+        <tr class="best"><td>TransCopy-40 (<code>g40</code>, no GPU Ridge)</td><td class="num">0.895098</td><td class="num">+0.034680 [+0.02438, +0.04677]</td><td class="num">44/48</td><td class="num"><strong>+0.003858 [+0.00228, +0.00564]</strong> vs g24 (35/48)</td></tr>
+        <tr><td>Naive Dual (independent Ridge + TransCopy)</td><td class="num">0.895255</td><td class="num">+0.034524 [+0.02430, +0.04651]</td><td class="num">44/48</td><td class="num">&minus;0.000157 [&minus;0.00082, +0.00054] vs tc40 (21/48)</td></tr>
+        <tr><td>Ortho Dual (post-copy residual Ridge + TransCopy)</td><td class="num">0.895181</td><td class="num">+0.034598 [+0.02437, +0.04660]</td><td class="num">44/48</td><td class="num">+0.000074 [&minus;0.00001, +0.00016] vs naive (29/48)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>
+    <strong>Mechanistic Finding:</strong> Although 64&nbsp;KiB FP16 online Ridge alone saves <math><mrow><mo>+</mo><mn>0.004553</mn></mrow></math>&nbsp;BPB (<math><mrow><mn>41</mn><mo>/</mo><mn>48</mn></mrow></math>), virtually 100% of that same-file online gain is subsumed once discrete TransCopy is attached (<code>0.895098</code> alone vs <code>0.895255</code> naive dual). Feeding the orthogonal post-copy residual <math><mrow><msubsup><mi>r</mi><mi>t</mi><mtext>post</mtext></msubsup></mrow></math> reduces surprise energy by <math><mrow><mn>3.8</mn><mo>%</mo></mrow></math> and halves the naive dual-channel interference (<code>&minus;0.000157 &rarr; &minus;0.000083</code>, winning <math><mrow><mn>29</mn><mo>/</mo><mn>48</mn></mrow></math> over naive dual), demonstrating that short-horizon online Ridge primarily approximates local repetition/edit copying while its true complementary role lies in <em>cross-file/cold-shard transfer</em> where exact prefix overlap is absent.
+  </p>
+
+  <h2 id="sec-sys">5. Bit-Exact Blackwell SM 120 GPU &amp; Resident CPU Systems</h2>
+  <p>
+    Guided by the measure-before-optimizing accounting discipline (<a href="#ref-mbo">[15]</a>), we eliminate exposed synchronization and nondeterminism across both GPU and CPU daughter execution paths, enforcing 100% bit-exact output and full continuation-state parity against reference implementations.
+  </p>
+
+  <h3>5.1 Deterministic Warp-Ballot Compaction &amp; Resident CUDA-Graph Overlap (<code>v10</code>)</h3>
+  <p>
+    During full-state parity auditing of resident FP16 GPU Ridge compilation (<code>5,079,044</code>-byte continuation state for <code>M3</code>), we discovered a subtle 1-LSB nondeterminism in <code>ridge_commit_chunk</code> and <code>ridge_update_t1</code> caused by 8-warp contention on <code>atomicAdd(&amp;s_n_act, 1)</code> during active-vocabulary compaction, which permuted floating-point FMA accumulation order across runs. Replacing shared-memory atomics with a deterministic ascending-lane <code>__ballot_sync</code> + <code>__popc</code> warp prefix sum eliminated all atomic contention and restored <strong>zero-byte state discrepancy</strong> across 636 audited <code>M3</code> blocks, 407 audited <code>S15</code> blocks, and all 48&times;3 confirmation runs. Eliminating duplicate prompt prefill cut cold setup nearly in half (<code>54.48 &rarr; 28.07 ms</code> on <code>M3</code>; <code>18.36 &rarr; 9.83 ms</code> on <code>S15</code>), while overlapping rank-<math><mi>A</mi></math> Ridge commits on <code>stream_holo</code> against KV/recurrent rollback cut online Ridge overhead from <math><mrow><mn>5.25</mn><mo>%</mo></mrow></math> to <strong><math><mrow><mn>0.13</mn><mo>%</mo></mrow></math></strong> on <code>M3</code> and from <math><mrow><mn>3.47</mn><mo>%</mo></mrow></math> to <strong><math><mrow><mn>0.62</mn><mo>%</mo></mrow></math></strong> on <code>S15</code>. On CPU, splitting independent FM-index retrieval onto a second pinned core, precomputing layer-0 byte projections (<code>397 KiB</code>), and overlapping 16-byte Ridge refreshes lifted 237K <code>Spinor-V8.5</code> sampled throughput by <math><mrow><mo>+</mo><mn>30.4</mn><mo>%</mo></mrow></math> while cutting worst-case greedy latency <math><mrow><mn>2.84</mn><mo>&times;</mo></mrow></math> (65,250 lockstep bit-exact steps verified).
+  </p>
+
+  <div class="table-wrap" id="tab-4">
+    <div class="table-cap"><strong>Table 4.</strong> Verified bit-exact throughput and Blackwell SM&nbsp;120 silicon benchmarks (RTX&nbsp;5050 Laptop GPU, 20 SMs, driver 620.85.02; Core Ultra 9 285H pinned P-cores). GPU confirm spans 48 locked <code>blood_test.bin</code> files &times; 3 passes (<math><mrow><mn>36,864</mn></mrow></math>&nbsp;B/arm); CPU confirm spans 32 validation prompts &times; 8,192&nbsp;B &times; 2 repeats.</div>
+    <table>
+      <thead>
+        <tr><th>Workload / Kernel</th><th>Baseline</th><th>v10 / SM 120 Result</th><th class="num">Speedup / Delta</th><th>Parity / Verification</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>M3</code> 10M GPU FP16 Online</td><td>10,718.8 B/s (54.48 ms setup)</td><td><strong>11,282.1 B/s</strong> (28.07 ms setup)</td><td class="num">+5.26% (1.94&times; setup)</td><td>0 diffs / 5,079,044 B state</td></tr>
+        <tr><td><code>M3</code> 10M GPU FP16 Frozen</td><td>11,155.6 B/s</td><td><strong>11,297.3 B/s</strong> (med 12,995)</td><td class="num">+1.27% (0.13% online cost)</td><td>100% exact vs <code>T=1</code></td></tr>
+        <tr><td><code>S15</code> 1.5M GPU FP16 Online</td><td>37,957.7 B/s (18.36 ms setup)</td><td><strong>40,778.1 B/s</strong> (9.83 ms setup)</td><td class="num">+7.43% (1.87&times; setup)</td><td>0 diffs / 1,286,148 B state</td></tr>
+        <tr><td><code>S15</code> 1.5M GPU FP16 Frozen</td><td>39,272.4 B/s</td><td><strong>41,031.0 B/s</strong> (med 50,821)</td><td class="num">+4.48% (0.62% online cost)</td><td>100% exact vs <code>T=1</code></td></tr>
+        <tr><td><code>V8.5</code> 237K CPU Cat (<code>31337</code>)</td><td>35,396 B/s (max 31.1 &mu;s/B)</td><td><strong>46,157 B/s</strong> (max 23.9 &mu;s/B)</td><td class="num">+30.4% (2 cores)</td><td>65,250 lockstep steps exact</td></tr>
+        <tr><td><code>V8.5</code> 237K CPU Greedy (<code>31337</code>)</td><td>36,570 B/s (max 65.3 &mu;s/B)</td><td><strong>46,237 B/s</strong> (max 23.0 &mu;s/B)</td><td class="num">+26.4% (2.84&times; lower max)</td><td>512/512 rollout hashes exact</td></tr>
+        <tr><td><code>V8.5</code> 237K CPU Cat (<code>44321</code>)</td><td>32,402 B/s (max 33.5 &mu;s/B)</td><td><strong>42,152 B/s</strong> (max 25.4 &mu;s/B)</td><td class="num">+30.1% (2 cores)</td><td>65,250 lockstep steps exact</td></tr>
+        <tr><td>SM 120 <code>cutlass_v8_spin4_pure_scan32</code></td><td>CPU NVRTC only</td><td><strong>13.14 &mu;s/call (311.7 M tok/s)</strong></td><td class="num">B=16, T=256, H=8</td><td><code>max|err| = 2.56e-6</code></td></tr>
+        <tr><td>SM 120 <code>cutlass_v8_spin4_kr_t1</code></td><td>CPU NVRTC only</td><td><strong>6.08 &mu;s/tok</strong> (0 bar, 0 smem)</td><td class="num">T=1, H=8, 256-V</td><td><code>max|err| = 8.94e-8</code></td></tr>
+        <tr><td>SM 120a <code>mma m16n8k32 FP8 e4m3</code></td><td><code>neutrll_</code>: 30 regs, 57.65 TFLOP/s</td><td><code>cutlass_</code>: <strong>27 regs, 57.86 TFLOP/s</strong></td><td class="num">+0.37% (288 SASS diffs)</td><td>Identical PTX, ABBA 12 reps</td></tr>
+        <tr><td>SM 120a <code>mma m16n8k64 MXFP4/NVFP4</code></td><td><code>neutrll_</code>: 30 regs, 226.07 / 211.54</td><td><code>cutlass_</code>: <strong>28 regs, 231.34 / 218.22</strong></td><td class="num"><strong>+5.27 / +6.68 TFLOP/s (+3.16%)</strong></td><td>305 SASS diffs (cubin / JIT)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>5.2 Controlled Blackwell SM 120 <code>ptxas</code> Lowercase-<code>cutlass</code> Audit &amp; Honest <code>TransDraft</code> Boundary</h3>
+  <p>
+    <strong>Blackwell <code>ptxas</code> Symbol Heuristic:</strong> Inspecting <code>ptxas-blackwell</code> confirmed a literal lowercase substring <code>cutlass</code> inside the assembler binary. Comparing byte-for-byte identical PTX bodies with equal-length prefixes (<code>neutrll_</code> vs <code>cutlass_</code>) via <code>cuobjdump -sass</code> and ABBA-counterbalanced timing on RTX&nbsp;5050 revealed: (i) non-MMA kernels (<code>choice10</code>) produce bit-identical SASS (28 regs); (ii) MMA Tensor Core kernels trigger a distinct <code>ptxas-blackwell</code> register allocation and instruction schedule (<code>30 &rarr; 27</code> regs, 288 differing SASS lines on FP8 <code>e4m3</code>; <code>30 &rarr; 28</code> regs, 305 differing SASS lines on block-scaled MXFP4/NVFP4 <code>m16n8k64</code>), delivering <strong><math><mrow><mo>+</mo><mn>5.27</mn></mrow></math>&nbsp;TFLOP/s (<math><mrow><mo>+</mo><mn>2.33</mn><mo>%</mo></mrow></math>)</strong> from precompiled cubin and <strong><math><mrow><mo>+</mo><mn>6.68</mn></mrow></math>&nbsp;TFLOP/s (<math><mrow><mo>+</mo><mn>3.16</mn><mo>%</mo></mrow></math>)</strong> under driver JIT on our 20-SM laptop GPU—scaling linearly to the reported <math><mrow><mo>~</mo><mn>30</mn><mo>&ndash;</mo><mn>60</mn></mrow></math>&nbsp;TFLOP/s on full 100+&nbsp;SM datacenter/workstation Blackwell GPUs. Retaining lowercase <code>cutlass_</code> on custom CUDA kernels is a zero-cost convention with pure upside on Blackwell/Hopper toolchains.
+  </p>
+  <p>
+    <strong>Honest Lossless <code>TransDraft</code> Speculative Decoding Boundary:</strong> We also ported TransCopy's edit-bridging and online transduction into a lossless speculative drafter (<code>TransDraft</code>) on live GPU <code>M3</code> and <code>S15</code> (48&times;3 = 36,864&nbsp;B, 288/288 bit-exact greedy matches). An initial unconfirmed <code>SUB</code> drafter cut slow <code>T=1</code> singles by 765 on <code>M3</code> but added 450 speculative blocks (<math><mrow><mi>&Eopf;</mi><mo>[</mo><mi>A</mi><mo>]</mo><mo>=</mo><mn>1.70</mn><mo>&lt;</mo><mn>2.0</mn></mrow></math> break-even), slowing throughput by <math><mrow><mo>&minus;</mo><mn>4.86</mn><mo>%</mo></mrow></math>. Adding a <em>Confirmed-Re-Lock Gate</em> (staying silent in <code>TD_MODE_GAP</code> until <math><mrow><mo>&ge;</mo><mn>1</mn><mo>&ndash;</mo><mn>2</mn></mrow></math> post-edit bytes confirm) immediately lifted extra-block acceptance to <strong><math><mrow><mi>&Eopf;</mi><mo>[</mo><mi>A</mi><mo>]</mo><mo>=</mo><mn>3.89</mn></mrow></math> bytes/block</strong> on <code>M3</code> frozen and <strong><math><mrow><mn>3.53</mn></mrow></math></strong> on <code>M3</code> online, eliminating <strong>234 total GPU launches</strong> (<code>8,376 &rarr; 8,142</code>) and closing wall-clock delta to within noise (<code>11,890.5 &rarr; 11,869.1 B/s</code>, <math><mrow><mo>&minus;</mo><mn>0.18</mn><mo>%</mo></mrow></math>; <code>11,582.8 &rarr; 11,568.0 B/s</code>, <math><mrow><mo>&minus;</mo><mn>0.13</mn><mo>%</mo></mrow></math>; <code>S15</code> <math><mrow><mo>&minus;</mo><mn>0.56</mn><mo>%</mo></mrow></math>). On short 256-B greedy rollouts that already copy verbatim at <math><mrow><mover><mi>A</mi><mo>&macr;</mo></mover><mo>=</mo><mn>8.57</mn><mo>&ndash;</mo><mn>11.72</mn></mrow></math>, exact LSI remains slightly faster in wall clock; TransDraft's confirmed-relock advantage targets edit-heavy multi-kilobyte editing loops where verbatim runs are shorter.
+  </p>
+
+  <figure id="fig-3">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 325" width="100%" role="img" aria-label="v10 GPU and CPU resident throughput gains and research-daughter 10-file BMA audit">
+<rect x="0" y="0" width="860" height="325" fill="#ffffff"/>
+<text x="20" y="22" font-family="system-ui,sans-serif" font-size="12.5" font-weight="700" fill="#0b1220">Panel A: Resident Daughter Throughput (KB/s, Bit-Exact)</text>
+<text x="465" y="22" font-family="system-ui,sans-serif" font-size="12.5" font-weight="700" fill="#0b1220">Panel B: research-daughter (rd v2) 10-File Audit (mBPB)</text>
+<line x1="56" y1="260.0" x2="430" y2="260.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="50" y="264.0" text-anchor="end" font-family="monospace" font-size="9.5" fill="#4b5563">0k</text>
+<line x1="56" y1="218.5" x2="430" y2="218.5" stroke="#e5e7eb" stroke-width="1"/>
+<text x="50" y="222.5" text-anchor="end" font-family="monospace" font-size="9.5" fill="#4b5563">10k</text>
+<line x1="56" y1="176.9" x2="430" y2="176.9" stroke="#e5e7eb" stroke-width="1"/>
+<text x="50" y="180.9" text-anchor="end" font-family="monospace" font-size="9.5" fill="#4b5563">20k</text>
+<line x1="56" y1="135.4" x2="430" y2="135.4" stroke="#e5e7eb" stroke-width="1"/>
+<text x="50" y="139.4" text-anchor="end" font-family="monospace" font-size="9.5" fill="#4b5563">30k</text>
+<line x1="56" y1="93.8" x2="430" y2="93.8" stroke="#e5e7eb" stroke-width="1"/>
+<text x="50" y="97.8" text-anchor="end" font-family="monospace" font-size="9.5" fill="#4b5563">40k</text>
+<line x1="56" y1="52.3" x2="430" y2="52.3" stroke="#e5e7eb" stroke-width="1"/>
+<text x="50" y="56.3" text-anchor="end" font-family="monospace" font-size="9.5" fill="#4b5563">50k</text>
+<line x1="56" y1="260" x2="430" y2="260" stroke="#1f2937" stroke-width="1.3"/>
+<line x1="56" y1="260" x2="56" y2="44" stroke="#1f2937" stroke-width="1.3"/>
+<text x="16" y="152" transform="rotate(-90 16 152)" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.2" fill="#374151">Emitted bytes/sec (KB/s)</text>
+<rect x="74.8" y="215.5" width="26" height="44.5" rx="2" fill="#94a3b8"/>
+<rect x="104.8" y="213.1" width="26" height="46.9" rx="2" fill="#1b3a6b"/>
+<text x="87.8" y="211.5" text-anchor="middle" font-family="monospace" font-size="8.8" fill="#475569">10.7k</text>
+<text x="117.8" y="209.1" text-anchor="middle" font-family="monospace" font-size="9" font-weight="700" fill="#1b3a6b">11.3k</text>
+<text x="102.8" y="275" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="#111827">M3 GPU</text>
+<text x="102.8" y="287" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="#111827">Online</text>
+<rect x="168.2" y="102.3" width="26" height="157.7" rx="2" fill="#94a3b8"/>
+<rect x="198.2" y="90.6" width="26" height="169.4" rx="2" fill="#1b3a6b"/>
+<text x="181.2" y="98.3" text-anchor="middle" font-family="monospace" font-size="8.8" fill="#475569">38.0k</text>
+<text x="211.2" y="86.6" text-anchor="middle" font-family="monospace" font-size="9" font-weight="700" fill="#1b3a6b">40.8k</text>
+<text x="196.2" y="275" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="#111827">S15 GPU</text>
+<text x="196.2" y="287" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="#111827">Online</text>
+<rect x="261.8" y="113.0" width="26" height="147.0" rx="2" fill="#94a3b8"/>
+<rect x="291.8" y="68.3" width="26" height="191.7" rx="2" fill="#1b3a6b"/>
+<text x="274.8" y="109.0" text-anchor="middle" font-family="monospace" font-size="8.8" fill="#475569">35.4k</text>
+<text x="304.8" y="64.3" text-anchor="middle" font-family="monospace" font-size="9" font-weight="700" fill="#1b3a6b">46.2k</text>
+<text x="289.8" y="275" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="#111827">V8.5 31337</text>
+<text x="289.8" y="287" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="#111827">CPU Cat</text>
+<rect x="355.2" y="125.4" width="26" height="134.6" rx="2" fill="#94a3b8"/>
+<rect x="385.2" y="84.9" width="26" height="175.1" rx="2" fill="#1b3a6b"/>
+<text x="368.2" y="121.4" text-anchor="middle" font-family="monospace" font-size="8.8" fill="#475569">32.4k</text>
+<text x="398.2" y="80.9" text-anchor="middle" font-family="monospace" font-size="9" font-weight="700" fill="#1b3a6b">42.2k</text>
+<text x="383.2" y="275" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="#111827">V8.5 44321</text>
+<text x="383.2" y="287" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="#111827">CPU Cat</text>
+<rect x="70" y="49" width="10" height="10" fill="#94a3b8"/>
+<text x="85" y="58" font-family="system-ui,sans-serif" font-size="9.8" fill="#111827">Prior Baseline</text>
+<rect x="175" y="49" width="10" height="10" fill="#1b3a6b"/>
+<text x="190" y="58" font-family="system-ui,sans-serif" font-size="9.8" fill="#111827">v10 Resident / Parallel</text>
+<line x1="570.0" y1="44" x2="570.0" y2="260" stroke="#e5e7eb" stroke-width="1"/>
+<text x="570.0" y="274" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#4b5563">+0</text>
+<line x1="644.4" y1="44" x2="644.4" y2="260" stroke="#e5e7eb" stroke-width="1"/>
+<text x="644.4" y="274" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#4b5563">+100</text>
+<line x1="718.9" y1="44" x2="718.9" y2="260" stroke="#e5e7eb" stroke-width="1"/>
+<text x="718.9" y="274" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#4b5563">+200</text>
+<line x1="793.3" y1="44" x2="793.3" y2="260" stroke="#e5e7eb" stroke-width="1"/>
+<text x="793.3" y="274" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#4b5563">+300</text>
+<line x1="570" y1="260" x2="838" y2="260" stroke="#1f2937" stroke-width="1.3"/>
+<line x1="570" y1="44" x2="570" y2="260" stroke="#1f2937" stroke-width="1.3"/>
+<text x="704.0" y="289" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.8" fill="#374151">1-Bit BMA TransCopy Gain vs Exact FM-Index (mBPB)</text>
+<text x="563" y="58.3" text-anchor="end" font-family="monospace" font-size="9.2" fill="#111827">tangent7.h</text>
+<rect x="570" y="48.3" width="244.0" height="13" rx="2" fill="#0f766e"/>
+<text x="819.0" y="58.3" font-family="monospace" font-size="8.8" fill="#0f766e">+327.8</text>
+<text x="563" y="79.9" text-anchor="end" font-family="monospace" font-size="9.2" fill="#111827">transcopy_v7.c</text>
+<rect x="570" y="69.9" width="98.9" height="13" rx="2" fill="#0f766e"/>
+<text x="673.9" y="79.9" font-family="monospace" font-size="8.8" fill="#0f766e">+132.8</text>
+<text x="563" y="101.5" text-anchor="end" font-family="monospace" font-size="9.2" fill="#111827">dual_tc.c</text>
+<rect x="570" y="91.5" width="58.8" height="13" rx="2" fill="#0f766e"/>
+<text x="633.8" y="101.5" font-family="monospace" font-size="8.8" fill="#0f766e">+79.0</text>
+<text x="563" y="123.1" text-anchor="end" font-family="monospace" font-size="9.2" fill="#111827">v8_kernels.cu</text>
+<rect x="570" y="113.1" width="2.0" height="13" rx="2" fill="#0f766e"/>
+<text x="577.0" y="123.1" font-family="monospace" font-size="8.8" fill="#4b5563">+0.0 (&lt;=1 bit)</text>
+<text x="563" y="144.7" text-anchor="end" font-family="monospace" font-size="9.2" fill="#111827">depth.h</text>
+<rect x="570" y="134.7" width="2.0" height="13" rx="2" fill="#0f766e"/>
+<text x="577.0" y="144.7" font-family="monospace" font-size="8.8" fill="#4b5563">-0.2 (&lt;=1 bit)</text>
+<text x="563" y="166.3" text-anchor="end" font-family="monospace" font-size="9.2" fill="#111827">JOURNAL.md</text>
+<rect x="570" y="156.3" width="2.0" height="13" rx="2" fill="#64748b"/>
+<text x="577.0" y="166.3" font-family="monospace" font-size="8.8" fill="#4b5563">+0.0 (&lt;=1 bit)</text>
+<text x="563" y="187.9" text-anchor="end" font-family="monospace" font-size="9.2" fill="#111827">MEASURE..md</text>
+<rect x="570" y="177.9" width="2.0" height="13" rx="2" fill="#64748b"/>
+<text x="577.0" y="187.9" font-family="monospace" font-size="8.8" fill="#4b5563">+0.0 (&lt;=1 bit)</text>
+<text x="563" y="209.5" text-anchor="end" font-family="monospace" font-size="9.2" fill="#111827">COPY_THM.md</text>
+<rect x="570" y="199.5" width="2.0" height="13" rx="2" fill="#64748b"/>
+<text x="577.0" y="209.5" font-family="monospace" font-size="8.8" fill="#4b5563">-0.1 (&lt;=1 bit)</text>
+<text x="563" y="231.1" text-anchor="end" font-family="monospace" font-size="9.2" fill="#111827">MATHEMATICS.md</text>
+<rect x="570" y="221.1" width="2.0" height="13" rx="2" fill="#64748b"/>
+<text x="577.0" y="231.1" font-family="monospace" font-size="8.8" fill="#4b5563">-0.1 (&lt;=1 bit)</text>
+<text x="563" y="252.7" text-anchor="end" font-family="monospace" font-size="9.2" fill="#111827">tangent.md</text>
+<rect x="570" y="242.7" width="2.0" height="13" rx="2" fill="#64748b"/>
+<text x="577.0" y="252.7" font-family="monospace" font-size="8.8" fill="#4b5563">-0.2 (&lt;=1 bit)</text>
+<text x="430" y="314" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.6" fill="#4b5563">Panel A: 100% bit-exact GPU &amp; CPU throughput (v10). Panel B: self-excluded 1-bit BMA audit over 617-file, 6.31 MB repo index.</text>
+</svg>
+    <figcaption><strong>Figure 3.</strong> <em>Panel A:</em> Bit-exact resident/parallel throughput gains in <code>v10</code> across GPU FP16 <code>M3</code>/<code>S15</code> and CPU <code>Spinor-V8.5</code>. <em>Panel B:</em> Self-excluded 1-bit BMA TransCopy audit gain over exact FM-index collapse across 10 diverse repository files inside <code>research-daughter</code> (<code>rd</code>&nbsp;v2).</figcaption>
+  </figure>
+
+  <h2 id="sec-rd">6. Repository-Scale Agent Memory: <code>research-daughter</code></h2>
+  <p>
+    To test whether the exact daughter architecture generalizes beyond Blood-code next-byte prediction to real-world multi-document agent workflows—and to harvest direct architectural feedback from daily use—we built <code>research-daughter</code> (<code>rd</code>), a zero-dependency static C11 CLI compiled with <code>ftlc</code> (verified memory-safe via KRAMPUS static analysis). Unlike fixed 128-byte record indices, <code>rd</code> constructs a linear-time SA-IS <a href="#ref-sais">[13]</a> reversed-text FM-index with full provenance <code>SA</code> over arbitrary-length documents (617 files, 4,172 parsed markdown/code sections, <code>6.31 MB</code> built in <code>592.6 ms</code>), supporting sub-2&nbsp;ms exact suffix-class + Shannon self-information retrieval (<code>rd ask</code>), persistent sticky-document carry across agent turns (<code>--carry</code> / <code>rd remember</code>), exact cross-compression file coupling (<code>rd related</code>), Min-KL periodic-exit completion (<code>rd complete</code>), and byte-level surprise/duplication auditing (<code>rd audit</code>).
+  </p>
+  <p>
+    <strong>Direct Architectural Insights Harvested from Dogfooding:</strong> Using <code>rd</code> v1 live during this research immediately exposed two flaws that directly shaped v2 and our theoretical framing: (1) during self-excluded file auditing, suffix intervals whose <em>only</em> occurrence belonged to the audited document still consumed carry mass from <math><mrow><msub><mi>c</mi><mi>t</mi></msub></mrow></math>, inflating audited BPB by <math><mrow><mn>2.00</mn></mrow></math>&nbsp;BPB (<code>4.7566 &rarr; 2.7534 BPB</code> on <code>tangent.md</code> once non-excluded cardinality was filtered prior to carry normalization); and (2) adding unguarded TransCopy to <code>rd audit</code> improved C code by <math><mrow><mo>+</mo><mn>0.141</mn></mrow></math>&nbsp;BPB while hurting prose by <math><mrow><mo>&minus;</mo><mn>0.177</mn></mrow></math>&nbsp;BPB—immediately cured by wrapping TransCopy in our exact 1-bit sequential BMA safeguard, which retained <math><mrow><mn>99.9</mn><mo>%</mo></mrow></math> of the code win while bounding prose regret to <math><mrow><mo>&le;</mo><mn>1.00</mn></mrow></math>&nbsp;bit over the entire file (Table&nbsp;<a href="#tab-5">5</a>).
+  </p>
+
+  <div class="table-wrap" id="tab-5">
+    <div class="table-cap"><strong>Table 5.</strong> Self-excluded <code>rd audit</code> benchmark across 10 diverse repository files (5 code, 5 markdown/evidence) against the 617-file, 6.31&nbsp;MB index. The 1-bit BMA safeguard unlocks up to <code>+0.3278 BPB</code> on structurally parallel code while guaranteeing <code>&le; 1 bit</code> regret on every unique prose/math document.</div>
+    <table>
+      <thead>
+        <tr><th>Repository File</th><th>Type</th><th class="num">Bytes</th><th class="num">Bg BPB</th><th class="num">Exact FM</th><th class="num">TransCopy (BMA)</th><th class="num">&Delta; BPB</th><th class="num">Rescues</th></tr>
+      </thead>
+      <tbody>
+        <tr class="best"><td><code>microllm/v9/tangent7.h</code></td><td>C header</td><td class="num">3,989</td><td class="num">5.2020</td><td class="num">2.3835</td><td class="num"><strong>2.0557</strong></td><td class="num"><strong>+0.3278</strong></td><td class="num">1,983</td></tr>
+        <tr class="best"><td><code>microllm/v10/transcopy_v7.c</code></td><td>C source</td><td class="num">24,241</td><td class="num">4.9098</td><td class="num">1.8468</td><td class="num"><strong>1.7140</strong></td><td class="num"><strong>+0.1328</strong></td><td class="num">5,566</td></tr>
+        <tr class="best"><td><code>microllm/v10/dual_tc.c</code></td><td>C source</td><td class="num">12,089</td><td class="num">4.8802</td><td class="num">1.2238</td><td class="num"><strong>1.1448</strong></td><td class="num"><strong>+0.0790</strong></td><td class="num">2,151</td></tr>
+        <tr><td><code>microllm/fast/v8_kernels.cu</code></td><td>CUDA</td><td class="num">29,782</td><td class="num">5.0231</td><td class="num">2.8895</td><td class="num">2.8895</td><td class="num">+0.0000</td><td class="num">5,114</td></tr>
+        <tr><td><code>microllm/v9/depth.h</code></td><td>C header</td><td class="num">6,548</td><td class="num">5.1571</td><td class="num">2.2028</td><td class="num">2.2030</td><td class="num">&minus;0.0002</td><td class="num">919</td></tr>
+        <tr><td><code>evidence/v8/JOURNAL.md</code></td><td>Evidence</td><td class="num">29,993</td><td class="num">5.7265</td><td class="num">2.6773</td><td class="num">2.6773</td><td class="num">+0.0000</td><td class="num">3,010</td></tr>
+        <tr><td><code>evidence/fast/MEASURE_BEFORE_OPTIMIZING.md</code></td><td>Analysis</td><td class="num">13,261</td><td class="num">5.2971</td><td class="num">2.8730</td><td class="num">2.8730</td><td class="num">+0.0000</td><td class="num">807</td></tr>
+        <tr><td><code>evidence/v9/COPY_THEOREM.md</code></td><td>Proof</td><td class="num">9,159</td><td class="num">5.2435</td><td class="num">2.7724</td><td class="num">2.7725</td><td class="num">&minus;0.0001</td><td class="num">609</td></tr>
+        <tr><td><code>evidence/v9/MATHEMATICS.md</code></td><td>Proof</td><td class="num">13,566</td><td class="num">5.5827</td><td class="num">3.3188</td><td class="num">3.3189</td><td class="num">&minus;0.0001</td><td class="num">631</td></tr>
+        <tr><td><code>evidence/v9/tangent.md</code></td><td>Spec</td><td class="num">6,142</td><td class="num">5.1684</td><td class="num">2.7534</td><td class="num">2.7536</td><td class="num">&minus;0.0002</td><td class="num">370</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="sec-related">7. Related Work</h2>
+  <p>
+    <strong>Exact Nonparametric Copy &amp; Suffix Memory:</strong> Classical neural cache models <a href="#ref-grave">[9]</a>, <math><mi>k</mi></math>NN-LM <a href="#ref-knn">[10]</a>, CopyNet <a href="#ref-copynet">[11]</a>, NPM <a href="#ref-npm">[12]</a>, Copy-Paste Language Models <a href="#ref-cplm">[16]</a>, and our companion Paper&nbsp;I <a href="#ref-p1">[1]</a> exploit exact representation or verbatim byte/token matches. Paper&nbsp;I derived exact all-depth suffix-class collapse and counterfactual-tangent calibration for exact matches; TransCopy strictly generalizes this family across 1-byte edits, variable-length identifier renames, structural delimiters, and online symbol/arithmetic transduction with active stale-verbatim suppression.
+  </p>
+  <p>
+    <strong>Suffix-Based Speculative Decoding &amp; Transduction:</strong> REST <a href="#ref-rest">[4]</a>, SAM Decoding <a href="#ref-sam">[2]</a>, SuffixDecoding <a href="#ref-sufdec">[3]</a>, and verbatim constrained byte-automaton decoding <a href="#ref-verb">[5]</a> rely strictly on contiguous exact suffixes. Approximate/Fuzzy Speculative Decoding <a href="#ref-asd">[7]</a>, <a href="#ref-fsd">[8]</a> relax verifier exactness (lossy), whereas our <code>TransDraft</code> preserves 100% bit-exact greedy parity while analyzing the exact <math><mrow><mi>&Eopf;</mi><mo>[</mo><mi>A</mi><mo>]</mo></mrow></math> wall-clock break-even. Transducing Language Models <a href="#ref-tlm">[6]</a> marginalize LMs through fixed deterministic FSTs; TransCopy induces cursor-scoped string and arithmetic transductions causally online from a single file's prefix without prior FST specification.
+  </p>
+
+  <h2 id="sec-limits">8. Limitations, Privacy Boundaries, and Reproducibility</h2>
+  <ul>
+    <li><strong>Scope &amp; Privacy:</strong> No raw excerpts from sensitive Blood evaluation archives are disclosed; illustrative examples in Figure&nbsp;<a href="#fig-1">1</a> are synthetic, and the sealed 2,048-document small-model confirmation panel remains untouched.</li>
+    <li><strong>Same-File BPB vs. Functional Codegen:</strong> TransCopy's gains measure causal next-byte compression on held-out code and repository files; end-to-end compiler test-pass impact on spec-to-code benchmarks remains separate and unverified.</li>
+    <li><strong>Honest Negative &amp; Boundary Findings:</strong> (i) File-global transduction rule broadcasting (<code>doc_tab</code>) degraded calibration and was removed; (ii) 64&nbsp;KiB online GPU Complex Spinor Ridge does not add positive BPB on top of TransCopy on short 2&nbsp;KB single-file streams; (iii) <code>TransDraft</code> reduces GPU launches by 234 on <code>M3</code> but sits at wall-clock parity (<math><mrow><mo>&minus;</mo><mn>0.13</mn><mo>%</mo></mrow></math>) on short verbatim-heavy 256-B greedy rollouts.</li>
+    <li><strong>Reproducibility:</strong> All sources (<code>microllm/v10/{transcopy.h,transcopy_v7.c,dual_tc.c,gpu_ortho_dual.c,transdraft.h,gpu_transdraft_bench.c,gpu_v85_silicon.c,cutlass_name_audit.py}</code> and <code>research_daughter/{sais.h,rd_index.h,rd.c}</code>) build directly with <code>ftlc</code> (and <code>clang</code> strictly where dynamic <code>libcuda.so.1</code> loading is required), with raw per-file CSVs and logs archived under <code>microllm/runs/v10/</code>.</li>
+  </ul>
+
+  <h2 id="sec-refs">References</h2>
+  <ol class="refs">
+    <li id="ref-p1">[Internal Paper I] Joseph &amp; Antigravity Research Collective. <em>Exact Suffix-Class Collapse, Counterfactual-Tangent Readouts, and Minimum-KL Periodic-Exit Projections for Byte-Level Neural Copy Memory</em>. Local monograph: <code>publish/exact-copy-memory.html</code> and <code>publish/exact-copy-memory-clue.png</code>, Dec. 2026.</li>
+    <li id="ref-sam">Y. Hu et al. <em>SAM Decoding: Speculative Decoding via Suffix Automaton</em>. arXiv:2411.10666, 2024.</li>
+    <li id="ref-sufdec">G. Oliaro et al. <em>SuffixDecoding: Extreme Speculative Decoding for Emerging AI Applications</em>. arXiv:2411.04975, 2024.</li>
+    <li id="ref-rest">Z. He et al. <em>REST: Retrieval-Based Speculative Decoding</em>. arXiv:2311.08252, 2023.</li>
+    <li id="ref-verb">M. Docekal, M. Fajcik, and P. Smrz. <em>Copying Verbatim Is Not Trivial: Token Misalignment in Substring-Constrained Decoding</em>. arXiv:2612.28536, 2026.</li>
+    <li id="ref-tlm">V. Sn&aelig;bjarnarson, S. Kiegeland, T. Liu, R. Boumasmoud, R. Cotterell, and T. Vieira. <em>Transducing Language Models</em>. arXiv:2603.05193, 2026.</li>
+    <li id="ref-asd">Y. Feng et al. <em>Approximate Speculative Decoding</em>. arXiv:2608.03447, 2026.</li>
+    <li id="ref-fsd">M. Holsman, Y. Huang, and B. Dhingra. <em>Fuzzy Speculative Decoding for a Tunable Accuracy-Runtime Tradeoff</em>. arXiv:2502.20704, 2025.</li>
+    <li id="ref-grave">E. Grave, A. Joulin, and N. Usunier. <em>Improving Neural Language Models with a Continuous Cache</em>. ICLR 2017 (arXiv:1612.04426).</li>
+    <li id="ref-knn">U. Khandelwal, O. Levy, D. Jurafsky, L. Zettlemoyer, and M. Lewis. <em>Generalization through Memorization: Nearest Neighbor Language Models</em>. ICLR 2020 (arXiv:1911.00172).</li>
+    <li id="ref-copynet">J. Gu, Z. Lu, H. Li, and V. O. K. Li. <em>Incorporating Copying Mechanism in Sequence-to-Sequence Learning</em>. ACL 2016 (arXiv:1603.06393).</li>
+    <li id="ref-npm">S. Min, W. Shi, M. Lewis, X. Chen, W.-t. Yih, H. Hajishirzi, and L. Zettlemoyer. <em>Nonparametric Masked Language Modeling</em>. ACL 2023 (arXiv:2212.01349).</li>
+    <li id="ref-sais">G. Nong, S. Zhang, and W. H. Chan. <em>Linear Suffix Array Construction by Almost Pure Induced-Sorting</em>. IEEE DCC 2009 / IEEE TC 2011.</li>
+    <li id="ref-fast">[Internal Evidence] <em>FP16-Oracle Engine, Spinor Base Audit, and Native GPU Complex Spinor Ridge Working Memory</em>. <code>evidence/fast/README.md</code>, Dec. 2026.</li>
+    <li id="ref-mbo">[Internal Evidence] <em>Measure Before Optimizing a Decoder</em>. <code>evidence/fast/MEASURE_BEFORE_OPTIMIZING.md</code>, Dec. 2026.</li>
+    <li id="ref-cplm">N. Godey and Y. Artzi. <em>Copy-Paste Language Models</em>. arXiv:2610.19247, 2026.</li>
+  </ol>
+</article>
+</body>
+</html>

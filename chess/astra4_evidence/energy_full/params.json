@@ -1,0 +1,12 @@
+{
+  "time": 1.0,
+  "nodes": 0,
+  "pairs": [
+    "energy-search:Stockfish"
+  ],
+  "openings": "legacy",
+  "threads": 1,
+  "hash": 64,
+  "skill": 20,
+  "limit": false
+}

@@ -1,0 +1,21 @@
+[V8 RLVR] Loaded 240 fresh verified Blood tasks from /home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/microllm/data/v8_fresh_zpd_240.jsonl (arm=v8_12l_d256_f896_ng65k)
+
+=== V8 RLVR Round 1/3: rolling out 120 fresh prompts x 16 on GPU ===
+  [Rollout R1] pass@1=5/120 (4.2%)  pass@16=8/120 (6.7%)  mixed_ZPD=7 zero=112 all=1
+  [Diversity R1] D_all=0.515  D_c=0.178  uniq_AST/ZPD=1.29  pos_eps=29 neg_eps=18
+  [Families R1] bits:0/15 bytes:3/11 compose:2/16 enum:0/13 map:1/17 option:0/14 set:2/14 struct:0/20
+  [Update R1] 356.5s | ==> v8_12l_d256_f896_ng65k s=209 params=27504006 | val=0.8720 (q1=1.157->q4=0.725) | 2T_tail=0.7624 4T_tail=0.7117 | ood=2.109 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 84.2s (9k/s)
+
+=== V8 RLVR Round 2/3: rolling out 120 fresh prompts x 16 on GPU ===
+  [Rollout R2] pass@1=20/120 (16.7%)  pass@16=21/120 (17.5%)  mixed_ZPD=4 zero=99 all=17
+  [Diversity R2] D_all=0.327  D_c=0.008  uniq_AST/ZPD=1.50  pos_eps=29 neg_eps=5
+  [Families R2] bits:0/14 bytes:5/13 compose:4/14 enum:0/15 map:4/16 option:0/14 set:8/19 struct:0/15
+  [Update R2] 363.5s | ==> v8_12l_d256_f896_ng65k s=210 params=27504006 | val=0.8707 (q1=1.155->q4=0.724) | 2T_tail=0.7619 4T_tail=0.7106 | ood=2.107 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 84.1s (9k/s)
+
+=== V8 RLVR Round 3/3: rolling out 120 fresh prompts x 16 on GPU ===
+  [Rollout R3] pass@1=20/120 (16.7%)  pass@16=24/120 (20.0%)  mixed_ZPD=4 zero=96 all=20
+  [Diversity R3] D_all=0.343  D_c=0.010  uniq_AST/ZPD=1.25  pos_eps=32 neg_eps=3
+  [Families R3] bits:0/12 bytes:8/15 compose:3/13 enum:0/18 map:4/15 option:0/15 set:9/17 struct:0/15
+  [Update R3] 397.7s | ==> v8_12l_d256_f896_ng65k s=211 params=27504006 | val=0.8708 (q1=1.155->q4=0.724) | 2T_tail=0.7618 4T_tail=0.7110 | ood=2.108 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 96.9s (8k/s)
+
+Finished V8 RLVR (3 rounds)! Final checkpoint: runs/v8/v8_rlvr_fresh_zpd/round_3/model.bin

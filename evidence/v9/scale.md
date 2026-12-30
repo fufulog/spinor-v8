@@ -1,0 +1,11 @@
+# Scale-up and confirmation plan
+
+Astra · 2026-12-28 01:53 UTC · before generating the new evaluation.
+
+The target is next-byte prediction on independent Blood interior windows. Short-window CPU models train from scratch. Test files used in historical studies will continue to be called regression. The new panel will be held out from all small-model training and calibration, including any static memory. It comes from a local V5 archive. It cannot validate checkpoints trained on the full archive.
+
+Construct a 128,000-window optimization set consisting of the original 16,000 plus 106,500 original-source and 5,500 supplemental-source windows, on different body SHA-256s. Record the 2,000 original unused training rows separately for calibration. Avoid repeated canonical (whitespace removed) extra windows. Draw one interior 129-byte window per body after the initial 128 bytes. Keep any natural redundancy elsewhere. Deterministic randomization must mix the original and extra examples before training. Use 16 rows per update, 8,000 steps at scale, the same AdamW shape with 100-step warmup, and terminal 20% decay. The exact compressed-memory budget and schedule are separate interventions.
+
+Reserve two groups of 1,024 further spans, one per body. Exclude all body hashes in the 18k original train/calibration set, the V8 replication, or the new extra training set. Screen any 64-byte contiguous match after removing ASCII whitespace with any train, calibration, V8 replication, old validation or old regression window. Require 64 or more non-whitespace bytes in each evaluation row. Also tag whether any 32 non-whitespace bytes match. Report these sources separately. Estimate paired 95% whole-file bootstrap intervals from 10,000 replicates conditional on the fitted models, and per-seed gains. These are file-level, not necessarily project-independent, uncertainty estimates. Check for repeated records. No text from the imported archive in the report.
+
+Use the new panel only after selecting variants on historical validation. Freeze a final contrasts list and weights before scoring. Report all selected primary comparisons on both sources and the equal-weight pool regardless of sign. Use multiple fresh initializations for important claims. A new result must say which of available data, state, bytes, optimizer work and parameter count were held fixed.

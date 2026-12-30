@@ -1,0 +1,414 @@
+/// Live NVIDIA RTX 5050 (SM 12.0 Blackwell) hardware verification tests:
+/// Pure Blood emits SM 12.0 PTX assembly (`spinor.emit_*_ptx`), compiles and
+/// executes it on the live GPU via `spinor_cuda.Driver`, and verifies `< 1e-5`
+/// numerical match against the Pure-Blood SIMD CPU kernels!
+namespace spinor_cuda
+
+@overflow(wrap)
+priv fn make_signal(seed: u64, n: u64) -> Vec<f32> {
+    let out = spinor.zeros_f32(n)
+    for i in 0u64..n {
+        let x = seed * 6364136223846793005u64 + i * 1442695040888963407u64 + 7u64
+        let m = (x ^ (x >> 33u64)) * 0xff51afd7ed558ccdu64
+        let u = ((m >> 40u64) & 0x00ff_ffffu64).to_f32() / 16777216.0f32
+        out[i] = 2.0f32 * u - 1.0f32
+    }
+    out
+}
+
+priv fn verify_v0_blend_on_gpu() -> f32 needs { Driver } fails { CudaError } {
+    let ctx = CudaCtx.open(0i32)?
+    defer ctx.close()
+
+    let ptx = spinor.emit_v0_blend_ptx("sm_120")
+    let md = CudaModule.load_ptx(ptx)?
+    defer md.unload()
+    let f = md.func(c"v0_blend_ptx")?
+
+    let n: u64 = 1024u64
+    let raw_lam: f32 = 0.35f32
+    let lam = 0.5f32 * spinor.sigmoid(raw_lam)
+    let vl = make_signal(101u64, n)
+    let v0 = make_signal(102u64, n)
+    let cpu_out = spinor.zeros_f32(n)
+    spinor.v0_blend_fwd(vl, v0, raw_lam, mut cpu_out, n)
+
+    let d_vl = CudaBufF32.alloc(n)?
+    defer d_vl.free()
+    let d_v0 = CudaBufF32.alloc(n)?
+    defer d_v0.free()
+    let d_out = CudaBufF32.alloc(n)?
+    defer d_out.free()
+
+    d_vl.upload(vl)?
+    d_v0.upload(v0)?
+
+    let args: Vec<u8> = Vec.with_capacity<u8>(32u64)
+    push_arg_u64(mut args, d_vl.dptr)
+    push_arg_u64(mut args, d_v0.dptr)
+    push_arg_u64(mut args, d_out.dptr)
+    push_arg_f32(mut args, lam)
+    push_arg_u32(mut args, n.to_u32())
+
+    launch_1d(f, 4u32, 256u32, args)?
+    ctx.sync()?
+
+    let gpu_out = spinor.zeros_f32(n)
+    d_out.download(mut gpu_out)?
+
+    let max_err: f32 = 0.0f32
+    for i in 0u64..n {
+        let e = (cpu_out[i] - gpu_out[i]).abs()
+        if e > max_err { max_err = e }
+    }
+    max_err
+}
+
+priv fn verify_sharp_unitnorm_32_on_gpu() -> f32 needs { Driver } fails { CudaError } {
+    let ctx = CudaCtx.open(0i32)?
+    defer ctx.close()
+
+    let ptx = spinor.emit_sharp_unitnorm_32_ptx("sm_120")
+    let md = CudaModule.load_ptx(ptx)?
+    defer md.unload()
+    let f = md.func(c"sharp_unitnorm_32_ptx")?
+
+    let n_heads: u64 = 64u64
+    let total = n_heads * 32u64
+    let raw_alpha: f32 = 0.65f32
+    let half_alpha = 0.5f32 * spinor.softplus(raw_alpha)
+
+    let zr = make_signal(201u64, total)
+    let zi = make_signal(202u64, total)
+    let cpu_yr = spinor.zeros_f32(total)
+    let cpu_yi = spinor.zeros_f32(total)
+    for h in 0u64..n_heads {
+        let _ = spinor.sharp_unitnorm_32_fwd(zr, zi, h * 32u64, raw_alpha, mut cpu_yr, mut cpu_yi, h * 32u64)
+    }
+
+    let d_zr = CudaBufF32.alloc(total)?
+    defer d_zr.free()
+    let d_zi = CudaBufF32.alloc(total)?
+    defer d_zi.free()
+    let d_yr = CudaBufF32.alloc(total)?
+    defer d_yr.free()
+    let d_yi = CudaBufF32.alloc(total)?
+    defer d_yi.free()
+
+    d_zr.upload(zr)?
+    d_zi.upload(zi)?
+
+    let args: Vec<u8> = Vec.with_capacity<u8>(40u64)
+    push_arg_u64(mut args, d_zr.dptr)
+    push_arg_u64(mut args, d_zi.dptr)
+    push_arg_u64(mut args, d_yr.dptr)
+    push_arg_u64(mut args, d_yi.dptr)
+    push_arg_f32(mut args, half_alpha)
+    push_arg_u32(mut args, n_heads.to_u32())
+
+    launch_1d(f, n_heads.to_u32(), 32u32, args)?
+    ctx.sync()?
+
+    let gpu_yr = spinor.zeros_f32(total)
+    let gpu_yi = spinor.zeros_f32(total)
+    d_yr.download(mut gpu_yr)?
+    d_yi.download(mut gpu_yi)?
+
+    let max_err: f32 = 0.0f32
+    for i in 0u64..total {
+        let er = (cpu_yr[i] - gpu_yr[i]).abs()
+        let ei = (cpu_yi[i] - gpu_yi[i]).abs()
+        if er > max_err { max_err = er }
+        if ei > max_err { max_err = ei }
+    }
+    max_err
+}
+
+priv fn verify_split_swiglu_on_gpu() -> f32 needs { Driver } fails { CudaError } {
+    let ctx = CudaCtx.open(0i32)?
+    defer ctx.close()
+
+    let ptx = spinor.emit_split_swiglu_ptx("sm_120")
+    let md = CudaModule.load_ptx(ptx)?
+    defer md.unload()
+    let f = md.func(c"split_swiglu_ptx")?
+
+    let n: u64 = 1024u64
+    let ur = make_signal(301u64, n)
+    let ui = make_signal(302u64, n)
+    let vr = make_signal(303u64, n)
+    let vi = make_signal(304u64, n)
+    let cpu_yr = spinor.zeros_f32(n)
+    let cpu_yi = spinor.zeros_f32(n)
+    spinor.split_swiglu_fwd(ur, ui, vr, vi, mut cpu_yr, mut cpu_yi, n)
+
+    let d_ur = CudaBufF32.alloc(n)?
+    defer d_ur.free()
+    let d_ui = CudaBufF32.alloc(n)?
+    defer d_ui.free()
+    let d_vr = CudaBufF32.alloc(n)?
+    defer d_vr.free()
+    let d_vi = CudaBufF32.alloc(n)?
+    defer d_vi.free()
+    let d_yr = CudaBufF32.alloc(n)?
+    defer d_yr.free()
+    let d_yi = CudaBufF32.alloc(n)?
+    defer d_yi.free()
+
+    d_ur.upload(ur)?
+    d_ui.upload(ui)?
+    d_vr.upload(vr)?
+    d_vi.upload(vi)?
+
+    let args: Vec<u8> = Vec.with_capacity<u8>(56u64)
+    push_arg_u64(mut args, d_ur.dptr)
+    push_arg_u64(mut args, d_ui.dptr)
+    push_arg_u64(mut args, d_vr.dptr)
+    push_arg_u64(mut args, d_vi.dptr)
+    push_arg_u64(mut args, d_yr.dptr)
+    push_arg_u64(mut args, d_yi.dptr)
+    push_arg_u32(mut args, n.to_u32())
+
+    launch_1d(f, 4u32, 256u32, args)?
+    ctx.sync()?
+
+    let gpu_yr = spinor.zeros_f32(n)
+    let gpu_yi = spinor.zeros_f32(n)
+    d_yr.download(mut gpu_yr)?
+    d_yi.download(mut gpu_yi)?
+
+    let max_err: f32 = 0.0f32
+    for i in 0u64..n {
+        let er = (cpu_yr[i] - gpu_yr[i]).abs()
+        let ei = (cpu_yi[i] - gpu_yi[i]).abs()
+        if er > max_err { max_err = er }
+        if ei > max_err { max_err = ei }
+    }
+    max_err
+}
+
+priv fn verify_cx_rmsnorm_32_on_gpu() -> f32 needs { Driver } fails { CudaError } {
+    let ctx = CudaCtx.open(0i32)?
+    defer ctx.close()
+
+    let ptx = spinor.emit_cx_rmsnorm_32_ptx("sm_120")
+    let md = CudaModule.load_ptx(ptx)?
+    defer md.unload()
+    let f = md.func(c"cx_rmsnorm_32_ptx")?
+
+    let n_heads: u64 = 32u64
+    let total = n_heads * 32u64
+    let xr = make_signal(401u64, total)
+    let xi = make_signal(402u64, total)
+    let g = make_signal(403u64, 32u64)
+    let cpu_yr = spinor.zeros_f32(total)
+    let cpu_yi = spinor.zeros_f32(total)
+    for h in 0u64..n_heads {
+        let off = h * 32u64
+        let _ = spinor.cx_rmsnorm_fwd(
+            xr[off..(off + 32u64)],
+            xi[off..(off + 32u64)],
+            g,
+            mut cpu_yr[off..(off + 32u64)],
+            mut cpu_yi[off..(off + 32u64)],
+            32u64,
+        )
+    }
+
+    let d_xr = CudaBufF32.alloc(total)?
+    defer d_xr.free()
+    let d_xi = CudaBufF32.alloc(total)?
+    defer d_xi.free()
+    let d_g = CudaBufF32.alloc(32u64)?
+    defer d_g.free()
+    let d_yr = CudaBufF32.alloc(total)?
+    defer d_yr.free()
+    let d_yi = CudaBufF32.alloc(total)?
+    defer d_yi.free()
+
+    d_xr.upload(xr)?
+    d_xi.upload(xi)?
+    d_g.upload(g)?
+
+    let args: Vec<u8> = Vec.with_capacity<u8>(48u64)
+    push_arg_u64(mut args, d_xr.dptr)
+    push_arg_u64(mut args, d_xi.dptr)
+    push_arg_u64(mut args, d_g.dptr)
+    push_arg_u64(mut args, d_yr.dptr)
+    push_arg_u64(mut args, d_yi.dptr)
+    push_arg_u32(mut args, n_heads.to_u32())
+
+    launch_1d(f, n_heads.to_u32(), 32u32, args)?
+    ctx.sync()?
+
+    let gpu_yr = spinor.zeros_f32(total)
+    let gpu_yi = spinor.zeros_f32(total)
+    d_yr.download(mut gpu_yr)?
+    d_yi.download(mut gpu_yi)?
+
+    let max_err: f32 = 0.0f32
+    for i in 0u64..total {
+        let er = (cpu_yr[i] - gpu_yr[i]).abs()
+        let ei = (cpu_yi[i] - gpu_yi[i]).abs()
+        if er > max_err { max_err = er }
+        if ei > max_err { max_err = ei }
+    }
+    max_err
+}
+
+priv fn verify_loc_phase_rot_32_on_gpu() -> f32 needs { Driver } fails { CudaError } {
+    let ctx = CudaCtx.open(0i32)?
+    defer ctx.close()
+
+    let ptx = spinor.emit_loc_phase_rot_32_ptx("sm_120")
+    let md = CudaModule.load_ptx(ptx)?
+    defer md.unload()
+    let f = md.func(c"loc_phase_rot_32_ptx")?
+
+    let seq_len: u64 = 64u64
+    let total = seq_len * 32u64
+    let xr = make_signal(501u64, total)
+    let xi = make_signal(502u64, total)
+    let omega = spinor.zeros_f32(32u64)
+    for d in 0u64..32u64 { omega[d] = (-(d.to_f32() / 32.0f32 * 4.0f32)).exp() * 0.5f32 }
+
+    let cpu_yr = spinor.zeros_f32(total)
+    let cpu_yi = spinor.zeros_f32(total)
+    for t in 0u64..seq_len {
+        spinor.loc_phase_rot_32(xr, xi, t * 32u64, omega, t, mut cpu_yr, mut cpu_yi, t * 32u64)
+    }
+
+    let d_xr = CudaBufF32.alloc(total)?
+    defer d_xr.free()
+    let d_xi = CudaBufF32.alloc(total)?
+    defer d_xi.free()
+    let d_om = CudaBufF32.alloc(32u64)?
+    defer d_om.free()
+    let d_yr = CudaBufF32.alloc(total)?
+    defer d_yr.free()
+    let d_yi = CudaBufF32.alloc(total)?
+    defer d_yi.free()
+
+    d_xr.upload(xr)?
+    d_xi.upload(xi)?
+    d_om.upload(omega)?
+
+    let args: Vec<u8> = Vec.with_capacity<u8>(48u64)
+    push_arg_u64(mut args, d_xr.dptr)
+    push_arg_u64(mut args, d_xi.dptr)
+    push_arg_u64(mut args, d_om.dptr)
+    push_arg_u64(mut args, d_yr.dptr)
+    push_arg_u64(mut args, d_yi.dptr)
+    push_arg_u32(mut args, seq_len.to_u32())
+
+    launch_1d(f, seq_len.to_u32(), 32u32, args)?
+    ctx.sync()?
+
+    let gpu_yr = spinor.zeros_f32(total)
+    let gpu_yi = spinor.zeros_f32(total)
+    d_yr.download(mut gpu_yr)?
+    d_yi.download(mut gpu_yi)?
+
+    let max_err: f32 = 0.0f32
+    for i in 0u64..total {
+        let er = (cpu_yr[i] - gpu_yr[i]).abs()
+        let ei = (cpu_yi[i] - gpu_yi[i]).abs()
+        if er > max_err { max_err = er }
+        if ei > max_err { max_err = ei }
+    }
+    max_err
+}
+
+test "test_rtx5050_v0_blend_ptx_matches_blood_cpu" {
+    provide { Driver } {
+        let err = try { verify_v0_blend_on_gpu()? } catch { CudaError { code } => { assert(code == 0i32); 999.0f32 } }
+        assert(err < 1.0e-5f32)
+    }
+}
+
+test "test_rtx5050_sharp_unitnorm_32_warp_ptx_matches_blood_cpu" {
+    provide { Driver } {
+        let err = try { verify_sharp_unitnorm_32_on_gpu()? } catch { CudaError { code } => { assert(code == 0i32); 999.0f32 } }
+        assert(err < 1.0e-5f32)
+    }
+}
+
+test "test_rtx5050_split_swiglu_ptx_matches_blood_cpu" {
+    provide { Driver } {
+        let err = try { verify_split_swiglu_on_gpu()? } catch { CudaError { code } => { assert(code == 0i32); 999.0f32 } }
+        assert(err < 1.0e-5f32)
+    }
+}
+
+test "test_rtx5050_cx_rmsnorm_32_warp_ptx_matches_blood_cpu" {
+    provide { Driver } {
+        let err = try { verify_cx_rmsnorm_32_on_gpu()? } catch { CudaError { code } => { assert(code == 0i32); 999.0f32 } }
+        assert(err < 1.0e-5f32)
+    }
+}
+
+test "test_rtx5050_loc_phase_rot_32_ptx_matches_blood_cpu" {
+    provide { Driver } {
+        let err = try { verify_loc_phase_rot_32_on_gpu()? } catch { CudaError { code } => { assert(code == 0i32); 999.0f32 } }
+        assert(err < 1.0e-5f32)
+    }
+}
+
+priv fn verify_cublas_sgemm_on_gpu() -> f32 needs { Driver } fails { CudaError } {
+    let ctx = CudaCtx.open(0i32)?
+    defer ctx.close()
+    let cb = CublasHandle.open(false)?
+    defer cb.close()
+
+    let m: u64 = 16u64
+    let n: u64 = 24u64
+    let k: u64 = 32u64
+    let a = make_signal(601u64, m * k)
+    let b = make_signal(602u64, k * n)
+    let cpu_c = spinor.zeros_f32(m * n)
+    for r in 0u64..m {
+        for c in 0u64..n {
+            let acc: f32 = 0.0f32
+            for p in 0u64..k {
+                acc += a[r * k + p] * b[p * n + c]
+            }
+            cpu_c[r * n + c] = acc
+        }
+    }
+
+    let d_a = CudaBufF32.alloc(m * k)?
+    defer d_a.free()
+    let d_b = CudaBufF32.alloc(k * n)?
+    defer d_b.free()
+    let d_c = CudaBufF32.alloc(m * n)?
+    defer d_c.free()
+    let d_copy = CudaBufF32.alloc(m * n)?
+    defer d_copy.free()
+
+    d_a.upload(a)?
+    d_b.upload(b)?
+    d_c.zero()?
+    cb.sgemm(GemmDesc {
+        trans_a: false, trans_b: false,
+        m: m.to_i32(), n: n.to_i32(), k: k.to_i32(),
+        alpha: 1.0f32, beta: 0.0f32,
+    }, d_a, d_b, d_c)?
+    d_copy.copy_from(d_c)?
+    ctx.sync()?
+
+    let gpu_c = spinor.zeros_f32(m * n)
+    d_copy.download(mut gpu_c)?
+    let max_err: f32 = 0.0f32
+    for i in 0u64..(m * n) {
+        let e = (cpu_c[i] - gpu_c[i]).abs()
+        if e > max_err { max_err = e }
+    }
+    max_err
+}
+
+test "test_rtx5050_cublas_sgemm_and_dtod_match_blood_cpu" {
+    provide { Driver } {
+        let err = try { verify_cublas_sgemm_on_gpu()? } catch { CudaError { code } => { assert(code == 0i32); 999.0f32 } }
+        assert(err < 1.0e-5f32)
+    }
+}

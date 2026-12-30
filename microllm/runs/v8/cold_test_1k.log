@@ -1,0 +1,3 @@
+block16 test.1024 files=231 W=1024 warm=0 threads=12
+  wrote 32 new in 22.20 s
+  test.1024 written 35 reused 196 time 22.914 s batch 6256.4 input B/s

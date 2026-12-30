@@ -1,0 +1,11 @@
+v6_ridge_5m test, 963 windows, 14.84s
+  native     1.0311505 BPB
+  muted      1.0537897 BPB
+  rls32      1.0311505 BPB
+  rls16      1.0311504 BPB
+  online16   1.0320064 BPB
+  pcg2       1.0322619 BPB
+  pcg3       1.0314570 BPB
+  pcg4       1.0311922 BPB
+  pcg8       1.0311500 BPB
+  pcg16      1.0311508 BPB

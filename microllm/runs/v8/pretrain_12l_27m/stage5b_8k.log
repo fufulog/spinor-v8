@@ -1,0 +1,23 @@
+[ckpt] loaded 27504006 params <- runs/v8/pretrain_12l_27m/v8_base_4k_bridge.bin
+[midtrain] mixing data/blood_v8_long8k.bin (38.40 MB) at ratio=0.50
+arm=v8_12l_d256_f896_ng65k seed=302 data=blood_v5 B=2 T=8192 loc_w=8192 accumulation=1 steps=500 lr=0.0005 muon=0.005 wsd=1 grad_ckpt=1 GEMM=fp16 loss_scale=128
+[v8_12l_d256_f896_ng65k s=302] step     0/500  val=0.7451 (q4=0.681)  [init=runs/v8/pretrain_12l_27m/v8_base_4k_bridge.bin]
+[v8_12l_d256_f896_ng65k s=302] step     1/500  lr=5.00e-04  train=0.6674  val=0.7779 (q4=0.721)    1.6k tok/s    10.3s
+[v8_12l_d256_f896_ng65k s=302] step    20/500  lr=4.07e-04  train=0.6042  val=0.7494 (q4=0.683)    4.1k tok/s    80.6s
+[v8_12l_d256_f896_ng65k s=302] step   100/500  lr=2.88e-04  train=0.0487  val=0.7338 (q4=0.665)    4.6k tok/s   355.7s
+[v8_12l_d256_f896_ng65k s=302] step   200/500  lr=2.00e-04  train=0.5933  val=0.7260 (q4=0.654)    4.7k tok/s   698.0s
+[v8_12l_d256_f896_ng65k s=302] step   300/500  lr=1.32e-04  train=0.6834  val=0.7246 (q4=0.651)    4.7k tok/s  1040.3s
+[v8_12l_d256_f896_ng65k s=302] step   400/500  lr=7.53e-05  train=0.6900  val=0.7203 (q4=0.645)    4.7k tok/s  1382.6s
+[v8_12l_d256_f896_ng65k s=302] step   500/500  lr=2.50e-05  train=0.5229  val=0.7182 (q4=0.641)    4.7k tok/s  1725.1s
+    [ckpt] saved 27504006 params -> runs/v8/pretrain_12l_27m/v8_base_8k.bin
+  [LOCKED TEST] T=1024: 0.84188 | 2T(4096)_tail: 0.58783 | 4T(8192)_tail: 0.57545
+==> v8_12l_d256_f896_ng65k s=302 params=27504006 | val=0.8611 (q1=1.150->q4=0.710) | 2T_tail=0.6441 4T_tail=0.5611 | ood=2.101 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 1731.7s (5k/s)
+    B1_Fn (greedy):     let acc: u64 = 0
+    for i in 0..xs.len() {
+        let x = xs[i]
+        acc += x.to_u64()
+    }
+    acc
+}
+
+/// Returns the sum of `sum_u64` at `at` (`0..=

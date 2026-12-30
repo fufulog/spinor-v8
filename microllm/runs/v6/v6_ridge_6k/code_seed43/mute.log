@@ -1,0 +1,2 @@
+[ckpt] loaded 38734062 params <- ckpts/blood_v6_ridge_6k.bin
+code_v6: tasks=18 draws=8 policy=0 z4_guard=0 seed=43 total_bytes=18799 elapsed=1.962s (9579.8 B/s)

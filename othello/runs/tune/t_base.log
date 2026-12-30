@@ -1,0 +1,2 @@
+{"name": "t_base", "games": 28672, "minutes": 4.37, "loss": 0.0295, "n": 3, "play_s": 203.4, "train_s": 59.1, "vs_giant_raw": 16.4, "vs_mm3_squares": 28.1}
+{"name": "t_base", "games": 53248, "minutes": 8.7, "loss": 0.0348, "n": 3, "play_s": 416.2, "train_s": 100.7, "vs_giant_raw": 30.9, "vs_mm3_squares": 42.2}

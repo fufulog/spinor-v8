@@ -1,0 +1,98 @@
+
+========================================================================
+ARM=v8_12l_d256_f896_ng65k  seed=315  params=27504006  steps=700  K=12  ds=blood_coder_v3
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let acc: u64 = 0
+    for x in xs {
+        acc *= x
+    }
+    acc
+}
+
+test "sum u64 matches sum of 1 and 1 are rejected" {
+    let s: Sum = Sum { n: 1 }
+    assert sum_u64(s) == 1
+    assert sum_u64(s) == 1
+    assert
+  sample:
+    let acc: u64 = 0
+    for x in xs {
+        acc += x.to_u64()
+    }
+    acc
+}
+
+test "sum u64 refuses the same number and not a number" {
+    let s = sum_u64(10)
+    let sum: u64 = 0
+    for x in s {
+        assert sum
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub stack: Vec<T> = []
+    pub stack_ids: Vec<u64> = []
+    pub stack_ids: Vec<u64> = []
+    pub stack_len: u64 = 0
+    pub stack_len: u64 = 0
+    pub stack_len: u64 = 0
+    pub stack_len: u64 = 0
+    pub stack_len: 
+  sample:
+    pub stack: Vec<Stack<T>> = []
+    pub count: u64 = 0
+    pub stack: Vec<Stack<T>> = []
+    pub stacks: Vec<Stack<T>> = []
+    pub stacks: Vec<Stack<T>> = []
+    pub stacks: Vec<Stack<T>> = []
+    pub stacks_in: Vec<S
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    let i: u64 = 0
+    while i < s.len() {
+        let b = s.byte(i)
+        if b == 40u8 {
+            return .Some(i)
+        }
+        i += 1
+    }
+    .None
+}
+
+priv fn parse_opt_str(s: str)
+  sample:
+        return .None
+    }
+    let b: [u8] = s
+    let i: u64 = 0
+    while i < b.len() {
+        let cur = b[i]
+        if cur == '\n' {
+            if i + 1 < b.len() {
+                return .Some(i)
+            }
+   
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let s = binary_search()
+    let search = search_search(s)
+    assert search.len() == 1
+    assert search[0] == "algo"
+    assert search[1] == "algo"
+    assert search[2] == "algo"
+    assert search[3] == "algo"
+    a
+  sample:
+    let search = "a b c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c c 

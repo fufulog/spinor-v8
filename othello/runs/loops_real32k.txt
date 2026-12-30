@@ -1,0 +1,16 @@
+real32k_n3 32701 weights, trained at 3 loops
+  1 loops                                    loss 12.57 ±0.40  win% lost 19.62  best-move 13.0%  early 12.41 mid 14.44 late 10.57 
+real32k_n3 at 1 loops        vs 64MB net, raw policy      29.0% ± 4.2  (W 28.5 D 1.0 L 70.5, 400 games)  0.05 / 0.23 ms/move
+  2 loops                                    loss  5.09 ±0.28  win% lost  8.11  best-move 38.9%  early  4.15 mid  5.64 late  5.59 
+real32k_n3 at 2 loops        vs 64MB net, raw policy      21.8% ± 3.9  (W 20.2 D 3.0 L 76.8, 400 games)  0.06 / 0.11 ms/move
+  3 loops                                    loss  3.37 ±0.20  win% lost  4.84  best-move 46.8%  early  2.63 mid  3.82 late  3.75 
+real32k_n3 at 3 loops        vs 64MB net, raw policy      69.9% ± 4.5  (W 68.5 D 2.8 L 28.7, 400 games)  0.09 / 0.12 ms/move
+  4 loops                                    loss  4.29 ±0.22  win% lost  6.24  best-move 40.2%  early  3.62 mid  4.92 late  4.38 
+real32k_n3 at 4 loops        vs 64MB net, raw policy      57.8% ± 4.8  (W 56.5 D 2.5 L 41.0, 400 games)  0.08 / 0.11 ms/move
+  5 loops                                    loss  5.88 ±0.26  win% lost  8.78  best-move 31.4%  early  5.34 mid  6.83 late  5.43 
+real32k_n3 at 5 loops        vs 64MB net, raw policy      41.5% ± 4.6  (W 40.5 D 2.0 L 57.5, 400 games)  0.12 / 0.16 ms/move
+  6 loops                                    loss  7.15 ±0.27  win% lost 10.99  best-move 25.2%  early  6.76 mid  8.13 late  6.46 
+real32k_n3 at 6 loops        vs 64MB net, raw policy      28.6% ± 4.2  (W 27.5 D 2.2 L 70.2, 400 games)  0.12 / 0.15 ms/move
+  8 loops                                    loss  8.82 ±0.33  win% lost 13.96  best-move 20.3%  early  8.30 mid  9.73 late  8.37 
+real32k_n3 at 8 loops        vs 64MB net, raw policy      10.5% ± 3.1  (W 10.2 D 0.5 L 89.2, 400 games)  0.14 / 0.15 ms/move
+same weights, 4 loops        vs 3 loops                   32.8% ± 3.0  (W 31.5 D 2.6 L 65.9, 800 games)  0.11 / 0.10 ms/move

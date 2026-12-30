@@ -1,0 +1,222 @@
+[
+  {
+    "pair": "h10_nk_log:astra3",
+    "ix": 1,
+    "white": true,
+    "score": 0.0,
+    "plies": 144,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": null,
+    "opp_d": null
+  },
+  {
+    "pair": "h10_nk_log:astra3",
+    "ix": 1,
+    "white": false,
+    "score": 0.0,
+    "plies": 35,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": null,
+    "opp_d": null
+  },
+  {
+    "pair": "h10_nk_log:astra3",
+    "ix": 2,
+    "white": true,
+    "score": 0.0,
+    "plies": 55,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": null,
+    "opp_d": null
+  },
+  {
+    "pair": "h10_nk_log:astra3",
+    "ix": 2,
+    "white": false,
+    "score": 0.0,
+    "plies": 146,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": null,
+    "opp_d": null
+  },
+  {
+    "pair": "h10_nk_log:astra3",
+    "ix": 3,
+    "white": true,
+    "score": 0.5,
+    "plies": 41,
+    "term": "THREEFOLD_REPETITION",
+    "cp": null,
+    "cand_d": null,
+    "opp_d": null
+  },
+  {
+    "pair": "h10_nk_log:astra3",
+    "ix": 3,
+    "white": false,
+    "score": 0.0,
+    "plies": 75,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": null,
+    "opp_d": null
+  },
+  {
+    "pair": "h10_nk_log:astra3",
+    "ix": 4,
+    "white": true,
+    "score": 0.0,
+    "plies": 81,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": null,
+    "opp_d": null
+  },
+  {
+    "pair": "h10_nk_log:astra3",
+    "ix": 4,
+    "white": false,
+    "score": 0.0,
+    "plies": 70,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": null,
+    "opp_d": null
+  },
+  {
+    "pair": "h10_nk_log:astra3",
+    "ix": 5,
+    "white": true,
+    "score": 0.5,
+    "plies": 26,
+    "term": "THREEFOLD_REPETITION",
+    "cp": null,
+    "cand_d": null,
+    "opp_d": null
+  },
+  {
+    "pair": "h10_nk_log:astra3",
+    "ix": 5,
+    "white": false,
+    "score": 0.5,
+    "plies": 52,
+    "term": "THREEFOLD_REPETITION",
+    "cp": null,
+    "cand_d": null,
+    "opp_d": null
+  },
+  {
+    "pair": "h10_nk_log:astra3",
+    "ix": 6,
+    "white": true,
+    "score": 0.0,
+    "plies": 50,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": null,
+    "opp_d": null
+  },
+  {
+    "pair": "h10_nk_log:astra3",
+    "ix": 6,
+    "white": false,
+    "score": 0.0,
+    "plies": 85,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": null,
+    "opp_d": null
+  },
+  {
+    "pair": "h10_nk_log:astra3",
+    "ix": 7,
+    "white": true,
+    "score": 0.5,
+    "plies": 108,
+    "term": "THREEFOLD_REPETITION",
+    "cp": null,
+    "cand_d": null,
+    "opp_d": null
+  },
+  {
+    "pair": "h10_nk_log:astra3",
+    "ix": 7,
+    "white": false,
+    "score": 0.5,
+    "plies": 69,
+    "term": "THREEFOLD_REPETITION",
+    "cp": null,
+    "cand_d": null,
+    "opp_d": null
+  },
+  {
+    "pair": "h10_nk_log:astra3",
+    "ix": 8,
+    "white": true,
+    "score": 0.0,
+    "plies": 91,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": null,
+    "opp_d": null
+  },
+  {
+    "pair": "h10_nk_log:astra3",
+    "ix": 8,
+    "white": false,
+    "score": 0.0,
+    "plies": 94,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": null,
+    "opp_d": null
+  },
+  {
+    "pair": "h10_nk_log:astra3",
+    "ix": 9,
+    "white": true,
+    "score": 0.5,
+    "plies": 69,
+    "term": "THREEFOLD_REPETITION",
+    "cp": null,
+    "cand_d": null,
+    "opp_d": null
+  },
+  {
+    "pair": "h10_nk_log:astra3",
+    "ix": 9,
+    "white": false,
+    "score": 0.0,
+    "plies": 61,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": null,
+    "opp_d": null
+  },
+  {
+    "pair": "h10_nk_log:astra3",
+    "ix": 10,
+    "white": true,
+    "score": 0.0,
+    "plies": 60,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": null,
+    "opp_d": null
+  },
+  {
+    "pair": "h10_nk_log:astra3",
+    "ix": 10,
+    "white": false,
+    "score": 0.0,
+    "plies": 49,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": null,
+    "opp_d": null
+  }
+]

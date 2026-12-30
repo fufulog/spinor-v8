@@ -1,0 +1,7 @@
+block16 warmtest.1024 files=179 W=1024 warm=1 threads=12
+  wrote 32 new in 53.16 s
+  wrote 64 new in 97.50 s
+  wrote 96 new in 142.25 s
+  wrote 128 new in 189.12 s
+  wrote 160 new in 230.65 s
+  warmtest.1024 written 179 reused 0 time 256.215 s batch 5723.2 input B/s

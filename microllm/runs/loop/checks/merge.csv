@@ -1,0 +1,3 @@
+method,n_tail,n_middle,mean_groups,popcount_violations,mean_KL,mean_L2,exact_bpb,bpb,delta,gate_010,actual_010,miss_010,max_KL_identity_gap
+split_runs,52144,56240,6.46097346,45705,0.56440470,0.10217176,2.92791898,3.10017236,0.17225339,354,31599,0,4.2e-15
+merge_then_subtract,52144,56240,2.77928429,0,0.56577539,0.10226766,2.92791898,3.09964259,0.17172362,354,31554,0,5.24e-15

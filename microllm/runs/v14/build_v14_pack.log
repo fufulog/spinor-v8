@@ -1,0 +1,15 @@
+  p1_option_inputs      :  20 episodes
+  p2_fails_throwers     :  14 episodes
+  p3_str_bool           :  30 episodes
+  p4_1arg_extrema_agg   :  42 episodes
+  p5_int_bit_byte       :  38 episodes
+  p6_multiline_sibs     :   5 episodes
+
+Verifying all 149 new V14 episodes with native `blood test`...
+ALL 149/149 new V14 episodes compiled cleanly under Blood 0.0.25!
+
+Harvesting live KV-closure `[blood check/test]` repair trajectories across 15 problem families...
+  Harvested 49 authentic live-compiler KV-loop repair episodes!
+Verified all 49/49 KV-loop repair targets compile cleanly!
+Wrote data/blood_v14_pure.bin: 198 unique eps (149 prim + 49 kv_repair)
+Wrote data/blood_v14_kvloop_mix.bin: 4978 eps (3118 unique), 1,686,480 bytes, sha=6f66d1276a50

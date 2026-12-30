@@ -1,0 +1,8 @@
+verify small            max_logit=8.58e-06 bpb_abs=3.96e-09 top1=4096/4096 kv=32768
+verify small_read64     max_logit=8.58e-06 bpb_abs=2.94e-10 top1=4096/4096 kv=32768
+verify small_read215    max_logit=8.58e-06 bpb_abs=6.71e-10 top1=4096/4096 kv=32768
+verify small_joint64    max_logit=3.81e-06 bpb_abs=2.9e-09 top1=4096/4096 kv=32768
+verify small_swap       max_logit=3.81e-06 bpb_abs=5.96e-09 top1=4096/4096 kv=32768
+verify small_joint215   max_logit=3.81e-06 bpb_abs=1.96e-09 top1=4096/4096 kv=32768
+verify wide             max_logit=8.58e-06 bpb_abs=4.21e-09 top1=4096/4096 kv=196608
+verify wide_read64      max_logit=8.58e-06 bpb_abs=4.02e-09 top1=4096/4096 kv=196608

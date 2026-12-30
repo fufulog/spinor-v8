@@ -1,0 +1,17 @@
+verify r8bus_spin4_kr    active=237581 zero_shock=0 causal=19/19 max_rel=2.951e-04
+trained r8bus_spin4_kr seed=42 in 30.8s
+  gradient abs 3e-11 hessian abs 1.06e-10
+  fit calibration steps=3 regularized_nats=1.421187006 maxgrad=4.1e-12
+  fit order steps=4 regularized_nats=1.399977855 maxgrad=7.69e-14
+  fit complete steps=3 regularized_nats=1.396708164 maxgrad=2.67e-09
+seed=42 bridge calibration 2.48s
+V8.5 seed=42 val  core=2.2541538 ctrl=2.2565344 orders=2.2391698 cont=2.2305615 packed=2.2305367 mix=2.2301873 wrong=2.2676424 wrong_mix=2.2547541 drift=0.021379
+V8.5 seed=42 test core=2.2281297 ctrl=2.2299003 orders=2.2099972 cont=2.2018814 packed=2.2018655 mix=2.2022178 wrong=2.2432258 wrong_mix=2.2296239 drift=0.021379
+trained r8bus_spin4_kr seed=137 in 31.6s
+  gradient abs 4.57e-11 hessian abs 4.45e-11
+  fit calibration steps=3 regularized_nats=1.420736182 maxgrad=3.16e-13
+  fit order steps=4 regularized_nats=1.399941512 maxgrad=1.09e-13
+  fit complete steps=3 regularized_nats=1.395766452 maxgrad=8.02e-09
+seed=137 bridge calibration 2.71s
+V8.5 seed=137 val  core=2.2523238 ctrl=2.2539446 orders=2.2370738 cont=2.2271803 packed=2.2271540 mix=2.2267425 wrong=2.2688579 wrong_mix=2.2532579 drift=0.021529
+V8.5 seed=137 test core=2.2296998 ctrl=2.2309443 orders=2.2112922 cont=2.2015112 packed=2.2014923 mix=2.2019808 wrong=2.2474064 wrong_mix=2.2314587 drift=0.021529

@@ -1,0 +1,9 @@
+run,mode,unseen_slots,correct,all_names_unseen_episodes,exact
+p1_nonce_fp16,-1,70,28,22,0
+p1_nonce,0,70,30,22,0
+p1_nonce,3,70,31,22,0
+p1_nonce,4,70,34,22,0
+probe_fp16,-1,70,0,22,0
+probe_nonce,0,70,0,22,0
+probe_nonce,3,70,0,22,0
+probe_nonce,4,70,0,22,0

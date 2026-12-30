@@ -1,0 +1,4 @@
+weights=77877232 state=10162448 buffers=2752784 memory=65536 docs=16 split=val policy=1
+rep 0  interactive 10771.8 B/s  92.84 us/B A=1.00 verified/call=1.00 repairs=0 mismatch=0/4096 repeated4=75.2%
+rep 0       queued 11482.1 B/s  87.09 us/B A=1.00 verified/call=1.00 repairs=0 mismatch=0/4096 repeated4=75.2%
+rep 0         copy 35565.9 B/s  28.12 us/B A=5.57 verified/call=6.68 repairs=111 mismatch=0/4096 repeated4=75.2%

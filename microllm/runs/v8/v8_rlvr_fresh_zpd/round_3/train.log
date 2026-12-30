@@ -1,0 +1,15 @@
+[ckpt] loaded 27504006 params <- runs/v8/v8_rlvr_fresh_zpd/round_2/model.bin
+arm=v8_12l_d256_f896_ng65k seed=211 data=blood_coder_v3 B=4 T=1024 loc_w=1024 accumulation=4 steps=45 lr=4.5e-05 muon=0.00045 wsd=1 GEMM=fp16 loss_scale=128
+[v8_12l_d256_f896_ng65k s=211] step     0/45  prim_tr=32 prim_va=256  val=0.8628 (q4=0.734)  prim_val=0.5052
+[v8_12l_d256_f896_ng65k s=211] step     1/45  lr=2.25e-06  train=0.0130  val=0.8628 (q4=0.734)  prim_val=0.5052    1.6k tok/s    10.0s
+[v8_12l_d256_f896_ng65k s=211] step    20/45  lr=4.50e-05  train=0.1186  val=0.8628 (q4=0.734)  prim_val=0.5061    7.3k tok/s    45.2s
+[v8_12l_d256_f896_ng65k s=211] step    45/45  lr=2.25e-06  train=0.0014  val=0.8631 (q4=0.735)  prim_val=0.5086    8.4k tok/s    88.1s
+    [ckpt] saved 27504006 params -> runs/v8/v8_rlvr_fresh_zpd/round_3/model.bin
+==> v8_12l_d256_f896_ng65k s=211 params=27504006 | val=0.8708 (q1=1.155->q4=0.724) | 2T_tail=0.7618 4T_tail=0.7110 | ood=2.108 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 96.9s (8k/s)
+    B1_Fn (greedy):     let seen: Set<u64> = Set.new()
+    for x in xs {
+        let _ = seen.insert(x)
+    }
+    seen.len()
+}
+

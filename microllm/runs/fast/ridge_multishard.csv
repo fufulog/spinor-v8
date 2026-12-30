@@ -1,0 +1,14 @@
+mode,K,bpb,delta_bpb
+cold_base,0,0.848140,0.000000
+same_file_shard,0,0.842153,-0.005987
+same_file_shard,1,0.839207,-0.008932
+same_file_shard,4,0.838269,-0.009870
+same_file_shard,8,0.838285,-0.009855
+wrong_file_shard,0,0.853915,0.005775
+wrong_file_shard,1,0.850035,0.001895
+wrong_file_shard,4,0.850182,0.002042
+wrong_file_shard,8,0.850176,0.002036
+merged_2shard,0,0.844022,-0.004118
+merged_2shard,1,0.842625,-0.005514
+merged_2shard,4,0.841863,-0.006277
+merged_2shard,8,0.841876,-0.006264

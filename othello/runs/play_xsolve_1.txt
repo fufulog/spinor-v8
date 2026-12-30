@@ -1,0 +1,4 @@
+equation solved, 12000 games vs 64MB net, raw policy      83.6% ± 3.3  (W 83.2 D 0.8 L 16.0, 400 games)  5.00 / 0.24 ms/move
+equation solved, 12000 games vs 64MB net + 50-sim MCTS    71.4% ± 4.2  (W 70.5 D 1.8 L 27.8, 400 games)  5.52 / 4.50 ms/move
+equation solved, 12000 games vs 64MB net + 200-sim MCTS   67.6% ± 4.5  (W 67.2 D 0.8 L 32.0, 400 games)  5.93 / 17.64 ms/move
+equation solved, 12000 games vs 64MB net + 800-sim MCTS   57.8% ± 6.3  (W 57.0 D 1.5 L 41.5, 200 games)  8.46 / 68.04 ms/move

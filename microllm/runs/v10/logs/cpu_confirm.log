@@ -1,0 +1,4 @@
+projection table 397312 bytes in 0.335 ms, optional histogram cache 1105920 bytes
+norm_31337 load 45.646 ms, bank 33708500 bytes, worker 448 bytes, ridge 1
+projection table 397312 bytes in 0.351 ms, optional histogram cache 1105920 bytes
+norm_44321 load 43.508 ms, bank 33708500 bytes, worker 448 bytes, ridge 1

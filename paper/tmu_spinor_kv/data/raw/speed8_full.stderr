@@ -1,0 +1,8 @@
+2026-12-29T21:22:19Z GPU before process (name, MiB, load %, temp C, driver) NVIDIA GeForce RTX 5050 Laptop GPU, 417, 58, 64.19, 620.85.02 command ['./full', 'speed', '8192', '7', '1', '-1']
+GPU after_init global_used_MiB=522.0625
+[ckpt] loaded 27504006 params <- ../../../microllm/runs/v8/pretrain_12l_27m/v8_base_8k.bin
+params=27504006 VW=8192 nl=12 VState=211271968 VWeights=55699120 VBuf=8312144 VTMUDev=216 kernel=full.cu
+GPU after_vinit global_used_MiB=1240.0625
+prefill=7936 sec=0.668536 coarse_count=1728 eligible=1728
+GPU end global_used_MiB=1240.0625
+Elapsed 3.81s exit 0

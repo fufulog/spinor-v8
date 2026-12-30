@@ -1,0 +1,36 @@
+In file included from /home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/v8_shared.h:3,
+                 from experiments/inference.c:3:
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/engine_v8.c: In function ‘run_bench_arm’:
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/engine_v8.c:5126:39: warning: ‘%s’ directive output may be truncated writing up to 255 bytes into a region of size between 249 and 256 [-Wformat-truncation=]
+ 5126 |     snprintf(out, (size_t)max_out, "%s%s", prompt, gen);
+      |                                       ^~           ~~~
+In function ‘generate_sample’,
+    inlined from ‘run_bench_arm’ at /home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/engine_v8.c:5751:5:
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/engine_v8.c:5126:5: note: ‘snprintf’ output 1 or more bytes (assuming 263) into a destination of size 256
+ 5126 |     snprintf(out, (size_t)max_out, "%s%s", prompt, gen);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/engine_v8.c: In function ‘v8_training_main’:
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/engine_v8.c:6097:46: warning: ‘/blood_coder_v3_tr.bin’ directive output may be truncated writing 22 bytes into a region of size between 1 and 512 [-Wformat-truncation=]
+ 6097 |         else snprintf(p_in, sizeof(p_in), "%s/blood_coder_v3_tr.bin", data_dir);
+      |                                              ^~~~~~~~~~~~~~~~~~~~~~
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/engine_v8.c:6097:14: note: ‘snprintf’ output between 23 and 534 bytes into a destination of size 512
+ 6097 |         else snprintf(p_in, sizeof(p_in), "%s/blood_coder_v3_tr.bin", data_dir);
+      |              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/v8_shared.h:3,
+                 from experiments/inference.c:3:
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/engine_v8.c: In function ‘run_bench_arm’:
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/engine_v8.c:5126:39: warning: ‘%s’ directive output may be truncated writing up to 255 bytes into a region of size between 249 and 256 [-Wformat-truncation=]
+ 5126 |     snprintf(out, (size_t)max_out, "%s%s", prompt, gen);
+      |                                       ^~           ~~~
+In function ‘generate_sample’,
+    inlined from ‘run_bench_arm’ at /home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/engine_v8.c:5751:5:
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/engine_v8.c:5126:5: note: ‘snprintf’ output 1 or more bytes (assuming 263) into a destination of size 256
+ 5126 |     snprintf(out, (size_t)max_out, "%s%s", prompt, gen);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/engine_v8.c: In function ‘v8_training_main’:
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/engine_v8.c:6097:46: warning: ‘/blood_coder_v3_tr.bin’ directive output may be truncated writing 22 bytes into a region of size between 1 and 512 [-Wformat-truncation=]
+ 6097 |         else snprintf(p_in, sizeof(p_in), "%s/blood_coder_v3_tr.bin", data_dir);
+      |                                              ^~~~~~~~~~~~~~~~~~~~~~
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/engine_v8.c:6097:14: note: ‘snprintf’ output between 23 and 534 bytes into a destination of size 512
+ 6097 |         else snprintf(p_in, sizeof(p_in), "%s/blood_coder_v3_tr.bin", data_dir);
+      |              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

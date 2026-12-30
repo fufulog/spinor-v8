@@ -1,0 +1,10 @@
+[ckpt] loaded 35074446 params <- ckpts/blood_v5_w1024_memory.bin
+v5 future perturbation passed, 6144 identical query states
+v5 512/3801 windows, 97.4 kB/s
+v5 1024/3801 windows, 98.8 kB/s
+v5 1536/3801 windows, 98.1 kB/s
+v5 2048/3801 windows, 98.5 kB/s
+v5 2560/3801 windows, 97.0 kB/s
+v5 3072/3801 windows, 96.2 kB/s
+v5 3584/3801 windows, 92.6 kB/s
+v5 val 3801 windows, max archived logit change 0, 84.98s

@@ -1,0 +1,89 @@
+
+========================================================================
+ARM=v8_12l_d256_f896_ng65k  seed=312  params=27504006  steps=280  K=12  ds=blood_coder_v3
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let acc: u64 = 0
+    for x in xs {
+        acc += x.to_u64()
+    }
+    acc
+}
+
+/// Sum helper(field1, field3) over all items in xs where field2 >= 16.
+pub fn synth_math_sum_169(xs: [u64]) -> u64 {
+    let acc: u64 = 0
+  sample:
+    let acc: u64 = 0
+    for x in xs {
+        acc += x.to_u64()
+    }
+    acc
+}
+
+/// Return updated LoadedSummary with field1 = helper(field2, field3), field2 = field1 + 11, field3 unchanged.
+pub fn synth_loaded_sum_rin
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub stack: Vec<T> = [],
+    pub stack_bytes: u64 = 0,
+    pub stack_bytes: u64 = 0,
+    pub stack_count: u64 = 0,
+    pub stack_count: u64 = 0,
+    pub stack_count: u64 = 0,
+    pub stack_count: u64 = 0,
+    pub stac
+  sample:
+    pub stack: Vec<T> = [],
+    pub stack_size: u64 = 0,
+    pub stack_bytes: u64 = 0,
+    pub stack_size: u64 = 0,
+    pub stack_bytes: u64 = 0,
+    pub stack_size: u64 = 0,
+    pub stack_size_bytes: u64 = 0,
+    pub st
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    let b: [u8] = s
+    if b.len() > 0 && b.len() > 1 && b.len() < 4 { return .None }
+    let cur = s.clone()
+    while cur.len() < 4 {
+        let ch = cur.byte(cur.len() - 1)
+        if ch !=
+  sample:
+        return .None
+    }
+    let b: [u8] = s
+    if b.len() > 0 && b.len() < 4 { return .None }
+    let cur = std.bytes.Bytes.new()
+    let i = b.len()
+    while i > 0 {
+        i -= 1
+        cur = cur * 10 + (b[i] - 
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let s = binary_search()
+    let search = s.search()
+    let search_search = s.search()
+    let search_search_search = search_search_search(search_search_search(search_search_search(search_search_search(search_search_
+  sample:
+    let search = ""
+    let search_tests = ""
+    let search_search = ""
+    let search_search_tests = ""
+    let search_search_tests = ""
+    let search_search_tests = ""
+    let search_search_tests = ""
+    let search_

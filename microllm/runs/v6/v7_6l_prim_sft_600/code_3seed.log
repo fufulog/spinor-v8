@@ -1,0 +1,36 @@
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_prim_sft_600.bin
+code_v6: tasks=18 draws=8 policy=0 z4_guard=0 seed=42 total_bytes=17605 elapsed=2.633s (6685.9 B/s)
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_prim_sft_600.bin
+code_v6: tasks=18 draws=8 policy=1 z4_guard=0 seed=42 total_bytes=15283 elapsed=2.324s (6575.0 B/s)
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_prim_sft_600.bin
+code_v6: tasks=18 draws=8 policy=1 z4_guard=1 seed=42 total_bytes=15283 elapsed=2.339s (6534.9 B/s)
+arm                  checked   passed   chk_d0   any_chk  any_pass  solved_tasks
+v6_muted             41/144    3/144    7/18    12/18      1/18    ['sum_slice']
+v6_live_ridge        49/144    5/144    6/18    16/18      1/18    ['sum_slice']
+v6_live_z4guard      49/144    5/144    6/18    16/18      1/18    ['sum_slice']
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_prim_sft_600.bin
+code_v6: tasks=18 draws=8 policy=0 z4_guard=0 seed=43 total_bytes=17055 elapsed=2.554s (6677.3 B/s)
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_prim_sft_600.bin
+code_v6: tasks=18 draws=8 policy=1 z4_guard=0 seed=43 total_bytes=14782 elapsed=2.275s (6496.2 B/s)
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_prim_sft_600.bin
+code_v6: tasks=18 draws=8 policy=1 z4_guard=1 seed=43 total_bytes=14782 elapsed=2.252s (6565.1 B/s)
+arm                  checked   passed   chk_d0   any_chk  any_pass  solved_tasks
+v6_muted             49/144    2/144    7/18    15/18      2/18    ['abs_diff', 'count_byte']
+v6_live_ridge        57/144    2/144    6/18    14/18      2/18    ['count_byte', 'sum_slice']
+v6_live_z4guard      57/144    2/144    6/18    14/18      2/18    ['count_byte', 'sum_slice']
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_prim_sft_600.bin
+code_v6: tasks=18 draws=8 policy=0 z4_guard=0 seed=44 total_bytes=17611 elapsed=2.634s (6685.4 B/s)
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_prim_sft_600.bin
+code_v6: tasks=18 draws=8 policy=1 z4_guard=0 seed=44 total_bytes=15267 elapsed=2.328s (6559.3 B/s)
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_prim_sft_600.bin
+code_v6: tasks=18 draws=8 policy=1 z4_guard=1 seed=44 total_bytes=15267 elapsed=2.335s (6538.0 B/s)
+arm                  checked   passed   chk_d0   any_chk  any_pass  solved_tasks
+v6_muted             49/144    3/144    7/18    12/18      2/18    ['count_byte', 'sum_slice']
+v6_live_ridge        49/144    4/144    6/18    13/18      2/18    ['count_byte', 'sum_slice']
+v6_live_z4guard      49/144    4/144    6/18    13/18      2/18    ['count_byte', 'sum_slice']
+
+=== 3-SEED AGGREGATE (runs/v6/v7_6l_prim_sft_600, seeds 42/43/44, 8 draws/task = 432 draws/arm) ===
+arm                  checked   passed   chk_d0  pass_d0  tasks_chk  tasks_pass  solved_tasks (passes)
+v6_muted            139/432    8/432   21/54     0/54     15/18        3/18      [('abs_diff', 1), ('count_byte', 3), ('sum_slice', 4)]
+v6_live_ridge       155/432   11/432   18/54     0/54     17/18        2/18      [('count_byte', 2), ('sum_slice', 9)]
+v6_live_z4guard     155/432   11/432   18/54     0/54     17/18        2/18      [('count_byte', 2), ('sum_slice', 9)]

@@ -1,0 +1,61 @@
+
+=== ARM 0: v9_g24_baseline (flags=0x00, dim=24) ===
+data fit  flags=0x00 rows=125 mean_dict=3.420 peak=45 rescues=0 trans_hits=0 max_id=4.330e-15 tc_us/B=0.00 wall=0.96s
+  grad/Hess finite-diff check dim=24: max|dg|=7.750e-11 max|dH|=1.473e-10
+  fit v9_g24_baseline steps=6 regularized_nats=0.393823615 maxgrad=1.63e-11
+data val  flags=0x00 rows=61 mean_dict=3.622 peak=37 rescues=0 trans_hits=0 max_id=4.441e-15 tc_us/B=0.00 wall=0.52s
+RESULT v9_g24_baseline  val: parent=0.666518 t=24=0.612270 g=24=0.612440 (BASELINE)
+
+=== ARM 1: edit_only (flags=0x01, dim=40) ===
+data fit  flags=0x01 rows=125 mean_dict=6.330 peak=50 rescues=24119 trans_hits=0 max_id=4.330e-15 tc_us/B=5.90 wall=1.27s
+  fit edit_only steps=6 regularized_nats=0.392495584 maxgrad=1.99e-11
+data val  flags=0x01 rows=61 mean_dict=6.482 peak=41 rescues=11544 trans_hits=0 max_id=4.441e-15 tc_us/B=5.80 wall=0.68s
+RESULT edit_only        val: parent=0.666518 t=40=0.610977 g=40=0.611135  delta_vs_g24=+0.001305  wins=43/61
+
+=== ARM 2: edit+tok (flags=0x03, dim=40) ===
+data fit  flags=0x03 rows=125 mean_dict=7.025 peak=50 rescues=38215 trans_hits=0 max_id=4.330e-15 tc_us/B=6.88 wall=1.36s
+  fit edit+tok steps=8 regularized_nats=0.390398415 maxgrad=5.89e-12
+data val  flags=0x03 rows=61 mean_dict=7.250 peak=41 rescues=18252 trans_hits=0 max_id=4.441e-15 tc_us/B=6.65 wall=0.73s
+RESULT edit+tok         val: parent=0.666518 t=40=0.609747 g=40=0.609970  delta_vs_g24=+0.002470  wins=48/61
+
+=== ARM 3: edit+tok+sync (flags=0x07, dim=40) ===
+data fit  flags=0x07 rows=125 mean_dict=7.732 peak=50 rescues=41993 trans_hits=0 max_id=4.330e-15 tc_us/B=7.30 wall=1.38s
+  fit edit+tok+sync steps=8 regularized_nats=0.389789033 maxgrad=1.25e-09
+data val  flags=0x07 rows=61 mean_dict=7.962 peak=42 rescues=20061 trans_hits=0 max_id=4.441e-15 tc_us/B=7.22 wall=0.77s
+RESULT edit+tok+sync    val: parent=0.666518 t=40=0.608983 g=40=0.609218  delta_vs_g24=+0.003222  wins=48/61
+
+=== ARM 4: +trans (flags=0x0f, dim=40) ===
+data fit  flags=0x0f rows=125 mean_dict=7.736 peak=50 rescues=42618 trans_hits=4845 max_id=4.330e-15 tc_us/B=7.90 wall=1.41s
+  fit +trans steps=6 regularized_nats=0.389126833 maxgrad=8.27e-09
+data val  flags=0x0f rows=61 mean_dict=7.968 peak=42 rescues=20244 trans_hits=1835 max_id=4.441e-15 tc_us/B=7.53 wall=0.74s
+RESULT +trans           val: parent=0.666518 t=40=0.608569 g=40=0.608807  delta_vs_g24=+0.003633  wins=48/61
+
+=== ARM 5: +trans+delta (flags=0x1f, dim=40) ===
+data fit  flags=0x1f rows=125 mean_dict=7.737 peak=50 rescues=42792 trans_hits=5112 max_id=4.330e-15 tc_us/B=7.84 wall=1.42s
+  fit +trans+delta steps=6 regularized_nats=0.388939255 maxgrad=8.12e-09
+data val  flags=0x1f rows=61 mean_dict=7.969 peak=42 rescues=20296 trans_hits=1899 max_id=4.441e-15 tc_us/B=7.59 wall=0.76s
+RESULT +trans+delta     val: parent=0.666518 t=40=0.608582 g=40=0.608810  delta_vs_g24=+0.003630  wins=49/61
+
+=== ARM 6: all_transcopy_v2 (flags=0x3f, dim=40) ===
+data fit  flags=0x3f rows=125 mean_dict=8.799 peak=50 rescues=57232 trans_hits=14336 max_id=4.330e-15 tc_us/B=10.94 wall=1.55s
+  grad/Hess finite-diff check dim=40: max|dg|=7.457e-11 max|dH|=1.289e-10
+  fit all_transcopy_v2 steps=8 regularized_nats=0.388153699 maxgrad=3.79e-12
+data val  flags=0x3f rows=61 mean_dict=9.088 peak=42 rescues=27519 trans_hits=5741 max_id=4.441e-15 tc_us/B=11.28 wall=0.85s
+RESULT all_transcopy_v2 val: parent=0.666518 t=40=0.608341 g=40=0.608585  delta_vs_g24=+0.003855  wins=52/61
+  Fitted new weights b[24..39]:
+    b[24] G_bridge     = +0.21323
+    b[25] G_gap        = +0.04383
+    b[26] G_tok        = -0.08421
+    b[27] G_trans      = +0.21077
+    b[28] G_delta      = +0.43374
+    b[29] G_sticky     = +0.15915
+    b[30] alpha_tc     = -0.32376
+    b[31] alpha*logp   = +0.26563
+    b[32] G_trans_hi   = -0.20820
+    b[33] alpha*rescue = +0.16430
+    b[34] alpha*depth  = +1.22218
+    b[35] alpha*logw   = +0.51550
+    b[36] alpha*ed_ema = -0.65059
+    b[37] G_br_rescue  = +0.08099
+    b[38] alpha*ent    = -0.13731
+    b[39] stale_ovr    = -0.32487

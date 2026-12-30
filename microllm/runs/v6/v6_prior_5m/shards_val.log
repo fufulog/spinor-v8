@@ -1,0 +1,9 @@
+Compiled 64 shards from first 2048 known bytes each, 2032 writes, 1.95 s incl initial graph
+Verified model, digest, 65536 B payload, A-B-A after 73 bytes including full-state equality. Swap D2D queued 1.70 us, host synchronous 9.22 us
+mute           0.9705957 BPB
+live           0.9310650 BPB
+same           0.9295225 BPB
+foreign        0.9400324 BPB
+same_live      0.9283870 BPB
+foreign_live   0.9353457 BPB
+Total 14.46 s

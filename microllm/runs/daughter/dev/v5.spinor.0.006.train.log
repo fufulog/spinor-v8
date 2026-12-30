@@ -1,0 +1,5 @@
+doc 1/63, 21504 updates, copy 0.7977, pred 0.6798, 0.06s
+doc 17/63, 365568 updates, copy 0.6719, pred 0.5895, 0.85s
+doc 33/63, 526336 updates, copy 0.7042, pred 0.5959, 1.22s
+doc 49/63, 825344 updates, copy 0.6912, pred 0.5510, 1.91s
+v5 train rate 0.006, 63 files 1067008 bytes: base 0.8288071 copy 0.7454977 local 1.7437059 mix 0.6912358 neural 0.6492600, 2.48s

@@ -1,0 +1,84 @@
+
+========================================================================
+ARM=v6_prior_rot1_5m  seed=0  params=38750446  steps=1500  K=4  ds=blood_v3
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let s = std.bytes.Bytes.new()
+    let s = std.bytes.Bytes.new()
+    let s = std.bytes.Bytes.new()
+    let s = std.bytes.Bytes.new()
+    let s = std.bytes.Bytes.new()
+    let s = std.bytes.Bytes.new()
+    let s = std.
+  sample:
+    let sum: u64 = 0u64
+    let out: u64 = 0u64
+    while out < xs.len() {
+        let sum: u64 = xs[out].to_u64()
+        if sum > 0u64 {
+            out = sum + sum + sum + sum + sum + sum + sum + sum + sum + sum + sum
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub stack: Vec<str>
+    pub stack: Vec<str>
+    pub stack: Vec<str>
+    pub stack: Vec<str>
+    pub stack: Vec<str>
+    pub stack: Vec<str>
+    pub stack: Vec<str>
+    pub stack: Vec<str>
+    pub stack: Vec<str>
+    
+  sample:
+    pub stack: Vec<T> = []
+    pub stack: Vec<T> = []
+    pub tag: Tag = Tag {}
+    pub stack: Vec<T> = []
+    pub stack: Vec<T> = []
+    pub stack: Vec<T> = []
+    pub stack: Vec<T> = []
+    pub stack: Vec<T> = []
+    p
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    if s.is_empty() {
+        return .None
+    }
+    if s.is_empty() {
+        return .None
+    }
+    if s.is_empty() {
+        return .None
+    }
+    if s.is_empty() {
+        return .None
+   
+  sample:
+        return .None
+    }
+    let parsed = s.parse_parse_parse(s)?
+    if parsed.is_empty() {
+        return .None
+    }
+    let parsed = s.parse_parse_parse(parsed)?
+    if parsed.is_empty() {
+        return .None
+    
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let s = std.sys.Fs.read_text("/search/search/search/search/search/search/search/search/search/search/search/search/search/search/search/search/search/search/search/search/search/search/search/search/search/search/sea
+  sample:
+    let search = std.sys.Fs.read_text("/search/search")?
+    assert search.search.search.search.search.search.search.search.search.search.search.search.search.search.search.search.search.search.search.search.search.searc

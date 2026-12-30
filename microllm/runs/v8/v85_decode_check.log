@@ -1,0 +1,4 @@
+verify r8bus                N=4096 ref=2.21391788 stream=2.21391787 max=7.62939e-06 top1=4096/4096 state=180392B ckpt=410140B
+verify r8bus_read           N=4096 ref=2.17925096 stream=2.17925095 max=7.62939e-06 top1=4096/4096 state=180392B ckpt=410140B
+verify r8bus_spin4_kr       N=4096 ref=2.20431266 stream=2.20431270 max=6.67572e-06 top1=4096/4096 state=180520B ckpt=479834B
+verify r8bus_spin4_kr_read  N=4096 ref=2.17183634 stream=2.17183637 max=5.72205e-06 top1=4096/4096 state=180520B ckpt=479834B

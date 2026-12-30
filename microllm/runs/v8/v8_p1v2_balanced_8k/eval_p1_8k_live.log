@@ -1,0 +1,4 @@
+
+=== P1 8K LIVE + CONTRASTIVE EVAL: v8_p1v2_bal8k (model.bin) ===
+  [Contrastive-10] g1=1/10  8x2=3/10 | solved=['opt_safe_sub', 'enum_3way_net', 'set_diff_count']
+  [8K-Live-30 g1/4x2/n] 512B:0/0/6  2048B:0/0/6  4096B:0/0/6  6144B:0/0/6  7200B:0/0/6 | total g1=0/30  4x2=0/30 (59.2s)

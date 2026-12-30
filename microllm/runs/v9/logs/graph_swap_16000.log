@@ -1,0 +1,8 @@
+classes rows=2000 avg=9.1826 peak=174 sec=0.605
+classes rows=1078 avg=8.5026 peak=157 sec=0.288
+fit persistent=0 steps=120 bpb=1.776792183 delta=0.0010279 sec=1.257
+fit persistent=1 steps=120 bpb=1.749392269 delta=0.070168 sec=1.451
+runs/v9/scores/graph_swap_16000_pack_v85_42 val parent=2.23055700 restart=2.03006547 persist=2.00063041 guard=2.00731076 wrong=3.54815017 wrong_guard=2.23836950 cut=2.04745336
+fit persistent=0 steps=120 bpb=1.775327917 delta=0.0014963 sec=1.454
+fit persistent=1 steps=120 bpb=1.748105497 delta=0.066119 sec=1.586
+runs/v9/scores/graph_swap_16000_pack_v85_137 val parent=2.22716316 restart=2.02775885 persist=1.99894482 guard=2.00576915 wrong=3.55378986 wrong_guard=2.23497566 cut=2.04528505

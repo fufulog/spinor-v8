@@ -1,0 +1,488 @@
+/// Pure-Blood streaming corpus packer for Bloodlang (`blood_train_v4.bin`).
+/// Replaces `prep_blood_v2.py` and `prep_blood_v3.py` with hardware-accelerated
+/// SHA-256 leak filtering (`std.crypto.sha256`), constant-RAM chunked scanning,
+/// and atomic staging (`std.sys.AtomicFile`).
+namespace spinor_train
+
+/// Packed 256-bit SHA-256 digest key for zero-allocation SwissTable membership checks.
+@derive(Copy, Eq, Hash)
+pub struct ShaKey {
+    pub w0: u64
+    pub w1: u64
+    pub w2: u64
+    pub w3: u64
+}
+
+/// Byte span of one document inside a source corpus file or in-memory vector.
+@derive(Copy, Eq)
+pub struct DocSpan {
+    pub src_id: u8
+    pub start: u64
+    pub len: u64
+}
+
+/// Configuration for building a shuffled, leak-free NUL-delimited Blood corpus.
+pub struct CorpusCfg {
+    pub data_dir: str
+    pub spinor_dir: str
+    pub out_path: str
+    pub official_reps: u64
+    pub spinor_reps: u64
+    pub guide_reps: u64
+    pub seed: u64
+}
+
+/// Summary statistics from scanning one NUL-delimited binary corpus.
+@derive(Copy, Eq)
+pub struct ScanStats {
+    pub docs: u64
+    pub bytes: u64
+    pub skipped: u64
+}
+
+priv fn pack_u64_le(d: [u8; 32], off: u64) -> u64 {
+    let v: u64 = 0u64
+    for i in 0u64..8u64 {
+        v = v | (d[off + i].to_u64() << (i * 8u64))
+    }
+    v
+}
+
+/// Computes a compact 4-word SHA-256 key over `data`.
+pub fn sha256_key(data: [u8]) -> ShaKey {
+    let d: [u8; 32] = std.crypto.sha256(data)
+    ShaKey {
+        w0: pack_u64_le(d, 0u64),
+        w1: pack_u64_le(d, 8u64),
+        w2: pack_u64_le(d, 16u64),
+        w3: pack_u64_le(d, 24u64),
+    }
+}
+
+priv fn is_ascii_ws(b: u8) -> bool {
+    b == 32u8 || b == 9u8 || b == 10u8 || b == 13u8
+}
+
+priv fn slice_starts_with(data: [u8], pos: u64, prefix: [u8]) -> bool {
+    if pos + prefix.len > data.len {
+        return false
+    }
+    for i in 0u64..prefix.len {
+        if data[pos + i] != prefix[i] {
+            return false
+        }
+    }
+    true
+}
+
+/// Strips leading `// file: ` and `// repo: ` metadata headers and trims ASCII whitespace.
+pub fn strip_headers_and_trim(chunk: [u8]) -> [u8] {
+    let pos: u64 = 0u64
+    let n: u64 = chunk.len
+    let p_file: [u8] = b"// file: "
+    let p_repo: [u8] = b"// repo: "
+    while pos < n {
+        let nl: u64 = std.bytes.find_byte(chunk, pos, n, 10u8)
+        if nl == n {
+            break
+        }
+        if slice_starts_with(chunk, pos, p_file) || slice_starts_with(chunk, pos, p_repo) {
+            pos = nl + 1u64
+        } else {
+            break
+        }
+    }
+    let lo: u64 = pos
+    while lo < n && is_ascii_ws(chunk[lo]) {
+        lo += 1u64
+    }
+    let hi: u64 = n
+    while hi > lo && is_ascii_ws(chunk[hi - 1u64]) {
+        hi -= 1u64
+    }
+    chunk[lo..hi]
+}
+
+/// Loads normalized SHA-256 digests of every document in `blood_val.bin` and `blood_test.bin`.
+pub fn load_forbidden_hashes(data_dir: str) -> std.Set<ShaKey> needs { std.sys.Fs } {
+    let forbidden: std.Set<ShaKey> = std.Set.new()
+    let files: Vec<str> = ["$data_dir/blood_val.bin", "$data_dir/blood_test.bin"]
+    for p in files.view_of() {
+        let raw_opt: Option<Vec<u8>> = try {
+            Option.Some { value: std.sys.Fs.read(p)? }
+        } catch {
+            std.sys.IoError { .. } => Option.None
+        }
+        match raw_opt {
+            Option.Some { value } => {
+                let bytes: [u8] = value.view_of()
+                let n: u64 = bytes.len
+                let pos: u64 = 0u64
+                while pos < n {
+                    let nul: u64 = std.bytes.find_byte(bytes, pos, n, 0u8)
+                    let body: [u8] = strip_headers_and_trim(bytes[pos..nul])
+                    if body.len > 0u64 {
+                        let _ = forbidden.insert(sha256_key(body))
+                    }
+                    if nul == n {
+                        break
+                    }
+                    pos = nul + 1u64
+                }
+            }
+            Option.None => {}
+        }
+    }
+    forbidden
+}
+
+/// Streams through a NUL-delimited `.bin` file in 4 MiB chunks without loading the whole file.
+pub fn scan_null_bin(
+    path: str,
+    src_id: u8,
+    forbidden: std.Set<ShaKey>,
+    mut spans: Vec<DocSpan>,
+) -> ScanStats needs { std.sys.Fs } fails { std.sys.IoError } {
+    let fd: std.os.Fd = std.sys.Fs.open(path, std.sys.OpenHow.Read)?
+    defer std.sys.close_quiet(move fd)
+    let file_size: u64 = std.sys.Fs.size(fd)?
+    let chunk_cap: u64 = 4_194_304u64
+    let rbuf: std.bytes.Bytes = std.bytes.Bytes.with_capacity(chunk_cap)
+    let doc_buf: std.bytes.Bytes = std.bytes.Bytes.with_capacity(65_536u64)
+    let file_off: u64 = 0u64
+    let doc_start: u64 = 0u64
+    let docs: u64 = 0u64
+    let total_bytes: u64 = 0u64
+    let skipped: u64 = 0u64
+
+    while file_off < file_size {
+        rbuf.clear()
+        let got: u64 = std.sys.Fs.read_at(fd, file_off, chunk_cap, mut rbuf)?
+        if got == 0u64 {
+            break
+        }
+        let view: [u8] = rbuf.view_of()
+        let pos: u64 = 0u64
+        while pos < got {
+            let nul: u64 = std.bytes.find_byte(view, pos, got, 0u8)
+            doc_buf.push_bytes(view[pos..nul])
+            if nul < got {
+                let dlen: u64 = doc_buf.len()
+                if dlen > 0u64 {
+                    let body: [u8] = strip_headers_and_trim(doc_buf.view_of())
+                    if body.len > 0u64 {
+                        if forbidden.contains(sha256_key(body)) {
+                            skipped += 1u64
+                        } else {
+                            spans.push(DocSpan { src_id: src_id, start: doc_start, len: dlen })
+                            docs += 1u64
+                            total_bytes += dlen
+                        }
+                    }
+                }
+                doc_buf.clear()
+                doc_start = file_off + nul + 1u64
+                pos = nul + 1u64
+            } else {
+                pos = got
+            }
+        }
+        file_off += got
+    }
+
+    if doc_buf.len() > 0u64 {
+        let dlen: u64 = doc_buf.len()
+        let body: [u8] = strip_headers_and_trim(doc_buf.view_of())
+        if body.len > 0u64 {
+            if forbidden.contains(sha256_key(body)) {
+                skipped += 1u64
+            } else {
+                spans.push(DocSpan { src_id: src_id, start: doc_start, len: dlen })
+                docs += 1u64
+                total_bytes += dlen
+            }
+        }
+    }
+
+    ScanStats { docs: docs, bytes: total_bytes, skipped: skipped }
+}
+
+/// Collects every `.blood` file from `spinor/`, `spinor_cuda/`, `spinor_train/`, and `workspace.blood`.
+pub fn collect_spinor_docs(spinor_dir: str) -> Vec<Vec<u8>> needs { std.sys.Fs } {
+    let docs: Vec<Vec<u8>> = []
+    let subs: Vec<str> = ["spinor", "spinor_cuda", "spinor_train"]
+    for sub in subs.view_of() {
+        let dir_path: str = "$spinor_dir/$sub"
+        let entries_opt: Option<Vec<std.sys.DirEntry>> = try {
+            Option.Some { value: std.sys.Fs.list(dir_path)? }
+        } catch {
+            std.sys.IoError { .. } => Option.None
+        }
+        match entries_opt {
+            Option.Some { value } => {
+                for ent in value.view_of() {
+                    if ent.name.ends_with(".blood") {
+                        let full: str = "$dir_path/${ent.name}"
+                        let raw_opt: Option<Vec<u8>> = try {
+                            Option.Some { value: std.sys.Fs.read(full)? }
+                        } catch {
+                            std.sys.IoError { .. } => Option.None
+                        }
+                        match raw_opt {
+                            Option.Some { value: body } => {
+                                let hdr: str = "// repo: local/blood_spinor\n// file: blood_spinor/$sub/${ent.name}\n"
+                                let buf: std.bytes.Bytes = std.bytes.Bytes.with_capacity(hdr.len() + body.len())
+                                buf.push_str(hdr)
+                                buf.push_bytes(body.view_of())
+                                docs.push(buf.into_vec())
+                            }
+                            Option.None => {}
+                        }
+                    }
+                }
+            }
+            Option.None => {}
+        }
+    }
+    let ws: str = "$spinor_dir/workspace.blood"
+    let ws_opt: Option<Vec<u8>> = try {
+        Option.Some { value: std.sys.Fs.read(ws)? }
+    } catch {
+        std.sys.IoError { .. } => Option.None
+    }
+    match ws_opt {
+        Option.Some { value: body } => {
+            let hdr: str = "// repo: local/blood_spinor\n// file: blood_spinor/workspace.blood\n"
+            let buf: std.bytes.Bytes = std.bytes.Bytes.with_capacity(hdr.len() + body.len())
+            buf.push_str(hdr)
+            buf.push_bytes(body.view_of())
+            docs.push(buf.into_vec())
+        }
+        Option.None => {}
+    }
+    docs
+}
+
+/// Captures official `blood guide <topic>` cards formatted as Blood doc comments.
+pub fn collect_guide_docs() -> Vec<Vec<u8>> needs { std.sys.Process } {
+    let topics: Vec<str> = [
+        "overview", "std", "language", "ownership", "effects",
+        "bytes", "perf", "ffi", "style", "traps",
+    ]
+    let docs: Vec<Vec<u8>> = []
+    for topic in topics.view_of() {
+        let cmd: std.sys.Command = std.sys.command("blood")
+        std.sys.arg(mut cmd, "guide")
+        std.sys.arg(mut cmd, topic)
+        cmd.timeout_ns = 10_000_000_000u64
+        let out_opt: Option<std.sys.BytesOutput> = try {
+            Option.Some { value: std.sys.run_bytes(cmd, 1_048_576u64)? }
+        } catch {
+            std.sys.IoError { .. } => Option.None
+        }
+        match out_opt {
+            Option.Some { value } => {
+                let ok: bool = match value.status {
+                    std.sys.Exit.Code { code } => code == 0u8
+                    _ => false
+                }
+                if ok && value.stdout.len() > 100u64 {
+                    let txt_opt: Option<str> = try {
+                        Option.Some { value: std.text.from_utf8(value.stdout)? }
+                    } catch {
+                        std.Malformed { .. } => Option.None
+                    }
+                    match txt_opt {
+                        Option.Some { value: txt } => {
+                            if txt.len() > 100u64 {
+                                let buf: std.bytes.Bytes = std.bytes.Bytes.with_capacity(txt.len() + 256u64)
+                                buf.push_str("// file: docs/guide_$topic.blood\n")
+                                for ln in txt.split("\n").view_of() {
+                                    if ln.trim().len() > 0u64 {
+                                        buf.push_str("// ")
+                                        buf.push_str(ln)
+                                        buf.push_byte(10u8)
+                                    } else {
+                                        buf.push_str("//\n")
+                                    }
+                                }
+                                docs.push(buf.into_vec())
+                            }
+                        }
+                        Option.None => {}
+                    }
+                }
+            }
+            Option.None => {}
+        }
+    }
+    docs
+}
+
+pub fn splitmix64_next(mut state: u64) -> u64 {
+    state = state.wrapping_add(0x9e37_79b9_7f4a_7c15u64)
+    let z: u64 = state
+    z = (z ^ (z >> 30u64)).wrapping_mul(0xbf58_476d_1ce4_e5b9u64)
+    z = (z ^ (z >> 27u64)).wrapping_mul(0x94d0_49bb_1331_11ebu64)
+    z ^ (z >> 31u64)
+}
+
+/// Deterministic Fisher-Yates shuffle over `plan` using SplitMix64.
+pub fn shuffle_spans(mut plan: Vec<DocSpan>, seed: u64) {
+    let n: u64 = plan.len()
+    if n <= 1u64 {
+        return
+    }
+    let st: u64 = seed
+    let i: u64 = n - 1u64
+    while i > 0u64 {
+        let j: u64 = splitmix64_next(mut st) % (i + 1u64)
+        let tmp: DocSpan = plan[i]
+        plan[i] = plan[j]
+        plan[j] = tmp
+        i -= 1u64
+    }
+}
+
+/// Builds a shuffled, leak-free Bloodlang training binary (`blood_train_v4.bin`).
+pub fn pack_blood_corpus(cfg: CorpusCfg) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Process } {
+    let forbidden: std.Set<ShaKey> = load_forbidden_hashes(cfg.data_dir)
+    out_print("[pack-corpus] Loaded ${forbidden.len()} forbidden val/test SHA-256 hashes\n")
+
+    let p_off: str = "${cfg.data_dir}/blood_train.bin"
+    let p_oss: str = "${cfg.data_dir}/blood_oss_clean.bin"
+    let off_spans: Vec<DocSpan> = []
+    let oss_spans: Vec<DocSpan> = []
+
+    let off_st: ScanStats = try {
+        scan_null_bin(p_off, 0u8, forbidden, mut off_spans)?
+    } catch {
+        std.sys.IoError { .. } => {
+            out_print("[pack-corpus] ERROR: failed to scan $p_off\n")
+            return 1u8
+        }
+    }
+    let off_mb: str = fmt_fixed(off_st.bytes.to_f64() / 1_000_000.0, 2u64, false)
+    out_print("[pack-corpus] Official blood_train.bin: ${off_st.docs} docs ($off_mb MB), skipped=${off_st.skipped}\n")
+
+    let oss_st: ScanStats = try {
+        scan_null_bin(p_oss, 1u8, forbidden, mut oss_spans)?
+    } catch {
+        std.sys.IoError { .. } => {
+            out_print("[pack-corpus] ERROR: failed to scan $p_oss\n")
+            return 1u8
+        }
+    }
+    let oss_mb: str = fmt_fixed(oss_st.bytes.to_f64() / 1_000_000.0, 2u64, false)
+    out_print("[pack-corpus] OSS blood_oss_clean.bin:  ${oss_st.docs} docs ($oss_mb MB), skipped=${oss_st.skipped}\n")
+
+    let mem_docs: Vec<Vec<u8>> = []
+    let spinor_spans: Vec<DocSpan> = []
+    let spinor_bytes: u64 = 0u64
+    let raw_spinor: Vec<Vec<u8>> = collect_spinor_docs(cfg.spinor_dir)
+    for doc in move raw_spinor {
+        let body: [u8] = strip_headers_and_trim(doc.view_of())
+        if body.len > 0u64 && !forbidden.contains(sha256_key(body)) {
+            let idx: u64 = mem_docs.len()
+            let dlen: u64 = doc.len()
+            mem_docs.push(move doc)
+            spinor_spans.push(DocSpan { src_id: 2u8, start: idx, len: dlen })
+            spinor_bytes += dlen
+        }
+    }
+
+    let guide_spans: Vec<DocSpan> = []
+    let guide_bytes: u64 = 0u64
+    let raw_guides: Vec<Vec<u8>> = collect_guide_docs()
+    for doc in move raw_guides {
+        let idx: u64 = mem_docs.len()
+        let dlen: u64 = doc.len()
+        mem_docs.push(move doc)
+        guide_spans.push(DocSpan { src_id: 2u8, start: idx, len: dlen })
+        guide_bytes += dlen
+    }
+
+    let total_docs: u64 = off_spans.len() * cfg.official_reps
+        + oss_spans.len()
+        + spinor_spans.len() * cfg.spinor_reps
+        + guide_spans.len() * cfg.guide_reps
+    let plan: Vec<DocSpan> = Vec.with_capacity(total_docs)
+    for _r in 0u64..cfg.official_reps {
+        for sp in off_spans.view_of() {
+            plan.push(sp)
+        }
+    }
+    for sp in oss_spans.view_of() {
+        plan.push(sp)
+    }
+    for _r in 0u64..cfg.spinor_reps {
+        for sp in spinor_spans.view_of() {
+            plan.push(sp)
+        }
+    }
+    for _r in 0u64..cfg.guide_reps {
+        for sp in guide_spans.view_of() {
+            plan.push(sp)
+        }
+    }
+    shuffle_spans(mut plan, cfg.seed)
+    out_print("[pack-corpus] Streaming ${plan.len()} shuffled docs to ${cfg.out_path} ...\n")
+
+    let res: u8 = try {
+        let fd_off: std.os.Fd = std.sys.Fs.open(p_off, std.sys.OpenHow.Read)?
+        defer std.sys.close_quiet(move fd_off)
+        let fd_oss: std.os.Fd = std.sys.Fs.open(p_oss, std.sys.OpenHow.Read)?
+        defer std.sys.close_quiet(move fd_oss)
+        let af: std.sys.AtomicFile = std.sys.AtomicFile.create(cfg.out_path, 0o644u32)?
+        let wbuf: std.bytes.Bytes = std.bytes.Bytes.with_capacity(4_194_304u64)
+        let flush_thresh: u64 = 4_000_000u64
+        let written: u64 = 0u64
+
+        let write_ok: bool = try {
+            for sp in plan.view_of() {
+                if sp.src_id == 0u8 {
+                    let _ = std.sys.Fs.read_at(fd_off, sp.start, sp.len, mut wbuf)?
+                } else if sp.src_id == 1u8 {
+                    let _ = std.sys.Fs.read_at(fd_oss, sp.start, sp.len, mut wbuf)?
+                } else {
+                    wbuf.push_bytes(mem_docs[sp.start].view_of())
+                }
+                wbuf.push_byte(0u8)
+                written += sp.len + 1u64
+                if wbuf.len() >= flush_thresh {
+                    std.sys.AtomicFile.write_all(af, wbuf.view_of())?
+                    wbuf.clear()
+                }
+            }
+            if wbuf.len() > 0u64 {
+                std.sys.AtomicFile.write_all(af, wbuf.view_of())?
+                wbuf.clear()
+            }
+            true
+        } catch {
+            std.sys.IoError { .. } => false
+        }
+
+        if write_ok {
+            std.sys.AtomicFile.commit(move af)?
+            let gb_s: str = fmt_fixed(written.to_f64() / 1_000_000_000.0, 3u64, false)
+            let sp_mb: str = fmt_fixed((spinor_bytes * cfg.spinor_reps).to_f64() / 1_000_000.0, 2u64, false)
+            let gd_mb: str = fmt_fixed((guide_bytes * cfg.guide_reps).to_f64() / 1_000_000.0, 2u64, false)
+            out_print("[pack-corpus] DONE! ${cfg.out_path}: $gb_s GB (${plan.len()} docs)\n")
+            out_print("  spinor (x${cfg.spinor_reps}): ${spinor_spans.len()} unique files | $sp_mb MB\n")
+            out_print("  guides (x${cfg.guide_reps}): ${guide_spans.len()} cards        | $gd_mb MB\n")
+            out_print("  total val/test overlaps skipped: ${off_st.skipped + oss_st.skipped}\n")
+            0u8
+        } else {
+            std.sys.AtomicFile.abort(move af)
+            out_print("[pack-corpus] ERROR: write failed, aborted staging file\n")
+            1u8
+        }
+    } catch {
+        std.sys.IoError { .. } => {
+            out_print("[pack-corpus] ERROR: I/O failure during streaming write\n")
+            1u8
+        }
+    }
+    res
+}

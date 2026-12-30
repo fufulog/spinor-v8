@@ -1,0 +1,19 @@
+{
+  "inputs": {
+    "runs/v8/build/fit_v": "a5d099b736280c4647ec9e43132c1bd625dfc1e2d5049994f112a1aa103e6e18",
+    "runs/v8/data.sha256": "ba5ae170b079d0632b7deaf424445419ba0a7bd983777d55db8604dd4e1d3641",
+    "runs/v8/memory.sha256": "21707fc6fa99814c8dfd3b3f7e5a84db20b519eb950e00e8d97be48787a92bc7"
+  },
+  "outputs": {
+    "runs/v8/train/r8bus_42_64_100.f16": "41ef9f5f5a394572670206c7e5b2c21c312d35bd3e7e0e8512a87706c14b3841",
+    "runs/v8/train/r8bus_42_64_100.f32": "edf35873d3759fefa84519bc619dd943cb2588dbc97b6fd4437e502b8c5843ac",
+    "runs/v8/train/r8bus_42_64_100.log": "83493a542ff25969a8f22c4fc280badd0e04048b53fb84bbddc5efbf1a7c32ca"
+  },
+  "args": [
+    "r8bus",
+    42,
+    64,
+    100
+  ],
+  "threads": "8"
+}

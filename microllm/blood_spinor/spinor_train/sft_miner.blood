@@ -1,0 +1,479 @@
+/// Pure-Blood Spec-to-Code + Unit-Test SFT Corpus Miner (`blood_sft_v1.bin`).
+/// Replaces `mine_blood_sft.py` with a zero-regex byte-level Blood AST block scanner,
+/// hardware SHA-NI `std.crypto.sha256` deduplication & val/test leak filtering,
+/// and crash-safe `std.sys.AtomicFile` streaming output.
+namespace spinor_train
+
+/// Configuration for mining documented Spec-to-Code Blood training episodes.
+pub struct SftMineCfg {
+    pub data_dir: str
+    pub spinor_dir: str
+    pub out_path: str
+    pub spinor_reps: u64
+    pub seed: u64
+}
+
+@derive(Copy, Eq)
+priv struct MineStats {
+    pub files: u64
+    pub episodes: u64
+    pub with_tests: u64
+}
+
+priv fn is_ident_start(b: u8) -> bool {
+    (b >= 65u8 && b <= 90u8) || (b >= 97u8 && b <= 122u8) || b == 95u8
+}
+
+priv fn is_ident_cont(b: u8) -> bool {
+    is_ident_start(b) || (b >= 48u8 && b <= 57u8)
+}
+
+priv fn is_ident_path_cont(b: u8) -> bool {
+    is_ident_cont(b) || b == 46u8
+}
+
+/// Extracts the balanced `{ ... }` body starting at `open_brace` (inclusive of closing `}`).
+pub fn extract_balanced_block(raw: [u8], open_brace: u64, max_len: u64) -> [u8] {
+    if open_brace >= raw.len || raw[open_brace] != 123u8 {
+        return raw[0u64..0u64]
+    }
+    let lim: u64 = if open_brace + max_len < raw.len { open_brace + max_len } else { raw.len }
+    let depth: i32 = 1i32
+    let i: u64 = open_brace + 1u64
+    let in_str: bool = false
+    let esc: bool = false
+    while i < lim {
+        let ch: u8 = raw[i]
+        if in_str {
+            if esc {
+                esc = false
+            } else if ch == 92u8 {
+                esc = true
+            } else if ch == 34u8 {
+                in_str = false
+            }
+        } else {
+            if ch == 34u8 {
+                in_str = true
+            } else if ch == 123u8 {
+                depth += 1i32
+            } else if ch == 125u8 {
+                depth -= 1i32
+                if depth == 0i32 {
+                    return raw[(open_brace + 1u64)..(i + 1u64)]
+                }
+            }
+        }
+        i += 1u64
+    }
+    raw[0u64..0u64]
+}
+
+priv fn skip_hws(raw: [u8], pos: u64) -> u64 {
+    let i: u64 = pos
+    while i < raw.len && (raw[i] == 32u8 || raw[i] == 9u8) {
+        i += 1u64
+    }
+    i
+}
+
+priv fn count_newlines(raw: [u8]) -> u64 {
+    let cnt: u64 = 0u64
+    for b in raw {
+        if b == 10u8 {
+            cnt += 1u64
+        }
+    }
+    cnt
+}
+
+priv fn find_namespace_line(raw: [u8]) -> str {
+    let pos: u64 = 0u64
+    let n: u64 = raw.len
+    let pref: [u8] = b"namespace "
+    while pos < n {
+        let nl: u64 = std.bytes.find_byte(raw, pos, n, 10u8)
+        if slice_starts_with(raw, pos, pref) {
+            return slice_to_utf8(raw[pos..nl]).trim()
+        }
+        if nl == n {
+            break
+        }
+        pos = nl + 1u64
+    }
+    "namespace app"
+}
+
+priv fn is_common_callee(name: str) -> bool {
+    name == "assert" || name == "len" || name == "push" || name == "view_of"
+        || name == "to_u64" || name == "to_f32" || name == "abs" || name == "clone"
+}
+
+/// Indexes `test "..." { ... }` blocks by identifiers invoked as `ident(` inside them.
+priv fn index_test_blocks(raw: [u8], mut tests_by_ident: std.Map<str, str>) {
+    let pos: u64 = 0u64
+    let n: u64 = raw.len
+    let pref: [u8] = b"test \""
+    while pos < n {
+        let nl: u64 = std.bytes.find_byte(raw, pos, n, 10u8)
+        let s: u64 = skip_hws(raw, pos)
+        if slice_starts_with(raw, s, pref) {
+            let ob: u64 = std.bytes.find_byte(raw, s, nl, 123u8)
+            if ob < nl {
+                let body: [u8] = extract_balanced_block(raw, ob, 900u64)
+                if body.len > 0u64 && body.len <= 700u64 {
+                    let full_end: u64 = ob + 1u64 + body.len
+                    let full_test: str = slice_to_utf8(raw[pos..full_end])
+                    let k: u64 = 0u64
+                    while k < body.len {
+                        let ch: u8 = body[k]
+                        if ch >= 97u8 && ch <= 122u8 {
+                            let start: u64 = k
+                            while k < body.len && is_ident_cont(body[k]) {
+                                k += 1u64
+                            }
+                            let ws: u64 = skip_hws(body, k)
+                            if ws < body.len && body[ws] == 40u8 && (k - start) >= 3u64 {
+                                let prev_ok: bool = start == 0u64 || !is_ident_cont(body[start - 1u64])
+                                if prev_ok {
+                                    let cid: str = slice_to_utf8(body[start..k])
+                                    if !is_common_callee(cid) && !tests_by_ident.contains_str(cid) {
+                                        let _ = tests_by_ident.insert(move cid, full_test.clone())
+                                    }
+                                }
+                            }
+                        } else {
+                            k += 1u64
+                        }
+                    }
+                }
+            }
+        }
+        if nl == n {
+            break
+        }
+        pos = nl + 1u64
+    }
+}
+
+/// Extracts documented `/// ... fn name(...) { ... }` episodes from one Blood source file.
+pub fn mine_blood_source(
+    raw: [u8],
+    rel: str,
+    tests_by_ident: std.Map<str, str>,
+    mut seen_ep: std.Set<ShaKey>,
+    mut out_eps: Vec<Vec<u8>>,
+) -> u64 {
+    let ns: str = find_namespace_line(raw)
+    let n: u64 = raw.len
+    let pos: u64 = 0u64
+    let with_tests: u64 = 0u64
+    let p_doc: [u8] = b"///"
+    let p_pub: [u8] = b"pub fn "
+    let p_fn: [u8] = b"fn "
+
+    while pos < n {
+        let nl: u64 = std.bytes.find_byte(raw, pos, n, 10u8)
+        let s: u64 = skip_hws(raw, pos)
+        if !slice_starts_with(raw, s, p_doc) {
+            if nl == n { break }
+            pos = nl + 1u64
+            continue
+        }
+        let doc_start: u64 = pos
+        let cur: u64 = pos
+        while cur < n {
+            let cnl: u64 = std.bytes.find_byte(raw, cur, n, 10u8)
+            let cs: u64 = skip_hws(raw, cur)
+            if slice_starts_with(raw, cs, p_doc) {
+                if cnl == n { cur = n; break }
+                cur = cnl + 1u64
+            } else {
+                break
+            }
+        }
+        // Skip optional `@...` attribute lines
+        while cur < n {
+            let cnl: u64 = std.bytes.find_byte(raw, cur, n, 10u8)
+            let cs: u64 = skip_hws(raw, cur)
+            if cs < cnl && raw[cs] == 64u8 {
+                if cnl == n { cur = n; break }
+                cur = cnl + 1u64
+            } else {
+                break
+            }
+        }
+        if cur >= n {
+            break
+        }
+        let fn_ws: u64 = skip_hws(raw, cur)
+        let name_start: u64 = if slice_starts_with(raw, fn_ws, p_pub) {
+            fn_ws + 7u64
+        } else if slice_starts_with(raw, fn_ws, p_fn) {
+            fn_ws + 3u64
+        } else {
+            pos = cur
+            continue
+        }
+        if name_start >= n || !is_ident_start(raw[name_start]) {
+            pos = cur + 1u64
+            continue
+        }
+        let name_end: u64 = name_start
+        while name_end < n && is_ident_path_cont(raw[name_end]) {
+            name_end += 1u64
+        }
+        let short_start: u64 = name_start
+        for k in name_start..name_end {
+            if raw[k] == 46u8 {
+                short_start = k + 1u64
+            }
+        }
+        let short_len: u64 = name_end - short_start
+        // Scan ahead up to 480 bytes for opening `{` of function body (skipping `{}` inside `needs/fails`)
+        let scan_lim: u64 = if name_end + 480u64 < n { name_end + 480u64 } else { n }
+        let lparen: u64 = std.bytes.find_byte(raw, name_end, scan_lim, 40u8)
+        let ob: u64 = n
+        if lparen < scan_lim {
+            let pdepth: i32 = 0i32
+            let j: u64 = lparen
+            let seen_rparen: bool = false
+            while j < scan_lim {
+                let ch: u8 = raw[j]
+                if !seen_rparen {
+                    if ch == 40u8 { pdepth += 1i32 }
+                    else if ch == 41u8 {
+                        pdepth -= 1i32
+                        if pdepth == 0i32 { seen_rparen = true }
+                    }
+                } else if ch == 59u8 {
+                    break
+                } else if ch == 123u8 {
+                    let prev_brace_word: bool = j >= 6u64 && (
+                        slice_starts_with(raw, j - 6u64, b"needs ") ||
+                        slice_starts_with(raw, j - 6u64, b"fails ")
+                    )
+                    if prev_brace_word {
+                        let cb: u64 = std.bytes.find_byte(raw, j + 1u64, scan_lim, 125u8)
+                        if cb < scan_lim {
+                            j = cb + 1u64
+                            continue
+                        }
+                    }
+                    ob = j
+                    break
+                }
+                j += 1u64
+            }
+        }
+        if ob < n && short_len >= 3u64 && raw[short_start] != 95u8 {
+            let body: [u8] = extract_balanced_block(raw, ob, 2400u64)
+            let b_lines: u64 = count_newlines(body)
+            if body.len >= 18u64 && body.len <= 2200u64 && b_lines >= 1u64 && b_lines <= 70u64 {
+                let fname: str = slice_to_utf8(raw[short_start..name_end])
+                let sig_and_body: [u8] = raw[doc_start..(ob + 1u64 + body.len)]
+                let ep_buf: std.bytes.Bytes = std.bytes.Bytes.with_capacity(sig_and_body.len + 512u64)
+                ep_buf.push_str("// task: implement $fname in $rel\n$ns\n\n")
+                let tctx_opt: Option<str> = try {
+                    Option.Some { value: tests_by_ident.get(fname)? }
+                } catch {
+                    std.NotFound { .. } => Option.None
+                }
+                let has_t: bool = match tctx_opt {
+                    Option.Some { value: tctx } => {
+                        ep_buf.push_str(tctx)
+                        ep_buf.push_str("\n\n")
+                        true
+                    }
+                    Option.None => false
+                }
+                ep_buf.push_bytes(sig_and_body)
+                ep_buf.push_byte(10u8)
+                let ep_vec: Vec<u8> = ep_buf.into_vec()
+                let key: ShaKey = sha256_key(strip_headers_and_trim(ep_vec.view_of()))
+                if !seen_ep.contains(key) {
+                    let _ = seen_ep.insert(key)
+                    if has_t {
+                        with_tests += 1u64
+                    }
+                    out_eps.push(move ep_vec)
+                }
+                pos = ob + 1u64 + body.len
+                continue
+            }
+        }
+        let next_nl: u64 = std.bytes.find_byte(raw, cur, n, 10u8)
+        if next_nl == n { break }
+        pos = next_nl + 1u64
+    }
+    with_tests
+}
+
+priv fn walk_mine_dir(
+    root: str,
+    rel_prefix: str,
+    label: str,
+    forbidden: std.Set<ShaKey>,
+    mut seen_ep: std.Set<ShaKey>,
+    mut out_eps: Vec<Vec<u8>>,
+    mut stats: MineStats,
+) needs { std.sys.Fs } {
+    let dir_path: str = if rel_prefix.len() == 0u64 { root.clone() } else { "$root/$rel_prefix" }
+    let entries_opt: Option<Vec<std.sys.DirEntry>> = try {
+        Option.Some { value: std.sys.Fs.list(dir_path)? }
+    } catch {
+        std.sys.IoError { .. } => Option.None
+    }
+    let entries: Vec<std.sys.DirEntry> = match entries_opt {
+        Option.Some { value } => value
+        Option.None => return
+    }
+
+    let tests_by_ident: std.Map<str, str> = std.Map.new()
+    for ent in entries.view_of() {
+        if ent.kind == std.sys.FileKind.File && (
+            ent.name.ends_with("_tests.blood") ||
+            ent.name == "spinor_tests.blood" ||
+            ent.name == "cuda_tests.blood" ||
+            ent.name == "train_tests.blood"
+        ) {
+            let full: str = "$dir_path/${ent.name}"
+            let raw_opt: Option<Vec<u8>> = try {
+                Option.Some { value: std.sys.Fs.read(full)? }
+            } catch {
+                std.sys.IoError { .. } => Option.None
+            }
+            match raw_opt {
+                Option.Some { value: raw } => {
+                    if raw.len() <= 250_000u64 {
+                        let trimmed: [u8] = strip_headers_and_trim(raw.view_of())
+                        if trimmed.len > 0u64 && !forbidden.contains(sha256_key(trimmed)) {
+                            index_test_blocks(raw.view_of(), mut tests_by_ident)
+                        }
+                    }
+                }
+                Option.None => {}
+            }
+        }
+    }
+
+    for ent in entries.view_of() {
+        let child_rel: str = if rel_prefix.len() == 0u64 { ent.name.clone() } else { "$rel_prefix/${ent.name}" }
+        if ent.kind == std.sys.FileKind.Dir {
+            if ent.name != ".git" && ent.name != ".blood" && ent.name != "target" {
+                walk_mine_dir(root, child_rel, label, forbidden, mut seen_ep, mut out_eps, mut stats)
+            }
+        } else if ent.kind == std.sys.FileKind.File && ent.name.ends_with(".blood") {
+            if ent.name == "package.blood" || ent.name == "workspace.blood" || ent.name.ends_with("_tests.blood") {
+                continue
+            }
+            let full: str = "$dir_path/${ent.name}"
+            let raw_opt: Option<Vec<u8>> = try {
+                Option.Some { value: std.sys.Fs.read(full)? }
+            } catch {
+                std.sys.IoError { .. } => Option.None
+            }
+            match raw_opt {
+                Option.Some { value: raw } => {
+                    let bytes: [u8] = raw.view_of()
+                    let has_nul: bool = std.bytes.find_byte(bytes, 0u64, bytes.len, 0u8) < bytes.len
+                    if bytes.len <= 250_000u64 && !has_nul {
+                        let trimmed: [u8] = strip_headers_and_trim(bytes)
+                        if trimmed.len > 0u64 && !forbidden.contains(sha256_key(trimmed)) {
+                            stats.files += 1u64
+                            let before: u64 = out_eps.len()
+                            let wt: u64 = mine_blood_source(bytes, "$label/$child_rel", tests_by_ident, mut seen_ep, mut out_eps)
+                            stats.episodes += out_eps.len() - before
+                            stats.with_tests += wt
+                        }
+                    }
+                }
+                Option.None => {}
+            }
+        }
+    }
+}
+
+/// Mines all Blood repos into a leak-free, shuffled Spec-to-Code SFT binary (`blood_sft_v1.bin`).
+pub fn run_mine_sft(cfg: SftMineCfg) -> u8 needs { std.sys.Fs, std.sys.Stdio } {
+    let forbidden: std.Set<ShaKey> = load_forbidden_hashes(cfg.data_dir)
+    out_print("[mine-sft] Loaded ${forbidden.len()} forbidden val/test SHA-256 hashes\n")
+
+    let all_unique: Vec<Vec<u8>> = []
+    let seen_ep: std.Set<ShaKey> = std.Set.new()
+
+    let sp_start: u64 = all_unique.len()
+    let sp_st: MineStats = MineStats { files: 0u64, episodes: 0u64, with_tests: 0u64 }
+    walk_mine_dir(cfg.spinor_dir, "", "blood_spinor", forbidden, mut seen_ep, mut all_unique, mut sp_st)
+    let sp_end: u64 = all_unique.len()
+    out_print("[mine-sft] blood_spinor: ${sp_st.episodes} eps (${sp_st.with_tests} w/ tests) from ${sp_st.files} files\n")
+
+    let core_start: u64 = all_unique.len()
+    let core_st: MineStats = MineStats { files: 0u64, episodes: 0u64, with_tests: 0u64 }
+    walk_mine_dir("${cfg.data_dir}/blood_repo", "", "blood_core", forbidden, mut seen_ep, mut all_unique, mut core_st)
+    let core_end: u64 = all_unique.len()
+    out_print("[mine-sft] blood_repo:   ${core_st.episodes} eps (${core_st.with_tests} w/ tests) from ${core_st.files} files\n")
+
+    let oss_start: u64 = all_unique.len()
+    let oss_st: MineStats = MineStats { files: 0u64, episodes: 0u64, with_tests: 0u64 }
+    walk_mine_dir("${cfg.data_dir}/blood_oss/repos", "", "blood_oss", forbidden, mut seen_ep, mut all_unique, mut oss_st)
+    let oss_end: u64 = all_unique.len()
+    out_print("[mine-sft] blood_oss:    ${oss_st.episodes} eps (${oss_st.with_tests} w/ tests) from ${oss_st.files} files\n")
+
+    let order: Vec<DocSpan> = []
+    for _r in 0u64..cfg.spinor_reps {
+        for idx in sp_start..sp_end {
+            order.push(DocSpan { src_id: 2u8, start: idx, len: all_unique[idx].len() })
+        }
+    }
+    for _r in 0u64..2u64 {
+        for idx in core_start..core_end {
+            order.push(DocSpan { src_id: 2u8, start: idx, len: all_unique[idx].len() })
+        }
+    }
+    for idx in oss_start..oss_end {
+        order.push(DocSpan { src_id: 2u8, start: idx, len: all_unique[idx].len() })
+    }
+    shuffle_spans(mut order, cfg.seed)
+
+    let rc: u8 = try {
+        let af: std.sys.AtomicFile = std.sys.AtomicFile.create(cfg.out_path, 0o644u32)?
+        let wbuf: std.bytes.Bytes = std.bytes.Bytes.with_capacity(4_194_304u64)
+        let written: u64 = 0u64
+        let ok: bool = try {
+            for sp in order.view_of() {
+                wbuf.push_bytes(all_unique[sp.start].view_of())
+                wbuf.push_byte(0u8)
+                written += sp.len + 1u64
+                if wbuf.len() >= 4_000_000u64 {
+                    std.sys.AtomicFile.write_all(af, wbuf.view_of())?
+                    wbuf.clear()
+                }
+            }
+            if wbuf.len() > 0u64 {
+                std.sys.AtomicFile.write_all(af, wbuf.view_of())?
+                wbuf.clear()
+            }
+            true
+        } catch {
+            std.sys.IoError { .. } => false
+        }
+        if ok {
+            std.sys.AtomicFile.commit(move af)?
+            let mb_s: str = fmt_fixed(written.to_f64() / 1_000_000.0, 2u64, false)
+            let tot_t: u64 = sp_st.with_tests + core_st.with_tests + oss_st.with_tests
+            out_print("[mine-sft] DONE! ${cfg.out_path}: $mb_s MB (${order.len()} eps, $tot_t unique test-paired)\n")
+            0u8
+        } else {
+            std.sys.AtomicFile.abort(move af)
+            out_print("[mine-sft] ERROR: write failed\n")
+            1u8
+        }
+    } catch {
+        std.sys.IoError { .. } => {
+            out_print("[mine-sft] ERROR: I/O failure\n")
+            1u8
+        }
+    }
+    rc
+}

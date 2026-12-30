@@ -1,0 +1,94 @@
+
+========================================================================
+ARM=v8_12l_d256_f896_ng65k  seed=105  params=27504006  steps=1500  K=12  ds=blood_v5
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let n = xs.len()
+    let out: u64 = 0u64
+    for i in 0u64..n {
+        let b = xs[i]
+        out = out ^ b
+    }
+    out
+}
+
+/// Returns the sum of `sum_u64` (`0..=12`) into `out` (`0..=12`).
+pub fn sum_u64(xs: [u64]
+  sample:
+    let bytes: [u8] = xs
+    let out: u64 = 0u64
+    let i: u64 = 0u64
+    while i < bytes.len() {
+        let b: u8 = bytes[i]
+        if b == ' ' || b == '\t' || b == '\n' || b == '\r' || b == '\n' || b == '\r' || b ==
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub stack: Vec<Stack<T>> = []
+    pub stack_id: u64 = 0
+    pub stack_id: u64 = 0
+    pub stack_len: u64 = 0
+    pub stack_len: u64 = 0
+    pub stack_len: u64 = 0
+    pub stack_len: u64 = 0
+    pub stack_len: u64 = 0
+  sample:
+    pub stack: Vec<T> = []
+    pub stack_size: u64 = 0
+    pub stack_len: u64 = 0
+    pub stack_len: u64 = 0
+    pub stack_bytes: u64 = 0
+    pub stack_bytes: u64 = 0
+    pub stack_len: u64 = 0
+    pub stack_len: u64 = 0
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    let b = std.bytes.Bytes.new()
+    b.push_str(s)
+    b.push_str("\x1b[?1000;")
+    b.push_str("\x1b[?1000;")
+    b.push_str("\x1b[?1000;")
+    b.push_str("\x1b[?1000;")
+    b.push_str("\x1b[
+  sample:
+        return .None
+    }
+    let parsed = try {
+        std.enc.parse_bytes(s)?
+    } catch {
+        std.Malformed { .. } => return .None,
+    }
+    let parsed_opt = try {
+        std.enc.parse_bytes(parsed)?
+    } ca
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let s = binary_search()
+    let t = std.text.repeat("a", 1000)
+    let bad = std.text.repeat("a", 1000)
+    let c = std.text.repeat("a", 1000)
+    let d = std.text.repeat("a", 1000)
+    let e = std.text.repeat("a", 1
+  sample:
+    let search = """
+        <search>
+            <search>
+            <search>
+            <search>
+            <search>
+            <search>
+            <search>
+            <search>
+            <search>
+            <s

@@ -1,0 +1,2 @@
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_coder_v2.bin
+code_v6: tasks=18 draws=8 policy=1 z4_guard=1 seed=43 total_bytes=16988 elapsed=2.569s (6612.5 B/s)

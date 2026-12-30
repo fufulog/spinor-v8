@@ -1,0 +1,19 @@
+size=498 resident=130324
+em carry=0 steps=120 train=1.96742591 last_loglik_gain=0.0001172
+em carry=1 steps=120 train=1.95739056 last_loglik_gain=0.00303
+runs/v9/scores/ext_498_live_42 val parent=2.2048395 fixed=2.2035750 restart=2.1849914 persist=2.1768794 guard=2.1776721 wrong=2.3373063 wrong_guard=2.2126090 cut=2.1868880
+em carry=0 steps=120 train=1.96532412 last_loglik_gain=0.0001283
+em carry=1 steps=120 train=1.95550785 last_loglik_gain=0.00182
+runs/v9/scores/ext_498_live_137 val parent=2.2011291 fixed=2.2008413 restart=2.1816029 persist=2.1741668 guard=2.1748909 wrong=2.3360184 wrong_guard=2.2088901 cut=2.1834689
+em carry=0 steps=120 train=1.98731263 last_loglik_gain=0.0001066
+em carry=1 steps=120 train=1.97735462 last_loglik_gain=0.002894
+runs/v9/scores/ext_498_pack_42 val parent=2.2305570 fixed=2.2291501 restart=2.2105560 persist=2.2024049 guard=2.2031244 wrong=2.3632482 wrong_guard=2.2383274 cut=2.2125970
+em carry=0 steps=120 train=1.98555809 last_loglik_gain=0.0001229
+em carry=1 steps=120 train=1.97582619 last_loglik_gain=0.001668
+runs/v9/scores/ext_498_pack_137 val parent=2.2271632 fixed=2.2265554 restart=2.2072639 persist=2.1998233 guard=2.2004859 wrong=2.3630377 wrong_guard=2.2349241 cut=2.2092199
+em carry=0 steps=120 train=2.00999343 last_loglik_gain=0.000141
+em carry=1 steps=120 train=1.99761738 last_loglik_gain=0.005369
+runs/v9/scores/ext_498_bare_42 val parent=2.2541772 fixed=2.2433975 restart=2.2250554 persist=2.2155681 guard=2.2169165 wrong=2.4210667 wrong_guard=2.2619833 cut=2.2278493
+em carry=0 steps=120 train=2.00819438 last_loglik_gain=0.0001276
+em carry=1 steps=120 train=1.99626039 last_loglik_gain=0.002525
+runs/v9/scores/ext_498_bare_137 val parent=2.2523305 fixed=2.2420475 restart=2.2228944 persist=2.2142002 guard=2.2154713 wrong=2.4231632 wrong_guard=2.2601316 cut=2.2255377

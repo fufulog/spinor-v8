@@ -1,0 +1,15 @@
+guide 0 sweeps damp 1.0: action x300         loss  3.18 ±0.20  win% lost  5.21  best-move 51.9%  early  2.68 mid  3.71 late  3.18 
+      log-odds only                          loss  7.22 ±0.28  win% lost 11.92  best-move 24.7%  early  8.01 mid  7.96 late  5.40 
+      action + log-odds                      loss  2.88 ±0.18  win% lost  4.52  best-move 53.2%  early  2.66 mid  3.34 late  2.61 2s
+guide 1 sweeps damp 0.5: action x300         loss  2.77 ±0.18  win% lost  4.65  best-move 54.4%  early  2.18 mid  3.45 late  2.71 
+      log-odds only                          loss  6.81 ±0.26  win% lost 11.18  best-move 25.6%  early  7.79 mid  7.48 late  4.84 
+      action + log-odds                      loss  2.38 ±0.16  win% lost  3.88  best-move 56.6%  early  2.16 mid  2.82 late  2.13 2s
+guide 1 sweeps damp 1.0: action x300         loss  2.60 ±0.17  win% lost  4.38  best-move 55.8%  early  2.03 mid  3.01 late  2.81 
+      log-odds only                          loss  6.39 ±0.25  win% lost 10.65  best-move 26.7%  early  7.17 mid  7.22 late  4.49 
+      action + log-odds                      loss  2.22 ±0.15  win% lost  3.56  best-move 58.4%  early  1.92 mid  2.69 late  2.02 2s
+guide 2 sweeps damp 0.5: action x300         loss  2.65 ±0.18  win% lost  4.43  best-move 56.4%  early  2.02 mid  3.14 late  2.85 
+      log-odds only                          loss  6.49 ±0.25  win% lost 10.80  best-move 27.2%  early  7.57 mid  7.20 late  4.36 
+      action + log-odds                      loss  2.31 ±0.16  win% lost  3.76  best-move 58.3%  early  2.09 mid  2.72 late  2.09 2s
+guide 4 sweeps damp 0.5: action x300         loss   nan ±nan  win% lost   nan  best-move 54.8%  early   nan mid   nan late   nan 
+      log-odds only                          loss  6.41 ±0.24  win% lost 10.37  best-move 25.9%  early  7.38 mid  6.91 late  4.64 
+      action + log-odds                      loss   nan ±nan  win% lost   nan  best-move 57.0%  early   nan mid   nan late   nan 3s

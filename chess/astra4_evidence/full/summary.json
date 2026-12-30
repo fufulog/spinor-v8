@@ -1,0 +1,54 @@
+{
+  "resp-search_vs_Stockfish": {
+    "n": 20,
+    "wdl": [
+      0,
+      0,
+      20
+    ],
+    "points": 0.0,
+    "median": 96.5,
+    "max": 131,
+    "endings": {
+      "CHECKMATE": 20
+    },
+    "castles": {
+      "Stockfish": 16,
+      "resp-search": 3
+    },
+    "king_early": {
+      "Stockfish": 3,
+      "resp-search": 5
+    },
+    "pair_points": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "clock": {
+      "resp-search": {
+        "time": 1.0,
+        "depth": 19.0,
+        "nps": 807479.5,
+        "elapsed": 1.0012646364957618
+      },
+      "Stockfish": {
+        "time": 1.0,
+        "depth": 23.0,
+        "nps": 898377.0,
+        "elapsed": 1.0014068579985178
+      }
+    },
+    "pair_interval": [
+      0.0,
+      0.0
+    ]
+  }
+}

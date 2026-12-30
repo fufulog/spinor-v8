@@ -1,0 +1,53 @@
+contents unmodified (or pass `Snapshot.empty()`).
+pub struct Snapshot {
+    pub size: GridSize,
+    pub generation: u64,
+    pub screen: ActiveScreen,
+    pub cursor: CursorSnapshot,
+    pub sync_output: bool,
+    pub dirty: DirtyState,
+    pub scroll: ScrollInfo,
+    pub rows: Vec<RowSnapshot>,
+    priv source_id: u64,
+}
+
+pub fn Snapshot.empty() -> Snapshot {
+    Snapshot {
+        size: GridSize { rows: 0u64, cols: 0u64 },
+        generation: 0u64,
+        screen: .Primary,
+        cursor: .Hidden,
+        sync_output: false,
+        dirty: .Full,
+        scroll: ScrollInfo { scrollback_len: 0u64, viewport_offset: 0u64, viewport_rows: 0u64 },
+        rows: Vec.new<RowSnapshot>(),
+        source_id: 0u64,
+    }
+}
+
+/// Populate `out` from `t`'s active viewport, reusing unchanged `RowSnapshot`s when `key` matches.
+///
+/// Callers reusing `out` must leave its cached `RowSnapshot` rows unmodified. When a full-viewport
+/// live scroll matches an exact retained first- or last-row `RowKey` and every slot changed
+/// `RowKey`, `out.rows` is rotated in place so retained rows reuse their decoded runs, spans, and
+/// links by `RowKey`, while still refreshing `wrapped` and `line_size` and reporting `dirty = true`
+/// (`out.dirty = .Full`). Scrolls with no matching endpoint key rebuild in place.
+pub fn build_snapshot_into(t: Terminal, mut out: Snapshot) {
+    let source_id: u64 = t.instance_id()
+    let generation: u64 = t.generation
+    let screen: ActiveScreen = t.modes.screen
+    let sync_output: bool = t.modes.sync_output
+    let cursor_visible: bool = t.modes.cursor_visible
+    match screen {
+        .Primary => sn_fill_screen(t.primary, source_id, generation, screen, sync_output, cursor_visible, mut out),
+        .Alternate => sn_fill_screen(t.alt, source_id, generation, screen, sync_output, cursor_visible, mut out),
+    }
+}
+
+priv fn sn_blank_row() -> RowSnapshot {
+    RowSnapshot {
+        key: RowKey.new(RowId.new(0u64), RowGen.new(0u32)),
+        wrapped: false,
+        line_size: .Single,
+        dirty: true,
+     

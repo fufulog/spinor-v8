@@ -1,0 +1,23 @@
+388 distinct programs with tests for 672 draws
+
+================================================================================================
+SECONDARY MIX OF 14 EVE PROMPTS INCLUDING FOLLOW-UPS (16 draws/task, bare, pen=1.00)
+================================================================================================
+Task             |               Coder-v3 |       SpecGnd-CPU-737K |        SpecGnd-GPU-41M
+-------------------------------------------------------------------------------------------
+max              | cmp=16 PASS=14/16*   | cmp=16 PASS=10/16*   | cmp=16 PASS=16/16*  
+absdiff          | cmp= 7 PASS= 3/16    | cmp=15 PASS= 0/16    | cmp=12 PASS= 0/16   
+code_absdiff     | cmp=13 PASS=12/16*   | cmp=16 PASS=13/16*   | cmp=16 PASS= 3/16   
+clamp            | cmp= 9 PASS= 0/16    | cmp=13 PASS= 0/16    | cmp= 6 PASS= 0/16   
+pow2             | cmp=13 PASS= 6/16*   | cmp= 9 PASS= 0/16    | cmp=14 PASS= 6/16*  
+rotl             | cmp=11 PASS= 0/16    | cmp=12 PASS= 0/16    | cmp= 3 PASS= 0/16   
+r30cell          | cmp= 3 PASS= 0/16    | cmp=12 PASS= 0/16    | cmp= 2 PASS= 0/16   
+r30_cold         | cmp= 9 PASS= 0/16    | cmp=11 PASS= 0/16    | cmp= 7 PASS= 0/16   
+r30_helpers      | cmp= 5 PASS= 0/16    | cmp=15 PASS= 0/16    | cmp= 6 PASS= 0/16   
+sum              | cmp=14 PASS= 6/16    | cmp=11 PASS= 7/16    | cmp= 2 PASS= 1/16   
+sum_example      | cmp=16 PASS= 2/16    | cmp=12 PASS= 9/16    | cmp= 8 PASS= 2/16   
+xor_after_sum    | cmp=16 PASS= 0/16    | cmp=15 PASS= 0/16    | cmp=16 PASS= 0/16   
+prod_after_sum   | cmp=12 PASS= 0/16    | cmp=14 PASS= 0/16    | cmp=15 PASS= 0/16   
+count_big2       | cmp=16 PASS= 8/16*   | cmp=16 PASS= 0/16    | cmp=14 PASS= 5/16*  
+-------------------------------------------------------------------------------------------
+TOTAL (224 dr)   | c=160 P= 51 g= 4 ( 7/14) | c=187 P= 39 g= 2 ( 4/14) | c=137 P= 33 g= 3 ( 6/14)

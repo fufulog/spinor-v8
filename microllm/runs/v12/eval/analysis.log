@@ -1,0 +1,125 @@
+
+==================== TRAINING MANIFESTS ====================
+  balanced_s17   val=0.90504  prim_val=nan  2T=nan  4T=nan  t=149.6s  sha=c11387341e78
+  balanced_s29   val=0.90540  prim_val=nan  2T=nan  4T=nan  t=146.6s  sha=3601db9093b1
+  balanced_s41   val=0.90530  prim_val=nan  2T=nan  4T=nan  t=154.8s  sha=1f24c4d07e02
+  copy_s17       val=0.90475  prim_val=nan  2T=nan  4T=nan  t=150.0s  sha=ac80b40a805a
+  copy_s29       val=0.90565  prim_val=nan  2T=nan  4T=nan  t=164.1s  sha=4859299ffc99
+  copy_s41       val=0.90526  prim_val=nan  2T=nan  4T=nan  t=162.9s  sha=3307dd5e2a8a
+
+==================== DEV (96 prompts, 6 families) ====================
+
+--- 1. Unassisted Parents (greedy + absent + slot) ---
+model             pass b_stay b_chg d_stay d_chg  pair_sc  pair_fb nocomp trap | gold  opp drift |  slot_b  slot_d bits_b bits_d  abs
+v11             20/96      10     0     10     0    0/48     4/24       0    0 |   20   20    56 |  24/48   24/48   3.640  3.662    2
+balanced_s17    43/96      19     2     18     4    4/48     8/24       0    0 |   43   41    12 |  24/48   26/48   2.390  2.115    0
+balanced_s29    44/96      18     2     17     7    7/48     7/24       0    0 |   44   35    17 |  24/48   29/48   2.328  2.069    0
+balanced_s41    39/96      15     2     16     6    6/48     6/24       0    0 |   39   35    22 |  24/48   26/48   2.462  2.147    0
+copy_s17        40/96      20     0     20     0    0/48     9/24       0    0 |   40   42    14 |  24/48   24/48   5.470  5.460    0
+copy_s29        39/96      19     0     20     0    0/48     9/24       0    0 |   39   39    18 |  24/48   24/48   5.607  5.572    0
+copy_s41        40/96      20     0     20     0    0/48    10/24       0    0 |   40   40    16 |  24/48   24/48   5.474  5.488    0
+
+--- 2. Daughter & Router Ablations ---
+arm                             pass b_stay b_chg d_stay d_chg  pair_sc  pair_fb
+copy                          48/96      24     0     24     0    0/48    12/24 
+edit                          48/96       0    24      0    24    0/48    12/24 
+rule                          72/96      24    24     24     0   24/48    24/24 
+relations                     72/96      24    24     24     0   24/48    24/24 
+lexical                       72/96      24     0     24    24   24/48    12/24 
+learned                       96/96      24    24     24    24   48/48    24/24 
+lookup_rule                   96/96      24    24     24    24   48/48    24/24 
+v11.parent_slot               48/96      22     2     22     2    2/48    10/24 
+v11.parent_plus               76/96      24    15     24    13   28/48    15/24 
+v11.abstain_greedy            96/96      24    24     24    24   48/48    24/24 
+v11.abstain_slot              96/96      24    24     24    24   48/48    24/24 
+balanced_s17.parent_slot      50/96      22     2     22     4    4/48    10/24 
+balanced_s29.parent_slot      53/96      22     2     22     7    7/48    10/24 
+balanced_s41.parent_slot      50/96      20     4     20     6    6/48     8/24 
+balanced_s17.parent_plus      88/96      24    20     24    20   40/48    20/24 
+balanced_s29.parent_plus      89/96      24    21     24    20   41/48    21/24 
+balanced_s41.parent_plus      88/96      24    20     24    20   40/48    20/24 
+balanced_s17.abstain_greedy   96/96      24    24     24    24   48/48    24/24 
+balanced_s29.abstain_greedy   96/96      24    24     24    24   48/48    24/24 
+balanced_s41.abstain_greedy   96/96      24    24     24    24   48/48    24/24 
+balanced_s17.abstain_slot     96/96      24    24     24    24   48/48    24/24 
+balanced_s29.abstain_slot     96/96      24    24     24    24   48/48    24/24 
+balanced_s41.abstain_slot     96/96      24    24     24    24   48/48    24/24 
+copy_s17.abstain_slot         96/96      24    24     24    24   48/48    24/24 
+copy_s29.abstain_slot         96/96      24    24     24    24   48/48    24/24 
+copy_s41.abstain_slot         96/96      24    24     24    24   48/48    24/24 
+
+--- 3. Paired Family-Block Comparisons (6 independent families) ---
+  greedy PASS: balanced(3s) - copy(3s)                   diff=+0.0243  95%CI=[-0.0104, +0.0764]  fam+/-/0=3/2/1  sign_p=1.0000
+  greedy PASS: balanced(3s) - v11                        diff=+0.2292  95%CI=[+0.1076, +0.3507]  fam+/-/0=6/0/0  sign_p=0.0312
+  greedy nocompile: balanced(3s) - copy(3s)              diff=+0.0000  95%CI=[+0.0000, +0.0000]  fam+/-/0=0/0/6  sign_p=1.0000
+  slot PASS (all): balanced(3s) - copy(3s)               diff=+0.0312  95%CI=[+0.0035, +0.0799]  fam+/-/0=3/0/3  sign_p=0.2500
+  slot PASS (binding): balanced(3s) - copy(3s)           diff=+0.0000  95%CI=[+0.0000, +0.0000]  fam+/-/0=0/0/6  sign_p=1.0000
+  slot PASS (desc): balanced(3s) - copy(3s)              diff=+0.0625  95%CI=[+0.0069, +0.1597]  fam+/-/0=3/0/3  sign_p=0.2500
+  slot bits (all): balanced(3s) - copy(3s)               diff=-3.2598  95%CI=[-3.7854, -2.7497]  fam+/-/0=0/6/0  sign_p=0.0312
+  daughter PASS: learned - copy                          diff=+0.5000  95%CI=[+0.5000, +0.5000]  fam+/-/0=6/0/0  sign_p=0.0312
+  daughter PASS: learned - lookup_rule                   diff=+0.0000  95%CI=[+0.0000, +0.0000]  fam+/-/0=0/0/6  sign_p=1.0000
+  daughter PASS: balanced(3s).abstain_slot - lookup_rule diff=+0.0000  95%CI=[+0.0000, +0.0000]  fam+/-/0=0/0/6  sign_p=1.0000
+  daughter PASS: v11.abstain_slot - learned              diff=+0.0000  95%CI=[+0.0000, +0.0000]  fam+/-/0=0/0/6  sign_p=1.0000
+
+==================== FINAL (384 prompts, 12 families) ====================
+
+--- 1. Unassisted Parents (greedy + absent + slot) ---
+model             pass b_stay b_chg d_stay d_chg  pair_sc  pair_fb nocomp trap | gold  opp drift |  slot_b  slot_d bits_b bits_d  abs
+v11             36/384     19     0     17     0    0/192    8/96     129   17 |   36   33   315 |  96/192  96/192  3.239  3.112    0
+balanced_s17   117/384     51     6     54     6    6/192   20/96      35    0 |  115  112   157 |  96/192  98/192  2.401  2.266    6
+balanced_s29   124/384     54     8     54     8    8/192   22/96      25    4 |  124  122   138 |  97/192  98/192  2.412  2.311    0
+balanced_s41   121/384     52     7     54     8    8/192   19/96      19    5 |  119  118   147 |  96/192 100/192  2.504  2.364    0
+copy_s17       135/384     67     0     68     0    0/192   33/96      37    0 |  135  135   114 |  96/192  96/192  4.642  4.647    4
+copy_s29       137/384     71     0     66     0    0/192   33/96      45    2 |  137  136   111 |  96/192  96/192  4.810  4.799    4
+copy_s41       152/384     73     1     78     0    1/192   34/96      44    0 |  151  148    85 |  96/192  96/192  4.751  4.749    0
+
+--- 2. Daughter & Router Ablations ---
+arm                             pass b_stay b_chg d_stay d_chg  pair_sc  pair_fb
+copy                         192/384     96     0     96     0    0/192   48/96 
+edit                         192/384      0    96      0    96    0/192   48/96 
+rule                         288/384     96    96     96     0   96/192   96/96 
+relations                    288/384     96    96     96     0   96/192   96/96 
+lexical                      242/384     96     0     90    56   56/192   48/96 
+learned                      338/384     96    96     90    56  152/192   96/96 
+lookup_rule                  340/384     96    96     92    56  152/192   96/96 
+v11.parent_slot              192/384     92     4     92     4    5/192   44/96 
+v11.parent_plus              289/384     96    71     92    30  101/192   71/96 
+v11.abstain_greedy           312/384     96    96     64    56  152/192   96/96 
+v11.abstain_slot             342/384     96    96     92    58  154/192   96/96 
+balanced_s17.parent_slot     194/384     84    12     86    12   12/192   36/96 
+balanced_s29.parent_slot     195/384     86    11     86    12   13/192   38/96 
+balanced_s41.parent_slot     196/384     87     9     86    14   14/192   39/96 
+balanced_s17.parent_plus     321/384     96    87     90    48  135/192   88/96 
+balanced_s29.parent_plus     322/384     96    88     90    48  136/192   90/96 
+balanced_s41.parent_plus     318/384     96    84     90    48  132/192   86/96 
+balanced_s17.abstain_greedy  325/384     96    96     75    58  154/192   96/96 
+balanced_s29.abstain_greedy  328/384     96    96     78    58  154/192   96/96 
+balanced_s41.abstain_greedy  328/384     96    96     78    58  154/192   96/96 
+balanced_s17.abstain_slot    342/384     96    96     90    60  156/192   96/96 
+balanced_s29.abstain_slot    342/384     96    96     90    60  156/192   96/96 
+balanced_s41.abstain_slot    342/384     96    96     90    60  156/192   96/96 
+copy_s17.abstain_slot        340/384     96    96     92    56  152/192   96/96 
+copy_s29.abstain_slot        340/384     96    96     92    56  152/192   96/96 
+copy_s41.abstain_slot        340/384     96    96     92    56  152/192   96/96 
+
+--- 3. Paired Family-Block Comparisons (12 independent families) ---
+  greedy PASS: balanced(3s) - copy(3s)                   diff=-0.0538  95%CI=[-0.1328, +0.0069]  fam+/-/0=3/6/3  sign_p=0.5078
+  greedy PASS: balanced(3s) - v11                        diff=+0.2205  95%CI=[+0.1493, +0.2865]  fam+/-/0=11/0/1  sign_p=0.0010
+  greedy nocompile: balanced(3s) - copy(3s)              diff=-0.0408  95%CI=[-0.1059, +0.0052]  fam+/-/0=2/5/5  sign_p=0.4531
+  slot PASS (all): balanced(3s) - copy(3s)               diff=+0.0078  95%CI=[+0.0000, +0.0234]  fam+/-/0=1/0/11  sign_p=1.0000
+  slot PASS (binding): balanced(3s) - copy(3s)           diff=+0.0017  95%CI=[+0.0000, +0.0052]  fam+/-/0=1/0/11  sign_p=1.0000
+  slot PASS (desc): balanced(3s) - copy(3s)              diff=+0.0139  95%CI=[+0.0000, +0.0417]  fam+/-/0=1/0/11  sign_p=1.0000
+  slot bits (all): balanced(3s) - copy(3s)               diff=-2.3567  95%CI=[-2.7879, -1.9061]  fam+/-/0=0/12/0  sign_p=0.0005
+  daughter PASS: learned - copy                          diff=+0.3802  95%CI=[+0.3490, +0.4167]  fam+/-/0=12/0/0  sign_p=0.0005
+  daughter PASS: learned - lookup_rule                   diff=-0.0052  95%CI=[-0.0156, +0.0000]  fam+/-/0=0/1/11  sign_p=1.0000
+  daughter PASS: balanced(3s).abstain_slot - lookup_rule diff=+0.0052  95%CI=[+0.0000, +0.0156]  fam+/-/0=1/0/11  sign_p=1.0000
+  daughter PASS: v11.abstain_slot - learned              diff=+0.0104  95%CI=[+0.0000, +0.0260]  fam+/-/0=2/0/10  sign_p=0.5000
+
+--- 4. Inspection of copy_s41 unexpected binding change ---
+  copy_s41 PASS on changed: final.temp_cmp.1.binding.1 '    if sun != 0 {\n        return sun < 0\n    }\n    let hay = sun | ice\n    air < 0 || air > 0 || hay < 0\n}'
+
+--- 5. Inspection of balanced_s17/29/41 vs v11 wins on unseen style=2 via abstain_slot ---
+  v11.abstain_slot vs lookup_rule: +2 -0  gained=['final.halves.1.description.1', 'final.halves.1.description.6']  lost=[]
+  balanced_s17.abstain_slot vs lookup_rule: +4 -2  gained=['final.halves.1.description.1', 'final.halves.1.description.6', 'final.temp_bits.1.description.1', 'final.temp_bits.1.description.6']  lost=['final.temp_bits.1.description.0', 'final.temp_bits.1.description.7']
+  balanced_s29.abstain_slot vs lookup_rule: +4 -2  gained=['final.halves.1.description.1', 'final.halves.1.description.6', 'final.temp_bits.1.description.1', 'final.temp_bits.1.description.6']  lost=['final.temp_bits.1.description.0', 'final.temp_bits.1.description.7']
+  balanced_s41.abstain_slot vs lookup_rule: +4 -2  gained=['final.halves.1.description.1', 'final.halves.1.description.6', 'final.temp_bits.1.description.1', 'final.temp_bits.1.description.6']  lost=['final.temp_bits.1.description.0', 'final.temp_bits.1.description.7']

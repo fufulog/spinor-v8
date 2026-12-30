@@ -1,0 +1,16 @@
+Blood 74 distinct jobs, 33 new
+balanced_s29
+greedy binding and description stay/change 18 2 17 7 {'PASS': 44, 'wrong': 52}
+absent binding and description stay/change 0 0 0 0 {'nocompile': 68, 'wrong': 28}
+Blood 68 distinct jobs, 33 new
+copy_s29
+greedy binding and description stay/change 19 0 20 0 {'wrong': 57, 'PASS': 39}
+absent binding and description stay/change 0 0 0 0 {'nocompile': 74, 'wrong': 14, 'trap': 4, 'timeout': 4}
+Blood 66 distinct jobs, 26 new
+balanced_s41
+greedy binding and description stay/change 15 2 16 6 {'wrong': 57, 'PASS': 39}
+absent binding and description stay/change 0 0 0 0 {'nocompile': 46, 'wrong': 44, 'trap': 6}
+Blood 65 distinct jobs, 23 new
+copy_s41
+greedy binding and description stay/change 20 0 20 0 {'wrong': 56, 'PASS': 40}
+absent binding and description stay/change 0 0 0 0 {'wrong': 18, 'nocompile': 62, 'trap': 16}

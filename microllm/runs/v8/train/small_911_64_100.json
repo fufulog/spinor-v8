@@ -1,0 +1,19 @@
+{
+  "inputs": {
+    "runs/v8/build/fit_a": "576882252f93642b71701487ef082cca021329be333954763d6bd3f90bf1e054",
+    "runs/v8/data.sha256": "ba5ae170b079d0632b7deaf424445419ba0a7bd983777d55db8604dd4e1d3641",
+    "runs/v8/memory.sha256": "21707fc6fa99814c8dfd3b3f7e5a84db20b519eb950e00e8d97be48787a92bc7"
+  },
+  "outputs": {
+    "runs/v8/train/small_911_64_100.f16": "aa72b4720528568ea9ab0bd0c0dba8ab5316ea3aa069545204121574b1de476a",
+    "runs/v8/train/small_911_64_100.f32": "77eea4e57ff4aa0b7d423f87a155d6921ba3830c4105533f779f5cb204f2e43b",
+    "runs/v8/train/small_911_64_100.log": "e7d5ba44d77ddf161e4e17e765063ff23c63bba100baf622cd23d582221b6192"
+  },
+  "args": [
+    "small",
+    911,
+    64,
+    100
+  ],
+  "threads": "5"
+}

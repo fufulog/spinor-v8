@@ -1,0 +1,12 @@
+CROSS-FILE PACKAGE SHARD TRANSFER (test, 204 unseen target files, 82.00s):
+  mute              bpb=0.8984293  first256=1.2934588
+  live              bpb=0.8839541  first256=1.2787953
+  foreign_merged    bpb=0.8864704  first256=1.2781365
+  same_pkg_1        bpb=0.8854228  first256=1.2750713
+  same_pkg_merged   bpb=0.8847503  first256=1.2743181
+  same_pkg_live     bpb=0.8839441  first256=1.2741409
+  foreign_live      bpb=0.8852340  first256=1.2778273
+  same_pkg_merged vs foreign_merged : saved=+0.0017201 [+0.0013144, +0.0021962] wins=158/204
+  same_pkg_merged vs same_pkg_1     : saved=+0.0006725 [+0.0003615, +0.0010849] wins=101/204
+  same_pkg_live   vs fresh live     : saved=+0.0000100 [-0.0002910, +0.0003020] wins=116/204
+  same_pkg_live   vs foreign_live   : saved=+0.0012899 [+0.0010615, +0.0015322] wins=166/204

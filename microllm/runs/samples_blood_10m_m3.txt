@@ -1,0 +1,77 @@
+
+========================================================================
+ARM=tri_r32_boltz_10m  seed=2  params=9965511  steps=6000  K=8  ds=blood_v3
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let n: u64 = 0
+    for i in 0..xs.len() {
+        if xs[i] == xs[i] { n += 1 }
+    }
+    n
+}
+
+/// The sum of the sum of the sum of the sum of the sum of the sum of the sum of the sum of the sum of the sum of the sum 
+  sample:
+    let n = xs.len()
+    let at: u64 = 0
+    let at_at = 0
+    while at_at < n {
+        let end = at_at + 1
+        let end_i = at_at + 1
+        while end_i < n && is_sum(bytes[end_i]) { end_i += 1 }
+        if end_i >
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub stack: Vec<Stack>
+    pub stack: Vec<Stack>
+    pub stack_len: u64
+    pub stack_len: u64
+    pub stack_len: u64
+    pub stack_len: u64
+    pub stack_len: u64
+    pub stack_len: u64
+    pub stack_len: u64
+    pub
+  sample:
+    pub stack: Vec<Stack>
+    pub parts: Vec<Part>
+    pub stack: Vec<Stack>
+    pub stack_offset: u64
+    pub stack_len: u64
+    pub stack_len: u64
+    pub stack_reads: Vec<u64>
+    pub stack_reads: Vec<u64>
+    pub sta
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    let out: Vec<u8> = []
+    for i in 0..s.len() {
+        let b = s.byte(i)
+        if b == 32 || b == 9 || b == 9 || b == 12 || b == 13 || b == 14 || b == 15 || b == 17 || b == 17 || b == 19
+  sample:
+        return .None
+    }
+    let out: Vec<u8> = []
+    for i in 0..s.len() {
+        if s.byte(i) == '/' {
+            out.push(s[i])
+        } else if s.byte(i) == '/' {
+            out.push(s[i])
+        } else if s.
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let search = "{\"algo\":\"algo\",\"binary\":\"algo\",\"content\":\"algo\",\"search\":\"algo\",\"search_tests\":[\"algo\",\"algo\",\"algo\",\"algo\",\"algo\",\"algo\",\"algo\",\"algo\",\"algo\",\"algo\",\"algo\",\"alg
+  sample:
+    let s = Search { binary: binary.clone(), search: binary.clone(), expected: ["/a/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/b/

@@ -1,0 +1,8 @@
+cf3_turn:cf4                50- 20- 30 ( 60.0/100,  60.0% [51.5,68.5]) md=13.0/12.0 nps=865k/830k med=126.0
+cf3_inloop_turn:cf4         42- 33- 25 ( 58.5/100,  58.5% [52.5,65.0]) md=13.0/12.0 nps=474k/784k med=119.5
+cf4_inloop_turn:cf4         33- 35- 32 ( 50.5/100,  50.5% [43.0,58.0]) md=13.0/12.0 nps=616k/1053k med=135.5
+cf3_turn:astra-search       53- 18- 29 ( 62.0/100,  62.0% [54.5,69.5]) md=13.0/13.0 nps=929k/1171k med=123.0
+cf2_turn:cf3_turn           39- 22- 39 ( 50.0/100,  50.0% [40.0,60.0]) md=13.0/13.0 nps=943k/938k med=130.0
+cf6_turn:cf3_turn           33- 39- 28 ( 52.5/100,  52.5% [45.0,60.0]) md=13.0/13.0 nps=899k/892k med=127.0
+cf3_full_turn:cf3_turn      12- 30- 58 ( 27.0/100,  27.0% [20.5,33.5]) md=13.0/13.0 nps=903k/917k med=122.0
+Done in 659.0s -> /home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/chess/astra4_evidence/h4_test

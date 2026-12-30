@@ -1,0 +1,47 @@
+{
+  "rscf_cf4:emean-search": {
+    "n": 100,
+    "wdl": [
+      46,
+      23,
+      31
+    ],
+    "pts": 57.5,
+    "rate": 0.575,
+    "med_plies": 116.5,
+    "depth_a": 19.84,
+    "depth_b": 20.04,
+    "nps_a": 1398671,
+    "nps_b": 1426260
+  },
+  "rscf_cf4:blend_he": {
+    "n": 100,
+    "wdl": [
+      40,
+      25,
+      35
+    ],
+    "pts": 52.5,
+    "rate": 0.525,
+    "med_plies": 117.0,
+    "depth_a": 19.19,
+    "depth_b": 19.19,
+    "nps_a": 1054304,
+    "nps_b": 742815
+  },
+  "rscf_cf4:rscf_cfe": {
+    "n": 100,
+    "wdl": [
+      37,
+      21,
+      42
+    ],
+    "pts": 47.5,
+    "rate": 0.475,
+    "med_plies": 117.0,
+    "depth_a": 18.9,
+    "depth_b": 19.08,
+    "nps_a": 1098765,
+    "nps_b": 1084988
+  }
+}

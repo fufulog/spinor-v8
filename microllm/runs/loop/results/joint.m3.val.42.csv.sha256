@@ -1,0 +1,8 @@
+m3 val 42 32 16383 2 .0005 0 0 32
+89d75bac8a033fbf06c9ca8aee082fe6de7e1ba3a120d7b7007a273a25eb5604  runs/loop/build/score
+030fca7b35feb6904285ee94903d874648ebf59eb5a4f6b8ecc25e01fde47912  runs/loop/cache/m3.val.42.sha256
+a6fb9ad67589e23991ef425c302381399f3cacd9848a7cf0715204b7e1697232  runs/loop/cache/query.val.32.b2
+803e0efc3f26ece0109fb1d1cabbe577cfcc46bd4077bbf701485ed784f51f9b  runs/loop/lock.sha256
+f1ac30cc244176f5f29d59734b1e948171a5f692a04c430a5c56b776290f2f33  runs/loop/cache/field.m3.val.sha256
+7209aad20dc10c4cbfd91be6b344eeea9a4f93a00e117baa9832e31384b18084  runs/loop/models/joint.m3.42.bin
+abd0a841d6ef3a01114c02191027ae5b516f342dbe9609c2161bfd15e65b60f6  runs/loop/results/joint.m3.val.42.csv

@@ -1,0 +1,726 @@
+[
+  {
+    "kind": "original",
+    "distance": 4096,
+    "case": 0,
+    "names": [
+      "kestrel_calc",
+      "plumage",
+      "wing",
+      "beak"
+    ],
+    "body": "    kestrel_calc(p.plumage, p.wing) + p.beak * 5\n}\n",
+    "start": 4247,
+    "length": 4298,
+    "filler_collisions": [
+      "wing"
+    ]
+  },
+  {
+    "kind": "original",
+    "distance": 4096,
+    "case": 1,
+    "names": [
+      "osprey_calc",
+      "talon",
+      "crest",
+      "glide"
+    ],
+    "body": "    osprey_calc(p.talon, p.crest) + p.glide * 9\n}\n",
+    "start": 4271,
+    "length": 4321,
+    "filler_collisions": []
+  },
+  {
+    "kind": "original",
+    "distance": 4096,
+    "case": 2,
+    "names": [
+      "falcon_calc",
+      "stoop",
+      "ridge",
+      "plume"
+    ],
+    "body": "    falcon_calc(p.stoop, p.ridge) + p.plume * 6\n}\n",
+    "start": 4246,
+    "length": 4296,
+    "filler_collisions": []
+  },
+  {
+    "kind": "original",
+    "distance": 4096,
+    "case": 3,
+    "names": [
+      "condor_calc",
+      "soar",
+      "span",
+      "loft"
+    ],
+    "body": "    condor_calc(p.soar, p.span) + p.loft * 12\n}\n",
+    "start": 4257,
+    "length": 4305,
+    "filler_collisions": []
+  },
+  {
+    "kind": "original",
+    "distance": 4096,
+    "case": 4,
+    "names": [
+      "merlin_calc",
+      "dart",
+      "sweep",
+      "quill"
+    ],
+    "body": "    merlin_calc(p.dart, p.sweep) + p.quill * 4\n}\n",
+    "start": 4293,
+    "length": 4342,
+    "filler_collisions": []
+  },
+  {
+    "kind": "original",
+    "distance": 4096,
+    "case": 5,
+    "names": [
+      "harrier_calc",
+      "hover",
+      "bank",
+      "draft"
+    ],
+    "body": "    harrier_calc(p.hover, p.bank) + p.draft * 8\n}\n",
+    "start": 4279,
+    "length": 4329,
+    "filler_collisions": []
+  },
+  {
+    "kind": "original",
+    "distance": 4096,
+    "case": 6,
+    "names": [
+      "petrel_calc",
+      "shear",
+      "gust",
+      "keel"
+    ],
+    "body": "    petrel_calc(p.shear, p.gust) + p.keel * 7\n}\n",
+    "start": 4247,
+    "length": 4295,
+    "filler_collisions": []
+  },
+  {
+    "kind": "original",
+    "distance": 4096,
+    "case": 7,
+    "names": [
+      "gannet_calc",
+      "plunge",
+      "tide",
+      "foam"
+    ],
+    "body": "    gannet_calc(p.plunge, p.tide) + p.foam * 3\n}\n",
+    "start": 4258,
+    "length": 4307,
+    "filler_collisions": []
+  },
+  {
+    "kind": "original",
+    "distance": 6144,
+    "case": 0,
+    "names": [
+      "kestrel_calc",
+      "plumage",
+      "wing",
+      "beak"
+    ],
+    "body": "    kestrel_calc(p.plumage, p.wing) + p.beak * 5\n}\n",
+    "start": 6268,
+    "length": 6319,
+    "filler_collisions": [
+      "wing"
+    ]
+  },
+  {
+    "kind": "original",
+    "distance": 6144,
+    "case": 1,
+    "names": [
+      "osprey_calc",
+      "talon",
+      "crest",
+      "glide"
+    ],
+    "body": "    osprey_calc(p.talon, p.crest) + p.glide * 9\n}\n",
+    "start": 6316,
+    "length": 6366,
+    "filler_collisions": []
+  },
+  {
+    "kind": "original",
+    "distance": 6144,
+    "case": 2,
+    "names": [
+      "falcon_calc",
+      "stoop",
+      "ridge",
+      "plume"
+    ],
+    "body": "    falcon_calc(p.stoop, p.ridge) + p.plume * 6\n}\n",
+    "start": 6303,
+    "length": 6353,
+    "filler_collisions": []
+  },
+  {
+    "kind": "original",
+    "distance": 6144,
+    "case": 3,
+    "names": [
+      "condor_calc",
+      "soar",
+      "span",
+      "loft"
+    ],
+    "body": "    condor_calc(p.soar, p.span) + p.loft * 12\n}\n",
+    "start": 6317,
+    "length": 6365,
+    "filler_collisions": []
+  },
+  {
+    "kind": "original",
+    "distance": 6144,
+    "case": 4,
+    "names": [
+      "merlin_calc",
+      "dart",
+      "sweep",
+      "quill"
+    ],
+    "body": "    merlin_calc(p.dart, p.sweep) + p.quill * 4\n}\n",
+    "start": 6321,
+    "length": 6370,
+    "filler_collisions": []
+  },
+  {
+    "kind": "original",
+    "distance": 6144,
+    "case": 5,
+    "names": [
+      "harrier_calc",
+      "hover",
+      "bank",
+      "draft"
+    ],
+    "body": "    harrier_calc(p.hover, p.bank) + p.draft * 8\n}\n",
+    "start": 6317,
+    "length": 6367,
+    "filler_collisions": []
+  },
+  {
+    "kind": "original",
+    "distance": 6144,
+    "case": 6,
+    "names": [
+      "petrel_calc",
+      "shear",
+      "gust",
+      "keel"
+    ],
+    "body": "    petrel_calc(p.shear, p.gust) + p.keel * 7\n}\n",
+    "start": 6326,
+    "length": 6374,
+    "filler_collisions": []
+  },
+  {
+    "kind": "original",
+    "distance": 6144,
+    "case": 7,
+    "names": [
+      "gannet_calc",
+      "plunge",
+      "tide",
+      "foam"
+    ],
+    "body": "    gannet_calc(p.plunge, p.tide) + p.foam * 3\n}\n",
+    "start": 6310,
+    "length": 6359,
+    "filler_collisions": []
+  },
+  {
+    "kind": "original",
+    "distance": 7200,
+    "case": 0,
+    "names": [
+      "kestrel_calc",
+      "plumage",
+      "wing",
+      "beak"
+    ],
+    "body": "    kestrel_calc(p.plumage, p.wing) + p.beak * 5\n}\n",
+    "start": 7356,
+    "length": 7407,
+    "filler_collisions": []
+  },
+  {
+    "kind": "original",
+    "distance": 7200,
+    "case": 1,
+    "names": [
+      "osprey_calc",
+      "talon",
+      "crest",
+      "glide"
+    ],
+    "body": "    osprey_calc(p.talon, p.crest) + p.glide * 9\n}\n",
+    "start": 7355,
+    "length": 7405,
+    "filler_collisions": []
+  },
+  {
+    "kind": "original",
+    "distance": 7200,
+    "case": 2,
+    "names": [
+      "falcon_calc",
+      "stoop",
+      "ridge",
+      "plume"
+    ],
+    "body": "    falcon_calc(p.stoop, p.ridge) + p.plume * 6\n}\n",
+    "start": 7391,
+    "length": 7441,
+    "filler_collisions": []
+  },
+  {
+    "kind": "original",
+    "distance": 7200,
+    "case": 3,
+    "names": [
+      "condor_calc",
+      "soar",
+      "span",
+      "loft"
+    ],
+    "body": "    condor_calc(p.soar, p.span) + p.loft * 12\n}\n",
+    "start": 7395,
+    "length": 7443,
+    "filler_collisions": []
+  },
+  {
+    "kind": "original",
+    "distance": 7200,
+    "case": 4,
+    "names": [
+      "merlin_calc",
+      "dart",
+      "sweep",
+      "quill"
+    ],
+    "body": "    merlin_calc(p.dart, p.sweep) + p.quill * 4\n}\n",
+    "start": 7336,
+    "length": 7385,
+    "filler_collisions": []
+  },
+  {
+    "kind": "original",
+    "distance": 7200,
+    "case": 5,
+    "names": [
+      "harrier_calc",
+      "hover",
+      "bank",
+      "draft"
+    ],
+    "body": "    harrier_calc(p.hover, p.bank) + p.draft * 8\n}\n",
+    "start": 7347,
+    "length": 7397,
+    "filler_collisions": []
+  },
+  {
+    "kind": "original",
+    "distance": 7200,
+    "case": 6,
+    "names": [
+      "petrel_calc",
+      "shear",
+      "gust",
+      "keel"
+    ],
+    "body": "    petrel_calc(p.shear, p.gust) + p.keel * 7\n}\n",
+    "start": 7377,
+    "length": 7425,
+    "filler_collisions": []
+  },
+  {
+    "kind": "original",
+    "distance": 7200,
+    "case": 7,
+    "names": [
+      "gannet_calc",
+      "plunge",
+      "tide",
+      "foam"
+    ],
+    "body": "    gannet_calc(p.plunge, p.tide) + p.foam * 3\n}\n",
+    "start": 7392,
+    "length": 7441,
+    "filler_collisions": []
+  },
+  {
+    "kind": "nonce",
+    "distance": 4096,
+    "case": 0,
+    "names": [
+      "sjmrqxebtkdb",
+      "hsttedc",
+      "ksjd",
+      "nzcl"
+    ],
+    "body": "    sjmrqxebtkdb(p.hsttedc, p.ksjd) + p.nzcl * 5\n}\n",
+    "start": 4247,
+    "length": 4298,
+    "filler_collisions": []
+  },
+  {
+    "kind": "nonce",
+    "distance": 4096,
+    "case": 1,
+    "names": [
+      "fjqvswlzyqj",
+      "hrgrw",
+      "lwbvg",
+      "lkfdf"
+    ],
+    "body": "    fjqvswlzyqj(p.hrgrw, p.lwbvg) + p.lkfdf * 9\n}\n",
+    "start": 4271,
+    "length": 4321,
+    "filler_collisions": []
+  },
+  {
+    "kind": "nonce",
+    "distance": 4096,
+    "case": 2,
+    "names": [
+      "hoxtasqdhoo",
+      "czpcd",
+      "libzc",
+      "sngrd"
+    ],
+    "body": "    hoxtasqdhoo(p.czpcd, p.libzc) + p.sngrd * 6\n}\n",
+    "start": 4246,
+    "length": 4296,
+    "filler_collisions": []
+  },
+  {
+    "kind": "nonce",
+    "distance": 4096,
+    "case": 3,
+    "names": [
+      "ipybkajdmdv",
+      "uhfp",
+      "wfwk",
+      "migu"
+    ],
+    "body": "    ipybkajdmdv(p.uhfp, p.wfwk) + p.migu * 12\n}\n",
+    "start": 4257,
+    "length": 4305,
+    "filler_collisions": []
+  },
+  {
+    "kind": "nonce",
+    "distance": 4096,
+    "case": 4,
+    "names": [
+      "mblvjhxewsy",
+      "xfpl",
+      "utlsl",
+      "lgnfk"
+    ],
+    "body": "    mblvjhxewsy(p.xfpl, p.utlsl) + p.lgnfk * 4\n}\n",
+    "start": 4293,
+    "length": 4342,
+    "filler_collisions": []
+  },
+  {
+    "kind": "nonce",
+    "distance": 4096,
+    "case": 5,
+    "names": [
+      "oscbmumsnubh",
+      "zpfuz",
+      "vgnm",
+      "kegch"
+    ],
+    "body": "    oscbmumsnubh(p.zpfuz, p.vgnm) + p.kegch * 8\n}\n",
+    "start": 4279,
+    "length": 4329,
+    "filler_collisions": []
+  },
+  {
+    "kind": "nonce",
+    "distance": 4096,
+    "case": 6,
+    "names": [
+      "izuvysqrxph",
+      "nfqek",
+      "urlx",
+      "tomv"
+    ],
+    "body": "    izuvysqrxph(p.nfqek, p.urlx) + p.tomv * 7\n}\n",
+    "start": 4247,
+    "length": 4295,
+    "filler_collisions": []
+  },
+  {
+    "kind": "nonce",
+    "distance": 4096,
+    "case": 7,
+    "names": [
+      "ljmzfxyvkts",
+      "oqsmey",
+      "pmqb",
+      "dblr"
+    ],
+    "body": "    ljmzfxyvkts(p.oqsmey, p.pmqb) + p.dblr * 3\n}\n",
+    "start": 4258,
+    "length": 4307,
+    "filler_collisions": []
+  },
+  {
+    "kind": "nonce",
+    "distance": 6144,
+    "case": 0,
+    "names": [
+      "tyhgjzysranz",
+      "mlqtcma",
+      "hhua",
+      "sxki"
+    ],
+    "body": "    tyhgjzysranz(p.mlqtcma, p.hhua) + p.sxki * 5\n}\n",
+    "start": 6268,
+    "length": 6319,
+    "filler_collisions": []
+  },
+  {
+    "kind": "nonce",
+    "distance": 6144,
+    "case": 1,
+    "names": [
+      "douxtrdrjso",
+      "rbnnd",
+      "yfgiz",
+      "ucufr"
+    ],
+    "body": "    douxtrdrjso(p.rbnnd, p.yfgiz) + p.ucufr * 9\n}\n",
+    "start": 6316,
+    "length": 6366,
+    "filler_collisions": []
+  },
+  {
+    "kind": "nonce",
+    "distance": 6144,
+    "case": 2,
+    "names": [
+      "brblesrjspc",
+      "yauke",
+      "udywm",
+      "szocj"
+    ],
+    "body": "    brblesrjspc(p.yauke, p.udywm) + p.szocj * 6\n}\n",
+    "start": 6303,
+    "length": 6353,
+    "filler_collisions": []
+  },
+  {
+    "kind": "nonce",
+    "distance": 6144,
+    "case": 3,
+    "names": [
+      "ckexzkcpyec",
+      "nkmg",
+      "vdex",
+      "rfua"
+    ],
+    "body": "    ckexzkcpyec(p.nkmg, p.vdex) + p.rfua * 12\n}\n",
+    "start": 6317,
+    "length": 6365,
+    "filler_collisions": []
+  },
+  {
+    "kind": "nonce",
+    "distance": 6144,
+    "case": 4,
+    "names": [
+      "tqyvyhasqsp",
+      "ttod",
+      "iblgg",
+      "xdxyx"
+    ],
+    "body": "    tqyvyhasqsp(p.ttod, p.iblgg) + p.xdxyx * 4\n}\n",
+    "start": 6321,
+    "length": 6370,
+    "filler_collisions": []
+  },
+  {
+    "kind": "nonce",
+    "distance": 6144,
+    "case": 5,
+    "names": [
+      "jhnyqdjojwid",
+      "rhtnz",
+      "pgxg",
+      "omrjc"
+    ],
+    "body": "    jhnyqdjojwid(p.rhtnz, p.pgxg) + p.omrjc * 8\n}\n",
+    "start": 6317,
+    "length": 6367,
+    "filler_collisions": []
+  },
+  {
+    "kind": "nonce",
+    "distance": 6144,
+    "case": 6,
+    "names": [
+      "ufihrucytjk",
+      "jjkvr",
+      "dyox",
+      "czyp"
+    ],
+    "body": "    ufihrucytjk(p.jjkvr, p.dyox) + p.czyp * 7\n}\n",
+    "start": 6326,
+    "length": 6374,
+    "filler_collisions": []
+  },
+  {
+    "kind": "nonce",
+    "distance": 6144,
+    "case": 7,
+    "names": [
+      "ylnhtuzxhsm",
+      "iqacok",
+      "vqpb",
+      "hqdn"
+    ],
+    "body": "    ylnhtuzxhsm(p.iqacok, p.vqpb) + p.hqdn * 3\n}\n",
+    "start": 6310,
+    "length": 6359,
+    "filler_collisions": []
+  },
+  {
+    "kind": "nonce",
+    "distance": 7200,
+    "case": 0,
+    "names": [
+      "pdzobicuoxep",
+      "tlkssjt",
+      "twdh",
+      "uqgq"
+    ],
+    "body": "    pdzobicuoxep(p.tlkssjt, p.twdh) + p.uqgq * 5\n}\n",
+    "start": 7356,
+    "length": 7407,
+    "filler_collisions": []
+  },
+  {
+    "kind": "nonce",
+    "distance": 7200,
+    "case": 1,
+    "names": [
+      "donyeqlifqf",
+      "tbqlj",
+      "alrzv",
+      "bbpnx"
+    ],
+    "body": "    donyeqlifqf(p.tbqlj, p.alrzv) + p.bbpnx * 9\n}\n",
+    "start": 7355,
+    "length": 7405,
+    "filler_collisions": []
+  },
+  {
+    "kind": "nonce",
+    "distance": 7200,
+    "case": 2,
+    "names": [
+      "zjgjezemnfx",
+      "fawgo",
+      "kgcih",
+      "sfswy"
+    ],
+    "body": "    zjgjezemnfx(p.fawgo, p.kgcih) + p.sfswy * 6\n}\n",
+    "start": 7391,
+    "length": 7441,
+    "filler_collisions": []
+  },
+  {
+    "kind": "nonce",
+    "distance": 7200,
+    "case": 3,
+    "names": [
+      "mbmpsmuqnij",
+      "oytd",
+      "yejl",
+      "xrhj"
+    ],
+    "body": "    mbmpsmuqnij(p.oytd, p.yejl) + p.xrhj * 12\n}\n",
+    "start": 7395,
+    "length": 7443,
+    "filler_collisions": []
+  },
+  {
+    "kind": "nonce",
+    "distance": 7200,
+    "case": 4,
+    "names": [
+      "wzlvvvzeatb",
+      "shid",
+      "utdnr",
+      "warbc"
+    ],
+    "body": "    wzlvvvzeatb(p.shid, p.utdnr) + p.warbc * 4\n}\n",
+    "start": 7336,
+    "length": 7385,
+    "filler_collisions": []
+  },
+  {
+    "kind": "nonce",
+    "distance": 7200,
+    "case": 5,
+    "names": [
+      "urkdhqsfpkvi",
+      "xaqbq",
+      "umgp",
+      "progl"
+    ],
+    "body": "    urkdhqsfpkvi(p.xaqbq, p.umgp) + p.progl * 8\n}\n",
+    "start": 7347,
+    "length": 7397,
+    "filler_collisions": []
+  },
+  {
+    "kind": "nonce",
+    "distance": 7200,
+    "case": 6,
+    "names": [
+      "viekxjqfpbz",
+      "veisg",
+      "blov",
+      "vsda"
+    ],
+    "body": "    viekxjqfpbz(p.veisg, p.blov) + p.vsda * 7\n}\n",
+    "start": 7377,
+    "length": 7425,
+    "filler_collisions": []
+  },
+  {
+    "kind": "nonce",
+    "distance": 7200,
+    "case": 7,
+    "names": [
+      "kybkhboykoe",
+      "cuytko",
+      "rryb",
+      "ywjg"
+    ],
+    "body": "    kybkhboykoe(p.cuytko, p.rryb) + p.ywjg * 3\n}\n",
+    "start": 7392,
+    "length": 7441,
+    "filler_collisions": []
+  }
+]

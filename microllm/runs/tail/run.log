@@ -1,0 +1,2 @@
+wrote runs/tail/{summary.txt,metrics.csv,per_doc.csv,per_query.csv}
+exact_bpb=3.243256 merge_bpb=3.107219 merge_mean_l2=0.094731 merge_mean_kl=0.523299 block_samp_bpb=3.587985 subblock_samp_bpb=3.573630 uniform_samp_bpb=3.590848

@@ -1,0 +1,11 @@
+v7_6l_base_8m val, 1017 windows, 19.88s
+  native     0.9019364 BPB
+  muted      0.9127295 BPB
+  rls32      0.9019364 BPB
+  rls16      0.9019364 BPB
+  online16   0.9022387 BPB
+  pcg2       0.9017267 BPB
+  pcg3       0.9018792 BPB
+  pcg4       0.9020033 BPB
+  pcg8       0.9019364 BPB
+  pcg16      0.9019364 BPB

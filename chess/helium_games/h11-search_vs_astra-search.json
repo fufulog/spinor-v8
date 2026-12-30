@@ -1,0 +1,222 @@
+[
+  {
+    "pair": "h11-search:astra-search",
+    "ix": 1,
+    "white": true,
+    "score": 1.0,
+    "plies": 41,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 13,
+    "opp_d": 12.0
+  },
+  {
+    "pair": "h11-search:astra-search",
+    "ix": 1,
+    "white": false,
+    "score": 0.0,
+    "plies": 87,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 12,
+    "opp_d": 14.0
+  },
+  {
+    "pair": "h11-search:astra-search",
+    "ix": 2,
+    "white": true,
+    "score": 0.0,
+    "plies": 57,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 11.5,
+    "opp_d": 15
+  },
+  {
+    "pair": "h11-search:astra-search",
+    "ix": 2,
+    "white": false,
+    "score": 1.0,
+    "plies": 57,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 14,
+    "opp_d": 12.0
+  },
+  {
+    "pair": "h11-search:astra-search",
+    "ix": 3,
+    "white": true,
+    "score": 0.5,
+    "plies": 57,
+    "term": "THREEFOLD_REPETITION",
+    "cp": null,
+    "cand_d": 12,
+    "opp_d": 13.0
+  },
+  {
+    "pair": "h11-search:astra-search",
+    "ix": 3,
+    "white": false,
+    "score": 1.0,
+    "plies": 60,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 12.0,
+    "opp_d": 12.0
+  },
+  {
+    "pair": "h11-search:astra-search",
+    "ix": 4,
+    "white": true,
+    "score": 0.0,
+    "plies": 85,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 12.0,
+    "opp_d": 15
+  },
+  {
+    "pair": "h11-search:astra-search",
+    "ix": 4,
+    "white": false,
+    "score": 0.0,
+    "plies": 100,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 13.0,
+    "opp_d": 14.0
+  },
+  {
+    "pair": "h11-search:astra-search",
+    "ix": 5,
+    "white": true,
+    "score": 0.0,
+    "plies": 80,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 10.0,
+    "opp_d": 14.0
+  },
+  {
+    "pair": "h11-search:astra-search",
+    "ix": 5,
+    "white": false,
+    "score": 0.0,
+    "plies": 117,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 13.0,
+    "opp_d": 15
+  },
+  {
+    "pair": "h11-search:astra-search",
+    "ix": 6,
+    "white": true,
+    "score": 0.0,
+    "plies": 104,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 12.0,
+    "opp_d": 15.0
+  },
+  {
+    "pair": "h11-search:astra-search",
+    "ix": 6,
+    "white": false,
+    "score": 0.0,
+    "plies": 119,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 13,
+    "opp_d": 13.0
+  },
+  {
+    "pair": "h11-search:astra-search",
+    "ix": 7,
+    "white": true,
+    "score": 1.0,
+    "plies": 44,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 11.0,
+    "opp_d": 14.0
+  },
+  {
+    "pair": "h11-search:astra-search",
+    "ix": 7,
+    "white": false,
+    "score": 0.0,
+    "plies": 92,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 11.0,
+    "opp_d": 13.0
+  },
+  {
+    "pair": "h11-search:astra-search",
+    "ix": 8,
+    "white": true,
+    "score": 0.0,
+    "plies": 53,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 10.0,
+    "opp_d": 13
+  },
+  {
+    "pair": "h11-search:astra-search",
+    "ix": 8,
+    "white": false,
+    "score": 0.0,
+    "plies": 70,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 11,
+    "opp_d": 14
+  },
+  {
+    "pair": "h11-search:astra-search",
+    "ix": 9,
+    "white": true,
+    "score": 1.0,
+    "plies": 71,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 11.5,
+    "opp_d": 13
+  },
+  {
+    "pair": "h11-search:astra-search",
+    "ix": 9,
+    "white": false,
+    "score": 0.0,
+    "plies": 97,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 12.0,
+    "opp_d": 14
+  },
+  {
+    "pair": "h11-search:astra-search",
+    "ix": 10,
+    "white": true,
+    "score": 1.0,
+    "plies": 107,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 15.0,
+    "opp_d": 14
+  },
+  {
+    "pair": "h11-search:astra-search",
+    "ix": 10,
+    "white": false,
+    "score": 1.0,
+    "plies": 114,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 13,
+    "opp_d": 14
+  }
+]

@@ -1,0 +1,9 @@
+133 solved constants         vs Edax level 8              34.8% ± 3.9  (W 32.2 D 5.0 L 62.7, 400 games)  3.41 / 0.56 ms/move
+one line, clean fractions    vs Edax level 8              32.4% ± 3.5  (W 31.2 D 2.2 L 66.5, 400 games)  3.50 / 0.58 ms/move
+one line, least-squares      vs Edax level 8              33.9% ± 3.6  (W 32.2 D 3.2 L 64.5, 400 games)  3.53 / 0.59 ms/move
+   one line, clean fractions minus 133 solved constants: -2.4 ± 4.3 points
+   one line, least-squares minus 133 solved constants: -0.9 ± 5.0 points
+133 solved constants         vs Edax level 8              44.2% ± 5.0  (W 39.5 D 9.5 L 51.0, 200 games)  18.94 / 0.94 ms/move
+one line, clean fractions    vs Edax level 8              40.8% ± 4.6  (W 39.5 D 2.5 L 58.0, 200 games)  18.28 / 0.93 ms/move
+   one line, clean fractions minus 133 solved constants: -3.5 ± 6.2 points
+one line, clean              vs 133 constants             47.5% ± 3.8  (W 45.8 D 3.5 L 50.7, 400 games)  3.54 / 3.65 ms/move

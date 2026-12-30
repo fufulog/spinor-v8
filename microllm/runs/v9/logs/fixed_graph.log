@@ -1,0 +1,32 @@
+neural run_fixed_norm_31337 cal 0.784 s
+  gradient abs 1.64e-11 hessian abs 1.12e-10
+  fit calibration steps=3 regularized_nats=1.210329578 maxgrad=2.23e-11
+  fit order steps=3 regularized_nats=1.208149545 maxgrad=7.95e-10
+  fit complete steps=2 regularized_nats=1.207989491 maxgrad=4.45e-08 decrement=1.72e-15
+panel run_fixed_norm_31337 cal labels=256000 core=1.746981659 pack=1.742743136 elapsed=1.543
+neural run_fixed_norm_31337 val 0.427 s
+panel run_fixed_norm_31337 val labels=137984 core=1.979332821 pack=1.979602008 elapsed=0.428
+neural run_fixed_norm_44321 cal 0.765 s
+  gradient abs 2.07e-11 hessian abs 5.41e-11
+  fit calibration steps=3 regularized_nats=1.204031426 maxgrad=1.03e-11
+  fit order steps=3 regularized_nats=1.201919304 maxgrad=7.26e-10
+  fit complete steps=2 regularized_nats=1.201786620 maxgrad=3.18e-08 decrement=8.8e-16
+panel run_fixed_norm_44321 cal labels=256000 core=1.737744295 pack=1.733793711 elapsed=1.511
+neural run_fixed_norm_44321 val 0.424 s
+panel run_fixed_norm_44321 val labels=137984 core=1.970455707 pack=1.970251267 elapsed=0.425
+classes rows=2000 avg=1.4934 peak=87 sec=0.005
+classes rows=1078 avg=1.5135 peak=78 sec=0.003
+fit persistent=0 steps=120 bpb=1.728412841 delta=0.0024411 sec=0.193
+fit persistent=1 steps=120 bpb=1.725980395 delta=0.038116 sec=0.194
+runs/v9/scores/graph_live_0_bare_run_fixed_norm_31337 val parent=1.97933282 restart=1.95441818 persist=1.95090599 guard=1.95202347 wrong=2.10714433 wrong_guard=1.98648205 cut=1.95751711
+fit persistent=0 steps=120 bpb=1.720370450 delta=0.0028732 sec=0.217
+fit persistent=1 steps=120 bpb=1.718142670 delta=0.012968 sec=0.209
+runs/v9/scores/graph_live_0_bare_run_fixed_norm_44321 val parent=1.97045571 restart=1.94835651 persist=1.94518909 guard=1.94627030 wrong=2.09473288 wrong_guard=1.97750862 cut=1.95071316
+classes rows=2000 avg=11.6846 peak=178 sec=0.415
+classes rows=1078 avg=10.1878 peak=157 sec=0.210
+fit persistent=0 steps=120 bpb=1.505117501 delta=0.0042236 sec=0.638
+fit persistent=1 steps=120 bpb=1.478530759 delta=0.29181 sec=0.653
+runs/v9/scores/graph_all_128000_bare_run_fixed_norm_31337 val parent=1.97933282 restart=1.78283058 persist=1.75477157 guard=1.75998655 wrong=3.30746827 wrong_guard=1.98714532 cut=1.80527602
+fit persistent=0 steps=120 bpb=1.499044177 delta=0.0046207 sec=0.627
+fit persistent=1 steps=120 bpb=1.473139214 delta=0.29124 sec=0.640
+runs/v9/scores/graph_all_128000_bare_run_fixed_norm_44321 val parent=1.97045571 restart=1.77823416 persist=1.75013550 guard=1.75528490 wrong=3.27193857 wrong_guard=1.97826821 cut=1.79974028

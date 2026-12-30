@@ -1,0 +1,222 @@
+[
+  {
+    "pair": "h21-search:h20-search",
+    "ix": 1,
+    "white": true,
+    "score": 1.0,
+    "plies": 161,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 13,
+    "opp_d": 12.0
+  },
+  {
+    "pair": "h21-search:h20-search",
+    "ix": 1,
+    "white": false,
+    "score": 0.0,
+    "plies": 161,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 13.5,
+    "opp_d": 14
+  },
+  {
+    "pair": "h21-search:h20-search",
+    "ix": 2,
+    "white": true,
+    "score": 0.5,
+    "plies": 93,
+    "term": "THREEFOLD_REPETITION",
+    "cp": null,
+    "cand_d": 12.0,
+    "opp_d": 12
+  },
+  {
+    "pair": "h21-search:h20-search",
+    "ix": 2,
+    "white": false,
+    "score": 0.5,
+    "plies": 128,
+    "term": "THREEFOLD_REPETITION",
+    "cp": null,
+    "cand_d": 13.0,
+    "opp_d": 13.0
+  },
+  {
+    "pair": "h21-search:h20-search",
+    "ix": 3,
+    "white": true,
+    "score": 0.5,
+    "plies": 163,
+    "term": "THREEFOLD_REPETITION",
+    "cp": null,
+    "cand_d": 13.0,
+    "opp_d": 14
+  },
+  {
+    "pair": "h21-search:h20-search",
+    "ix": 3,
+    "white": false,
+    "score": 0.0,
+    "plies": 165,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 12.0,
+    "opp_d": 13
+  },
+  {
+    "pair": "h21-search:h20-search",
+    "ix": 4,
+    "white": true,
+    "score": 0.5,
+    "plies": 91,
+    "term": "THREEFOLD_REPETITION",
+    "cp": null,
+    "cand_d": 12,
+    "opp_d": 11.5
+  },
+  {
+    "pair": "h21-search:h20-search",
+    "ix": 4,
+    "white": false,
+    "score": 1.0,
+    "plies": 73,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 13,
+    "opp_d": 12.0
+  },
+  {
+    "pair": "h21-search:h20-search",
+    "ix": 5,
+    "white": true,
+    "score": 1.0,
+    "plies": 131,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 13.0,
+    "opp_d": 13
+  },
+  {
+    "pair": "h21-search:h20-search",
+    "ix": 5,
+    "white": false,
+    "score": 0.0,
+    "plies": 85,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 12.0,
+    "opp_d": 13
+  },
+  {
+    "pair": "h21-search:h20-search",
+    "ix": 6,
+    "white": true,
+    "score": 0.0,
+    "plies": 74,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 13,
+    "opp_d": 13
+  },
+  {
+    "pair": "h21-search:h20-search",
+    "ix": 6,
+    "white": false,
+    "score": 1.0,
+    "plies": 126,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 13,
+    "opp_d": 13
+  },
+  {
+    "pair": "h21-search:h20-search",
+    "ix": 7,
+    "white": true,
+    "score": 1.0,
+    "plies": 58,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 13,
+    "opp_d": 12
+  },
+  {
+    "pair": "h21-search:h20-search",
+    "ix": 7,
+    "white": false,
+    "score": 0.0,
+    "plies": 86,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 12,
+    "opp_d": 13
+  },
+  {
+    "pair": "h21-search:h20-search",
+    "ix": 8,
+    "white": true,
+    "score": 0.0,
+    "plies": 131,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 13,
+    "opp_d": 14.0
+  },
+  {
+    "pair": "h21-search:h20-search",
+    "ix": 8,
+    "white": false,
+    "score": 0.5,
+    "plies": 74,
+    "term": "THREEFOLD_REPETITION",
+    "cp": null,
+    "cand_d": 11,
+    "opp_d": 11
+  },
+  {
+    "pair": "h21-search:h20-search",
+    "ix": 9,
+    "white": true,
+    "score": 1.0,
+    "plies": 113,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 13,
+    "opp_d": 13.0
+  },
+  {
+    "pair": "h21-search:h20-search",
+    "ix": 9,
+    "white": false,
+    "score": 0.0,
+    "plies": 161,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 13.0,
+    "opp_d": 13
+  },
+  {
+    "pair": "h21-search:h20-search",
+    "ix": 10,
+    "white": true,
+    "score": 1.0,
+    "plies": 189,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 13,
+    "opp_d": 12.0
+  },
+  {
+    "pair": "h21-search:h20-search",
+    "ix": 10,
+    "white": false,
+    "score": 1.0,
+    "plies": 194,
+    "term": "ADJUDICATED",
+    "cp": -455,
+    "cand_d": 12,
+    "opp_d": 12
+  }
+]

@@ -1,0 +1,1070 @@
+/// Pure-Blood 4-Stage Curriculum Packer, AST-Safe Homework Permutations
+/// (local alpha-renaming & top-level function reordering), and Same-Basin
+/// Weight Soup for 100% Zero-Python Bloodlang Spinor Pretraining.
+namespace spinor_train
+
+/// Configuration for generating the 4-stage Bloodlang pretraining curriculum.
+pub struct CurriculumCfg {
+    pub data_dir: str
+    pub spinor_dir: str
+    pub seed: u64
+    pub short_max_bytes: u64
+    pub long_min_bytes: u64
+}
+
+/// One scheduled document emission with optional deterministic homework transform.
+/// `mode`: 0 = raw, 1 = alpha-rename locals, 2 = reorder top-level fns, 3 = reorder + alpha-rename.
+@derive(Copy, Eq)
+priv struct CurrEntry {
+    pub src_id: u8
+    pub mode: u8
+    pub start: u64
+    pub len: u64
+    pub perm_seed: u64
+}
+
+priv fn is_lower_snake(raw: [u8]) -> bool {
+    if raw.len < 3u64 || raw.len > 20u64 {
+        return false
+    }
+    if !(raw[0] >= 97u8 && raw[0] <= 122u8) {
+        return false
+    }
+    for i in 1u64..raw.len {
+        let b: u8 = raw[i]
+        let ok: bool = (b >= 97u8 && b <= 122u8) || (b >= 48u8 && b <= 57u8) || b == 95u8
+        if !ok {
+            return false
+        }
+    }
+    true
+}
+
+priv fn is_blood_reserved(s: str) -> bool {
+    s == "let" || s == "mut" || s == "pub" || s == "priv" || s == "fn"
+        || s == "if" || s == "else" || s == "for" || s == "while" || s == "loop"
+        || s == "match" || s == "return" || s == "break" || s == "continue"
+        || s == "try" || s == "catch" || s == "defer" || s == "move"
+        || s == "true" || s == "false" || s == "in" || s == "is" || s == "as"
+        || s == "struct" || s == "enum" || s == "namespace" || s == "use"
+        || s == "const" || s == "type" || s == "test" || s == "assert"
+        || s == "needs" || s == "fails" || s == "std" || s == "self"
+        || s == "value" || s == "error" || s == "code" || s == "len"
+        || s == "none" || s == "some" || s == "main" || s == "str"
+        || s == "bool" || s == "u8" || s == "u16" || s == "u32" || s == "u64"
+        || s == "i8" || s == "i16" || s == "i32" || s == "i64"
+        || s == "f32" || s == "f64" || s == "char" || s == "void"
+        || s == "provide" || s == "with" || s == "effect" || s == "handler"
+        || s == "resume" || s == "perform" || s == "where" || s == "trait"
+        || s == "impl" || s == "extern" || s == "unsafe" || s == "static"
+}
+
+priv fn alpha_pool() -> Vec<str> {
+    [
+        "v_acc", "v_idx", "v_cur", "v_lim", "v_off", "v_buf", "v_ptr", "v_res",
+        "v_cnt", "v_key", "v_row", "v_col", "v_tag", "v_sum", "v_out", "v_tmp",
+        "v_span", "v_node", "v_item", "v_next", "v_prev", "v_step", "v_mask", "v_head",
+        "v_tail", "v_base", "v_slot", "v_edge", "v_pair", "v_rank", "v_seed", "v_hash",
+        "v_flag", "v_mode", "v_size", "v_rate", "v_norm", "v_diff", "v_gain", "v_bias",
+        "v_flux", "v_wave", "v_spin", "v_core", "v_cell", "v_grid", "v_axis", "v_band",
+    ]
+}
+
+priv fn slice_to_str_lossy(raw: [u8]) -> Option<str> {
+    let b: std.bytes.Bytes = std.bytes.Bytes.with_capacity(raw.len)
+    b.push_bytes(raw)
+    try {
+        Option.Some { value: std.text.from_utf8(b.into_vec())? }
+    } catch {
+        std.Malformed { .. } => Option.None
+    }
+}
+
+priv fn skip_ws(src: [u8], pos: u64) -> u64 {
+    let p: u64 = pos
+    while p < src.len && (src[p] == 32u8 || src[p] == 9u8) {
+        p += 1u64
+    }
+    p
+}
+
+/// Scans a double-quoted string literal starting at the opening `"`, collecting
+/// any `$ident` or `${ident}` interpolation references into `banned`, and returns
+/// the byte index right after the closing `"`.
+priv fn scan_string_ban_interps(src: [u8], open_quote: u64, mut banned: std.Set<str>) -> u64 {
+    let n: u64 = src.len
+    let i: u64 = open_quote + 1u64
+    while i < n {
+        let b: u8 = src[i]
+        if b == 92u8 {
+            i += 2u64
+            continue
+        }
+        if b == 34u8 {
+            return i + 1u64
+        }
+        if b == 36u8 && i + 1u64 < n {
+            let j: u64 = i + 1u64
+            if src[j] == 123u8 {
+                let k: u64 = j + 1u64
+                while k < n && src[k] != 125u8 && src[k] != 34u8 {
+                    if is_ident_start(src[k]) {
+                        let st: u64 = k
+                        while k < n && is_ident_cont(src[k]) {
+                            k += 1u64
+                        }
+                        match slice_to_str_lossy(src[st..k]) {
+                            Option.Some { value } => { let _ = banned.insert(value) }
+                            Option.None => {}
+                        }
+                    } else {
+                        k += 1u64
+                    }
+                }
+                i = if k < n { k + 1u64 } else { n }
+                continue
+            } else if is_ident_start(src[j]) {
+                let st: u64 = j
+                let k: u64 = j
+                while k < n && is_ident_cont(src[k]) {
+                    k += 1u64
+                }
+                match slice_to_str_lossy(src[st..k]) {
+                    Option.Some { value } => { let _ = banned.insert(value) }
+                    Option.None => {}
+                }
+                i = k
+                continue
+            }
+        }
+        i += 1u64
+    }
+    n
+}
+
+priv fn skip_string_end(src: [u8], open_quote: u64) -> u64 {
+    let n: u64 = src.len
+    let i: u64 = open_quote + 1u64
+    while i < n {
+        if src[i] == 92u8 {
+            i += 2u64
+            continue
+        }
+        if src[i] == 34u8 {
+            return i + 1u64
+        }
+        i += 1u64
+    }
+    n
+}
+
+priv fn skip_char_end(src: [u8], open_q: u64) -> u64 {
+    let n: u64 = src.len
+    let i: u64 = open_q + 1u64
+    while i < n {
+        if src[i] == 92u8 {
+            i += 2u64
+            continue
+        }
+        if src[i] == 39u8 {
+            return i + 1u64
+        }
+        if src[i] == 10u8 {
+            return i
+        }
+        i += 1u64
+    }
+    n
+}
+
+/// Deterministically alpha-renames safe local `let` bindings inside Blood function bodies.
+/// Preserves keywords, field accesses (`.foo`), function calls (`foo(`), struct field labels,
+/// string interpolations (`"$foo"` / `"${foo}"`), and comments byte-for-byte.
+pub fn alpha_rename_blood(src: [u8], seed: u64) -> Vec<u8> {
+    let n: u64 = src.len
+    if n < 32u64 {
+        let copy: std.bytes.Bytes = std.bytes.Bytes.with_capacity(n)
+        copy.push_bytes(src)
+        return copy.into_vec()
+    }
+
+    let used: std.Set<str> = std.Set.new()
+    let banned: std.Set<str> = std.Set.new()
+    let cand_seen: std.Set<str> = std.Set.new()
+    let candidates: Vec<str> = []
+
+    let i: u64 = 0u64
+    let depth: u64 = 0u64
+    let prev_non_ws: u8 = 0u8
+    let let_state: u8 = 0u8
+    let block_comment: u64 = 0u64
+
+    while i < n {
+        let b: u8 = src[i]
+        if block_comment > 0u64 {
+            if b == 47u8 && i + 1u64 < n && src[i + 1u64] == 42u8 {
+                block_comment += 1u64
+                i += 2u64
+            } else if b == 42u8 && i + 1u64 < n && src[i + 1u64] == 47u8 {
+                block_comment -= 1u64
+                i += 2u64
+            } else {
+                i += 1u64
+            }
+            continue
+        }
+        if b == 47u8 && i + 1u64 < n && src[i + 1u64] == 47u8 {
+            i = std.bytes.find_byte(src, i, n, 10u8)
+            continue
+        }
+        if b == 47u8 && i + 1u64 < n && src[i + 1u64] == 42u8 {
+            block_comment = 1u64
+            i += 2u64
+            continue
+        }
+        if b == 34u8 {
+            i = scan_string_ban_interps(src, i, mut banned)
+            prev_non_ws = 34u8
+            let_state = 0u8
+            continue
+        }
+        if b == 39u8 {
+            i = skip_char_end(src, i)
+            prev_non_ws = 39u8
+            let_state = 0u8
+            continue
+        }
+        if b == 123u8 {
+            depth += 1u64
+            prev_non_ws = b
+            let_state = 0u8
+            i += 1u64
+            continue
+        }
+        if b == 125u8 {
+            if depth > 0u64 {
+                depth -= 1u64
+            }
+            prev_non_ws = b
+            let_state = 0u8
+            i += 1u64
+            continue
+        }
+        if is_ident_start(b) {
+            let st: u64 = i
+            while i < n && is_ident_cont(src[i]) {
+                i += 1u64
+            }
+            let raw_tok: [u8] = src[st..i]
+            let next_p: u64 = skip_ws(src, i)
+            let next_b: u8 = if next_p < n { src[next_p] } else { 0u8 }
+            match slice_to_str_lossy(raw_tok) {
+                Option.Some { value: tok } => {
+                    let _ = used.insert(tok.clone())
+                    if tok == "let" && depth >= 1u64 {
+                        let_state = 1u8
+                    } else if tok == "mut" && let_state == 1u8 {
+                        let_state = 2u8
+                    } else if (let_state == 1u8 || let_state == 2u8) && depth >= 1u64 {
+                        if (next_b == 58u8 || next_b == 61u8)
+                            && is_lower_snake(raw_tok)
+                            && !is_blood_reserved(tok)
+                        {
+                            if !cand_seen.contains(tok) {
+                                let _ = cand_seen.insert(tok.clone())
+                                candidates.push(tok.clone())
+                            }
+                        }
+                        let_state = 0u8
+                    } else {
+                        if prev_non_ws == 46u8 || next_b == 40u8 || next_b == 58u8 || depth == 0u64 {
+                            let _ = banned.insert(tok.clone())
+                        }
+                        let_state = 0u8
+                    }
+                }
+                Option.None => {
+                    let_state = 0u8
+                }
+            }
+            prev_non_ws = 97u8
+            continue
+        }
+        if b != 32u8 && b != 9u8 && b != 10u8 && b != 13u8 {
+            prev_non_ws = b
+            let_state = 0u8
+        }
+        i += 1u64
+    }
+
+    let pool: Vec<str> = alpha_pool()
+    let rename_map: std.Map<str, str> = std.Map.new()
+    let rng: u64 = seed ^ 0x517c_c1b7_2722_0a95u64
+    let pool_n: u64 = pool.len()
+    for cand in candidates.view_of() {
+        if banned.contains(cand) {
+            continue
+        }
+        let start_slot: u64 = splitmix64_next(mut rng) % pool_n
+        for step in 0u64..pool_n {
+            let pick: str = pool[(start_slot + step) % pool_n].clone()
+            if !used.contains(pick) {
+                let _ = used.insert(pick.clone())
+                let _ = rename_map.insert(cand.clone(), pick)
+                break
+            }
+        }
+    }
+
+    if rename_map.len() == 0u64 {
+        let copy: std.bytes.Bytes = std.bytes.Bytes.with_capacity(n)
+        copy.push_bytes(src)
+        return copy.into_vec()
+    }
+
+    let out: std.bytes.Bytes = std.bytes.Bytes.with_capacity(n + 256u64)
+    let j: u64 = 0u64
+    let p_non_ws: u8 = 0u8
+    let bcomm: u64 = 0u64
+    while j < n {
+        let b: u8 = src[j]
+        if bcomm > 0u64 {
+            if b == 47u8 && j + 1u64 < n && src[j + 1u64] == 42u8 {
+                bcomm += 1u64
+                out.push_bytes(src[j..j + 2u64])
+                j += 2u64
+            } else if b == 42u8 && j + 1u64 < n && src[j + 1u64] == 47u8 {
+                bcomm -= 1u64
+                out.push_bytes(src[j..j + 2u64])
+                j += 2u64
+            } else {
+                out.push_byte(b)
+                j += 1u64
+            }
+            continue
+        }
+        if b == 47u8 && j + 1u64 < n && src[j + 1u64] == 47u8 {
+            let nl: u64 = std.bytes.find_byte(src, j, n, 10u8)
+            out.push_bytes(src[j..nl])
+            j = nl
+            continue
+        }
+        if b == 47u8 && j + 1u64 < n && src[j + 1u64] == 42u8 {
+            bcomm = 1u64
+            out.push_bytes(src[j..j + 2u64])
+            j += 2u64
+            continue
+        }
+        if b == 34u8 {
+            let end_q: u64 = skip_string_end(src, j)
+            out.push_bytes(src[j..end_q])
+            j = end_q
+            p_non_ws = 34u8
+            continue
+        }
+        if b == 39u8 {
+            let end_c: u64 = skip_char_end(src, j)
+            out.push_bytes(src[j..end_c])
+            j = end_c
+            p_non_ws = 39u8
+            continue
+        }
+        if is_ident_start(b) {
+            let st: u64 = j
+            while j < n && is_ident_cont(src[j]) {
+                j += 1u64
+            }
+            let raw_tok: [u8] = src[st..j]
+            let replaced: bool = false
+            if p_non_ws != 46u8 {
+                match slice_to_str_lossy(raw_tok) {
+                    Option.Some { value: tok } => {
+                        let rep_opt: Option<str> = try {
+                            Option.Some { value: rename_map.get(tok)? }
+                        } catch {
+                            std.NotFound { .. } => Option.None
+                        }
+                        match rep_opt {
+                            Option.Some { value: rep } => {
+                                out.push_str(rep)
+                                replaced = true
+                            }
+                            Option.None => {}
+                        }
+                    }
+                    Option.None => {}
+                }
+            }
+            if !replaced {
+                out.push_bytes(raw_tok)
+            }
+            p_non_ws = 97u8
+            continue
+        }
+        out.push_byte(b)
+        if b != 32u8 && b != 9u8 && b != 10u8 && b != 13u8 {
+            p_non_ws = b
+        }
+        j += 1u64
+    }
+    out.into_vec()
+}
+
+@derive(Copy, Eq)
+priv struct ByteRange {
+    pub lo: u64
+    pub hi: u64
+}
+
+priv fn line_starts_with(src: [u8], pos: u64, end: u64, pat: [u8]) -> bool {
+    if pos + pat.len > end {
+        return false
+    }
+    for k in 0u64..pat.len {
+        if src[pos + k] != pat[k] {
+            return false
+        }
+    }
+    true
+}
+
+priv fn is_top_fn_header(src: [u8], lo: u64, hi: u64) -> bool {
+    line_starts_with(src, lo, hi, b"pub fn ")
+        || line_starts_with(src, lo, hi, b"priv fn ")
+        || line_starts_with(src, lo, hi, b"fn ")
+}
+
+priv fn is_fn_attach_line(src: [u8], lo: u64, hi: u64) -> bool {
+    line_starts_with(src, lo, hi, b"///") || line_starts_with(src, lo, hi, b"@")
+}
+
+/// Advances brace depth over one line while skipping strings, chars, and `//` comments.
+priv fn scan_line_braces(src: [u8], lo: u64, hi: u64, mut depth: u64) -> bool {
+    let i: u64 = lo
+    let saw_open: bool = false
+    while i < hi {
+        let b: u8 = src[i]
+        if b == 47u8 && i + 1u64 < hi && src[i + 1u64] == 47u8 {
+            break
+        }
+        if b == 34u8 {
+            i = skip_string_end(src, i)
+            continue
+        }
+        if b == 39u8 {
+            i = skip_char_end(src, i)
+            continue
+        }
+        if b == 123u8 {
+            depth += 1u64
+            saw_open = true
+        } else if b == 125u8 && depth > 0u64 {
+            depth -= 1u64
+        }
+        i += 1u64
+    }
+    saw_open
+}
+
+/// Deterministically permutes top-level contiguous `fn`/`pub fn`/`priv fn` blocks
+/// (keeping attached `///` doc comments & `@` attributes with each function, and
+/// keeping `namespace`/types in the preamble and trailing `test` blocks in the epilogue).
+pub fn reorder_top_fns(src: [u8], seed: u64) -> Vec<u8> {
+    let n: u64 = src.len
+    if n < 64u64 {
+        let copy: std.bytes.Bytes = std.bytes.Bytes.with_capacity(n)
+        copy.push_bytes(src)
+        return copy.into_vec()
+    }
+
+    let fn_blocks: Vec<ByteRange> = []
+    let pos: u64 = 0u64
+    let depth: u64 = 0u64
+    let in_fn: bool = false
+    let fn_saw_brace: bool = false
+    let fn_start: u64 = 0u64
+    let attach_start: u64 = n
+    let first_fn_off: u64 = n
+    let last_fn_end: u64 = 0u64
+    let stopped_group: bool = false
+
+    while pos < n {
+        let nl: u64 = std.bytes.find_byte(src, pos, n, 10u8)
+        let line_end: u64 = if nl < n { nl + 1u64 } else { n }
+        if !in_fn {
+            if depth == 0u64 && !stopped_group {
+                if is_fn_attach_line(src, pos, nl) {
+                    if attach_start == n {
+                        attach_start = pos
+                    }
+                    pos = line_end
+                    continue
+                }
+                if is_top_fn_header(src, pos, nl) {
+                    fn_start = if attach_start < n { attach_start } else { pos }
+                    attach_start = n
+                    if first_fn_off == n {
+                        first_fn_off = fn_start
+                    }
+                    in_fn = true
+                    fn_saw_brace = scan_line_braces(src, pos, nl, mut depth)
+                    if fn_saw_brace && depth == 0u64 {
+                        fn_blocks.push(ByteRange { lo: fn_start, hi: line_end })
+                        last_fn_end = line_end
+                        in_fn = false
+                    }
+                    pos = line_end
+                    continue
+                }
+                let is_blank: bool = skip_ws(src, pos) >= nl
+                if !is_blank {
+                    attach_start = n
+                    if first_fn_off < n {
+                        stopped_group = true
+                    }
+                }
+            }
+            let _ = scan_line_braces(src, pos, nl, mut depth)
+        } else {
+            let opened: bool = scan_line_braces(src, pos, nl, mut depth)
+            if opened {
+                fn_saw_brace = true
+            }
+            if fn_saw_brace && depth == 0u64 {
+                fn_blocks.push(ByteRange { lo: fn_start, hi: line_end })
+                last_fn_end = line_end
+                in_fn = false
+            }
+        }
+        pos = line_end
+    }
+
+    if in_fn || fn_blocks.len() < 2u64 || first_fn_off >= last_fn_end {
+        let copy: std.bytes.Bytes = std.bytes.Bytes.with_capacity(n)
+        copy.push_bytes(src)
+        return copy.into_vec()
+    }
+
+    let k: u64 = fn_blocks.len()
+    let order: Vec<u64> = Vec.with_capacity(k)
+    for idx in 0u64..k {
+        order.push(idx)
+    }
+    let st: u64 = seed ^ 0x94d0_49bb_1331_11ebu64
+    let idx_r: u64 = k - 1u64
+    while idx_r > 0u64 {
+        let pick: u64 = splitmix64_next(mut st) % (idx_r + 1u64)
+        let tmp: u64 = order[idx_r]
+        order[idx_r] = order[pick]
+        order[pick] = tmp
+        idx_r -= 1u64
+    }
+    let is_identity: bool = for idx in 0u64..k {
+        if order[idx] != idx {
+            break false
+        }
+    } else {
+        true
+    }
+    if is_identity {
+        let tmp: u64 = order[0]
+        order[0] = order[1]
+        order[1] = tmp
+    }
+
+    let out: std.bytes.Bytes = std.bytes.Bytes.with_capacity(n + k)
+    out.push_bytes(src[0u64..first_fn_off])
+    for idx in 0u64..k {
+        let rg: ByteRange = fn_blocks[order[idx]]
+        out.push_bytes(src[rg.lo..rg.hi])
+        out.push_byte(10u8)
+    }
+    out.push_bytes(src[last_fn_end..n])
+    out.into_vec()
+}
+
+priv fn shuffle_curr_entries(mut plan: Vec<CurrEntry>, seed: u64) {
+    let n: u64 = plan.len()
+    if n <= 1u64 {
+        return
+    }
+    let st: u64 = seed
+    let i: u64 = n - 1u64
+    while i > 0u64 {
+        let j: u64 = splitmix64_next(mut st) % (i + 1u64)
+        let tmp: CurrEntry = plan[i]
+        plan[i] = plan[j]
+        plan[j] = tmp
+        i -= 1u64
+    }
+}
+
+priv fn push_raw_spans(mut plan: Vec<CurrEntry>, spans: [DocSpan], reps: u64) {
+    for _r in 0u64..reps {
+        for sp in spans {
+            plan.push(CurrEntry {
+                src_id: sp.src_id,
+                mode: 0u8,
+                start: sp.start,
+                len: sp.len,
+                perm_seed: 0u64,
+            })
+        }
+    }
+}
+
+priv fn write_curr_stage(
+    out_path: str,
+    stage_label: str,
+    plan: [CurrEntry],
+    fd_off: std.os.Fd,
+    fd_oss: std.os.Fd,
+    fd_sft: Option<std.os.Fd>,
+    mem_docs: [Vec<u8>],
+) -> u8 needs { std.sys.Fs, std.sys.Stdio } {
+    out_print("[pack-curriculum] Writing $stage_label (${plan.len} docs) -> $out_path ...\n")
+    let rc: u8 = try {
+        let af: std.sys.AtomicFile = std.sys.AtomicFile.create(out_path, 0o644u32)?
+        let wbuf: std.bytes.Bytes = std.bytes.Bytes.with_capacity(4_194_304u64)
+        let doc_tmp: std.bytes.Bytes = std.bytes.Bytes.with_capacity(65_536u64)
+        let flush_thresh: u64 = 4_000_000u64
+        let written: u64 = 0u64
+        let perm_count: u64 = 0u64
+
+        let ok: bool = try {
+            for ent in plan {
+                if ent.mode == 0u8 {
+                    if ent.src_id == 0u8 {
+                        let _ = std.sys.Fs.read_at(fd_off, ent.start, ent.len, mut wbuf)?
+                    } else if ent.src_id == 1u8 {
+                        let _ = std.sys.Fs.read_at(fd_oss, ent.start, ent.len, mut wbuf)?
+                    } else if ent.src_id == 3u8 {
+                        match fd_sft {
+                            Option.Some { value: fd3 } => {
+                                let _ = std.sys.Fs.read_at(fd3, ent.start, ent.len, mut wbuf)?
+                            }
+                            Option.None => {}
+                        }
+                    } else {
+                        wbuf.push_bytes(mem_docs[ent.start].view_of())
+                    }
+                    wbuf.push_byte(0u8)
+                    written += ent.len + 1u64
+                } else {
+                    doc_tmp.clear()
+                    if ent.src_id == 0u8 {
+                        let _ = std.sys.Fs.read_at(fd_off, ent.start, ent.len, mut doc_tmp)?
+                    } else if ent.src_id == 1u8 {
+                        let _ = std.sys.Fs.read_at(fd_oss, ent.start, ent.len, mut doc_tmp)?
+                    } else {
+                        doc_tmp.push_bytes(mem_docs[ent.start].view_of())
+                    }
+                    let transformed: Vec<u8> = if ent.mode == 1u8 {
+                        alpha_rename_blood(doc_tmp.view_of(), ent.perm_seed)
+                    } else if ent.mode == 2u8 {
+                        reorder_top_fns(doc_tmp.view_of(), ent.perm_seed)
+                    } else {
+                        let reord: Vec<u8> = reorder_top_fns(doc_tmp.view_of(), ent.perm_seed)
+                        alpha_rename_blood(reord.view_of(), ent.perm_seed ^ 0xa5a5_5a5au64)
+                    }
+                    wbuf.push_bytes(transformed.view_of())
+                    wbuf.push_byte(0u8)
+                    written += transformed.len() + 1u64
+                    perm_count += 1u64
+                }
+                if wbuf.len() >= flush_thresh {
+                    std.sys.AtomicFile.write_all(af, wbuf.view_of())?
+                    wbuf.clear()
+                }
+            }
+            if wbuf.len() > 0u64 {
+                std.sys.AtomicFile.write_all(af, wbuf.view_of())?
+                wbuf.clear()
+            }
+            true
+        } catch {
+            std.sys.IoError { .. } => false
+        }
+
+        if ok {
+            std.sys.AtomicFile.commit(move af)?
+            let mb_s: str = fmt_fixed(written.to_f64() / 1_000_000.0, 2u64, false)
+            out_print("  DONE $stage_label: $mb_s MB (${plan.len} docs, $perm_count permuted)\n")
+            0u8
+        } else {
+            std.sys.AtomicFile.abort(move af)
+            out_print("[pack-curriculum] ERROR writing $out_path\n")
+            1u8
+        }
+    } catch {
+        std.sys.IoError { .. } => {
+            out_print("[pack-curriculum] ERROR creating $out_path\n")
+            1u8
+        }
+    }
+    rc
+}
+
+/// Builds all 4 leak-free Pure-Blood curriculum binaries:
+///   - `blood_curr_s0.bin`: Stage 0 — Clean short primitives (`<= 3.2 KB`, minimal contrastive width)
+///   - `blood_curr_s1.bin`: Stage 1 — Full corpus + AST Homework Permutations + SFT bridge + S0 replay
+///   - `blood_curr_s2.bin`: Stage 2 — Long-range structural hardening (`>= 4 KB`) + 20% clean replay
+///   - `blood_curr_s3.bin`: Stage 3 — 100% unpermuted high-purity target consolidation (for WSD cooldown)
+pub fn pack_blood_curriculum(cfg: CurriculumCfg) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Process } {
+    let forbidden: std.Set<ShaKey> = load_forbidden_hashes(cfg.data_dir)
+    out_print("[pack-curriculum] Loaded ${forbidden.len()} forbidden val/test SHA-256 hashes\n")
+
+    let p_off: str = "${cfg.data_dir}/blood_train.bin"
+    let p_oss: str = "${cfg.data_dir}/blood_oss_clean.bin"
+    let p_sft: str = "${cfg.data_dir}/blood_sft_v1.bin"
+    let off_all: Vec<DocSpan> = []
+    let oss_all: Vec<DocSpan> = []
+    let sft_all: Vec<DocSpan> = []
+
+    let off_st: ScanStats = try {
+        scan_null_bin(p_off, 0u8, forbidden, mut off_all)?
+    } catch {
+        std.sys.IoError { .. } => {
+            out_print("[pack-curriculum] ERROR scanning $p_off\n")
+            return 1u8
+        }
+    }
+    let oss_st: ScanStats = try {
+        scan_null_bin(p_oss, 1u8, forbidden, mut oss_all)?
+    } catch {
+        std.sys.IoError { .. } => {
+            out_print("[pack-curriculum] ERROR scanning $p_oss\n")
+            return 1u8
+        }
+    }
+    let has_sft: bool = try {
+        let _ = scan_null_bin(p_sft, 3u8, forbidden, mut sft_all)?
+        true
+    } catch {
+        std.sys.IoError { .. } => false
+    }
+
+    out_print("[pack-curriculum] Scanned: official=${off_st.docs} (skip=${off_st.skipped}), oss=${oss_st.docs} (skip=${oss_st.skipped}), sft=${sft_all.len()}\n")
+
+    let mem_docs: Vec<Vec<u8>> = []
+    let spinor_spans: Vec<DocSpan> = []
+    for doc in move collect_spinor_docs(cfg.spinor_dir) {
+        let body: [u8] = strip_headers_and_trim(doc.view_of())
+        if body.len > 0u64 && !forbidden.contains(sha256_key(body)) {
+            let idx: u64 = mem_docs.len()
+            let dlen: u64 = doc.len()
+            mem_docs.push(move doc)
+            spinor_spans.push(DocSpan { src_id: 2u8, start: idx, len: dlen })
+        }
+    }
+    let guide_spans: Vec<DocSpan> = []
+    for doc in move collect_guide_docs() {
+        let idx: u64 = mem_docs.len()
+        let dlen: u64 = doc.len()
+        mem_docs.push(move doc)
+        guide_spans.push(DocSpan { src_id: 2u8, start: idx, len: dlen })
+    }
+
+    let off_short: Vec<DocSpan> = []
+    let off_long: Vec<DocSpan> = []
+    for sp in off_all.view_of() {
+        if sp.len >= 128u64 && sp.len <= cfg.short_max_bytes {
+            off_short.push(sp)
+        }
+        if sp.len >= cfg.long_min_bytes {
+            off_long.push(sp)
+        }
+    }
+    let oss_short: Vec<DocSpan> = []
+    let oss_long: Vec<DocSpan> = []
+    for sp in oss_all.view_of() {
+        if sp.len >= 200u64 && sp.len <= cfg.short_max_bytes {
+            oss_short.push(sp)
+        }
+        if sp.len >= cfg.long_min_bytes {
+            oss_long.push(sp)
+        }
+    }
+    out_print("[pack-curriculum] Buckets: off_short=${off_short.len()}, off_long=${off_long.len()}, oss_short=${oss_short.len()}, oss_long=${oss_long.len()}\n")
+
+    let pseed: u64 = cfg.seed ^ 0x1234_5678_9abc_def0u64
+
+    // Stage 0: Clean short primitives + verified spinor + guides
+    let s0: Vec<CurrEntry> = []
+    push_raw_spans(mut s0, off_short.view_of(), 4u64)
+    push_raw_spans(mut s0, oss_short.view_of(), 1u64)
+    push_raw_spans(mut s0, spinor_spans.view_of(), 60u64)
+    push_raw_spans(mut s0, guide_spans.view_of(), 40u64)
+    shuffle_curr_entries(mut s0, cfg.seed + 10u64)
+
+    // Stage 1: Full diverse + Pure-Blood AST Homework Permutations + SFT bridge + S0 replay
+    let s1: Vec<CurrEntry> = []
+    push_raw_spans(mut s1, off_all.view_of(), 2u64)
+    push_raw_spans(mut s1, oss_all.view_of(), 1u64)
+    push_raw_spans(mut s1, spinor_spans.view_of(), 80u64)
+    push_raw_spans(mut s1, guide_spans.view_of(), 40u64)
+    // Official homework permutations (1x alpha-rename + 1x fn-reorder)
+    for sp in off_all.view_of() {
+        if sp.len >= 128u64 && sp.len <= 32_768u64 {
+            s1.push(CurrEntry { src_id: sp.src_id, mode: 1u8, start: sp.start, len: sp.len, perm_seed: splitmix64_next(mut pseed) })
+            s1.push(CurrEntry { src_id: sp.src_id, mode: 2u8, start: sp.start, len: sp.len, perm_seed: splitmix64_next(mut pseed) })
+        }
+    }
+    // OSS homework permutations (every 3rd clean file -> alpha-rename or reorder+alpha)
+    let oss_idx: u64 = 0u64
+    for sp in oss_all.view_of() {
+        if sp.len >= 256u64 && sp.len <= 24_576u64 {
+            let rem: u64 = oss_idx % 3u64
+            if rem == 0u64 {
+                s1.push(CurrEntry { src_id: sp.src_id, mode: 1u8, start: sp.start, len: sp.len, perm_seed: splitmix64_next(mut pseed) })
+            } else if rem == 1u64 {
+                s1.push(CurrEntry { src_id: sp.src_id, mode: 3u8, start: sp.start, len: sp.len, perm_seed: splitmix64_next(mut pseed) })
+            }
+        }
+        oss_idx += 1u64
+    }
+    // Spinor homework permutations (40x alpha-rename + 40x reorder)
+    for _r in 0u64..40u64 {
+        for sp in spinor_spans.view_of() {
+            s1.push(CurrEntry { src_id: sp.src_id, mode: 1u8, start: sp.start, len: sp.len, perm_seed: splitmix64_next(mut pseed) })
+            s1.push(CurrEntry { src_id: sp.src_id, mode: 2u8, start: sp.start, len: sp.len, perm_seed: splitmix64_next(mut pseed) })
+        }
+    }
+    // Bilingual Spec/Test <-> Code bridge (SFT episodes)
+    if has_sft {
+        push_raw_spans(mut s1, sft_all.view_of(), 1u64)
+    }
+    // Short clean primitive replay
+    push_raw_spans(mut s1, off_short.view_of(), 2u64)
+    shuffle_curr_entries(mut s1, cfg.seed + 20u64)
+
+    // Stage 2: Long-range structural hardening (>= 4KB) + 20% clean short & SFT replay
+    let s2: Vec<CurrEntry> = []
+    push_raw_spans(mut s2, off_long.view_of(), 3u64)
+    push_raw_spans(mut s2, oss_long.view_of(), 1u64)
+    push_raw_spans(mut s2, spinor_spans.view_of(), 80u64)
+    push_raw_spans(mut s2, off_short.view_of(), 2u64)
+    let oss_s_idx: u64 = 0u64
+    for sp in oss_short.view_of() {
+        if oss_s_idx % 4u64 == 0u64 {
+            s2.push(CurrEntry { src_id: sp.src_id, mode: 0u8, start: sp.start, len: sp.len, perm_seed: 0u64 })
+        }
+        oss_s_idx += 1u64
+    }
+    if has_sft {
+        let sft_i: u64 = 0u64
+        for sp in sft_all.view_of() {
+            if sft_i % 2u64 == 0u64 {
+                s2.push(CurrEntry { src_id: sp.src_id, mode: 0u8, start: sp.start, len: sp.len, perm_seed: 0u64 })
+            }
+            sft_i += 1u64
+        }
+    }
+    shuffle_curr_entries(mut s2, cfg.seed + 30u64)
+
+    // Stage 3: 100% unpermuted high-purity target consolidation (matches val/test distribution)
+    let s3: Vec<CurrEntry> = []
+    push_raw_spans(mut s3, off_all.view_of(), 3u64)
+    push_raw_spans(mut s3, oss_all.view_of(), 1u64)
+    push_raw_spans(mut s3, spinor_spans.view_of(), 80u64)
+    push_raw_spans(mut s3, guide_spans.view_of(), 40u64)
+    shuffle_curr_entries(mut s3, cfg.seed + 40u64)
+
+    let rc: u8 = try {
+        let fd_off: std.os.Fd = std.sys.Fs.open(p_off, std.sys.OpenHow.Read)?
+        defer std.sys.close_quiet(move fd_off)
+        let fd_oss: std.os.Fd = std.sys.Fs.open(p_oss, std.sys.OpenHow.Read)?
+        defer std.sys.close_quiet(move fd_oss)
+        let fd_sft_opt: Option<std.os.Fd> = if has_sft {
+            Option.Some { value: std.sys.Fs.open(p_sft, std.sys.OpenHow.Read)? }
+        } else {
+            Option.None
+        }
+        let r0: u8 = write_curr_stage("${cfg.data_dir}/blood_curr_s0.bin", "Stage 0 (Primitives)", s0.view_of(), fd_off, fd_oss, fd_sft_opt, mem_docs.view_of())
+        let r1: u8 = if r0 == 0u8 {
+            write_curr_stage("${cfg.data_dir}/blood_curr_s1.bin", "Stage 1 (Full+Homework)", s1.view_of(), fd_off, fd_oss, fd_sft_opt, mem_docs.view_of())
+        } else { r0 }
+        let r2: u8 = if r1 == 0u8 {
+            write_curr_stage("${cfg.data_dir}/blood_curr_s2.bin", "Stage 2 (Long-Range)", s2.view_of(), fd_off, fd_oss, fd_sft_opt, mem_docs.view_of())
+        } else { r1 }
+        let r3: u8 = if r2 == 0u8 {
+            write_curr_stage("${cfg.data_dir}/blood_curr_s3.bin", "Stage 3 (Consolidation)", s3.view_of(), fd_off, fd_oss, fd_sft_opt, mem_docs.view_of())
+        } else { r2 }
+        match fd_sft_opt {
+            Option.Some { value: fd3 } => std.sys.close_quiet(move fd3)
+            Option.None => {}
+        }
+        r3
+    } catch {
+        std.sys.IoError { .. } => {
+            out_print("[pack-curriculum] ERROR opening source corpus files\n")
+            1u8
+        }
+    }
+    rc
+}
+
+priv fn read_u32_le_b(buf: [u8], off: u64) -> u32 {
+    buf[off].to_u32()
+        | (buf[off + 1u64].to_u32() << 8u32)
+        | (buf[off + 2u64].to_u32() << 16u32)
+        | (buf[off + 3u64].to_u32() << 24u32)
+}
+
+priv fn push_u32_le_b(mut buf: std.bytes.Bytes, v: u32) {
+    buf.push_byte((v & 0xffu32).to_u8())
+    buf.push_byte(((v >> 8u32) & 0xffu32).to_u8())
+    buf.push_byte(((v >> 16u32) & 0xffu32).to_u8())
+    buf.push_byte(((v >> 24u32) & 0xffu32).to_u8())
+}
+
+priv fn close_all_fds(move fds: Vec<std.os.Fd>) needs { std.sys.Fs } {
+    for fd in move fds {
+        std.sys.close_quiet(move fd)
+    }
+}
+
+/// Same-Basin Weight Soup: streams N identical-architecture `SPN1` checkpoints
+/// in constant RAM, averages weights in f64, and writes `out_path` atomically.
+pub fn soup_checkpoints(out_path: str, paths: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio } {
+    let k: u64 = paths.len
+    if k < 2u64 {
+        out_print("[soup] ERROR: need at least 2 checkpoints to average\n")
+        return 1u8
+    }
+    let fds: Vec<std.os.Fd> = []
+    defer close_all_fds(move fds)
+    let ref_hdr: std.bytes.Bytes = std.bytes.Bytes.with_capacity(24u64)
+    let ref_size: u64 = 0u64
+
+    let open_ok: bool = try {
+        for idx in 0u64..k {
+            let fd: std.os.Fd = std.sys.Fs.open(paths[idx], std.sys.OpenHow.Read)?
+            let fsz: u64 = try {
+                std.sys.Fs.size(fd)?
+            } catch {
+                std.sys.IoError { .. } => {
+                    std.sys.close_quiet(move fd)
+                    return 1u8
+                }
+            }
+            let hdr: std.bytes.Bytes = std.bytes.Bytes.with_capacity(24u64)
+            let got: u64 = try {
+                std.sys.Fs.read_at(fd, 0u64, 24u64, mut hdr)?
+            } catch {
+                std.sys.IoError { .. } => {
+                    std.sys.close_quiet(move fd)
+                    return 1u8
+                }
+            }
+            if got != 24u64 || read_u32_le_b(hdr.view_of(), 0u64) != 0x53504E31u32 {
+                out_print("[soup] ERROR: invalid SPN1 header in ${paths[idx]}\n")
+                std.sys.close_quiet(move fd)
+                return 1u8
+            }
+            if idx == 0u64 {
+                ref_hdr.push_bytes(hdr.view_of())
+                ref_size = fsz
+            } else {
+                let same: bool = fsz == ref_size
+                if same {
+                    let a: [u8] = ref_hdr.view_of()
+                    let b: [u8] = hdr.view_of()
+                    for j in 0u64..24u64 {
+                        if a[j] != b[j] {
+                            same = false
+                            break
+                        }
+                    }
+                }
+                if !same {
+                    out_print("[soup] ERROR: mismatched checkpoint header/size in ${paths[idx]}\n")
+                    std.sys.close_quiet(move fd)
+                    return 1u8
+                }
+            }
+            fds.push(move fd)
+        }
+        true
+    } catch {
+        std.sys.IoError { .. } => false
+    }
+    if !open_ok {
+        out_print("[soup] ERROR: failed to open checkpoints\n")
+        return 1u8
+    }
+
+    let payload_bytes: u64 = ref_size - 24u64
+    let n_floats: u64 = payload_bytes / 4u64
+    let af_opt: Option<std.sys.AtomicFile> = try {
+        Option.Some { value: std.sys.AtomicFile.create(out_path, 0o644u32)? }
+    } catch {
+        std.sys.IoError { .. } => Option.None
+    }
+    let af: std.sys.AtomicFile = match move af_opt {
+        Option.Some { value } => value
+        Option.None => {
+            out_print("[soup] ERROR: failed to create $out_path\n")
+            return 1u8
+        }
+    }
+
+    let chunk_floats: u64 = 262_144u64
+    let acc: Vec<f64> = Vec.with_capacity(chunk_floats)
+    for _i in 0u64..chunk_floats {
+        acc.push(0.0f64)
+    }
+    let rbuf: std.bytes.Bytes = std.bytes.Bytes.with_capacity(chunk_floats * 4u64)
+    let wbuf: std.bytes.Bytes = std.bytes.Bytes.with_capacity(chunk_floats * 4u64)
+    let inv_k: f64 = 1.0f64 / k.to_f64()
+
+    let write_ok: bool = try {
+        std.sys.AtomicFile.write_all(af, ref_hdr.view_of())?
+        let off_f: u64 = 0u64
+        while off_f < n_floats {
+            let take: u64 = if n_floats - off_f < chunk_floats { n_floats - off_f } else { chunk_floats }
+            for i in 0u64..take {
+                acc[i] = 0.0f64
+            }
+            let byte_off: u64 = 24u64 + off_f * 4u64
+            let byte_len: u64 = take * 4u64
+            for c_idx in 0u64..k {
+                rbuf.clear()
+                let _ = std.sys.Fs.read_at(fds[c_idx], byte_off, byte_len, mut rbuf)?
+                let rv: [u8] = rbuf.view_of()
+                for i in 0u64..take {
+                    let v: f32 = std.f32.from_bits(read_u32_le_b(rv, i * 4u64))
+                    acc[i] = acc[i] + v.to_f64()
+                }
+            }
+            wbuf.clear()
+            for i in 0u64..take {
+                let avg: f32 = (acc[i] * inv_k).to_f32()
+                push_u32_le_b(mut wbuf, avg.to_bits())
+            }
+            std.sys.AtomicFile.write_all(af, wbuf.view_of())?
+            off_f += take
+        }
+        true
+    } catch {
+        std.sys.IoError { .. } => false
+    }
+
+    if !write_ok {
+        std.sys.AtomicFile.abort(move af)
+        out_print("[soup] ERROR: I/O failure during checkpoint soup\n")
+        return 1u8
+    }
+    let committed: bool = try {
+        std.sys.AtomicFile.commit(move af)?
+        true
+    } catch {
+        std.sys.IoError { .. } => false
+    }
+    if !committed {
+        out_print("[soup] ERROR: failed to commit $out_path\n")
+        return 1u8
+    }
+    out_print("[soup] Averaged $k checkpoints ($n_floats params) -> $out_path\n")
+    0u8
+}

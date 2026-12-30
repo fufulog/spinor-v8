@@ -1,0 +1,7 @@
+free energy, 1 ply           vs 64MB net, raw policy      32.4% ± 3.0  (W 31.1 D 2.6 L 66.2, 800 games)  0.06 / 0.11 ms/move
+free energy, 1 ply           vs 64MB net, 1-ply value     74.8% ± 2.8  (W 73.4 D 2.9 L 23.8, 800 games)  0.06 / 0.41 ms/move
+free energy, 1 ply           vs minimax d3 squares        52.3% ± 3.3  (W 50.6 D 3.4 L 46.0, 800 games)  0.06 / 0.00 ms/move
+free energy, 1 ply           vs minimax d2 mobility       76.6% ± 2.9  (W 75.8 D 1.8 L 22.5, 800 games)  0.05 / 0.00 ms/move
+free energy, 1 ply           vs minimax d4 mobility       55.3% ± 3.4  (W 54.5 D 1.6 L 43.9, 800 games)  0.08 / 0.02 ms/move
+free energy, 1 ply           vs X-recursion d6            66.0% ± 3.1  (W 65.1 D 1.8 L 33.1, 800 games)  0.07 / 0.21 ms/move
+free energy, 1 ply           vs 64MB net + 50-sim MCTS    20.1% ± 2.6  (W 19.1 D 1.9 L 79.0, 800 games)  0.06 / 3.23 ms/move

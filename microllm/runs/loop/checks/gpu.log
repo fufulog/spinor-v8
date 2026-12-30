@@ -1,0 +1,5 @@
+[ckpt] loaded 9965511 params <- ckpts/blood_10m_m3.bin
+stream 0: 2349 tokens, all logits and persistent state words identical
+stream 1: 2349 tokens, all logits and persistent state words identical
+stream 2: 2349 tokens, all logits and persistent state words identical
+bitwise comparisons 609519360

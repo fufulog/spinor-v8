@@ -1,0 +1,42 @@
+{"arm": "spin", "seed": 0, "C": 48, "weights": 28405, "steps": 16000, "minutes": 7.5, "mse": 0.0346, "sign": 95.36, "by_K": {"1": 0.8378, "2": 0.5118, "3": 0.2543, "4": 0.0346, "5": 0.1175, "6": 0.5657, "8": 1.2121, "12": 0.8586, "16": 0.7513}}
+{"arm": "spin0", "seed": 0, "C": 48, "weights": 28405, "steps": 16000, "minutes": 7.69, "mse": 0.0337, "sign": 95.39, "by_K": {"1": 0.2651, "2": 0.4163, "3": 0.1347, "4": 0.0337, "5": 0.0919, "6": 0.1082, "8": 0.2539, "12": 0.3915, "16": 0.4074}}
+{"arm": "spin", "seed": 1, "C": 48, "weights": 28405, "steps": 16000, "minutes": 7.94, "mse": NaN, "sign": 0.0, "by_K": {"1": NaN, "2": NaN, "3": NaN, "4": NaN, "5": NaN, "6": NaN, "8": NaN, "12": NaN, "16": NaN}}
+{"arm": "spin0", "seed": 1, "C": 48, "weights": 28405, "steps": 16000, "minutes": 7.66, "mse": 0.0347, "sign": 95.21, "by_K": {"1": 0.2155, "2": 0.1142, "3": 0.1236, "4": 0.0347, "5": 0.1258, "6": 0.1833, "8": 0.1561, "12": 0.2178, "16": 0.2315}}
+{"arm": "spin", "seed": 2, "C": 48, "weights": 28405, "steps": 16000, "minutes": 7.96, "mse": 0.0342, "sign": 95.24, "by_K": {"1": 0.6698, "2": 0.6408, "3": 0.1904, "4": 0.0342, "5": 0.1844, "6": 0.8034, "8": 0.6727, "12": 0.4552, "16": 0.5931}}
+{"arm": "spin0", "seed": 2, "C": 48, "weights": 28405, "steps": 16000, "minutes": 7.04, "mse": 0.0358, "sign": 95.14, "by_K": {"1": 0.2471, "2": 0.2392, "3": 0.1037, "4": 0.0358, "5": 0.0896, "6": 0.1161, "8": 0.2215, "12": 0.3195, "16": 0.362}}
+{"arm": "rays", "seed": 2, "C": 38, "weights": 31383, "steps": 16000, "minutes": 5.0, "mse": 0.0314, "sign": 95.58, "by_K": {"1": 0.5321, "2": 0.5376, "3": 0.1322, "4": 0.0314, "5": 0.0504, "6": 0.0645, "8": 0.0759, "12": 0.0874, "16": 0.0934}}
+{"arm": "plain", "seed": 2, "C": 20, "weights": 30221, "steps": 16000, "minutes": 2.0, "mse": 0.0367, "sign": 94.91}
+{"arm": "spin", "seed": 3, "C": 48, "weights": 28405, "steps": 16000, "minutes": 6.88, "mse": NaN, "sign": 0.0, "by_K": {"1": NaN, "2": NaN, "3": NaN, "4": NaN, "5": NaN, "6": NaN, "8": NaN, "12": NaN, "16": NaN}}
+{"arm": "spin0", "seed": 3, "C": 48, "weights": 28405, "steps": 16000, "minutes": 6.83, "mse": 0.0344, "sign": 95.44, "by_K": {"1": 0.3224, "2": 0.3457, "3": 0.1288, "4": 0.0344, "5": 0.0726, "6": 0.1818, "8": 0.464, "12": 0.7095, "16": 0.7884}}
+{"arm": "rays", "seed": 3, "C": 38, "weights": 31383, "steps": 16000, "minutes": 4.8, "mse": 0.0319, "sign": 95.45, "by_K": {"1": 0.2793, "2": 0.3403, "3": 0.0499, "4": 0.0319, "5": 0.0411, "6": 0.0496, "8": 0.064, "12": 0.0797, "16": 0.0881}}
+{"arm": "plain", "seed": 3, "C": 20, "weights": 30221, "steps": 16000, "minutes": 1.97, "mse": 0.0366, "sign": 95.22}
+plain_2                      vs Edax level 1              87.1% ± 3.1  (W 86.0 D 2.2 L 11.8, 400 games)  3.34 / 0.27 ms/move
+plain_2                      vs Edax level 3              42.6% ± 4.4  (W 41.5 D 2.2 L 56.2, 400 games)  3.26 / 0.27 ms/move
+plain_2                      vs Edax level 5              12.0% ± 3.0  (W 11.2 D 1.5 L 87.2, 400 games)  3.16 / 0.28 ms/move
+plain_3                      vs Edax level 1              87.1% ± 3.0  (W 86.8 D 0.8 L 12.5, 400 games)  3.25 / 0.28 ms/move
+plain_3                      vs Edax level 3              39.6% ± 4.5  (W 38.5 D 2.2 L 59.2, 400 games)  3.28 / 0.27 ms/move
+plain_3                      vs Edax level 5              11.8% ± 3.0  (W 10.8 D 2.0 L 87.2, 400 games)  3.29 / 0.28 ms/move
+rays_2                       vs Edax level 1              89.0% ± 2.9  (W 88.2 D 1.5 L 10.2, 400 games)  9.96 / 0.28 ms/move
+rays_2                       vs Edax level 3              47.0% ± 4.4  (W 45.8 D 2.5 L 51.7, 400 games)  10.22 / 0.27 ms/move
+rays_2                       vs Edax level 5              16.9% ± 3.5  (W 16.0 D 1.8 L 82.2, 400 games)  10.16 / 0.30 ms/move
+rays_3                       vs Edax level 1              90.1% ± 2.8  (W 89.8 D 0.8 L 9.5, 400 games)  9.98 / 0.28 ms/move
+rays_3                       vs Edax level 3              47.1% ± 4.5  (W 46.0 D 2.2 L 51.7, 400 games)  10.34 / 0.26 ms/move
+rays_3                       vs Edax level 5              16.2% ± 3.4  (W 15.2 D 2.0 L 82.8, 400 games)  10.08 / 0.30 ms/move
+spin0_0                      vs Edax level 1              88.5% ± 3.1  (W 88.2 D 0.5 L 11.2, 400 games)  10.46 / 0.27 ms/move
+spin0_0                      vs Edax level 3              42.4% ± 4.4  (W 41.0 D 2.8 L 56.2, 400 games)  10.43 / 0.28 ms/move
+spin0_0                      vs Edax level 5              12.0% ± 3.0  (W 11.0 D 2.0 L 87.0, 400 games)  10.78 / 0.29 ms/move
+spin0_1                      vs Edax level 1              85.5% ± 3.2  (W 84.8 D 1.5 L 13.8, 400 games)  10.62 / 0.27 ms/move
+spin0_1                      vs Edax level 3              43.5% ± 4.8  (W 41.8 D 3.5 L 54.8, 400 games)  10.24 / 0.27 ms/move
+spin0_1                      vs Edax level 5              12.2% ± 3.0  (W 11.0 D 2.5 L 86.5, 400 games)  10.67 / 0.30 ms/move
+spin0_2                      vs Edax level 1              87.1% ± 3.0  (W 86.2 D 1.8 L 12.0, 400 games)  10.68 / 0.27 ms/move
+spin0_2                      vs Edax level 3              42.6% ± 4.3  (W 41.8 D 1.8 L 56.5, 400 games)  10.54 / 0.29 ms/move
+spin0_2                      vs Edax level 5              13.1% ± 3.2  (W 12.5 D 1.2 L 86.2, 400 games)  10.60 / 0.31 ms/move
+spin0_3                      vs Edax level 1              86.6% ± 3.1  (W 85.8 D 1.8 L 12.5, 400 games)  10.58 / 0.29 ms/move
+spin0_3                      vs Edax level 3              45.5% ± 4.3  (W 44.2 D 2.5 L 53.2, 400 games)  10.80 / 0.29 ms/move
+spin0_3                      vs Edax level 5              12.5% ± 3.0  (W 11.0 D 3.0 L 86.0, 400 games)  10.55 / 0.29 ms/move
+spin_0                       vs Edax level 1              85.6% ± 3.2  (W 84.8 D 1.8 L 13.5, 400 games)  11.24 / 0.34 ms/move
+spin_0                       vs Edax level 3              44.2% ± 4.4  (W 42.5 D 3.5 L 54.0, 400 games)  11.27 / 0.30 ms/move
+spin_0                       vs Edax level 5              16.1% ± 3.3  (W 14.8 D 2.8 L 82.5, 400 games)  11.23 / 0.33 ms/move
+spin_1                       vs Edax level 1               1.2% ± 1.0  (W 1.0 D 0.5 L 98.5, 400 games)  5.89 / 0.34 ms/move
+spin_1                       vs Edax level 3               0.0% ± 0.0  (W 0.0 D 0.0 L 100.0, 400 games)  5.79 / 0.33 ms/move
+spin_1                       vs Edax level 5               0.0% ± 0.0  (W 0.0 D 0.0 L 100.0, 400 games)  5.53 / 0.38 ms/move

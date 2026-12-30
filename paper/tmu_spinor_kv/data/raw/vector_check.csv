@@ -1,0 +1,2 @@
+doc,record,offset,mode,step,bpb_all,bpb_early,bpb_tail,hits_all,hits_tail,coarse_eligible,eligible,seconds,trace
+0,220,6724919,0,1,0.5785007692,0.6094318635,0.4775417153,7186,3662,0,1792,6.0962,df3621b9e7b62da5

@@ -1,0 +1,42 @@
+/// `spinor_cuda`: narrow linear-typed CUDA Driver API FFI bindings (`libcuda.so`)
+/// that compile and execute Blood-emitted SM 12.0 PTX spinor kernels directly on
+/// NVIDIA Blackwell GPUs with compile-time linear GPU memory ownership.
+Package {
+    name: "spinor_cuda"
+    src: "."
+    caps: []
+    test_caps: []
+    deps: [Dep { name: "spinor" }]
+    ffi: Ffi {
+        symbols: [
+            "cuInit",
+            "cuDeviceGet",
+            "cuDeviceGetName",
+            "cuCtxCreate_v2",
+            "cuCtxDestroy_v2",
+            "cuCtxSynchronize",
+            "cuModuleLoadData",
+            "cuModuleUnload",
+            "cuModuleGetFunction",
+            "cuMemAlloc_v2",
+            "cuMemFree_v2",
+            "cuMemcpyHtoD_v2",
+            "cuMemcpyDtoH_v2",
+            "cuMemcpyDtoD_v2",
+            "cuMemsetD8_v2",
+            "spinor_cu_launch_packed",
+            "spinor_cublas_create",
+            "spinor_cublas_destroy",
+            "spinor_cublas_sgemm_rm",
+            "spinor_cublas_hgemm_f32_rm",
+        ]
+        linux: Link {
+            c_sources: ["cuda_shim.c"]
+            libs: ["cuda", "dl"]
+        }
+    }
+    batches: [
+        Batch { name: "spinor_cuda", include: ["spinor_cuda/*.blood"], exclude: ["spinor_cuda/*_tests.blood"] }
+        Batch { name: "tests", marks: [.Test, .Leaf], include: ["spinor_cuda/*_tests.blood"] }
+    ]
+}

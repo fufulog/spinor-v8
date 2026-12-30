@@ -1,0 +1,22 @@
+{
+  "inputs": {
+    "runs/v8/build/bridge_a": "edb685bf4ca269654129a4b94b6c9a8d465c43ef818f024b464b68fbfae5f344",
+    "runs/v8/data.sha256": "ba5ae170b079d0632b7deaf424445419ba0a7bd983777d55db8604dd4e1d3641",
+    "runs/v8/memory.sha256": "21707fc6fa99814c8dfd3b3f7e5a84db20b519eb950e00e8d97be48787a92bc7",
+    "runs/v8/train/wide_137_0_0.f32": "e839ea59348a8e408091e423a80c9fdbf28b7118828be1a92c88621befa763dc"
+  },
+  "outputs": {
+    "runs/v8/bridge/wide_137_0_0.gates.csv": "e0599e11097e1ea8aa5ae71f3674528b88bd7ef18ce0b8f355ae2fc06ea2a71b",
+    "runs/v8/bridge/wide_137_0_0.read8": "0a9c835bbd1391793a051da85e8361e0e89d4d9219fa5dd299b6cd56c5a9300f",
+    "runs/v8/bridge/wide_137_0_0.val.csv": "835d28ea5c33889c7ca551cfbab6d6e7b47ebdd29673cc900982a117019fb5c1",
+    "runs/v8/bridge/wide_137_0_0.test.csv": "5dd42dcef9c15278848fb89f9e1b3c797daeae819fe5f595b50aa797e97099c3",
+    "runs/v8/bridge/wide_137_0_0.log": "6bd67bde6187e9417e4cb7420654b7f7711cc71305fbe284f79737308e0fd90f"
+  },
+  "args": [
+    "wide",
+    137,
+    0,
+    0
+  ],
+  "threads": "5"
+}

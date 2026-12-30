@@ -1,0 +1,85 @@
+
+========================================================================
+ARM=v7_6l_base_8m  seed=152  params=41225428  steps=1000  K=6  ds=blood_coder_v3
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let acc: u64 = 0
+    for x in xs {
+        acc += x
+    }
+    acc
+}
+
+/// The sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum 
+  sample:
+    let acc: u64 = 0
+    for x in xs {
+        acc += x
+    }
+    acc
+}
+
+/// The matching `std.mem.replace` state and compare the state and compare the state.
+pub fn std.mem.replace<std.mem.Arena>(mut a: std.mem.Arena) -
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack
+  sample:
+    pub stack: Vec<T> = []
+    pub stack: Vec<T> = []
+    pub parts: Vec<Part> = []
+    pub result: Vec<Result<T, Result<T, Result<T, Result<T, Result<T, Result<T, Result<T, Result<T, Result<T, Result<T, Result<T, Result
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    for i in 0..s.len() {
+        let b = s.byte(i)
+        if b < 48u8 || b > 57u8 {
+            return .None
+        }
+        return .Some(b)
+    }
+    .None
+}
+
+/// The parser and the server
+  sample:
+        return .None
+    }
+    let pos = s.find("<") catch {
+        NotFound { .. } => return .None
+    }
+    let i = pos
+    while i > 0 {
+        i -= 1
+        if s.byte(i) == '/' { return .Some(i) }
+    }
+    .None
+
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let search = std.path.join(std.path.join(std.path.join(std.path.join(std.path.join(std.path.join(std.path.join(std.path.join(std.path.join(std.path.join(std.path.join(std.path.join(std.path.join(std.path.join(std.pat
+  sample:
+    let s = SearchService.new()
+    let search = s.search()?
+    assert s.search_file(search, search.search, search.search, search.search, search.search, search.search, search.search, search.search, search.search, search

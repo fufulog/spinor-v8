@@ -1,0 +1,6 @@
+133 solved constants         vs Edax level 8              31.5% ± 5.0  (W 29.5 D 4.0 L 66.5, 200 games)  2.98 / 0.78 ms/move
+theory alone                 vs Edax level 8              16.2% ± 4.5  (W 15.5 D 1.5 L 83.0, 200 games)  3.11 / 0.77 ms/move
+theory + solved corner part  vs Edax level 8              29.5% ± 4.9  (W 28.0 D 3.0 L 69.0, 200 games)  3.00 / 0.80 ms/move
+solved, no corner part       vs Edax level 8               4.2% ± 2.7  (W 4.0 D 0.5 L 95.5, 200 games)  3.42 / 0.80 ms/move
+solved, no mobility part     vs Edax level 8              11.8% ± 4.1  (W 11.0 D 1.5 L 87.5, 200 games)  3.46 / 0.94 ms/move
+solved, no plain squares     vs Edax level 8              22.0% ± 4.8  (W 19.5 D 5.0 L 75.5, 200 games)  3.19 / 0.90 ms/move

@@ -1,0 +1,10 @@
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_prim_sft_600.bin
+code_v6: tasks=18 draws=8 policy=0 z4_guard=0 seed=42 total_bytes=17605 elapsed=2.633s (6685.9 B/s)
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_prim_sft_600.bin
+code_v6: tasks=18 draws=8 policy=1 z4_guard=0 seed=42 total_bytes=15283 elapsed=2.324s (6575.0 B/s)
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_prim_sft_600.bin
+code_v6: tasks=18 draws=8 policy=1 z4_guard=1 seed=42 total_bytes=15283 elapsed=2.339s (6534.9 B/s)
+arm                  checked   passed   chk_d0   any_chk  any_pass  solved_tasks
+v6_muted             41/144    3/144    7/18    12/18      1/18    ['sum_slice']
+v6_live_ridge        49/144    5/144    6/18    16/18      1/18    ['sum_slice']
+v6_live_z4guard      49/144    5/144    6/18    16/18      1/18    ['sum_slice']

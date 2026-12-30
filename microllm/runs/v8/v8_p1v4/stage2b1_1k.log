@@ -1,0 +1,21 @@
+[ckpt] loaded 27504006 params <- runs/v8/v8_p1v4/v8_midtrain_8k.bin
+arm=v8_12l_d256_f896_ng65k seed=402 data=blood_coder_v3 B=4 T=1024 loc_w=1024 accumulation=4 steps=450 lr=0.00012 muon=0.0012 wsd=1 grad_ckpt=0 GEMM=fp16 loss_scale=128
+[v8_12l_d256_f896_ng65k s=402] step     0/450  prim_tr=11986 prim_va=256  val=0.8651 (q4=0.735)  prim_val=0.4839
+[v8_12l_d256_f896_ng65k s=402] step     1/450  lr=4.00e-06  train=0.1140  val=0.8651 (q4=0.735)  prim_val=0.4839    1.8k tok/s     9.2s
+[v8_12l_d256_f896_ng65k s=402] step    20/450  lr=8.00e-05  train=0.3098  val=0.8650 (q4=0.735)  prim_val=0.4826    8.0k tok/s    41.0s
+[v8_12l_d256_f896_ng65k s=402] step   100/450  lr=1.20e-04  train=0.3856  val=0.8693 (q4=0.739)  prim_val=0.4893   10.8k tok/s   151.2s
+[v8_12l_d256_f896_ng65k s=402] step   200/450  lr=1.20e-04  train=0.1912  val=0.8697 (q4=0.740)  prim_val=0.4892   11.4k tok/s   286.3s
+    [ckpt] saved 27504006 params -> runs/v8/v8_p1v4/v8_p1v4_stageA_1k.bin
+[v8_12l_d256_f896_ng65k s=402] step   300/450  lr=1.20e-04  train=0.1242  val=0.8682 (q4=0.738)  prim_val=0.4900   11.7k tok/s   421.4s
+[v8_12l_d256_f896_ng65k s=402] step   400/450  lr=4.40e-05  train=0.2501  val=0.8692 (q4=0.739)  prim_val=0.4943   11.8k tok/s   556.5s
+    [ckpt] saved 27504006 params -> runs/v8/v8_p1v4/v8_p1v4_stageA_1k.bin
+[v8_12l_d256_f896_ng65k s=402] step   450/450  lr=6.00e-06  train=0.2916  val=0.8679 (q4=0.737)  prim_val=0.4916   11.7k tok/s   627.8s
+    [ckpt] saved 27504006 params -> runs/v8/v8_p1v4/v8_p1v4_stageA_1k.bin
+==> v8_12l_d256_f896_ng65k s=402 params=27504006 | val=0.8750 (q1=1.163->q4=0.724) | 2T_tail=0.7628 4T_tail=0.7100 | ood=2.110 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 635.5s (12k/s)
+    B1_Fn (greedy):     let acc: u64 = 0
+    for x in xs {
+        acc += x
+    }
+    acc
+}
+

@@ -1,0 +1,173 @@
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/engine_v8.c:2666:51: warning: unused variable 'F' [-Wunused-variable]
+ 2666 │     int BT = B * T, D = cfg.dim, H = cfg.n_heads, F = cfg.ffn_dim;
+      │                                                   ^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/../src/gpu_rt.h:166:21: warning: nobody looks at the result of `fclose`. If the disk is full, the end of the file is missing and nobody is told. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 166 │                     fclose(pf);
+     │                     ^^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/../src/gpu_rt.h:170:21: warning: nobody looks at the result of `fclose`. If the disk is full, the end of the file is missing and nobody is told. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 170 │                     fclose(pf);
+     │                     ^^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/../src/gpu_rt.h:178:5: warning: nobody looks at the result of `fseek`. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 178 │     fseek(f, 0, SEEK_END);
+     │     ^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/../src/gpu_rt.h:180:5: warning: nobody looks at the result of `fseek`. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 180 │     fseek(f, 0, SEEK_SET);
+     │     ^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/../src/gpu_rt.h:184:5: warning: nobody looks at the result of `fclose`. If the disk is full, the end of the file is missing and nobody is told. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 184 │     fclose(f);
+     │     ^^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/../src/gpu_rt.h:208:19: warning: nobody looks at the result of `fwrite`. A full disk goes unnoticed. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 208 │         if (pf) { fwrite(ptx, 1, ptx_sz - 1, pf); fclose(pf); }
+     │                   ^^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/../src/gpu_rt.h:208:51: warning: nobody looks at the result of `fclose`. If the disk is full, the end of the file is missing and nobody is told. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 208 │         if (pf) { fwrite(ptx, 1, ptx_sz - 1, pf); fclose(pf); }
+     │                                                   ^^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/engine_v8.c:1663:5: warning: `sprintf` does not know how large the target is: use snprintf [-Wplugin-safe]
+ 1663 │     sprintf(tmp, "%s.tmp.XXXXXX", path);
+      │     ^^^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/engine_v8.c:1680:5: warning: nobody looks at the result of `fflush`. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 1680 │     fflush(stdout);
+      │     ^^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/engine_v8.c:1699:5: warning: nobody looks at the result of `fclose`. If the disk is full, the end of the file is missing and nobody is told. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 1699 │     fclose(f);
+      │     ^^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/engine_v8.c:1708:5: warning: `sprintf` does not know how large the target is: use snprintf [-Wplugin-safe]
+ 1708 │     sprintf(tmp, "%s.tmp.XXXXXX", path);
+      │     ^^^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/engine_v8.c:1724:5: warning: nobody looks at the result of `fflush`. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 1724 │     fflush(stdout);
+      │     ^^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/engine_v8.c:1739:5: warning: nobody looks at the result of `fclose`. If the disk is full, the end of the file is missing and nobody is told. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 1739 │     fclose(f); free(hp);
+      │     ^^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/engine_v8.c:4958:9: warning: nobody looks at the result of `fflush`. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 4958 │         fflush(stdout);
+      │         ^^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/engine_v8.c:5300:13: warning: nobody looks at the result of `fclose`. If the disk is full, the end of the file is missing and nobody is told. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 5300 │     if (sf) fclose(sf);
+      │             ^^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/engine_v8.c:5478:5: warning: nobody looks at the result of `fflush`. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 5478 │     fflush(stdout);
+      │     ^^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/engine_v8.c:5494:9: warning: nobody looks at the result of `fflush`. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 5494 │         fflush(stdout);
+      │         ^^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/engine_v8.c:5501:9: warning: nobody looks at the result of `fflush`. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 5501 │         fflush(stdout);
+      │         ^^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/engine_v8.c:5536:17: warning: nobody looks at the result of `fflush`. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 5536 │                 fflush(stdout);
+      │                 ^^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/engine_v8.c:5626:13: warning: nobody looks at the result of `fflush`. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 5626 │             fflush(stdout);
+      │             ^^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/engine_v8.c:5631:13: warning: nobody looks at the result of `fflush`. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 5631 │             fflush(stdout);
+      │             ^^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/engine_v8.c:5757:5: warning: nobody looks at the result of `fflush`. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 5757 │     fflush(stdout);
+      │     ^^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/engine_v8.c:5778:9: warning: nobody looks at the result of `fclose`. If the disk is full, the end of the file is missing and nobody is told. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 5778 │         fclose(of);
+      │         ^^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/engine_v8.c:5848:13: warning: nobody looks at the result of `fflush`. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 5848 │             fflush(stdout);
+      │             ^^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/engine_v8.c:5879:5: warning: nobody looks at the result of `fflush`. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 5879 │     fflush(stdout);
+      │     ^^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/engine_v8.c:5884:9: warning: nobody looks at the result of `fclose`. If the disk is full, the end of the file is missing and nobody is told. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 5884 │         fclose(of);
+      │         ^^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/src/spinor_stream.h:150:5: warning: nobody looks at the result of `fwrite`. A full disk goes unnoticed. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 150 │     fwrite(hdr, sizeof(uint32_t), 6, f);
+     │     ^^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/src/spinor_stream.h:165:5: warning: nobody looks at the result of `fclose`. If the disk is full, the end of the file is missing and nobody is told. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 165 │     fclose(f);
+     │     ^^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/src/spinor_stream.h:198:5: warning: nobody looks at the result of `fclose`. If the disk is full, the end of the file is missing and nobody is told. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 198 │     fclose(f);
+     │     ^^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/src/spinor_stream.h:575:5: warning: nobody looks at the result of `fflush`. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 575 │     fflush(stdout);
+     │     ^^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/src/spinor_stream.h:586:13: warning: nobody looks at the result of `fflush`. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 586 │             fflush(stdout);
+     │             ^^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/src/spinor_stream.h:602:23: warning: nobody looks at the result of `fwrite`. A full disk goes unnoticed. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 602 │         if (olen > 0) fwrite(out, 1, olen, stdout);
+     │                       ^^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/src/spinor_stream.h:603:9: warning: nobody looks at the result of `fflush`. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 603 │         fflush(stdout);
+     │         ^^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/engine_v8.c:5998:13: warning: nobody looks at the result of `fseek`. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 5998 │             fseek(pf, 0, SEEK_END); size_t fl = (size_t)ftell(pf); fseek(pf, 0, SEEK_SET);
+      │             ^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/engine_v8.c:5998:68: warning: nobody looks at the result of `fseek`. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 5998 │             fseek(pf, 0, SEEK_END); size_t fl = (size_t)ftell(pf); fseek(pf, 0, SEEK_SET);
+      │                                                                    ^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/engine_v8.c:6001:13: warning: nobody looks at the result of `fclose`. If the disk is full, the end of the file is missing and nobody is told. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 6001 │             fclose(pf);
+      │             ^^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/engine_v8.c:6019:13: warning: nobody looks at the result of `fseek`. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 6019 │             fseek(pf, 0, SEEK_END); size_t fl = (size_t)ftell(pf); fseek(pf, 0, SEEK_SET);
+      │             ^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/engine_v8.c:6019:68: warning: nobody looks at the result of `fseek`. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 6019 │             fseek(pf, 0, SEEK_END); size_t fl = (size_t)ftell(pf); fseek(pf, 0, SEEK_SET);
+      │                                                                    ^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/engine_v8.c:6022:30: warning: nobody looks at the result of `fclose`. If the disk is full, the end of the file is missing and nobody is told. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 6022 │             pbuf[fl] = '\0'; fclose(pf);
+      │                              ^^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/engine_v8.c:6150:9: warning: nobody looks at the result of `fclose`. If the disk is full, the end of the file is missing and nobody is told. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 6150 │         fclose(of);
+      │         ^^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/v8_shared.h:21:5: warning: nobody looks at the result of `fclose`. If the disk is full, the end of the file is missing and nobody is told. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 21 │     fclose(f);
+    │     ^^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/engine_v8.c:631:17: warning: `make_cfg` can reach itself: how deep it goes depends on the data [-Wplugin-safe]
+ 631 │ static ModelCfg make_cfg(ArmKind kind, int K_train, int big) {
+     │                 ^^^^^^^^
+
+43 warnings

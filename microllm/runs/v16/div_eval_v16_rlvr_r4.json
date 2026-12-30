@@ -1,0 +1,88 @@
+{
+  "tag": "v16_rlvr_r4",
+  "ckpt": "runs/v16/v16_rlvr_41m/round_4/model.bin",
+  "rich12": {
+    "pub_1": 2,
+    "pub_16": 5,
+    "true_1": 2,
+    "true_16": 5,
+    "n": 12,
+    "D_all": 0.2525,
+    "D_correct": 0.2071,
+    "n_dc": 4,
+    "uniq_ast_solved": 1.2,
+    "solved_16": [
+      "ledger_net_balance",
+      "set_disjoint_check",
+      "map_weighted_lookup",
+      "bytes_to_base4",
+      "stack_max_depth"
+    ],
+    "kv8x2_pub": 6,
+    "kv8x2_true": 6,
+    "kv8x2_solved": [
+      "ledger_net_balance",
+      "set_disjoint_check",
+      "map_weighted_lookup",
+      "bytes_to_base4",
+      "bytes_invert_case",
+      "stack_max_depth"
+    ]
+  },
+  "suite16": {
+    "pub_1": 8,
+    "pub_16": 11,
+    "true_1": 7,
+    "true_16": 9,
+    "n": 16,
+    "D_all": 0.4673,
+    "D_correct": 0.0789,
+    "n_dc": 10,
+    "uniq_ast_solved": 1.36,
+    "solved_16": [
+      "count_leading_spaces",
+      "filter_gt",
+      "parse_u64_or",
+      "fnv1a_byte",
+      "hamming_u64",
+      "after_colon_or_empty",
+      "parse_i64_or",
+      "djb2_step",
+      "map_add_scaled"
+    ],
+    "kv8x2_pub": 11,
+    "kv8x2_true": 9
+  },
+  "eve31": {
+    "pub_1": 8,
+    "pub_16": 16,
+    "true_1": 8,
+    "true_16": 16,
+    "n": 31,
+    "D_all": 0.493,
+    "D_correct": 0.058,
+    "n_dc": 12,
+    "uniq_ast_solved": 1.19,
+    "solved_16": [
+      "sum_even",
+      "is_palindrome",
+      "gcd",
+      "max_of",
+      "next_pow2",
+      "dedup",
+      "evens",
+      "parse_digits",
+      "count_byte",
+      "count_odd_h",
+      "min_of_h",
+      "product_h",
+      "sub_h",
+      "clamp",
+      "safe_div",
+      "unwrap_sum"
+    ],
+    "kv8x2_pass": 19,
+    "kv8x2_rescues": 7
+  },
+  "elapsed_s": 102.7
+}

@@ -1,0 +1,19 @@
+=== BUS_PRETRAIN_V4 VERIFY (4-module bus incl. A_ridge): MaxGradRel=5.493e-03 PASS ===
+
+=== EXP 1: RANDOMIZED-K (K~Uniform{1,2,3}) vs FIXED-K2/K3 LOOP EXTRAPOLATION (1500 steps) ===
+  lyap_randK123   (50.6s) val@ex=2.47513 | test K_eval: K1:2.38786 K2:2.39032 K3:2.40442 K4:2.41887 K8:2.43111 K16:2.43207 ex:2.43207 (K2->ex: -0.04175)
+  lyap_randK1234  (50.9s) val@ex=2.43927 | test K_eval: K1:2.37443 K2:2.37587 K3:2.38215 K4:2.39272 K8:2.39736 K16:2.39741 ex:2.39741 (K2->ex: -0.02154)
+  lyap_fixedK2    (50.8s) val@ex=2.49248 | test K_eval: K1:2.63700 K2:2.41611 K3:2.43923 K4:2.45431 K8:2.45904 K16:2.45903 ex:2.45903 (K2->ex: -0.04293)
+  lyap_exact      (50.6s) val@ex=2.43515 | test K_eval: K1:2.45498 K2:2.38045 K3:2.38074 K4:2.38451 K8:2.38905 K16:2.38905 ex:2.38905 (K2->ex: -0.00860)
+
+=== EXP 2: 4-MODULE BUS (+A_ridge) SHRINK-AND-EXPOSE PARETO (1000 steps, pos=0 Blood) ===
+  base_Dc48   (117000 params) val=2.53620 test=2.48997 (vs base48: +0.00000) 32.8s
+  bus4_Dc48   (119034 params) val=2.43621 test=2.39913 (vs base48: +0.09084) 36.3s
+  base_Dc32   ( 57520 params) val=2.77376 test=2.71777 (vs base48: -0.22780) 20.4s
+  bus4_Dc32   ( 58878 params) val=2.67465 test=2.62009 (vs base48: -0.13012) 22.9s
+  base_Dc24   ( 35464 params) val=2.93912 test=2.89106 (vs base48: -0.40109) 15.6s
+  bus4_Dc24   ( 36390 params) val=2.82354 test=2.77836 (vs base48: -0.28839) 17.4s
+  base_Dc16   ( 18528 params) val=3.24965 test=3.19142 (vs base48: -0.70145) 11.2s
+  bus4_Dc16   ( 19086 params) val=3.07697 test=3.02947 (vs base48: -0.53950) 12.1s
+  base_Dc08   (  6704 params) val=3.73804 test=3.65418 (vs base48: -1.16421) 7.4s
+  bus4_Dc08   (  6986 params) val=3.51668 test=3.44970 (vs base48: -0.95973) 7.8s

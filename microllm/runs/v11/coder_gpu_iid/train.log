@@ -1,0 +1,19 @@
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_coder_v2.bin
+arm=v7_6l_base_8m seed=0 data=blood_coder_v3 B=8 T=1024 loc_w=1024 accumulation=2 steps=300 lr=0.0001 muon=0.001 wsd=1 GEMM=fp16 loss_scale=128
+[v7_6l_base_8m      s=0] step     0/300  prim_tr=15789 prim_va=256  val=0.8974 (q4=0.776)  prim_val=0.5046
+[v7_6l_base_8m      s=0] step     1/300  lr=5.00e-06  train=0.2878  val=0.8974 (q4=0.776)  prim_val=0.5046    2.9k tok/s     5.6s
+[v7_6l_base_8m      s=0] step    20/300  lr=1.00e-04  train=0.5392  val=0.8976 (q4=0.777)  prim_val=0.5047   14.2k tok/s    23.1s
+[v7_6l_base_8m      s=0] step   100/300  lr=1.00e-04  train=0.5084  val=0.8969 (q4=0.776)  prim_val=0.5049   19.7k tok/s    83.4s
+[v7_6l_base_8m      s=0] step   200/300  lr=1.00e-04  train=0.6516  val=0.8985 (q4=0.777)  prim_val=0.5064   20.6k tok/s   158.8s
+    [ckpt] saved 41225428 params -> ckpts/blood_v7_6l_coder_v3_gpu_iid.bin
+[v7_6l_base_8m      s=0] step   300/300  lr=5.00e-06  train=0.4602  val=0.8977 (q4=0.778)  prim_val=0.5067   20.9k tok/s   235.4s
+    [ckpt] saved 41225428 params -> ckpts/blood_v7_6l_coder_v3_gpu_iid.bin
+==> v7_6l_base_8m      s=0 params=41225428 | val=0.9031 (q1=1.177->q4=0.761) | 2T_tail=0.8025 4T_tail=0.7541 | ood=2.165 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 239.5s (21k/s)
+    B1_Fn (greedy):     let n = xs.len()
+    if n == 0 { return 0 }
+    let sum: u64 = 0
+    for i in 0..n { sum += xs[i] }
+    sum
+}
+
+/// The sum of a sum of a sum of a sum of a s

@@ -1,0 +1,9 @@
+
+================ SPINOR-V8 FULL EVAL: v8_multiast ================
+  [Rich-12] chk1=10/12  g1=6/12  16x1=8/12  8x2=8/12 | D_all=0.323  D_c=0.030 (n=7)  uAST=1.25 | solved=['zone_union_gap', 'ledger_net_balance', 'set_disjoint_check', 'map_weighted_lookup', 'bytes_to_base4', 'bytes_ipv4_fmt', 'bytes_invert_case', 'helper_comp_tax']
+  [Suite16] chk1=14/16  g1=10/16  16x1=13/16  8x2=12/16 | D_all=0.326  D_c=0.077 (n=13)  uAST=1.50
+  [Eve-31 ] chk1=27/31  g1=11/31  16x1=23/31  8x2=23/31 (resc=1) | D_all=0.458  D_c=0.013 (n=22)  uAST=1.09
+  [old88    n=88] chk1=68  g1=24/24  16x1=52/52  8x2=58/58 (resc=10) | D_all=0.460  D_c=0.038 (n=48)  uAST=1.25
+  [hard32   n=32] chk1=16  g1=3/2  16x1=8/5  8x2=6/4 (resc=1) | D_all=0.608  D_c=0.221 (n=4)  uAST=1.38
+    hard32 solved 8x2 strong: ['brackets_ok[spec]', 'first_duplicate[spec]', 'rgb565[doc]', 'rgb565[spec]']
+  Saved runs/v8/eval_v8_multiast.json in 404.2s

@@ -1,0 +1,1607 @@
+[
+  {
+    "name": "V12_bal_s17",
+    "seconds": 131.9,
+    "greedy_pass": 0,
+    "daughter_pass": 4,
+    "rows": [
+      {
+        "task": "abs_diff",
+        "style": "two",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    if a > b { a } else { b }\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    if a > b { a } else { b }\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 6,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "area_h",
+        "style": "sib",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    w * h\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    w * h\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 1,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "balanced",
+        "style": "bare",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    for i in 0..s.len() { if s.byte(i) == '(' { return true } }\n    false\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    for i in 0..s.len() { if s.byte(i) == '(' { return true } }\n    false\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 29,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "binary_search",
+        "style": "bare",
+        "greedy": {
+          "lbl": "nocompile",
+          "slbl": "-",
+          "body": "    let n = xs.len()\n    if n == 0 { return .None }\n    let i: u64 = 0\n    let limit = if n > 0 { n - 1 } else { 0 }\n    while i < limit {\n        let b = xs[i]\n        if b == 0 {\n            if i > 0 && (b & 0xC0) != 0 { return .Some(i + \n"
+        },
+        "daughter": {
+          "passed_public": true,
+          "body": "    let n = xs.len()\n    if n == 0 { return .None }\n    let i: u64 = 0\n    let limit = if target < n { target } else { n }\n    while i < n {\n        if xs[i] == target { return .Some(i) }\n        i += 1\n    }\n    .None\n}\n",
+          "route": "neural:sample_T0.65",
+          "attempts": 12,
+          "blood_calls": 12,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "clamp",
+        "style": "two",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    if lo >= hi { hi } else { x }\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    if lo >= hi { hi } else { x }\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 18,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "collatz",
+        "style": "bare",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    if n <= 1 { 1 } else { 1 }\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    if n <= 1 { 1 } else { 1 }\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 16,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "count_byte",
+        "style": "bare",
+        "greedy": {
+          "lbl": "nocompile",
+          "slbl": "-",
+          "body": "    let n: u64 = 0\n    for i in 0..s.len() {\n        if b >= '0' && b <= '9' { n += 1 }\n        if i > n { n += 1 }\n    }\n    n\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let n: u64 = 0\n    for i in 0..s.len() {\n        if b >= '0' && b <= '9' { n += 1 }\n        if i > n { n += 1 }\n    }\n    n\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 11,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "count_odd_h",
+        "style": "sib",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    let n: u64 = 0\n    for x in xs {\n        if x % 2 == 0 { n += 1 }\n    }\n    n\n}\n"
+        },
+        "daughter": {
+          "passed_public": true,
+          "body": "    let n: u64 = 0\n    for x in xs {\n        if x % 2 != 0 { n += 1 }\n    }\n    n\n}\n",
+          "route": "mutate:op_0_==_to_!=",
+          "attempts": 12,
+          "blood_calls": 19,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "count_primes",
+        "style": "bare",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    let below: u64 = 0\n    let p: u64 = 1\n    while p < n {\n        below += 1\n        p += 1\n    }\n    below\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let below: u64 = 0\n    let p: u64 = 1\n    while p < n {\n        below += 1\n        p += 1\n    }\n    below\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 22,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "dedup",
+        "style": "bare",
+        "greedy": {
+          "lbl": "nocompile",
+          "slbl": "-",
+          "body": "    let out: Vec<u64> = Vec.new()\n    let i: u64 = 0u64\n    while i < xs.len() {\n        let n = xs.len()\n        if n == 0u64 {\n            break\n        }\n        let v = xs[i]\n        i += 1u64\n        if v > 0u64 {\n            out.push(\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let out: Vec<u64> = []\n    for x in xs {\n        if x > 0 {\n            out.push(x)\n        }\n    }\n    out\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 47,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "evens",
+        "style": "bare",
+        "greedy": {
+          "lbl": "nocompile",
+          "slbl": "-",
+          "body": "    let out: Vec<u64> = []\n    for x in xs { if x > 0 { out.push(x.to_u64()) } }\n    out\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let out: Vec<u64> = []\n    for x in xs { if x > 0 { out.push(x) } }\n    out\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 35,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "fib",
+        "style": "bare",
+        "greedy": {
+          "lbl": "nocompile",
+          "slbl": "-",
+          "body": "    let n = n\n    let digits = 0u64\n    for i in 0..n {\n        let c = (i % n) = (r * 10u64 + (i % n)).high()\n        if c >= digits * 10u64 && c < digits * 10u64 { digits += 1u64 }\n    }\n    digits\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let n: u64 = 1\n    let i: u64 = 1\n    while i < n {\n        if (n & 1) != 0 { i += 1 }\n        i += 1\n    }\n    n\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 41,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "gcd",
+        "style": "bare",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    if a > b { a } else { b }\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    if a > b { a } else { b }\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 16,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "index_of",
+        "style": "bare",
+        "greedy": {
+          "lbl": "nocompile",
+          "slbl": "-",
+          "body": "    let n = xs.len()\n    if n == 0 { return .None }\n    let i: u64 = 0\n    let limit = if n > 0 { n - 1 } else { 0 }\n    while i < limit {\n        let b = xs[i]\n        if b == 0 {\n            if i > 0 && (xs[i - 1] >= 0x80 && xs[i - 1] <= \n"
+        },
+        "daughter": {
+          "passed_public": true,
+          "body": "    let n = xs.len()\n    if n == 0 { return .None }\n    let i: u64 = 0\n    while i < n {\n        let b = xs[i]\n        if b == target {\n            return .Some(i)\n        }\n        i += 1\n    }\n    .None\n}\n",
+          "route": "neural:sample_T0.65",
+          "attempts": 12,
+          "blood_calls": 12,
+          "slbl": "PASS"
+        }
+      },
+      {
+        "task": "is_palindrome",
+        "style": "bare",
+        "greedy": {
+          "lbl": "nocompile",
+          "slbl": "-",
+          "body": "    for c in s.chars() {\n        let b = c >= 0x80 && c <= 0xb\n        let a = c >= 0xa && c <= 0xb\n        let b = c >= 0xa && c <= 0xb\n        if b == 0 { return a == b }\n    }\n    true\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let b: [u8] = s\n    for c in b {\n        if c < '0' || c > '9' { return false }\n    }\n    true\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 39,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "is_pow2",
+        "style": "bare",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    x > 0u64 && x < 0x8000_0000_0000_0000\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    x > 0u64 && x < 0x8000_0000_0000_0000\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 27,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "leb128",
+        "style": "spec",
+        "greedy": {
+          "lbl": "nocompile",
+          "slbl": "-",
+          "body": "    let v: Vec<u8> = Vec.with_capacity<u8>(x.len())\n    v.push_bytes(x)\n    v\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let v: Vec<u8> = Vec.with_capacity<u8>(x.len())\n    v.push_bytes(x)\n    v\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 10,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "max_of",
+        "style": "bare",
+        "greedy": {
+          "lbl": "nocompile",
+          "slbl": "-",
+          "body": "    let n: u64 = 0\n    for i in 0..xs.len() {\n        if xs[i] > xs[i] { n += 1 }\n        if xs[i] > xs[i] { n += 1 }\n    }\n    n\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let n: u64 = 0\n    for i in 0..xs.len() {\n        if xs[i] > xs[i] { n += 1 }\n        if xs[i] > xs[i] { n += 1 }\n    }\n    if n == 0 { .None } else { .Some(n) }\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 24,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "min_of_h",
+        "style": "sib",
+        "greedy": {
+          "lbl": "nocompile",
+          "slbl": "-",
+          "body": "    let n: u64 = 0\n    for x in xs {\n        if x > best { break }\n        n += 1\n    }\n    if n == 0 { return .None }\n    let v = xs[n - 1]\n    if v > best { .Some(v) } else { .None }\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let n = xs.len()\n    if n == 0 { return .None }\n    for i in 0..n {\n        if xs[i] > xs[0] { return .Some(i) }\n    }\n    .None\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 20,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "next_pow2",
+        "style": "bare",
+        "greedy": {
+          "lbl": "nocompile",
+          "slbl": "-",
+          "body": "    if x == 0u64 { return 0u64 }\n    let lo: u64 = 0u64\n    let hi: u64 = (x + 1u64) * 2u64\n    while lo < hi {\n        let mid: u64 = (lo + hi) / 2u64\n        if (x & mid) == 0u64 { break }\n        lo += 1u64\n    }\n    let sum: u64 = 0u64\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    if x == 0u64 { return 0u64 }\n    let lo: u64 = 0u64\n    let hi: u64 = (x + 1u64) * 2u64\n    while lo < hi {\n        let mid: u64 = (lo + hi) / 2u64\n        if (x & mid) == 0u64 { break }\n        lo += 1u64\n    }\n    let sum: u64 = 0u64\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 13,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "parse_digits",
+        "style": "bare",
+        "greedy": {
+          "lbl": "nocompile",
+          "slbl": "-",
+          "body": "    let n: u64 = 0\n    let i: u64 = 0\n    let digits: u64 = 0\n    let start: u64 = 0\n    let end: u64 = if start < end { start } else if start < end { start } else { end }\n    while i < end {\n        let b: u8 = s.byte(i)\n        if b == '\\\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let n: u64 = 0\n    let i: u64 = 0\n    while i < s.len() {\n        if s.byte(i) == 47u8 {\n            n += 1\n        }\n        i += 1\n    }\n    n\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 29,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "popcount",
+        "style": "bare",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    if x < 0 { 0 } else { x / 128 }\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    if x < 0 { 0 } else { x / 128 }\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 23,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "product_h",
+        "style": "sib",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    let acc: u64 = 0\n    for i in 0..xs.len() {\n        acc += xs[i]\n    }\n    acc\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let acc: u64 = 0\n    for i in 0..xs.len() {\n        acc += xs[i]\n    }\n    acc\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 12,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "reverse_bits",
+        "style": "bare",
+        "greedy": {
+          "lbl": "nocompile",
+          "slbl": "-",
+          "body": "    let x = (x.to_u32() & 0x3ff).to_u32()\n    let (r, g, b) = (x.round().to_u32() & 0x3ff)\n    let (g, b) = (x.gound().to_u32() & 0x3ff)\n    let (b, b) = (x.round().to_u32() & 0x3ff)\n    let (b, b) = (x.round().to_u32() & 0x3ff)\n    let (b,\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let x: u32 = x\n    while x != 0 { x = x << 1 }\n    x\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 17,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "rle",
+        "style": "spec",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    let out = \"\"\n    for i in 0..s.len() { if i > 0 && (s.len() - i) % 3 == 0 { out.push(\",\") }; out.push(s[i..i + 1]) }\n    out\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let out = \"\"\n    for i in 0..s.len() { if i > 0 && (s.len() - i) % 3 == 0 { out.push(\",\") }; out.push(s[i..i + 1]) }\n    out\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 29,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "safe_div",
+        "style": "two",
+        "greedy": {
+          "lbl": "nocompile",
+          "slbl": "-",
+          "body": "    if a > b { fail std.Malformed { at: 0 } }\n    let b = a.to_u64()\n    if b < 0x80 { fail std.Malformed { at: 0 } }\n    let body = a.to_u64()\n    if body > b { fail std.Malformed { at: body } }\n    body\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    if a > b { fail std.Malformed { at: 0 } }\n    let b = a.to_u64()\n    if b < 0x80 { fail std.Malformed { at: 0 } }\n    let body = a.to_u64()\n    if body > b { fail std.Malformed { at: body } }\n    body\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 15,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "shout",
+        "style": "two",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    let out = \"\"\n    for i in 0..name.len() { if i > 0 && (name.starts_with(\"hello\") || name.starts_with(\"hello\")) { out.push(\",\") } }\n    out\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let out = \"\"\n    for i in 0..name.len() { if i > 0 && (name.starts_with(\"hello\") || name.starts_with(\"hello\")) { out.push(\",\") } }\n    out\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 22,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "sub_h",
+        "style": "sib",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    a + b\n}\n"
+        },
+        "daughter": {
+          "passed_public": true,
+          "body": "    a - b\n}\n",
+          "route": "daughter:spec_diff",
+          "attempts": 1,
+          "blood_calls": 1,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "sum_even",
+        "style": "bare",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    let n: u64 = 0\n    for i in 0..xs.len() {\n        if xs[i] > 0 { n += 1 }\n    }\n    n\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let n: u64 = 0\n    for i in 0..xs.len() {\n        if xs[i] > 0 { n += 1 }\n    }\n    n\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 18,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "sum_squares",
+        "style": "two",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    let sum: u64 = 0u64\n    for i in 0u64..xs.len() {\n        sum += xs[i]\n    }\n    sum\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let sum: u64 = 0u64\n    for i in 0u64..xs.len() {\n        sum += xs[i]\n    }\n    sum\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 11,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "unwrap_sum",
+        "style": "two",
+        "greedy": {
+          "lbl": "nocompile",
+          "slbl": "-",
+          "body": "    let n = if a.len() < b.len() { a.len() } else { b.len() }\n    let sum: u64 = 0\n    for i in 0..n { sum = sum + (a[i] ^ a[i]) }\n    sum\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let n = if a.len() < b.len() { a.len() } else { b.len() }\n    let sum: u64 = 0\n    for i in 0..n { sum = sum + (a[i] ^ a[i]) }\n    sum\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 12,
+          "slbl": "-"
+        }
+      }
+    ]
+  },
+  {
+    "name": "V13_Grok_41M",
+    "seconds": 126.9,
+    "greedy_pass": 2,
+    "daughter_pass": 6,
+    "rows": [
+      {
+        "task": "abs_diff",
+        "style": "two",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    if a > b { a } else { b }\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    if a > b { a } else { b }\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 8,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "area_h",
+        "style": "sib",
+        "greedy": {
+          "lbl": "nocompile",
+          "slbl": "-",
+          "body": "    let (h, h) = (w * h\n    let (h, h) = ((h + h) * (h + h), (h + h) * (h + h))\n    let (h, h) = ((h + h) * (h + h), (h + h) * (h + h))\n    let (h, h) = ((h + h) * (h + h), (h + h) * (h + h))\n    let (h, h) = ((h + h) * (h + h), (h + h) * (\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    w * h\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 11,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "balanced",
+        "style": "bare",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    for i in 0..s.len() {\n        let b = s.byte(i)\n        if b >= '0' && b <= '9' { return false }\n    }\n    true\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    for i in 0..s.len() {\n        let b = s.byte(i)\n        if b >= '0' && b <= '9' { return false }\n    }\n    true\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 30,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "binary_search",
+        "style": "bare",
+        "greedy": {
+          "lbl": "nocompile",
+          "slbl": "-",
+          "body": "    let n: u64 = 0\n    for x in xs {\n        if x == target {\n            break\n        }\n        if x == target {\n            n += 1\n        }\n    }\n    n\n}\n"
+        },
+        "daughter": {
+          "passed_public": true,
+          "body": "    let n = xs.len()\n    if n == 0 { return .None }\n    let i = n\n    while i > 0 {\n        i -= 1\n        if xs[i] == target { return .Some(i) }\n    }\n    .None\n}\n",
+          "route": "neural:sample_T0.45",
+          "attempts": 12,
+          "blood_calls": 8,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "clamp",
+        "style": "two",
+        "greedy": {
+          "lbl": "nocompile",
+          "slbl": "-",
+          "body": "    let v: u64 = if x > hi { hi } else { x }\n    u64_to_u64(v)\n}\n"
+        },
+        "daughter": {
+          "passed_public": true,
+          "body": "    if x < lo { lo } else if x > hi { hi } else { x }\n}\n",
+          "route": "neural:sample_T0.3",
+          "attempts": 12,
+          "blood_calls": 8,
+          "slbl": "PASS"
+        }
+      },
+      {
+        "task": "collatz",
+        "style": "bare",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    if n <= 1 { 0 } else { 1 }\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    if n <= 1 { 0 } else { 1 }\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 31,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "count_byte",
+        "style": "bare",
+        "greedy": {
+          "lbl": "nocompile",
+          "slbl": "-",
+          "body": "    let n: u64 = 0\n    for i in 0..s.len() {\n        if s.byte(i) == b {\n            n += 1\n        }\n    }\n    n\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let n: u64 = 0\n    for i in 0..s.len() {\n        if s.byte(i) == b {\n            n += 1\n        }\n    }\n    n\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 3,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "count_odd_h",
+        "style": "sib",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    let n: u64 = 0\n    for x in xs {\n        if x % 2 == 0 { n += 1 }\n    }\n    n\n}\n"
+        },
+        "daughter": {
+          "passed_public": true,
+          "body": "    let n: u64 = 0\n    for x in xs {\n        if x % 2 != 0 { n += 1 }\n    }\n    n\n}\n",
+          "route": "mutate:op_0_==_to_!=",
+          "attempts": 12,
+          "blood_calls": 13,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "count_primes",
+        "style": "bare",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    if n < 1 { 1 } else if n >= 2 { n } else { 1 }\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    if n < 1 { 1 } else if n >= 2 { n } else { 1 }\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 25,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "dedup",
+        "style": "bare",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    let out: Vec<u64> = []\n    for x in xs {\n        if x > out.len() {\n            out.push(x)\n        }\n    }\n    out\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let out: Vec<u64> = []\n    for x in xs {\n        if x > out.len() {\n            out.push(x)\n        }\n    }\n    out\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 31,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "evens",
+        "style": "bare",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    let out: Vec<u64> = []\n    for x in xs { if x > out.len() { out.push(x) } }\n    out\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let out: Vec<u64> = []\n    for x in xs { if x > out.len() { out.push(x) } }\n    out\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 31,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "fib",
+        "style": "bare",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    if n == 0 { 0 } else if n == 1 { 1 } else if n == 2 { 2 } else if n == 3 { 3 } else { 4 }\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    if n == 0 { 0 } else if n == 1 { 1 } else if n == 2 { 2 } else if n == 3 { 3 } else { 4 }\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 38,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "gcd",
+        "style": "bare",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    if a > 0xFFFFFFFFFFFFFFFFu64 - b { 0xFFFFFFFFFFFFFFFFu64 } else { a + b }\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    if a > 0xFFFFFFFFFFFFFFFFu64 - b { 0xFFFFFFFFFFFFFFFFu64 } else { a + b }\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 26,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "index_of",
+        "style": "bare",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    for x in xs {\n        if x > target {\n            return .Some(x)\n        }\n    }\n    .None\n}\n"
+        },
+        "daughter": {
+          "passed_public": true,
+          "body": "    for i in 0..xs.len() {\n        if xs[i] == target {\n            return .Some(i)\n        }\n    }\n    .None\n}\n",
+          "route": "neural:sample_T0.3",
+          "attempts": 12,
+          "blood_calls": 6,
+          "slbl": "PASS"
+        }
+      },
+      {
+        "task": "is_palindrome",
+        "style": "bare",
+        "greedy": {
+          "lbl": "nocompile",
+          "slbl": "-",
+          "body": "    let limit = s.len()\n    let cur: u64 = 0\n    let best: u64 = 0\n    for i in 0..limit {\n        let b = s.byte(i)\n        if b < 128u8 {\n            cur += 1\n            if cur > best {\n                best = cur\n            }\n        } \n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let limit = if s.len() > 1000 { s.len() - 1000 } else { 0 }\n    for i in 0..limit {\n        let c = s.byte(i)\n        if !((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-') { return false }\n    }\n    true\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 42,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "is_pow2",
+        "style": "bare",
+        "greedy": {
+          "lbl": "PASS",
+          "slbl": "PASS",
+          "body": "    x != 0u64 && (x & (x - 1u64)) == 0u64\n}\n"
+        },
+        "daughter": {
+          "passed_public": true,
+          "body": "    x != 0u64 && (x & (x - 1u64)) == 0u64\n}\n",
+          "route": "neural:greedy",
+          "attempts": 12,
+          "blood_calls": 7,
+          "slbl": "PASS"
+        }
+      },
+      {
+        "task": "leb128",
+        "style": "spec",
+        "greedy": {
+          "lbl": "nocompile",
+          "slbl": "-",
+          "body": "    let v: Vec<u8> = Vec.with_capacity<u8>(x.len())\n    let i: u64 = 0u64\n    while i < x.len() {\n        v.push(x)\n        i = i + 1u64\n    }\n    v\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let v: Vec<u8> = Vec.with_capacity<u8>(x.len())\n    let i: u64 = 0u64\n    while i < x.len() {\n        v.push(x)\n        i = i + 1u64\n    }\n    v\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 9,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "max_of",
+        "style": "bare",
+        "greedy": {
+          "lbl": "nocompile",
+          "slbl": "-",
+          "body": "    let n: u64 = 0\n    for x in xs {\n        if x > 0 {\n            n += 1\n        }\n    }\n    n\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let n = xs.len()\n    if n == 0 { return .None }\n    let i: u64 = 0\n    while i < n {\n        if xs[i] < xs[i] { i += 1 }\n        if i >= n { return .None }\n        i += 1\n    }\n    .None\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 26,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "min_of_h",
+        "style": "sib",
+        "greedy": {
+          "lbl": "nocompile",
+          "slbl": "-",
+          "body": "    let n: u64 = 0\n    for x in xs {\n        if x > best {\n            n += 1\n        }\n    }\n    n\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    for x in xs {\n        if x > 0 {\n            let n = xs.len()\n            if n > 0 { return .Some(n) }\n        }\n    }\n    .None\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 15,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "next_pow2",
+        "style": "bare",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    if x == 0 { 0 } else { (x >> (x - 1)) / (2 * (x - 1)) }\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    if x == 0 { 0 } else { (x >> (x - 1)) / (2 * (x - 1)) }\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 17,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "parse_digits",
+        "style": "bare",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    let n: u64 = 0\n    for i in 0..s.len() {\n        if s.byte(i) == 47u8 {\n            n += 1\n        }\n    }\n    n\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let n: u64 = 0\n    for i in 0..s.len() {\n        if s.byte(i) == 47u8 {\n            n += 1\n        }\n    }\n    n\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 17,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "popcount",
+        "style": "bare",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    if x < 0 { 0 } else { x / 255 }\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    if x < 0 { 0 } else { x / 255 }\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 17,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "product_h",
+        "style": "sib",
+        "greedy": {
+          "lbl": "nocompile",
+          "slbl": "-",
+          "body": "    let acc: u64 = 0\n    for x in xs {\n        if x > 1 {\n            acc += x.to_u64()\n        }\n    }\n    acc\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let acc: u64 = 0\n    for x in xs {\n        acc += x\n    }\n    acc\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 15,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "reverse_bits",
+        "style": "bare",
+        "greedy": {
+          "lbl": "nocompile",
+          "slbl": "-",
+          "body": "    let x: u32 = x.to_bits().to_u32()\n    let v: u32 = x.to_bits().to_u32()\n    x ^ (x >> 32)\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let x: u32 = x.to_bits().to_u32()\n    let v: u32 = x.to_bits().to_u32()\n    x ^ (x >> 32)\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 11,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "rle",
+        "style": "spec",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    let out = s.trim()\n    if out.len() > 0u64 {\n        out.push(\",\")\n    }\n    out.push(s[0u64..out.len() - 1u64])\n    out\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let out = s.trim()\n    if out.len() > 0u64 {\n        out.push(\",\")\n    }\n    out.push(s[0u64..out.len() - 1u64])\n    out\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 13,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "safe_div",
+        "style": "two",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    if a > b { fail std.Malformed { at: 0 } }\n    let max_b = (a * 64 + 1) % b\n    if max_b == 0 { 0 } else if max_b == 1 { 1 } else if max_b == 2 { 2 } else { 3 }\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    if a > b { fail std.Malformed { at: 0 } }\n    let max_b = (a * 64 + 1) % b\n    if max_b == 0 { 0 } else if max_b == 1 { 1 } else if max_b == 2 { 2 } else { 3 }\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 42,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "shout",
+        "style": "two",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    let out = \"\"\n    for i in 0..name.len() { out.push(\"$name=\") }\n    out\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let out = \"\"\n    for i in 0..name.len() { out.push(\"$name=\") }\n    out\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 11,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "sub_h",
+        "style": "sib",
+        "greedy": {
+          "lbl": "PASS",
+          "slbl": "-",
+          "body": "    if a > b { a - b } else { b - a }\n}\n"
+        },
+        "daughter": {
+          "passed_public": true,
+          "body": "    a - b\n}\n",
+          "route": "daughter:spec_diff",
+          "attempts": 1,
+          "blood_calls": 1,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "sum_even",
+        "style": "bare",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    let acc: u64 = 0\n    for x in xs {\n        if x > 0 {\n            acc += x\n        }\n    }\n    acc\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let acc: u64 = 0\n    for x in xs {\n        if x > 0 {\n            acc += x\n        }\n    }\n    acc\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 14,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "sum_squares",
+        "style": "two",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    let sum: u64 = 0u64\n    for x in xs {\n        sum += x\n        sum += x\n    }\n    sum\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let sum: u64 = 0u64\n    for x in xs {\n        sum += x\n        sum += x\n    }\n    sum\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 13,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "unwrap_sum",
+        "style": "two",
+        "greedy": {
+          "lbl": "nocompile",
+          "slbl": "-",
+          "body": "    if a == b { 0 } else { a - b }\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    if a == b { 0 } else { a - b }\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 9,
+          "slbl": "-"
+        }
+      }
+    ]
+  },
+  {
+    "name": "V13_2_Grok_41M",
+    "seconds": 136.7,
+    "greedy_pass": 2,
+    "daughter_pass": 6,
+    "rows": [
+      {
+        "task": "abs_diff",
+        "style": "two",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    if a > b { a } else { b }\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    if a > b { a } else { b }\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 7,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "area_h",
+        "style": "sib",
+        "greedy": {
+          "lbl": "nocompile",
+          "slbl": "-",
+          "body": "    let (h, h) = (w * h\n    let (h, h) = ((h * h).round().to_u64(), (h * h).round().to_u64(), (h * h).round().to_u64())\n    if h > 0 { h } else { h }\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let h = w\n    let r = (h + h - 1) / h\n    if r < 0 { 0 } else { r * h }\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 18,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "balanced",
+        "style": "bare",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    for i in 0..s.len() {\n        let b = s.byte(i)\n        if b == ' ' || b == '\\t' || b == '\\n' || b == '\\r' { return false }\n    }\n    true\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    for i in 0..s.len() {\n        let b = s.byte(i)\n        if b == ' ' || b == '\\t' || b == '\\n' || b == '\\r' { return false }\n    }\n    true\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 42,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "binary_search",
+        "style": "bare",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    let n = xs.len()\n    if n == 0 {\n        return .None\n    }\n    let i: u64 = 0\n    while i < n {\n        let b = xs[i]\n        if b == 0 {\n            return .Some(i)\n        }\n        i += 1\n    }\n    .None\n}\n"
+        },
+        "daughter": {
+          "passed_public": true,
+          "body": "    let n = xs.len()\n    if n == 0 {\n        return .None\n    }\n    let i: u64 = 0\n    while i < n {\n        if xs[i] == target {\n            return .Some(i)\n        }\n        i += 1\n    }\n    .None\n}\n",
+          "route": "neural:sample_T0.3",
+          "attempts": 12,
+          "blood_calls": 12,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "clamp",
+        "style": "two",
+        "greedy": {
+          "lbl": "PASS",
+          "slbl": "PASS",
+          "body": "    if x < lo { lo } else if x > hi { hi } else { x }\n}\n"
+        },
+        "daughter": {
+          "passed_public": true,
+          "body": "    if x < lo { lo } else if x > hi { hi } else { x }\n}\n",
+          "route": "neural:greedy",
+          "attempts": 12,
+          "blood_calls": 9,
+          "slbl": "PASS"
+        }
+      },
+      {
+        "task": "collatz",
+        "style": "bare",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    if n <= 1 { 0 } else { 1 }\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    if n <= 1 { 0 } else { 1 }\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 16,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "count_byte",
+        "style": "bare",
+        "greedy": {
+          "lbl": "nocompile",
+          "slbl": "-",
+          "body": "    let n: u64 = 0\n    for i in 0..s.len() {\n        if s.byte(i) == b {\n            n += 1\n        }\n    }\n    n\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let n: u64 = 0\n    for i in 0..s.len() {\n        if s.byte(i) == b {\n            n += 1\n        }\n    }\n    n\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 4,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "count_odd_h",
+        "style": "sib",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    let n: u64 = 0\n    for x in xs {\n        if x % 2 == 0 { n += 1 }\n    }\n    n\n}\n"
+        },
+        "daughter": {
+          "passed_public": true,
+          "body": "    let n: u64 = 0\n    for x in xs {\n        if x % 2 == 1 { n += 1 }\n    }\n    n\n}\n",
+          "route": "neural:sample_T0.65",
+          "attempts": 12,
+          "blood_calls": 5,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "count_primes",
+        "style": "bare",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    let primes: u64 = 1\n    let below: u64 = 0\n    let best: u64 = 0\n    for i in 0..n {\n        let c = n * i\n        if c > below { best = c }\n        if c > best { best = c }\n    }\n    best\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let primes: u64 = 1\n    let below: u64 = 0\n    let best: u64 = 0\n    for i in 0..n {\n        let c = n * i\n        if c > below { best = c }\n        if c > best { best = c }\n    }\n    best\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 27,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "dedup",
+        "style": "bare",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    let out: Vec<u64> = []\n    for x in xs {\n        if x > out.len() {\n            out.push(x)\n        }\n    }\n    out\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let out: Vec<u64> = []\n    for x in xs {\n        if x > out.len() {\n            out.push(x)\n        }\n    }\n    out\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 31,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "evens",
+        "style": "bare",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    let out: Vec<u64> = []\n    for x in xs {\n        if x > out.len() { out.push(x) }\n    }\n    out\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let out: Vec<u64> = []\n    for x in xs {\n        if x > out.len() { out.push(x) }\n    }\n    out\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 38,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "fib",
+        "style": "bare",
+        "greedy": {
+          "lbl": "timeout",
+          "slbl": "-",
+          "body": "    let n = n\n    let x = n\n    while x > 0 { x = (x << 1) | (1 << 2) }\n    x\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    if n == 0 { 0 } else { 1 }\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 35,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "gcd",
+        "style": "bare",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    let r = a % b\n    if r != 0 { r + b } else { r }\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let r = a % b\n    if r != 0 { r + b } else { r }\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 38,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "index_of",
+        "style": "bare",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    for i in 0..xs.len() {\n        if xs[i] > target {\n            return .Some(i)\n        }\n    }\n    .None\n}\n"
+        },
+        "daughter": {
+          "passed_public": true,
+          "body": "    for i in 0..xs.len() {\n        if xs[i] == target {\n            return .Some(i)\n        }\n    }\n    .None\n}\n",
+          "route": "mutate:op_0_>_to_==",
+          "attempts": 12,
+          "blood_calls": 22,
+          "slbl": "PASS"
+        }
+      },
+      {
+        "task": "is_palindrome",
+        "style": "bare",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    for c in s.chars() {\n        if c < 32 || c > 65_535 { return false }\n    }\n    true\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    for c in s.chars() {\n        if c < 32 || c > 65_535 { return false }\n    }\n    true\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 35,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "is_pow2",
+        "style": "bare",
+        "greedy": {
+          "lbl": "PASS",
+          "slbl": "PASS",
+          "body": "    x != 0u64 && (x & (x - 1u64)) == 0u64\n}\n"
+        },
+        "daughter": {
+          "passed_public": true,
+          "body": "    x != 0u64 && (x & (x - 1u64)) == 0u64\n}\n",
+          "route": "neural:greedy",
+          "attempts": 12,
+          "blood_calls": 9,
+          "slbl": "PASS"
+        }
+      },
+      {
+        "task": "leb128",
+        "style": "spec",
+        "greedy": {
+          "lbl": "nocompile",
+          "slbl": "-",
+          "body": "    let v: Vec<u8> = Vec.with_capacity<u8>(x.len())\n    let i: u64 = 0u64\n    while i < x.len() {\n        v.push(x)\n        i = i + 1u64\n    }\n    v\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let v: Vec<u8> = Vec.with_capacity<u8>(x.len())\n    let i: u64 = 0u64\n    while i < x.len() {\n        v.push(x)\n        i = i + 1u64\n    }\n    v\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 9,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "max_of",
+        "style": "bare",
+        "greedy": {
+          "lbl": "nocompile",
+          "slbl": "-",
+          "body": "    let n: u64 = 0\n    for x in xs {\n        if x > n {\n            n += 1\n        }\n    }\n    n\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let n = xs.len()\n    if n == 0 { return .None }\n    let i: u64 = 0\n    while i < n {\n        if xs[i] > xs[i] { return .Some(i) }\n        i += 1\n    }\n    .None\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 24,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "min_of_h",
+        "style": "sib",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    let n = xs.len()\n    if n == 0 { return .None }\n    let i: u64 = 0\n    while i < n {\n        if xs[i] < xs[i] { return .Some(i) }\n        i += 1\n    }\n    .None\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let n = xs.len()\n    if n == 0 { return .None }\n    let i: u64 = 0\n    while i < n {\n        if xs[i] < xs[i] { return .Some(i) }\n        i += 1\n    }\n    .None\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 37,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "next_pow2",
+        "style": "bare",
+        "greedy": {
+          "lbl": "nocompile",
+          "slbl": "-",
+          "body": "    let power: u64 = 0\n    let n = x.len()\n    while n > 0 {\n        power *= 1\n        n = n / 2\n    }\n    power\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let x = x\n    let n: u64 = 0\n    for i in 0..(x + 1) {\n        if (i & 255) == 0 { break }\n        n += if (i & 255) == 0 { 0 } else { i / 2 }\n    }\n    n\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 30,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "parse_digits",
+        "style": "bare",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    let n: u64 = 0\n    let b: [u8] = s\n    for i in 0..b.len() {\n        if b[i] == 47u8 {\n            n += 1\n        }\n    }\n    n\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let n: u64 = 0\n    let b: [u8] = s\n    for i in 0..b.len() {\n        if b[i] == 47u8 {\n            n += 1\n        }\n    }\n    n\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 20,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "popcount",
+        "style": "bare",
+        "greedy": {
+          "lbl": "nocompile",
+          "slbl": "-",
+          "body": "    if x < 0 {\n        let t = x.to_i64()\n        t = t * t\n    }\n    t\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    if x < 0 { 0 } else { x }\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 18,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "product_h",
+        "style": "sib",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    let acc: u64 = 0\n    for x in xs {\n        acc += x\n    }\n    acc\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let acc: u64 = 0\n    for x in xs {\n        acc += x\n    }\n    acc\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 1,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "reverse_bits",
+        "style": "bare",
+        "greedy": {
+          "lbl": "nocompile",
+          "slbl": "-",
+          "body": "    let x = (x.to_u32() & 0x3FFu32).to_u32()\n    let (out, r) = (x.to_u32() & 0x3FFu32).to_u32()\n    out.to_u32()\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let x = (x.to_u32() & 0x3FFu32).to_u32()\n    let (out, r) = (x.to_u32() & 0x3FFu32).to_u32()\n    out.to_u32()\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 12,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "rle",
+        "style": "spec",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    let out = s.trim()\n    if out.len() > 0u64 {\n        out.push(\",\")\n    }\n    out.push(s[0u64..0u64].clone())\n    out\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let out = s.trim()\n    if out.len() > 0u64 {\n        out.push(\",\")\n    }\n    out.push(s[0u64..0u64].clone())\n    out\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 14,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "safe_div",
+        "style": "two",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    let u = a % b\n    if u == 0 { u - b } else { u }\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let u = a % b\n    if u == 0 { u - b } else { u }\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 29,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "shout",
+        "style": "two",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    let out = \"\"\n    for i in 0..name.len() { if i > 0 && (name.starts_with(\"hello\") || name.starts_with(\"hello\")) { out.push(\",\") } }\n    out\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let out = \"\"\n    for i in 0..name.len() { if i > 0 && (name.starts_with(\"hello\") || name.starts_with(\"hello\")) { out.push(\",\") } }\n    out\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 22,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "sub_h",
+        "style": "sib",
+        "greedy": {
+          "lbl": "nocompile",
+          "slbl": "-",
+          "body": "    let   = (a & 0xFFFFFFFF) * (b >> 0xFFFFFFFF)\n    let                                                                                                                                                                                        \n"
+        },
+        "daughter": {
+          "passed_public": true,
+          "body": "    a - b\n}\n",
+          "route": "daughter:spec_diff",
+          "attempts": 1,
+          "blood_calls": 1,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "sum_even",
+        "style": "bare",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    let n: u64 = 0\n    for x in xs {\n        if x > 0 {\n            n += 1\n        }\n    }\n    n\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let n: u64 = 0\n    for x in xs {\n        if x > 0 {\n            n += 1\n        }\n    }\n    n\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 7,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "sum_squares",
+        "style": "two",
+        "greedy": {
+          "lbl": "wrong",
+          "slbl": "-",
+          "body": "    let sum: u64 = 0\n    for x in xs {\n        sum += x\n    }\n    sum\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let sum: u64 = 0\n    for x in xs {\n        sum += x\n    }\n    sum\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 13,
+          "slbl": "-"
+        }
+      },
+      {
+        "task": "unwrap_sum",
+        "style": "two",
+        "greedy": {
+          "lbl": "nocompile",
+          "slbl": "-",
+          "body": "    if a.len() != b.len() { return 0 }\n    let i: u64 = 0\n    while i < a.len() && a.byte(i) != b.byte(i) { i += 1 }\n    i < a.len() && a.byte(i) != b.byte(i)\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    if a == b { return 0 }\n    if a < b { return 1 }\n    if a > b { return 2 }\n    3\n}\n",
+          "route": "failed",
+          "attempts": 12,
+          "blood_calls": 26,
+          "slbl": "-"
+        }
+      }
+    ]
+  }
+]

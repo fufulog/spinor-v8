@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans, system-ui, sans-serif); color: var(--foreground); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+  .title { font-size: 13px; font-weight: 600; margin: 0 0 2px; }
+  .sub { font-size: 11px; color: var(--muted-foreground, var(--muted)); margin: 0 0 10px; font-family: var(--font-mono, monospace); }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; margin-top: 6px; font-family: var(--font-mono, monospace); }
+  .leg-item { display: inline-flex; align-items: center; gap: 5px; }
+  .swatch { width: 10px; height: 3px; border-radius: 2px; display: inline-block; }
+  svg { width: 100%; height: 220px; display: block; overflow: visible; }
+  .axis { stroke: var(--border); stroke-width: 1; }
+  .gridline { stroke: var(--border); stroke-width: 1; stroke-dasharray: 2 3; opacity: 0.65; }
+  .tick { fill: var(--muted-foreground, var(--muted)); font-size: 10px; font-family: var(--font-mono, monospace); }
+  .val-lbl { font-size: 10px; font-weight: 600; font-family: var(--font-mono, monospace); }
+</style>
+</head>
+<body>
+<div class="grid">
+  <div class="panel">
+    <div class="title">Bloodlang 1.5M: Context Extrapolation (q1 → 4× File Length)</div>
+    <div class="sub">187MB anomalyco/blood · T_train=512 · 2000 steps · Muon · raw UTF-8</div>
+    <svg viewBox="0 0 330 220" preserveAspectRatio="xMidYMid meet">
+      <!-- y range: 1.00 to 2.35 -->
+      <g id="blood-grid">
+        <line class="gridline" x1="36" y1="186" x2="314" y2="186" />
+        <line class="gridline" x1="36" y1="146" x2="314" y2="146" />
+        <line class="gridline" x1="36" y1="106" x2="314" y2="106" />
+        <line class="gridline" x1="36" y1="66"  x2="314" y2="66" />
+        <line class="gridline" x1="36" y1="26"  x2="314" y2="26" />
+        <text class="tick" x="31" y="189" text-anchor="end">1.00</text>
+        <text class="tick" x="31" y="149" text-anchor="end">1.30</text>
+        <text class="tick" x="31" y="109" text-anchor="end">1.60</text>
+        <text class="tick" x="31" y="69"  text-anchor="end">1.90</text>
+        <text class="tick" x="31" y="29"  text-anchor="end">2.20</text>
+        <line class="axis" x1="36" y1="194" x2="314" y2="194" />
+        <text class="tick" x="52"  y="209" text-anchor="middle">q1 (128B)</text>
+        <text class="tick" x="135" y="209" text-anchor="middle">q4 (512B)</text>
+        <text class="tick" x="218" y="209" text-anchor="middle">2T (1024B)</text>
+        <text class="tick" x="301" y="209" text-anchor="middle">4T (2048B)</text>
+      </g>
+      <!-- y(v) = 186 - (v - 1.00) * (160 / 1.20) = 186 - (v-1)*133.33 -->
+      <!-- ref_rope: 1.529->115.5, 1.032->181.7, 1.334->141.5, 2.236->21.2 -->
+      <polyline fill="none" stroke="var(--destructive, var(--chart-5))" stroke-width="2.2" stroke-dasharray="4 3"
+        points="52,115.5 135,181.7 218,141.5 301,21.2" />
+      <circle cx="52"  cy="115.5" r="3" fill="var(--destructive, var(--chart-5))" />
+      <circle cx="135" cy="181.7" r="3" fill="var(--destructive, var(--chart-5))" />
+      <circle cx="218" cy="141.5" r="3" fill="var(--destructive, var(--chart-5))" />
+      <circle cx="301" cy="21.2"  r="3.5" fill="var(--destructive, var(--chart-5))" />
+      <text class="val-lbl" x="296" y="15" text-anchor="end" fill="var(--destructive, var(--chart-5))">2.236 (RoPE)</text>
+
+      <!-- tri_r32_sharp (3-Comp): 1.567->110.4, 1.182->161.7, 1.182->161.7, 1.188->160.9 -->
+      <polyline fill="none" stroke="var(--chart-3)" stroke-width="2"
+        points="52,110.4 135,161.7 218,161.7 301,160.9" />
+      <circle cx="301" cy="160.9" r="3" fill="var(--chart-3)" />
+      <text class="val-lbl" x="296" y="154" text-anchor="end" fill="var(--chart-3)">1.188</text>
+
+      <!-- tri_r32_boltz W=128: 1.517->117.1, 1.143->166.9, 1.156->165.2, 1.126->169.2 -->
+      <polyline fill="none" stroke="var(--chart-2)" stroke-width="2"
+        points="52,117.1 135,166.9 218,165.2 301,169.2" />
+      <circle cx="301" cy="169.2" r="3" fill="var(--chart-2)" />
+
+      <!-- tri_r32_boltz W=256: 1.511->117.9, 1.088->174.3, 1.085->174.7, 1.077->175.7 -->
+      <polyline fill="none" stroke="var(--chart-1)" stroke-width="2.8"
+        points="52,117.9 135,174.3 218,174.7 301,175.7" />
+      <circle cx="52"  cy="117.9" r="3.2" fill="var(--chart-1)" />
+      <circle cx="135" cy="174.3" r="3.2" fill="var(--chart-1)" />
+      <circle cx="218" cy="174.7" r="3.2" fill="var(--chart-1)" />
+      <circle cx="301" cy="175.7" r="4"   fill="var(--chart-1)" />
+      <text class="val-lbl" x="296" y="189" text-anchor="end" fill="var(--chart-1)">1.077 (-1.16!)</text>
+    </svg>
+    <div class="legend">
+      <span class="leg-item"><span class="swatch" style="background:var(--chart-1)"></span>4-Comp W=256 (30% chk)</span>
+      <span class="leg-item"><span class="swatch" style="background:var(--chart-2)"></span>4-Comp W=128</span>
+      <span class="leg-item"><span class="swatch" style="background:var(--chart-3)"></span>3-Comp Sharp</span>
+      <span class="leg-item"><span class="swatch" style="background:var(--destructive,var(--chart-5))"></span>RoPE (0% chk)</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="title">Pure-Spinor Architecture Progression (800K TinyStories)</div>
+    <div class="sub">800 steps (13.1M bytes) · val_bpb vs 1024t extrapolation</div>
+    <svg viewBox="0 0 330 220" preserveAspectRatio="xMidYMid meet">
+      <!-- Horizontal bars for key stages (lower is better; scale 1.00..1.35) -->
+      <!-- x(v) = 112 + (v - 1.00) * (195 / 0.35) = 112 + (v-1)*557.1 -->
+      <g>
+        <line class="gridline" x1="112" y1="14" x2="112" y2="192" />
+        <line class="gridline" x1="168" y1="14" x2="168" y2="192" />
+        <line class="gridline" x1="223" y1="14" x2="223" y2="192" />
+        <line class="gridline" x1="279" y1="14" x2="279" y2="192" />
+        <text class="tick" x="112" y="206" text-anchor="middle">1.00</text>
+        <text class="tick" x="168" y="206" text-anchor="middle">1.10</text>
+        <text class="tick" x="223" y="206" text-anchor="middle">1.20</text>
+        <text class="tick" x="279" y="206" text-anchor="middle">1.30</text>
+
+        <!-- Row 1: loxo_cx (1.214) -->
+        <text class="tick" x="106" y="31" text-anchor="end">loxo_cx (S3)</text>
+        <rect x="112" y="20" width="119" height="14" rx="3" fill="var(--chart-4)" opacity="0.85" />
+        <text class="val-lbl" x="235" y="31" fill="var(--foreground)">1.214</text>
+
+        <!-- Row 2: ref_rope AdamW (1.195) -->
+        <text class="tick" x="106" y="57" text-anchor="end">ref_rope AdamW</text>
+        <rect x="112" y="46" width="109" height="14" rx="3" fill="var(--destructive, var(--chart-5))" opacity="0.65" />
+        <text class="val-lbl" x="225" y="57" fill="var(--foreground)">1.195 (1024t: 1.76)</text>
+
+        <!-- Row 3: loxo_sl2c_conv (1.192) -->
+        <text class="tick" x="106" y="83" text-anchor="end">sl2c_conv (S4)</text>
+        <rect x="112" y="72" width="107" height="14" rx="3" fill="var(--chart-3)" opacity="0.85" />
+        <text class="val-lbl" x="223" y="83" fill="var(--foreground)">1.192</text>
+
+        <!-- Row 4: tri_split_v3 (1.164) -->
+        <text class="tick" x="106" y="109" text-anchor="end">tri_split_v3 (S5)</text>
+        <rect x="112" y="98" width="91" height="14" rx="3" fill="var(--chart-2)" opacity="0.85" />
+        <text class="val-lbl" x="207" y="109" fill="var(--foreground)">1.164 (99.7% MQAR)</text>
+
+        <!-- Row 5: ref_rope Muon 0.03 (1.1046) -->
+        <text class="tick" x="106" y="135" text-anchor="end">ref_rope Muon</text>
+        <rect x="112" y="124" width="58.3" height="14" rx="3" fill="var(--destructive, var(--chart-5))" opacity="0.9" />
+        <text class="val-lbl" x="175" y="135" fill="var(--destructive, var(--chart-5))">1.105 (1024t: 2.59!)</text>
+
+        <!-- Row 6: tri_r32_sharp Muon 0.04 (1.1020) -->
+        <text class="tick" x="106" y="161" text-anchor="end" style="font-weight:700;fill:var(--foreground)">tri_r32_sharp</text>
+        <rect x="112" y="150" width="56.8" height="14" rx="3" fill="var(--chart-1)" />
+        <text class="val-lbl" x="173" y="161" fill="var(--chart-1)">1.102 val</text>
+
+        <!-- Row 7: tri_r32_sharp 1024t (1.0799) -->
+        <text class="tick" x="106" y="185" text-anchor="end" style="font-weight:700;fill:var(--chart-1)">↳ 4× (1024t)</text>
+        <rect x="112" y="174" width="44.5" height="14" rx="3" fill="var(--success, var(--chart-1))" />
+        <text class="val-lbl" x="161" y="185" fill="var(--success, var(--chart-1))">1.080 (-1.51 vs RoPE!)</text>
+      </g>
+    </svg>
+    <div class="legend">
+      <span class="leg-item"><span class="swatch" style="background:var(--chart-1)"></span>Complex Unitary Muon + Sharp</span>
+      <span class="leg-item"><span class="swatch" style="background:var(--destructive,var(--chart-5))"></span>Quadratic RoPE (collapses)</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>

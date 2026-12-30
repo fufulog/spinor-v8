@@ -1,0 +1,2 @@
+{"name": "t_lr5", "games": 28672, "minutes": 4.57, "loss": 0.0355, "n": 3, "play_s": 213.8, "train_s": 60.4, "vs_giant_raw": 33.5, "vs_mm3_squares": 42.1}
+{"name": "t_lr5", "games": 53248, "minutes": 9.09, "loss": 0.0401, "n": 3, "play_s": 438.4, "train_s": 99.8, "vs_giant_raw": 44.0, "vs_mm3_squares": 49.0}

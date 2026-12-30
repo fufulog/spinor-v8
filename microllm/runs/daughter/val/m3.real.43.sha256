@@ -1,0 +1,6 @@
+eval m3 real 43 runs/daughter/models/m3.real.43.bin 0.004 val
+2978ad956cd4e9dff9972cb3a297922c37e2de39fd22358dbca8326c399d5472  runs/daughter/build/bench
+d73df7dc1225d0a5af17578ae267ad02de97ee9c33f27126c66d953e8f85327b  runs/daughter/paths/m3.val.sha256
+a1ba04615aa298b585731c2f22b5ec70108516bf34434170fb62fc6514c81772  runs/daughter/inputs.sha256
+dcbd212d70c66f50eea394b51eb9890f6dcc8e3a4633d52fd8b374c0119dd71c  runs/daughter/val/m3.real.43.csv
+3f56c4eb60eb43e32ba820cef9f2f4a08806c05924c6d14d76d99436f7a868c2  runs/daughter/models/m3.real.43.bin

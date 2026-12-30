@@ -1,0 +1,260 @@
+[Event "Astra V4 response"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "2"]
+[White "resp3"]
+[Black "Stockfish"]
+[Result "0-1"]
+[FEN "rnbqkbnr/ppppp3/5p2/2P3pp/4P3/7N/PP1P1PPP/RNBQKB1R b KQkq - 1 4"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+4... e5 5. d4 exd4 6. Qxd4 Nc6 7. Qd5 d6 8. Bc4 Ne5 9. cxd6 c6 10. Qd4 Bxh3 11. Bxg8 Bxg2 12. d7+ Qxd7 13. Qxd7+ Kxd7 14. Rg1 Nf3+ 15. Kd1 Nxg1 16. Bc4 Bxe4 17. Nc3 Bf5 18. h4 gxh4 19. Bf4 h3 20. a4 Bh6 21. Bxh6 h2 22. Be6+ Kxe6 23. Bg7 Rad8+ 24. Nd5 h1=Q 25. Bxh8 Rxd5+ 26. Ke1 Nf3+ 27. Ke2 Re5# 0-1
+
+[Event "Astra V4 response"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "2"]
+[White "Stockfish"]
+[Black "resp3"]
+[Result "1-0"]
+[FEN "rnbqkbnr/ppppp3/5p2/2P3pp/4P3/7N/PP1P1PPP/RNBQKB1R b KQkq - 1 4"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+4... e5 5. d4 d5 6. dxe5 Bxc5 7. exd5 Bxh3 8. gxh3 fxe5 9. Nc3 Nd7 10. Bd3 Qf6 11. Ne4 Bb4+ 12. Kf1 Qf7 13. Nxg5 Qf6 14. Ne6 Ne7 15. Nxc7+ Kf7 16. d6 Qxd6 17. Bc4+ Kf6 18. Qf3+ Nf5 19. Nd5+ Kg6 20. Rg1+ Ng3+ 21. Rxg3+ Kh7 22. Qf7# 1-0
+
+[Event "Astra V4 response"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "3"]
+[White "resp3"]
+[Black "Stockfish"]
+[Result "0-1"]
+[FEN "rnbqkbnr/p2pp1pp/1p6/2p2p2/4NP2/8/PPPPP1PP/R1BQKBNR w KQkq - 0 4"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+4. e3 fxe4 5. Qh5+ g6 6. Qe5 Nf6 7. Bb5 a6 8. Ba4 b5 9. Qxc5 bxa4 10. Qc4 d5 11. Qxa4+ Bd7 12. Qb3 Nc6 13. d4 Rb8 14. Qa3 e5 15. Qxa6 Nb4 16. Qe2 exd4 17. exd4 Bb5 18. Qf2 Ng4 19. Qd2 Qc7 20. Kd1 e3 21. Qxe3+ Nxe3+ 22. Bxe3 Qxc2+ 23. Ke1 Nd3+ 24. Kf1 Nxb2+ 25. Ke1 Bb4+ 26. Bd2 Qxd2# 0-1
+
+[Event "Astra V4 response"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "3"]
+[White "Stockfish"]
+[Black "resp3"]
+[Result "1-0"]
+[FEN "rnbqkbnr/p2pp1pp/1p6/2p2p2/4NP2/8/PPPPP1PP/R1BQKBNR w KQkq - 0 4"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+4. Nf2 d5 5. b3 e5 6. fxe5 Qh4 7. Nf3 Qb4 8. e3 b5 9. Bb2 h5 10. Bc3 c4 11. Bxb4 Bxb4 12. c3 Ba3 13. bxc4 dxc4 14. Nd4 a6 15. Bxc4 bxc4 16. Qa4+ Bd7 17. Qxa3 Nc6 18. e6 Nxd4 19. exd7+ Kxd7 20. exd4 Re8+ 21. Kd1 Rh6 22. Qa4+ Kd8 23. Rb1 Ne7 24. Rb8+ Nc8 25. Qxc4 Kd7 26. Rb7+ Kd6 27. Qc5+ Ke6 28. Qe5# 1-0
+
+[Event "Astra V4 response"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "4"]
+[White "resp3"]
+[Black "Stockfish"]
+[Result "0-1"]
+[FEN "rnbqkbnr/ppp1pppp/3p4/8/6P1/1PP4P/P2PPP2/RNBQKBNR b KQkq - 0 4"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+4... e5 5. d4 e4 6. e3 d5 7. Ba3 Bxa3 8. Bb5+ c6 9. Nxa3 cxb5 10. Nxb5 a6 11. Na3 Ne7 12. b4 O-O 13. Ne2 Nbc6 14. Qc2 f5 15. g5 Qd6 16. Nf4 Ng6 17. Ke2 Nxf4+ 18. exf4 Qxf4 19. Rhg1 Qf3+ 20. Ke1 f4 21. h4 Re8 22. h5 e3 23. fxe3 Qxe3+ 24. Kf1 Qf3+ 25. Qf2 Qd3+ 26. Qe2 Qxe2# 0-1
+
+[Event "Astra V4 response"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "4"]
+[White "Stockfish"]
+[Black "resp3"]
+[Result "1-0"]
+[FEN "rnbqkbnr/ppp1pppp/3p4/8/6P1/1PP4P/P2PPP2/RNBQKBNR b KQkq - 0 4"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+4... d5 5. d4 Qd6 6. Bg2 h5 7. g5 Bf5 8. Nd2 a5 9. e4 dxe4 10. Nxe4 Qe6 11. Qe2 Nd7 12. Ng3 Bd3 13. Qxe6 fxe6 14. Bxb7 Rb8 15. Bc6 h4 16. N3e2 Rb6 17. Bxd7+ Kxd7 18. Nf3 Be4 19. Ne5+ Kc8 20. f3 Bc2 21. Kf2 Rb5 22. Nf4 Kb7 23. Nf7 Nh6 24. Nxh8 e5 25. dxe5 Rxe5 26. gxh6 g5 27. Nf7 Bxh6 28. Nxe5 gxf4 29. Rg1 c5 30. Nf7 e5 31. Nxh6 Bd3 32. Nf7 Bc2 33. Nxe5 Bf5 34. Bxf4 Bxh3 35. Rg7+ Kb6 36. Rd1 Bf5 37. Rd6+ Kb5 38. a4# 1-0
+
+[Event "Astra V4 response"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "1"]
+[White "resp3"]
+[Black "Stockfish"]
+[Result "0-1"]
+[FEN "rnbqkbnr/pp1p1pp1/2p1p2p/8/2P5/5P1N/PP1PP1PP/RNBQKB1R w KQkq - 0 4"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+4. Qc2 d5 5. d4 Qh4+ 6. g3 Qxd4 7. e3 Qc5 8. a4 a5 9. g4 Na6 10. Bd3 Nb4 11. Qc3 b5 12. axb5 cxb5 13. cxb5 Nxd3+ 14. Ke2 Nxc1+ 15. Rxc1 Qxb5+ 16. Kf2 Bd7 17. Qc2 Qb8 18. Rh1 h5 19. Nf4 hxg4 20. fxg4 Nf6 21. h3 d4 22. Nd2 dxe3+ 23. Kxe3 Qe5+ 24. Kf3 Rc8 25. Nc4 Bc6+ 26. Kg3 Nh5+ 27. gxh5 Qg5+ 28. Kf2 Qxf4+ 29. Ke2 Qf3+ 30. Kd2 Rd8+ 31. Nd6+ Rxd6+ 32. Ke1 Rxh5 33. Rh2 Re5+ 34. Re2 Qh1+ 35. Kf2 Qg2+ 36. Ke1 Qg1# 0-1
+
+[Event "Astra V4 response"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "1"]
+[White "Stockfish"]
+[Black "resp3"]
+[Result "1-0"]
+[FEN "rnbqkbnr/pp1p1pp1/2p1p2p/8/2P5/5P1N/PP1PP1PP/RNBQKB1R w KQkq - 0 4"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+4. d4 Qa5+ 5. Nc3 d5 6. e4 Bb4 7. Bd2 dxe4 8. fxe4 e5 9. d5 cxd5 10. exd5 Bf5 11. a3 Bxc3 12. Bxc3 Qc7 13. Qh5 Ne7 14. Rd1 a5 15. d6 g6 16. dxc7 Nd7 17. Qh4 Bc2 18. Rd2 g5 19. Nxg5 Bf5 20. Ne4 Ra6 21. Nf6+ Rxf6 22. Qxf6 Rg8 23. Qxf5 Nxf5 24. c8=Q+ Ke7 25. Qxd7+ Kf6 26. Bxe5+ Kxe5 27. Rd5+ Kf4 28. Qxf5+ Ke3 29. Qe5# 1-0
+
+[Event "Astra V4 response"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "5"]
+[White "resp3"]
+[Black "Stockfish"]
+[Result "0-1"]
+[FEN "rnb1kbnr/1pqpp1pp/p1p2p2/8/PP6/2P3P1/3PPP1P/RNBQKBNR w KQkq - 1 5"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+5. d4 d5 6. Bh3 e5 7. Qc2 Bxh3 8. Nxh3 Qd7 9. Nf4 exf4 10. gxf4 Bd6 11. Rg1 Nh6 12. Ra3 O-O 13. Rb3 Nf5 14. Qd3 Qe6 15. Na3 Re8 16. c4 Nxd4 17. Rb2 Nf5 18. c5 Bc7 19. Ra2 Qe4 20. Qb1 a5 21. Qxe4 Rxe4 22. bxa5 Bxa5+ 23. Bd2 Rxa4 24. Kd1 Nd7 25. Bxa5 R8xa5 26. Kd2 Nxc5 27. Raa1 Ne4+ 28. Kc2 Nd4+ 29. Kc1 Nxe2+ 30. Kb2 Nxg1 31. Rxg1 Rxa3 32. Kc2 Ra2+ 33. Kd3 R5a3+ 34. Kd4 Rd2# 0-1
+
+[Event "Astra V4 response"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "5"]
+[White "Stockfish"]
+[Black "resp3"]
+[Result "1-0"]
+[FEN "rnb1kbnr/1pqpp1pp/p1p2p2/8/PP6/2P3P1/3PPP1P/RNBQKBNR w KQkq - 1 5"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+5. e4 h5 6. Nf3 d5 7. d4 dxe4 8. Nh4 g5 9. Ng6 Rh6 10. Nxf8 Kxf8 11. Bg2 Bf5 12. O-O a5 13. Nd2 e6 14. Nxe4 axb4 15. cxb4 Na6 16. b5 cxb5 17. axb5 Ne7 18. bxa6 Rxa6 19. Rxa6 bxa6 20. h4 e5 21. hxg5 fxg5 22. Bxg5 Rb6 23. Qxh5 exd4 24. Nf6 Bg6 25. Qh8+ Kf7 26. Bd5+ Nxd5 27. Qe8+ Kg7 28. Qg8# 1-0
+
+[Event "Astra V4 response"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "6"]
+[White "resp3"]
+[Black "Stockfish"]
+[Result "0-1"]
+[FEN "rnbqkbnr/p1ppppp1/8/1p5p/6P1/1P3P2/P1PPP2P/RNBQKBNR w KQkq - 0 4"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+4. a4 e6 5. h4 hxg4 6. axb5 Rxh4 7. Bg2 Rxh1 8. Kf1 Rh8 9. d4 Bb7 10. fxg4 Bxg2+ 11. Kxg2 Qh4 12. e4 Nf6 13. Bf4 Qh1+ 14. Kf2 Nxe4+ 15. Kf1 Rh3 16. Bxc7 d6 17. Ra2 Rg3 18. Ke2 Qh2+ 19. Ke1 Rxg1# 0-1
+
+[Event "Astra V4 response"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "6"]
+[White "Stockfish"]
+[Black "resp3"]
+[Result "1-0"]
+[FEN "rnbqkbnr/p1ppppp1/8/1p5p/6P1/1P3P2/P1PPP2P/RNBQKBNR w KQkq - 0 4"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+4. g5 e5 5. d4 d5 6. dxe5 Bb4+ 7. c3 Bc5 8. f4 Nc6 9. e4 Bg4 10. Qxd5 Qxd5 11. exd5 Kd7 12. Bxb5 Ne7 13. dxc6+ Nxc6 14. Nd2 a6 15. Ba4 Bf5 16. Ngf3 Bc2 17. Ke2 Rab8 18. Nc4 h4 19. e6+ fxe6 20. Nfe5+ Ke8 21. Bxc6+ Ke7 22. Bf3 Rbd8 23. Be3 Bxe3 24. Kxe3 Rd5 25. Rac1 Bh7 26. g6 Rxe5+ 27. Nxe5 Bg8 28. Rcd1 c5 29. Rd7+ Kf8 30. Nc6 Bf7 31. Rxf7+ Ke8 32. Rd1 Rh7 33. Rd8# 1-0
+
+[Event "Astra V4 response"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "7"]
+[White "resp3"]
+[Black "Stockfish"]
+[Result "0-1"]
+[FEN "rnq1kbnr/pppbp1pp/3p4/3P1p2/P7/6PN/1PP1PP1P/RNBQKB1R b KQkq - 0 5"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+5... c6 6. Bg2 cxd5 7. Bxd5 Nf6 8. Qd4 Nc6 9. Qc4 Nxd5 10. Qxd5 Nb4 11. Qd1 Nxc2+ 12. Kd2 Nxa1 13. Kd3 d5 14. Na3 e5 15. Bg5 e4+ 16. Kd4 Qc5+ 17. Ke5 Bd6# 0-1
+
+[Event "Astra V4 response"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "7"]
+[White "Stockfish"]
+[Black "resp3"]
+[Result "1-0"]
+[FEN "rnq1kbnr/pppbp1pp/3p4/3P1p2/P7/6PN/1PP1PP1P/RNBQKB1R b KQkq - 0 5"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+5... e5 6. dxe6 Bxe6 7. Bg2 Nc6 8. Nc3 Nf6 9. Nf4 d5 10. Ncxd5 Nxd5 11. Nxd5 Qd8 12. Bf4 Bd6 13. Qd3 Bxd5 14. Qxd5 Bb4+ 15. c3 Bxc3+ 16. bxc3 Qxd5 17. Bxd5 Kd7 18. Rb1 Rab8 19. O-O Rhe8 20. Rfd1 Rxe2 21. Bc4+ Ke7 22. Bxe2 b6 23. Bb5 Rd8 24. Re1+ Kd7 25. Rbd1+ Kc8 26. Ba6+ Kb8 27. Rxd8+ Nxd8 28. Re8 h5 29. Rxd8# 1-0
+
+[Event "Astra V4 response"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "8"]
+[White "resp3"]
+[Black "Stockfish"]
+[Result "0-1"]
+[FEN "rnbqkbnr/1pppp1p1/p4p2/7p/1PP5/6PP/P2PPP2/RNBQKBNR b KQkq - 0 4"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+4... e5 5. Qa4 b5 6. cxb5 Bb7 7. Nf3 h4 8. d4 axb5 9. Qxb5 Bxf3 10. exf3 Nc6 11. dxe5 Bxb4+ 12. Bd2 Ra5 13. Bxb4 Rxb5 14. Bxb5 Nxb4 15. Nc3 Nc2+ 16. Kd2 Nxa1 17. Rxa1 fxe5 18. Rg1 c6 19. Bc4 d5 20. Bd3 Ne7 21. gxh4 Qa5 22. Rxg7 d4 23. Bg6+ Nxg6 24. Rxg6 Qxc3+ 25. Ke2 Qc2+ 26. Ke1 Qxg6 27. Kd2 Qb1 28. a3 Rg8 29. a4 Rg1 30. h5 Qd1# 0-1
+
+[Event "Astra V4 response"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "8"]
+[White "Stockfish"]
+[Black "resp3"]
+[Result "1-0"]
+[FEN "rnbqkbnr/1pppp1p1/p4p2/7p/1PP5/6PP/P2PPP2/RNBQKBNR b KQkq - 0 4"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+4... e5 5. a3 d5 6. cxd5 Qxd5 7. Nf3 Bf5 8. Bg2 Nc6 9. Nh4 e4 10. Nc3 Qe5 11. Nxf5 Qxf5 12. Rb1 Qe6 13. Nxe4 f5 14. Ng5 Qa2 15. Rb2 Qxa3 16. Bxc6+ bxc6 17. Qc2 O-O-O 18. Rb1 Qxb4 19. Rxb4 Bxb4 20. Qxc6 Rh6 21. Ne6 Rxe6 22. Qxe6+ Kb7 23. O-O Nf6 24. Qxf5 Rd5 25. Qf3 Kb8 26. e4 Rd4 27. Ba3 Rxe4 28. Rb1 c5 29. Bxb4 cxb4 30. Qd3 a5 31. Qd6+ Kb7 32. Rc1 b3 33. Rc7+ Ka8 34. Qd8# 1-0
+
+[Event "Astra V4 response"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "9"]
+[White "resp3"]
+[Black "Stockfish"]
+[Result "0-1"]
+[FEN "r1bqkb1r/ppppppp1/n4n1p/1N6/8/8/PPPPPPPP/1RBQKBNR w Kkq - 0 4"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+4. d4 c5 5. e4 Nxe4 6. dxc5 Naxc5 7. b4 a6 8. Na3 Nc3 9. bxc5 Nxd1 10. Kxd1 e6 11. Be3 d5 12. c3 Qc7 13. Bd3 Bxc5 14. Nc2 e5 15. Ne2 e4 16. Bf4 Qd7 17. Bxe4 dxe4+ 18. Ncd4 Qa4+ 19. Rb3 Qxa2 20. h4 O-O 21. Bc7 Bxd4 22. Nxd4 Qa1+ 23. Kc2 Qxh1 24. Rb1 Qxg2 25. Bg3 e3 26. Kd3 exf2 27. Bc7 Re8 28. Kc4 Re1 29. Kc5 Rxb1 30. Nb3 f1=Q 31. Nd4 Qd3 32. Ba5 Qc6+ 33. Nxc6 Rb5# 0-1
+
+[Event "Astra V4 response"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "9"]
+[White "Stockfish"]
+[Black "resp3"]
+[Result "1-0"]
+[FEN "r1bqkb1r/ppppppp1/n4n1p/1N6/8/8/PPPPPPPP/1RBQKBNR w Kkq - 0 4"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+4. d4 d5 5. Bf4 g5 6. Be5 Bd7 7. e3 h5 8. c4 Bf5 9. Rc1 Bg4 10. f3 Bf5 11. cxd5 Qxd5 12. e4 Qxa2 13. exf5 Qxb2 14. Rb1 Qa2 15. Nc3 Qa5 16. Bxa6 Qxc3+ 17. Kf2 bxa6 18. Qa4+ Kd8 19. Ne2 Qd3 20. Qc6 Rc8 21. Bxc7+ Rxc7 22. Rb8+ Rc8 23. Rxc8# 1-0
+
+[Event "Astra V4 response"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "10"]
+[White "resp3"]
+[Black "Stockfish"]
+[Result "0-1"]
+[FEN "rnbqk1nr/1ppp1ppp/p3p3/8/1b1P4/4B2P/PPP1PPP1/RN1QKBNR w KQkq - 1 4"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+4. Bd2 Be7 5. e4 d5 6. e5 c5 7. Qg4 g6 8. dxc5 f6 9. Qa4+ Bd7 10. Qb4 fxe5 11. Qxb7 Nc6 12. b4 Nf6 13. Nc3 Rb8 14. Qxa6 Nxb4 15. Rb1 Nxa6 16. Bxa6 Rxb1+ 17. Nxb1 Bxc5 18. Nf3 Qb6 19. Nxe5 Qxb1+ 20. Ke2 Qxh1 21. Nd3 Ne4 22. Be1 Qxg2 23. h4 O-O 24. Nxc5 Qf3+ 25. Kf1 Ng3+ 26. Kg1 Qh1# 0-1
+
+[Event "Astra V4 response"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "10"]
+[White "Stockfish"]
+[Black "resp3"]
+[Result "1-0"]
+[FEN "rnbqk1nr/1ppp1ppp/p3p3/8/1b1P4/4B2P/PPP1PPP1/RN1QKBNR w KQkq - 1 4"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+4. c3 Bd6 5. Nf3 Qf6 6. Bc1 Qf5 7. Nbd2 a5 8. e4 Qg6 9. Bd3 Qxg2 10. Ke2 Bg3 11. Qe1 Bxf2 12. Qf1 Qxf1+ 13. Nxf1 Bxd4 14. cxd4 Ne7 15. Rg1 Rg8 16. Bf4 d6 17. e5 dxe5 18. Bxe5 Kd8 19. Bxh7 Rh8 20. Rxg7 Bd7 21. Rxf7 Bb5+ 22. Kf2 Rxh7 23. Rxh7 Kd7 24. Bf6 Nc6 25. Ne5+ Kd6 26. Nd2 Nxe5 27. dxe5+ Kd5 28. Rxe7 Rc8 29. Nb3 Ke4 30. Nc5+ Kd5 31. Nxe6 Rg8 32. Nxc7+ Kc5 33. Rc1+ Bc4 34. b3 b5 35. bxc4 bxc4 36. Ne6+ Kd5 37. Rd1+ Kc6 38. a4 Rd8 39. Rxd8 c3 40. Rd6# 1-0
+

@@ -1,0 +1,81 @@
+
+======================================================================================
+ROUND 4: Base-10k+bare (draws=16, pen=1.00)
+======================================================================================
+  [1_cayley_cosh     ] compile= 4/16  PASS= 0/16  greedy=check_fail
+     greedy: '    let t = t * t\n    let r = t * t\n    let r = r * r\n    let r2 = r * r\n    let r3 = r * r\n    let r4 = r * r\n    let r5 = r * r\n'
+  [2_cayley_sinh     ] compile=16/16  PASS= 0/16  greedy=test_fail
+     greedy: '    let t = t * t\n    (1.0f32 + t * t) / (1.0f32 - t)\n}'
+  [3_lorentz_boost_x ] compile= 4/16  PASS= 0/16  greedy=check_fail
+     greedy: '    let t = t * t\n    (1.0f32 + t * x.x + t * y.y + t * y.z + t * y.z + t * y.z + t * y.z + t * y.z + t * y.z + t * y.z + t * y.z '
+  [4_kr_blend        ] compile= 7/16  PASS= 0/16  greedy=check_fail
+     greedy: '    let b = a * b\n    let t = t * b\n    let t2 = t * b\n    let t3 = t * b\n    let t4 = t * b\n    let t5 = t * b\n    let t6 = t * b'
+  [5_split_norm_sq   ] compile=11/16  PASS= 0/16  greedy=test_fail
+     greedy: '    a * a + b * c + d * d\n}'
+  [6_spinor_energy   ] compile=12/16  PASS= 6/16  greedy=PASS
+     PASS (Base-10k+bare d0): let sum: f32 = 0.0f32 |     for i in 0u64..xs.len() { |         sum += xs[i] * xs[i] |     } |     sum | }
+  >>> Base-10k+bare TOTAL: compile=54/96  PASS=6/96  greedy_pass=1/6  (9.60s)
+
+======================================================================================
+ROUND 4: Base-10k+live_mem (draws=16, pen=1.00)
+======================================================================================
+  [1_cayley_cosh     ] compile= 6/16  PASS= 0/16  greedy=check_fail
+     greedy: '    let t = t * t\n    let t2 = t * t\n    let t3 = t * t\n    let t4 = t * t\n    let t5 = t * t\n    let t6 = t * t\n    let t7 = t * '
+  [2_cayley_sinh     ] compile=16/16  PASS= 0/16  greedy=test_fail
+     greedy: '    let t2 = t * t\n    (1.0f32 + t2) / (1.0f32 - t2)\n}'
+  [3_lorentz_boost_x ] compile=13/16  PASS= 0/16  greedy=test_fail
+     greedy: '    let t2 = t * t\n    (2.0f32 * t2 + t2) / (1.0f32 - t2)\n}'
+  [4_kr_blend        ] compile= 8/16  PASS= 0/16  greedy=check_fail
+     greedy: '    let b = a * b\n    if t < 0.0f32 { return 0.0f32 }\n    let b = b * b\n    if t < 0.0f32 { return 0.0f32 }\n    let b = b * b\n    '
+  [5_split_norm_sq   ] compile=16/16  PASS= 0/16  greedy=test_fail
+     greedy: '    a * a + b * b + c * c + d * d\n}'
+  [6_spinor_energy   ] compile= 2/16  PASS= 0/16  greedy=check_fail
+     greedy: '    let sum: f32 = 0.0f32\n    for i in 0u64..xs.len() {\n        sum += a[i] * b[i]\n    }\n    sum\n}'
+  >>> Base-10k+live_mem TOTAL: compile=61/96  PASS=0/96  greedy_pass=0/6  (7.16s)
+
+======================================================================================
+ROUND 4: Coder-v3+bare (draws=16, pen=1.00)
+======================================================================================
+  [1_cayley_cosh     ] compile= 7/16  PASS= 0/16  greedy=test_fail
+     greedy: '    let t = t * t\n    if t < 0.0f32 {\n        0.0f32\n    } else if t > 1.0f32 {\n        1.0f32\n    } else {\n        t\n    }\n}'
+  [2_cayley_sinh     ] compile=12/16  PASS= 0/16  greedy=test_fail
+     greedy: '    let t2 = t * t\n    (2.0f32 * t2 * t2) / (2.0f32 * t2)\n}'
+  [3_lorentz_boost_x ] compile= 3/16  PASS= 0/16  greedy=check_fail
+     greedy: '    let xx = x * y\n    let xy = y * y\n    let xz = x * x\n    let yz = y * y\n    let zz = xz * xx\n        + (yz * yz) * yz * yz \n  '
+  [4_kr_blend        ] compile= 7/16  PASS= 0/16  greedy=test_fail
+     greedy: '    let r = a - t\n    let g = a - b\n    let bottom = r * r - t\n    let d = a + b\n    if d < 0.0f32 { 0.0f32 } else if d > 1.0f32 {'
+  [5_split_norm_sq   ] compile= 8/16  PASS= 0/16  greedy=check_fail
+     greedy: '    let a = a * b\n    let b = a + c\n    if b == 0.0 { return d }\n    let s = std.f32.max(a * b, b + c)\n    if s < 0.0 { return d }'
+  [6_spinor_energy   ] compile=15/16  PASS= 9/16  greedy=PASS
+     PASS (Coder-v3+bare d0): let n = xs.len() |     if n == 0u64 { return 0.0f32 } |     let sum: f32 = 0.0f32 |     for i in 0u64..n { |         sum += xs[i] * xs[i] | 
+  >>> Coder-v3+bare TOTAL: compile=52/96  PASS=9/96  greedy_pass=1/6  (10.02s)
+
+======================================================================================
+ROUND 4: Coder-v3+live_mem (draws=16, pen=1.00)
+======================================================================================
+  [1_cayley_cosh     ] compile= 6/16  PASS= 0/16  greedy=test_fail
+     greedy: '    let t2 = t * t\n    if t2 < 0.0f32 {\n        t2 * t2 * t2\n    } else {\n        t\n    }\n}'
+  [2_cayley_sinh     ] compile=16/16  PASS= 0/16  greedy=test_fail
+     greedy: '    let t2 = t * t\n    (1.0f32 + t2) / (1.0f32 - t2)\n}'
+  [3_lorentz_boost_x ] compile=12/16  PASS= 0/16  greedy=test_fail
+     greedy: '    let t2 = t * t\n    ((x + y) * y) * x + cayley_sinh(t) * y\n}'
+  [4_kr_blend        ] compile= 5/16  PASS= 0/16  greedy=check_fail
+     greedy: '    let r = a - t\n    let g = a - b\n    if r < 0.0f32 { r } else if g < 0.0f32 { r } else if g < 0.0f32 { r } else if g < 0.0f32 {'
+  [5_split_norm_sq   ] compile=16/16  PASS= 0/16  greedy=test_fail
+     greedy: '    a * a + b * c\n}'
+  [6_spinor_energy   ] compile= 4/16  PASS= 3/16  greedy=check_fail
+     PASS (Coder-v3+live_mem d3): let sum: f32 = 0.0f32 |     for i in 0u64..xs.len() { |         sum += xs[i] * xs[i] |     } |     sum | }
+  >>> Coder-v3+live_mem TOTAL: compile=59/96  PASS=3/96  greedy_pass=0/6  (8.35s)
+
+======================================================================================
+COMPOSED MODEL-WRITTEN NOVEL HYPERBOLIC SPINOR KERNEL (1/6 FUNCTIONS)
+======================================================================================
+
+// Authored by 41.2M model (Base-10k+bare, draw d0):
+pub fn spinor_energy(xs: [f32]) -> f32 {
+    let sum: f32 = 0.0f32
+    for i in 0u64..xs.len() {
+        sum += xs[i] * xs[i]
+    }
+    sum
+}

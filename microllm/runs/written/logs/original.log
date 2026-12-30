@@ -1,0 +1,233 @@
+gcc -std=c11 -march=native -O3 -fno-math-errno -Wall -Wextra -Werror -fopenmp daughter/bench.c daughter/daughter.c -lm -o runs/daughter/build/bench
+gcc -std=c11 -march=native -O3 -fno-math-errno -Wall -Wextra -Werror -fopenmp daughter/retention.c daughter/daughter.c -lm -o runs/daughter/build/retention
+clang -std=c11 -march=native -O3 -fno-math-errno -Wall -Wextra -Werror -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all daughter/check.c daughter/history.c -lm -o runs/daughter/build/check
+runs/daughter/build/check
+263224 learned scalars, 1052912 model bytes, 1182032 file-state bytes
+Pauli phase and gradient checks, max error 0.00014478
+decoder vs replay, arch 0 copy 1, max nats 9.8018035e-07
+decoder vs replay, arch 0 copy 0, max nats 9.8018035e-07
+decoder vs replay, arch 2 copy 1, max nats 9.8018035e-07
+decoder vs replay, arch 1 copy 1, max nats 9.8018035e-07
+Daughter checks passed
+runs/daughter/build/cases --check
+Fixed map agrees with stack on 335923 strings. Depth 90 and margin checks passed.
+bash daughter/experiment.sh both
+runs/daughter/paths/m3.train.bin: OK
+runs/daughter/paths/v5.train.bin: OK
+runs/daughter/paths/m3.val.bin: OK
+runs/daughter/paths/v5.val.bin: OK
+runs/daughter/paths/m3.test.bin: OK
+runs/daughter/paths/v5.test.bin: OK
+data/blood_train.bin: OK
+data/blood_val.bin: OK
+data/blood_test.bin: OK
+ckpts/blood_10m_m3.bin: OK
+ckpts/blood_v5_w1024_memory.bin: OK
+doc 1/63, 21504 updates, copy 0.7461, pred 0.6294, 0.07s
+doc 17/63, 365568 updates, copy 0.5930, pred 0.5083, 1.00s
+doc 33/63, 526336 updates, copy 0.6264, pred 0.5182, 1.44s
+doc 49/63, 825344 updates, copy 0.6468, pred 0.4938, 2.25s
+m3 train rate 0.002, 63 files 1067008 bytes: base 0.7665211 copy 0.6664320 local 1.7437059 mix 0.6216707 neural 0.5700630, 2.93s
+m3 val rate 0.004, 242 files 3892224 bytes: base 0.8207701 copy 0.7226408 local 1.8469254 mix 0.6787675 neural 0.6240941, 3.22s
+m3 test rate 0.004, 231 files 3911680 bytes: base 0.8081168 copy 0.6991349 local 1.8091668 mix 0.6557480 neural 0.5983788, 3.46s
+doc 1/63, 21504 updates, copy 0.7461, pred 0.6287, 0.09s
+doc 17/63, 365568 updates, copy 0.5930, pred 0.5086, 0.94s
+doc 33/63, 526336 updates, copy 0.6264, pred 0.5200, 1.32s
+doc 49/63, 825344 updates, copy 0.6468, pred 0.4939, 2.02s
+m3 train rate 0.002, 63 files 1067008 bytes: base 0.7665211 copy 0.6664320 local 1.7437059 mix 0.6216707 neural 0.5699179, 2.60s
+m3 val rate 0.004, 242 files 3892224 bytes: base 0.8207701 copy 0.7226408 local 1.8469254 mix 0.6787675 neural 0.6237299, 3.19s
+m3 test rate 0.004, 231 files 3911680 bytes: base 0.8081168 copy 0.6991349 local 1.8091668 mix 0.6557480 neural 0.5980263, 3.29s
+doc 1/63, 21504 updates, copy 0.7461, pred 0.6258, 0.09s
+doc 17/63, 365568 updates, copy 0.5930, pred 0.5071, 1.07s
+doc 33/63, 526336 updates, copy 0.6264, pred 0.5189, 1.57s
+doc 49/63, 825344 updates, copy 0.6468, pred 0.4937, 2.52s
+m3 train rate 0.002, 63 files 1067008 bytes: base 0.7665211 copy 0.6664320 local 1.7437059 mix 0.6216707 neural 0.5698840, 3.27s
+m3 val rate 0.004, 242 files 3892224 bytes: base 0.8207701 copy 0.7226408 local 1.8469254 mix 0.6787675 neural 0.6240806, 3.66s
+m3 test rate 0.004, 231 files 3911680 bytes: base 0.8081168 copy 0.6991349 local 1.8091668 mix 0.6557480 neural 0.5983345, 4.34s
+doc 1/63, 21504 updates, copy 0.7461, pred 0.6329, 0.10s
+doc 17/63, 365568 updates, copy 0.5930, pred 0.5126, 1.08s
+doc 33/63, 526336 updates, copy 0.6264, pred 0.5210, 1.54s
+doc 49/63, 825344 updates, copy 0.6468, pred 0.4961, 2.55s
+m3 train rate 0.002, 63 files 1067008 bytes: base 0.7665211 copy 0.6664320 local 1.7437059 mix 0.6216707 neural 0.5734843, 3.39s
+m3 val rate 0.004, 242 files 3892224 bytes: base 0.8207701 copy 0.7226408 local 1.8469254 mix 0.6787675 neural 0.6271879, 3.87s
+m3 test rate 0.004, 231 files 3911680 bytes: base 0.8081168 copy 0.6991349 local 1.8091668 mix 0.6557480 neural 0.6016722, 4.20s
+doc 1/63, 21504 updates, copy 0.7461, pred 0.6320, 0.11s
+doc 17/63, 365568 updates, copy 0.5930, pred 0.5157, 1.16s
+doc 33/63, 526336 updates, copy 0.6264, pred 0.5221, 1.62s
+doc 49/63, 825344 updates, copy 0.6468, pred 0.4969, 2.47s
+m3 train rate 0.002, 63 files 1067008 bytes: base 0.7665211 copy 0.6664320 local 1.7437059 mix 0.6216707 neural 0.5743546, 3.15s
+m3 val rate 0.004, 242 files 3892224 bytes: base 0.8207701 copy 0.7226408 local 1.8469254 mix 0.6787675 neural 0.6278108, 4.29s
+m3 test rate 0.004, 231 files 3911680 bytes: base 0.8081168 copy 0.6991349 local 1.8091668 mix 0.6557480 neural 0.6023246, 3.77s
+doc 1/63, 21504 updates, copy 0.7461, pred 0.6314, 0.10s
+doc 17/63, 365568 updates, copy 0.5930, pred 0.5125, 1.21s
+doc 33/63, 526336 updates, copy 0.6264, pred 0.5233, 1.74s
+doc 49/63, 825344 updates, copy 0.6468, pred 0.4961, 2.72s
+m3 train rate 0.002, 63 files 1067008 bytes: base 0.7665211 copy 0.6664320 local 1.7437059 mix 0.6216707 neural 0.5738620, 3.47s
+m3 val rate 0.004, 242 files 3892224 bytes: base 0.8207701 copy 0.7226408 local 1.8469254 mix 0.6787675 neural 0.6274183, 3.34s
+m3 test rate 0.004, 231 files 3911680 bytes: base 0.8081168 copy 0.6991349 local 1.8091668 mix 0.6557480 neural 0.6018245, 3.29s
+doc 1/63, 21504 updates, copy 0.7461, pred 0.6335, 0.06s
+doc 17/63, 365568 updates, copy 0.5930, pred 0.5246, 0.68s
+doc 33/63, 526336 updates, copy 0.6264, pred 0.5380, 0.97s
+doc 49/63, 825344 updates, copy 0.6468, pred 0.5129, 1.50s
+m3 train rate 0.002, 63 files 1067008 bytes: base 0.7665211 copy 0.6664320 local 1.7437059 mix 0.6216707 neural 0.5853222, 1.94s
+m3 val rate 0.004, 242 files 3892224 bytes: base 0.8207701 copy 0.7226408 local 1.8469254 mix 0.6787675 neural 0.6431407, 2.14s
+m3 test rate 0.004, 231 files 3911680 bytes: base 0.8081168 copy 0.6991349 local 1.8091668 mix 0.6557480 neural 0.6179231, 2.27s
+doc 1/63, 21504 updates, copy 0.7461, pred 0.6274, 0.07s
+doc 17/63, 365568 updates, copy 0.5930, pred 0.5082, 0.91s
+doc 33/63, 526336 updates, copy 0.6264, pred 0.5203, 1.31s
+doc 49/63, 825344 updates, copy 0.6468, pred 0.4959, 2.04s
+m3 train rate 0.002, 63 files 1067008 bytes: base 0.7665211 copy 0.6664320 local 1.7437059 mix 0.6216707 neural 0.5717796, 2.64s
+m3 val rate 0.004, 242 files 3892224 bytes: base 0.8207701 copy 0.7226408 local 1.8469254 mix 0.6787675 neural 0.6265957, 2.83s
+m3 test rate 0.004, 231 files 3911680 bytes: base 0.8081168 copy 0.6991349 local 1.8091668 mix 0.6557480 neural 0.6009685, 2.98s
+m3 val rate 0, 242 files 3892224 bytes: base 0.8207701 copy 0.7226408 local 1.8469254 mix 0.6787675 neural 0.6480719, 2.62s
+m3 val rate 0.004, 242 files 3892224 bytes: base 0.8207701 copy 0.7226408 local 1.8469254 mix 0.6787675 neural 0.6473726, 2.91s
+m3 test rate 0, 231 files 3911680 bytes: base 0.8081168 copy 0.6991349 local 1.8091668 mix 0.6557480 neural 0.6226448, 2.51s
+m3 test rate 0.004, 231 files 3911680 bytes: base 0.8081168 copy 0.6991349 local 1.8091668 mix 0.6557480 neural 0.6214292, 2.94s
+doc 1/63, 21504 updates, copy 0.7977, pred 0.6907, 0.08s
+doc 17/63, 365568 updates, copy 0.6719, pred 0.5885, 0.88s
+doc 33/63, 526336 updates, copy 0.7042, pred 0.5952, 1.25s
+doc 49/63, 825344 updates, copy 0.6912, pred 0.5512, 1.94s
+v5 train rate 0.002, 63 files 1067008 bytes: base 0.8288071 copy 0.7454977 local 1.7437059 mix 0.6912358 neural 0.6498016, 2.50s
+v5 val rate 0.004, 242 files 3892224 bytes: base 0.8801727 copy 0.8061219 local 1.8469254 mix 0.7536604 neural 0.7070251, 3.03s
+v5 test rate 0.004, 231 files 3911680 bytes: base 0.8486138 copy 0.7743134 local 1.8091668 mix 0.7247698 neural 0.6764233, 3.09s
+doc 1/63, 21504 updates, copy 0.7977, pred 0.6893, 0.07s
+doc 17/63, 365568 updates, copy 0.6719, pred 0.5888, 0.87s
+doc 33/63, 526336 updates, copy 0.7042, pred 0.5946, 1.24s
+doc 49/63, 825344 updates, copy 0.6912, pred 0.5513, 1.93s
+v5 train rate 0.002, 63 files 1067008 bytes: base 0.8288071 copy 0.7454977 local 1.7437059 mix 0.6912358 neural 0.6492795, 2.49s
+v5 val rate 0.004, 242 files 3892224 bytes: base 0.8801727 copy 0.8061219 local 1.8469254 mix 0.7536604 neural 0.7062627, 2.99s
+v5 test rate 0.004, 231 files 3911680 bytes: base 0.8486138 copy 0.7743134 local 1.8091668 mix 0.7247698 neural 0.6757926, 3.13s
+doc 1/63, 21504 updates, copy 0.7977, pred 0.6870, 0.08s
+doc 17/63, 365568 updates, copy 0.6719, pred 0.5874, 0.89s
+doc 33/63, 526336 updates, copy 0.7042, pred 0.5944, 1.26s
+doc 49/63, 825344 updates, copy 0.6912, pred 0.5506, 1.96s
+v5 train rate 0.002, 63 files 1067008 bytes: base 0.8288071 copy 0.7454977 local 1.7437059 mix 0.6912358 neural 0.6488472, 2.53s
+v5 val rate 0.004, 242 files 3892224 bytes: base 0.8801727 copy 0.8061219 local 1.8469254 mix 0.7536604 neural 0.7063002, 3.01s
+v5 test rate 0.004, 231 files 3911680 bytes: base 0.8486138 copy 0.7743134 local 1.8091668 mix 0.7247698 neural 0.6758013, 3.11s
+doc 1/63, 21504 updates, copy 0.7977, pred 0.6929, 0.08s
+doc 17/63, 365568 updates, copy 0.6719, pred 0.5959, 0.96s
+doc 33/63, 526336 updates, copy 0.7042, pred 0.5978, 1.36s
+doc 49/63, 825344 updates, copy 0.6912, pred 0.5541, 2.11s
+v5 train rate 0.002, 63 files 1067008 bytes: base 0.8288071 copy 0.7454977 local 1.7437059 mix 0.6912358 neural 0.6543296, 2.72s
+v5 val rate 0.004, 242 files 3892224 bytes: base 0.8801727 copy 0.8061219 local 1.8469254 mix 0.7536604 neural 0.7104653, 3.35s
+v5 test rate 0.004, 231 files 3911680 bytes: base 0.8486138 copy 0.7743134 local 1.8091668 mix 0.7247698 neural 0.6800508, 3.46s
+doc 1/63, 21504 updates, copy 0.7977, pred 0.6920, 0.08s
+doc 17/63, 365568 updates, copy 0.6719, pred 0.5973, 1.04s
+doc 33/63, 526336 updates, copy 0.7042, pred 0.5991, 1.50s
+doc 49/63, 825344 updates, copy 0.6912, pred 0.5546, 2.34s
+v5 train rate 0.002, 63 files 1067008 bytes: base 0.8288071 copy 0.7454977 local 1.7437059 mix 0.6912358 neural 0.6552085, 3.08s
+v5 val rate 0.004, 242 files 3892224 bytes: base 0.8801727 copy 0.8061219 local 1.8469254 mix 0.7536604 neural 0.7113308, 3.72s
+v5 test rate 0.004, 231 files 3911680 bytes: base 0.8486138 copy 0.7743134 local 1.8091668 mix 0.7247698 neural 0.6808464, 4.29s
+doc 1/63, 21504 updates, copy 0.7977, pred 0.6916, 0.10s
+doc 17/63, 365568 updates, copy 0.6719, pred 0.5939, 1.26s
+doc 33/63, 526336 updates, copy 0.7042, pred 0.5983, 1.80s
+doc 49/63, 825344 updates, copy 0.6912, pred 0.5548, 2.78s
+v5 train rate 0.002, 63 files 1067008 bytes: base 0.8288071 copy 0.7454977 local 1.7437059 mix 0.6912358 neural 0.6545692, 3.60s
+v5 val rate 0.004, 242 files 3892224 bytes: base 0.8801727 copy 0.8061219 local 1.8469254 mix 0.7536604 neural 0.7104255, 4.16s
+v5 test rate 0.004, 231 files 3911680 bytes: base 0.8486138 copy 0.7743134 local 1.8091668 mix 0.7247698 neural 0.6799148, 3.95s
+doc 1/63, 21504 updates, copy 0.7977, pred 0.6934, 0.07s
+doc 17/63, 365568 updates, copy 0.6719, pred 0.6101, 0.93s
+doc 33/63, 526336 updates, copy 0.7042, pred 0.6182, 1.32s
+doc 49/63, 825344 updates, copy 0.6912, pred 0.5731, 1.97s
+v5 train rate 0.002, 63 files 1067008 bytes: base 0.8288071 copy 0.7454977 local 1.7437059 mix 0.6912358 neural 0.6689340, 2.56s
+v5 val rate 0.004, 242 files 3892224 bytes: base 0.8801727 copy 0.8061219 local 1.8469254 mix 0.7536604 neural 0.7312926, 2.90s
+v5 test rate 0.004, 231 files 3911680 bytes: base 0.8486138 copy 0.7743134 local 1.8091668 mix 0.7247698 neural 0.7003469, 2.65s
+doc 1/63, 21504 updates, copy 0.7977, pred 0.6913, 0.08s
+doc 17/63, 365568 updates, copy 0.6719, pred 0.5904, 0.94s
+doc 33/63, 526336 updates, copy 0.7042, pred 0.5947, 1.34s
+doc 49/63, 825344 updates, copy 0.6912, pred 0.5529, 2.12s
+v5 train rate 0.002, 63 files 1067008 bytes: base 0.8288071 copy 0.7454977 local 1.7437059 mix 0.6912358 neural 0.6514444, 2.80s
+v5 val rate 0.004, 242 files 3892224 bytes: base 0.8801727 copy 0.8061219 local 1.8469254 mix 0.7536604 neural 0.7093647, 4.16s
+v5 test rate 0.004, 231 files 3911680 bytes: base 0.8486138 copy 0.7743134 local 1.8091668 mix 0.7247698 neural 0.6787730, 4.20s
+v5 val rate 0, 242 files 3892224 bytes: base 0.8801727 copy 0.8061219 local 1.8469254 mix 0.7536604 neural 0.7245737, 3.78s
+v5 val rate 0.004, 242 files 3892224 bytes: base 0.8801727 copy 0.8061219 local 1.8469254 mix 0.7536604 neural 0.7331336, 3.30s
+v5 test rate 0, 231 files 3911680 bytes: base 0.8486138 copy 0.7743134 local 1.8091668 mix 0.7247698 neural 0.6936387, 3.68s
+v5 test rate 0.004, 231 files 3911680 bytes: base 0.8486138 copy 0.7743134 local 1.8091668 mix 0.7247698 neural 0.7019797, 4.34s
+bash daughter/analyze.sh report
+runs/daughter/test/completions.csv: OK
+runs/daughter/test/prompts.bin: OK
+runs/daughter/test/responses.bin: OK
+runs/daughter/test/compiled.csv: OK
+runs/daughter/models/m3.spinor.42.bin: OK
+runs/daughter/models/v5.spinor.42.bin: OK
+Retention intervals (verified cache)
+split,parent,metric,control,candidate,files,units,control_mean,candidate_mean,gain,ci_low,ci_high,gain_percent,wins,losses,ties
+val,m3,bpb,base,spinor,242,3892224,0.82077006,0.62396817,0.19680189,0.18393742,0.20983327,23.97771,241,1,0
+val,m3,bpb,copy,spinor,242,3892224,0.72264080,0.62396817,0.09867263,0.09330750,0.10370317,13.65445,241,1,0
+val,m3,bpb,mix,spinor,242,3892224,0.67876747,0.62396817,0.05479930,0.05276502,0.05678315,8.07335,241,1,0
+val,m3,bpb,real,spinor,242,3892224,0.62747231,0.62396817,0.00350414,0.00320838,0.00380240,0.55845,226,16,0
+val,m3,bpb,frozen,spinor42,242,3892224,0.64807191,0.62409407,0.02397784,0.02062421,0.02817337,3.69987,237,5,0
+val,m3,bpb,cold,spinor42,242,3892224,0.64737263,0.62409407,0.02327856,0.02175298,0.02492282,3.59585,241,1,0
+val,m3,bpb,linear,spinor42,242,3892224,0.64314070,0.62409407,0.01904663,0.01813480,0.01990507,2.96150,238,4,0
+val,m3,bpb,nocopy,spinor42,242,3892224,0.62659567,0.62409407,0.00250160,0.00227698,0.00271570,0.39924,218,24,0
+val,v5,bpb,base,spinor,242,3892224,0.88017265,0.70652932,0.17364333,0.16164393,0.18505841,19.72833,241,1,0
+val,v5,bpb,copy,spinor,242,3892224,0.80612187,0.70652932,0.09959255,0.09342444,0.10529785,12.35453,241,1,0
+val,v5,bpb,mix,spinor,242,3892224,0.75366041,0.70652932,0.04713110,0.04510103,0.04914247,6.25363,242,0,0
+val,v5,bpb,real,spinor,242,3892224,0.71074054,0.70652932,0.00421122,0.00390388,0.00449884,0.59251,221,21,0
+val,v5,bpb,frozen,spinor42,242,3892224,0.72457373,0.70702505,0.01754868,0.01448106,0.02148198,2.42193,238,4,0
+val,v5,bpb,cold,spinor42,242,3892224,0.73313364,0.70702505,0.02610859,0.02470175,0.02756596,3.56123,241,1,0
+val,v5,bpb,linear,spinor42,242,3892224,0.73129261,0.70702505,0.02426755,0.02297105,0.02553066,3.31845,239,3,0
+val,v5,bpb,nocopy,spinor42,242,3892224,0.70936474,0.70702505,0.00233968,0.00207916,0.00258072,0.32983,212,30,0
+test,m3,bpb,base,spinor,231,3911680,0.80811680,0.59824653,0.20987028,0.18949932,0.23260533,25.97029,231,0,0
+test,m3,bpb,copy,spinor,231,3911680,0.69913493,0.59824653,0.10088841,0.09422751,0.10778354,14.43046,231,0,0
+test,m3,bpb,mix,spinor,231,3911680,0.65574804,0.59824653,0.05750152,0.05496100,0.06000114,8.76884,231,0,0
+test,m3,bpb,real,spinor,231,3911680,0.60194045,0.59824653,0.00369393,0.00335356,0.00405575,0.61367,217,14,0
+test,m3,bpb,frozen,spinor42,231,3911680,0.62264475,0.59837878,0.02426597,0.02125402,0.02738718,3.89724,225,6,0
+test,m3,bpb,cold,spinor42,231,3911680,0.62142922,0.59837878,0.02305043,0.02182891,0.02440385,3.70926,231,0,0
+test,m3,bpb,linear,spinor42,231,3911680,0.61792309,0.59837878,0.01954431,0.01837302,0.02078677,3.16290,228,3,0
+test,m3,bpb,nocopy,spinor42,231,3911680,0.60096847,0.59837878,0.00258968,0.00236912,0.00280825,0.43092,209,22,0
+test,m3,prefix_bytes,base,spinor42,231,231,8.22943723,10.38961039,2.16017316,0.93073593,3.49783550,26.24934,50,21,160
+test,m3,prefix_bytes,copy,spinor42,231,231,8.80086580,10.38961039,1.58874459,0.26406926,3.02164502,18.05214,38,16,177
+test,v5,bpb,base,spinor,231,3911680,0.84861376,0.67600572,0.17260804,0.15793332,0.18820390,20.34000,230,1,0
+test,v5,bpb,copy,spinor,231,3911680,0.77431339,0.67600572,0.09830766,0.09158919,0.10526904,12.69611,230,1,0
+test,v5,bpb,mix,spinor,231,3911680,0.72476979,0.67600572,0.04876406,0.04659388,0.05086583,6.72821,231,0,0
+test,v5,bpb,real,spinor,231,3911680,0.68027065,0.67600572,0.00426493,0.00387146,0.00465839,0.62695,222,9,0
+test,v5,bpb,frozen,spinor42,231,3911680,0.69363872,0.67642325,0.01721547,0.01475410,0.01980337,2.48191,225,6,0
+test,v5,bpb,cold,spinor42,231,3911680,0.70197975,0.67642325,0.02555649,0.02445812,0.02676033,3.64063,230,1,0
+test,v5,bpb,linear,spinor42,231,3911680,0.70034686,0.67642325,0.02392360,0.02263442,0.02520913,3.41597,231,0,0
+test,v5,bpb,nocopy,spinor42,231,3911680,0.67877296,0.67642325,0.00234971,0.00203906,0.00268430,0.34617,212,19,0
+arm,prompts,mean_prefix,exact_first_16,exact_64,repeated_16,reference_repeated_16
+base,231,8.2294372,42,2,77,17
+copy,231,8.8008658,39,4,66,17
+daughter,231,10.3896104,50,4,53,17
+suite,arm,tasks,draws_each,balanced,checked,passed,check_first,pass_first,check_brace,check_balanced,pass_balanced,any_check,any_pass
+all,base,18,8,82,40,0,3,0,6,6,0,13,0
+all,copy,18,8,85,45,0,4,0,6,6,0,13,0
+all,daughter,18,8,98,49,0,6,0,7,8,0,14,0
+core,base,14,8,65,40,0,3,0,6,6,0,13,0
+core,copy,14,8,65,39,0,3,0,5,5,0,12,0
+core,daughter,14,8,71,40,0,5,0,6,7,0,11,0
+kernel,base,4,8,17,0,0,0,0,0,0,0,0,0
+kernel,copy,4,8,20,6,0,1,0,1,1,0,1,0
+kernel,daughter,4,8,27,9,0,1,0,1,1,0,3,0
+parent,arch,files,groups,control,candidate,control_bpb,candidate_bpb,gain,low,high,files_won
+m3,spinor,165,55,original,weights,0.6711629,0.6750612,-0.0038984,-0.0069355,-0.0010582,69
+m3,spinor,165,55,other_weights,weights,0.6785580,0.6750612,0.0034968,0.0009121,0.0062603,99
+m3,spinor,165,55,original,table,0.6711629,0.6382736,0.0328893,0.0266027,0.0394222,125
+m3,spinor,165,55,other_table,table,0.6776082,0.6382736,0.0393346,0.0330919,0.0458739,149
+m3,spinor,165,55,original,both,0.6711629,0.6383409,0.0328220,0.0250164,0.0406357,124
+m3,spinor,165,55,both,table,0.6383409,0.6382736,0.0000673,-0.0028623,0.0030979,80
+m3,real,165,55,original,weights,0.6724111,0.6769312,-0.0045202,-0.0079150,-0.0013730,72
+m3,real,165,55,other_weights,weights,0.6798397,0.6769312,0.0029084,0.0002700,0.0056911,100
+m3,real,165,55,original,table,0.6724111,0.6436679,0.0287432,0.0228414,0.0348902,127
+m3,real,165,55,other_table,table,0.6791694,0.6436679,0.0355015,0.0296702,0.0416277,145
+m3,real,165,55,original,both,0.6724111,0.6404303,0.0319808,0.0242119,0.0397922,126
+m3,real,165,55,both,table,0.6404303,0.6436679,-0.0032376,-0.0065341,0.0001944,68
+v5,spinor,165,55,original,weights,0.7687971,0.7760465,-0.0072494,-0.0107962,-0.0038902,72
+v5,spinor,165,55,other_weights,weights,0.7800358,0.7760465,0.0039893,0.0019679,0.0061731,101
+v5,spinor,165,55,original,table,0.7687971,0.7109719,0.0578252,0.0490744,0.0669181,145
+v5,spinor,165,55,other_table,table,0.7729567,0.7109719,0.0619848,0.0531308,0.0711469,155
+v5,spinor,165,55,original,both,0.7687971,0.7157842,0.0530129,0.0429846,0.0632232,126
+v5,spinor,165,55,both,table,0.7157842,0.7109719,0.0048123,0.0018603,0.0078476,93
+v5,real,165,55,original,weights,0.7648362,0.7777162,-0.0128801,-0.0166317,-0.0093988,50
+v5,real,165,55,other_weights,weights,0.7807398,0.7777162,0.0030236,0.0009999,0.0051441,101
+v5,real,165,55,original,table,0.7648362,0.7117455,0.0530907,0.0448734,0.0616183,146
+v5,real,165,55,other_table,table,0.7691441,0.7117455,0.0573986,0.0491136,0.0660483,152
+v5,real,165,55,original,both,0.7648362,0.7177265,0.0471097,0.0372677,0.0571178,121
+v5,real,165,55,both,table,0.7177265,0.7117455,0.0059810,0.0028629,0.0092434,99
+eligible val/test files,242,231
+val/test bodies duplicated in train,0,0
+test bodies duplicated in val,0
+parent,non_test_files,non_test_bytes,base,copy,daughter,hit_gain,miss_gain,first_window_gain,later_gain
+m3,141,1809408,0.8112083,0.7293260,0.6389772,0.1002296,0.1018742,0.0520087,0.1040345
+v5,141,1809408,0.8742722,0.8125648,0.7240303,0.0916087,0.1083317,0.0420519,0.1019285

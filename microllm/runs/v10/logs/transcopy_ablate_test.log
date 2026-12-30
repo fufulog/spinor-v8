@@ -1,0 +1,28 @@
+data fit  flags=0x00 rows=125 mean_dict=3.420 peak=45 rescues=0 trans_hits=0 max_id=4.330e-15 tc_us/B=0.00 wall=1.04s
+  fit v9_g24_baseline steps=6 regularized_nats=0.393823615 maxgrad=1.63e-11
+data test flags=0x00 rows=179 mean_dict=3.740 peak=40 rescues=0 trans_hits=0 max_id=4.441e-15 tc_us/B=0.00 wall=1.85s
+TEST_ARM v9_g24_baseline  t=0.578044 g=0.578122 rescues=0 trans_hits=0 tc_us/B=0.00
+data fit  flags=0x01 rows=125 mean_dict=6.330 peak=50 rescues=24119 trans_hits=0 max_id=4.330e-15 tc_us/B=6.09 wall=1.37s
+  fit edit_only steps=6 regularized_nats=0.392495584 maxgrad=1.99e-11
+data test flags=0x01 rows=179 mean_dict=6.653 peak=48 rescues=34019 trans_hits=0 max_id=4.441e-15 tc_us/B=5.60 wall=2.06s
+TEST_ARM edit_only        t=0.575839 g=0.575873 rescues=34019 trans_hits=0 tc_us/B=5.60
+data fit  flags=0x03 rows=125 mean_dict=7.025 peak=50 rescues=38215 trans_hits=0 max_id=4.330e-15 tc_us/B=6.59 wall=1.38s
+  fit edit+tok steps=8 regularized_nats=0.390398414 maxgrad=5.9e-12
+data test flags=0x03 rows=179 mean_dict=7.349 peak=48 rescues=53294 trans_hits=0 max_id=4.441e-15 tc_us/B=6.74 wall=2.33s
+TEST_ARM edit+tok         t=0.573056 g=0.573285 rescues=53294 trans_hits=0 tc_us/B=6.74
+data fit  flags=0x07 rows=125 mean_dict=7.732 peak=50 rescues=41993 trans_hits=0 max_id=4.330e-15 tc_us/B=6.84 wall=1.47s
+  fit edit+tok+sync steps=8 regularized_nats=0.389789030 maxgrad=1.25e-09
+data test flags=0x07 rows=179 mean_dict=8.070 peak=47 rescues=58268 trans_hits=0 max_id=4.441e-15 tc_us/B=7.28 wall=2.49s
+TEST_ARM edit+tok+sync    t=0.572147 g=0.572377 rescues=58268 trans_hits=0 tc_us/B=7.28
+data fit  flags=0x0f rows=125 mean_dict=7.734 peak=50 rescues=42537 trans_hits=2957 max_id=4.330e-15 tc_us/B=7.14 wall=1.49s
+  fit +trans steps=7 regularized_nats=0.389020520 maxgrad=7.34e-14
+data test flags=0x0f rows=179 mean_dict=8.073 peak=49 rescues=58800 trans_hits=3303 max_id=4.441e-15 tc_us/B=7.47 wall=2.44s
+TEST_ARM +trans           t=0.571205 g=0.571436 rescues=58800 trans_hits=3303 tc_us/B=7.47
+data fit  flags=0x1f rows=125 mean_dict=7.734 peak=50 rescues=42710 trans_hits=3236 max_id=4.330e-15 tc_us/B=7.07 wall=1.48s
+  fit +trans+delta steps=7 regularized_nats=0.388818682 maxgrad=1.17e-11
+data test flags=0x1f rows=179 mean_dict=8.072 peak=49 rescues=58886 trans_hits=3569 max_id=4.441e-15 tc_us/B=7.39 wall=2.51s
+TEST_ARM +trans+delta     t=0.570889 g=0.571120 rescues=58886 trans_hits=3569 tc_us/B=7.39
+data fit  flags=0x3f rows=125 mean_dict=8.943 peak=50 rescues=59505 trans_hits=9930 max_id=4.330e-15 tc_us/B=10.90 wall=1.70s
+  fit all_transcopy_v2 steps=9 regularized_nats=0.388103126 maxgrad=7.19e-13
+data test flags=0x3f rows=179 mean_dict=9.236 peak=48 rescues=82046 trans_hits=11168 max_id=4.441e-15 tc_us/B=11.29 wall=2.63s
+TEST_ARM all_transcopy_v2 t=0.569905 g=0.570130 rescues=82046 trans_hits=11168 tc_us/B=11.29

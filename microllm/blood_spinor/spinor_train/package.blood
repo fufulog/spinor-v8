@@ -1,0 +1,14 @@
+/// `spinor_train`: zero-Python Pure-Blood Stage 9 BPB-annihilation gauntlet runner,
+/// live JSONL leaderboard analyzer, and compiler-verified Bloodlang code evaluator.
+Package {
+    name: "spinor_train"
+    entry: "spinor_train.main"
+    src: "."
+    caps: [.Fs, .Env, .Stdio, .Process, .Clock]
+    test_caps: [.Fs, .Env, .Stdio, .Process, .Clock]
+    deps: [Dep { name: "spinor" }]
+    batches: [
+        Batch { name: "spinor_train", include: ["spinor_train/*.blood"], exclude: ["spinor_train/*_tests.blood"] }
+        Batch { name: "tests", marks: [.Test, .Leaf], include: ["spinor_train/*_tests.blood"] }
+    ]
+}

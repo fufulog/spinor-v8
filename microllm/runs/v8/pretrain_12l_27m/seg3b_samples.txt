@@ -1,0 +1,100 @@
+
+========================================================================
+ARM=v8_12l_d256_f896_ng65k  seed=104  params=27504006  steps=2000  K=12  ds=blood_v5
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let u: u64 = 0u64
+    for i in 0u64..xs.len() {
+        u = u + xs[i]
+    }
+    u
+}
+
+priv fn sum_u64(xs: [u64]) -> u64 {
+    let u: u64 = 0u64
+    for i in 0u64..xs.len() {
+        u = u + xs[i]
+    }
+    u
+}
+
+priv f
+  sample:
+    let bytes: [u8] = std.bytes.of_str(xs)
+    let out: Vec<u8> = Vec.with_capacity(bytes.len())
+    for i in 0..bytes.len() {
+        let b: u8 = bytes[i]
+        if b == 48u8 {
+            out.push_byte(b)
+        } el
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub stack: Vec<Stack> = []
+    pub stack_len: u64 = 0
+    pub stack_len: u64 = 0
+    pub stack_len: u64 = 0
+    pub stack_len: u64 = 0
+    pub stack_len: u64 = 0
+    pub stack_len: u64 = 0
+    pub stack_len: u64 = 0
+
+  sample:
+    pub stack: Vec<Stack>
+    pub table: Table
+    pub rows: Vec<Row>
+    pub tables: Vec<Table>
+    pub tables: Vec<Table>
+    pub tables: Vec<Table>
+    pub tables: Vec<Table>
+    pub tables: Vec<Table>
+    pub tables:
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    let out: Vec<u8> = Vec.with_capacity(s.len())
+    for i in 0..s.len() {
+        let b = s.byte(i)
+        if b == 32u8 {
+            out.push(b)
+        }
+    }
+    .Some(out)
+}
+
+pub fn par
+  sample:
+        return .None
+    }
+    if s.is_empty() {
+        return .None
+    }
+    let b: [u8] = s
+    if b.len() > 0u64 {
+        return .None
+    }
+    let start: u64 = b.len()
+    let count: u64 = b.len()
+    let depth: 
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let s = Search.new()
+    let search = Search.new()
+    let search_search = Search.new()
+    let search_search = Search.new()
+    let search_search_search = Search.new()
+    let search_search_search = Search.new()
+   
+  sample:
+    let s: str = """
+                                                                                                                                                                                                       

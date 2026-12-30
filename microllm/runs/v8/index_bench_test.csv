@@ -1,0 +1,12 @@
+split=test eligible_files=179 block_bytes=4096 lexical_bytes=16384 repeats=5
+phase,round,files,bytes,seconds,us_per_file,ns_per_byte,MB_per_sec,hits
+compile_ext,0,179,733184,0.00395633,22.102,5.396,185.32,348575
+compile_plus_live_and_ext_queries,0,179,733184,0.13206288,737.781,180.122,5.55,921196
+compile_ext,1,179,733184,0.00112517,6.286,1.535,651.62,348575
+compile_plus_live_and_ext_queries,1,179,733184,0.11797801,659.095,160.912,6.21,921196
+compile_ext,2,179,733184,0.00112481,6.284,1.534,651.83,348575
+compile_plus_live_and_ext_queries,2,179,733184,0.11812411,659.911,161.111,6.21,921196
+compile_ext,3,179,733184,0.00112944,6.310,1.540,649.16,348575
+compile_plus_live_and_ext_queries,3,179,733184,0.11831619,660.984,161.373,6.20,921196
+compile_ext,4,179,733184,0.00113163,6.322,1.543,647.90,348575
+compile_plus_live_and_ext_queries,4,179,733184,0.11823049,660.506,161.256,6.20,921196

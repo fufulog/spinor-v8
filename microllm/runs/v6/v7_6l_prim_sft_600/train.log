@@ -1,0 +1,22 @@
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_10k.bin
+arm=v7_6l_base_8m seed=0 data=blood_prim_sft B=8 T=1024 accumulation=2 steps=600 lr=0.0002 muon=0.002 wsd=1 GEMM=fp16 loss_scale=128
+[v7_6l_base_8m      s=0] step     0/600  prim_tr=6158 prim_va=256  val=0.8750 (q4=0.750)  prim_val=0.5658
+[v7_6l_base_8m      s=0] step     1/600  lr=5.00e-06  train=0.5254  val=0.8751 (q4=0.750)  prim_val=0.5659    3.6k tok/s     4.5s
+[v7_6l_base_8m      s=0] step    20/600  lr=1.00e-04  train=0.5417  val=0.8759 (q4=0.752)  prim_val=0.5598   16.0k tok/s    20.5s
+[v7_6l_base_8m      s=0] step   100/600  lr=2.00e-04  train=0.5510  val=0.8876 (q4=0.770)  prim_val=0.5360   21.4k tok/s    76.5s
+[v7_6l_base_8m      s=0] step   200/600  lr=2.00e-04  train=0.5705  val=0.8936 (q4=0.774)  prim_val=0.5239   22.5k tok/s   145.5s
+    [ckpt] saved 41225428 params -> ckpts/blood_v7_6l_prim_sft_600.bin
+[v7_6l_base_8m      s=0] step   300/600  lr=2.00e-04  train=0.4838  val=0.8998 (q4=0.781)  prim_val=0.5136   22.9k tok/s   214.7s
+[v7_6l_base_8m      s=0] step   400/600  lr=2.00e-04  train=0.4041  val=0.9097 (q4=0.789)  prim_val=0.5068   23.1k tok/s   283.8s
+    [ckpt] saved 41225428 params -> ckpts/blood_v7_6l_prim_sft_600.bin
+[v7_6l_base_8m      s=0] step   500/600  lr=1.22e-04  train=0.4646  val=0.9149 (q4=0.793)  prim_val=0.5015   23.2k tok/s   352.9s
+[v7_6l_base_8m      s=0] step   600/600  lr=1.00e-05  train=0.5504  val=0.9183 (q4=0.796)  prim_val=0.4995   23.3k tok/s   422.1s
+    [ckpt] saved 41225428 params -> ckpts/blood_v7_6l_prim_sft_600.bin
+==> v7_6l_base_8m      s=0 params=41225428 | val=0.9242 (q1=1.201->q4=0.783) | 2T_tail=0.8289 4T_tail=0.7694 | ood=2.192 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 425.7s (23k/s)
+    B1_Fn (greedy):     let n: u64 = 0
+    for x in xs { n += x }
+    n
+}
+
+/// The same for a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum o
+Sun Dec 27 01:03:06 PM UTC 2026

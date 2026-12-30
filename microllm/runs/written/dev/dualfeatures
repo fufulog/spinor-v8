@@ -1,0 +1,10 @@
+    if(w->flags&W_PARENT) {
+        // A high Daughter prediction can come from the parent, from an
+        // observation in this file, or from both. Keep those cases separate.
+        float p=scale(parent),d=scale(base-parent);
+        x[112]=p; x[113]=d;x[114]=fabsf(p);x[115]=fabsf(d);
+        x[116]=p*x[50];x[117]=d*x[50];x[118]=p*x[52];x[119]=d*x[52];
+        x[120]=p*x[103];x[121]=d*x[103];x[122]=p*x[102];x[123]=d*x[102];
+        x[124]=p*x[101]; x[125]=d*x[101]; x[126]=p*(p*x[49]<0);
+        x[127]=.5f*scale(parent-4*x[80]);
+    }

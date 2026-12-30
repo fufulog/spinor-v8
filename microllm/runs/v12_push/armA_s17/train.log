@@ -1,0 +1,21 @@
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_spec_ground_gpu.bin
+    [SLOT] loaded 768 paired counterfactual episodes (exact stay/change balance)
+arm=v7_6l_base_8m seed=17 data=blood_coder_v3 B=8 T=1024 loc_w=1024 accumulation=2 steps=400 lr=0.00015 muon=0.0015 wsd=1 GEMM=fp16 loss_scale=128
+[v7_6l_base_8m      s=17] step     0/400  prim_tr=1536 prim_va=256  val=0.9007 (q4=0.781)  prim_val=0.5180
+[v7_6l_base_8m      s=17] step     1/400  lr=5.77e-06  train=2.7538  val=0.9007 (q4=0.781)  prim_val=0.5180    3.6k tok/s     4.6s
+[v7_6l_base_8m      s=17] step    20/400  lr=1.15e-04  train=0.6398  val=0.9015 (q4=0.782)  prim_val=0.5203   16.6k tok/s    19.8s
+[v7_6l_base_8m      s=17] step   100/400  lr=1.50e-04  train=0.3555  val=0.8983 (q4=0.783)  prim_val=0.5270   22.2k tok/s    73.6s
+[v7_6l_base_8m      s=17] step   200/400  lr=1.50e-04  train=0.3307  val=0.8955 (q4=0.780)  prim_val=0.5125   23.2k tok/s   141.3s
+    [ckpt] saved 41225428 params -> runs/v12_push/armA_s17/model.bin
+[v7_6l_base_8m      s=17] step   300/400  lr=1.50e-04  train=0.3837  val=0.8948 (q4=0.778)  prim_val=0.5072   23.4k tok/s   209.9s
+[v7_6l_base_8m      s=17] step   400/400  lr=7.50e-06  train=0.3792  val=0.8925 (q4=0.774)  prim_val=0.5109   23.5k tok/s   279.2s
+    [ckpt] saved 41225428 params -> runs/v12_push/armA_s17/model.bin
+==> v7_6l_base_8m      s=17 params=41225428 | val=0.8962 (q1=1.168->q4=0.757) | 2T_tail=0.7964 4T_tail=0.7435 | ood=2.153 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 283.1s (23k/s)
+    B1_Fn (greedy):     let n: u64 = 0
+    for x in xs {
+        n += 1
+    }
+    n
+}
+
+/// The sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum 

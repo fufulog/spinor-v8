@@ -1,0 +1,18 @@
+[ckpt] loaded 27504006 params <- runs/v8/v8_p1v4/v8_p1v4_stageA_1k.bin
+arm=v8_12l_d256_f896_ng65k seed=403 data=blood_coder_v3 B=2 T=8192 loc_w=8192 accumulation=2 steps=240 lr=9e-05 muon=0.0009 wsd=1 grad_ckpt=1 GEMM=fp16 loss_scale=128
+[v8_12l_d256_f896_ng65k s=403] step     0/240  prim_tr=5999 prim_va=256  val=0.7246 (q4=0.669)  prim_val=0.4916
+[v8_12l_d256_f896_ng65k s=403] step     1/240  lr=4.50e-06  train=0.5753  val=0.7246 (q4=0.669)  prim_val=0.4916    1.2k tok/s    28.1s
+[v8_12l_d256_f896_ng65k s=403] step    20/240  lr=9.00e-05  train=0.1366  val=0.7010 (q4=0.637)  prim_val=0.4883    3.7k tok/s   175.9s
+[v8_12l_d256_f896_ng65k s=403] step   100/240  lr=9.00e-05  train=0.2863  val=0.6968 (q4=0.627)  prim_val=0.4943    4.5k tok/s   730.9s
+[v8_12l_d256_f896_ng65k s=403] step   200/240  lr=5.51e-05  train=0.3363  val=0.6973 (q4=0.628)  prim_val=0.5030    4.6k tok/s  1419.0s
+    [ckpt] saved 27504006 params -> runs/v8/v8_p1v4/v8_p1v4_stageB_8k.bin
+[v8_12l_d256_f896_ng65k s=403] step   240/240  lr=4.50e-06  train=0.2988  val=0.6965 (q4=0.627)  prim_val=0.5058    4.6k tok/s  1707.4s
+    [ckpt] saved 27504006 params -> runs/v8/v8_p1v4/v8_p1v4_stageB_8k.bin
+  [LOCKED TEST] T=1024: 0.85825 | 2T(4096)_tail: 0.60918 | 4T(8192)_tail: 0.60359
+==> v8_12l_d256_f896_ng65k s=403 params=27504006 | val=0.8761 (q1=1.164->q4=0.725) | 2T_tail=0.6677 4T_tail=0.5837 | ood=2.115 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 1728.6s (5k/s)
+    B1_Fn (greedy):     let acc: u64 = 0
+    for x in xs {
+        acc = match x {
+            .Scale(n) => acc + n,
+            .Sub(n) => if acc > n { acc - n } else { 0 },
+     

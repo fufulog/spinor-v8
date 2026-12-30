@@ -1,0 +1,24 @@
+arm=v7_6l_base_8m seed=0 data=blood_v3 B=8 T=1024 accumulation=2 steps=1500 lr=0.003 muon=0.03 wsd=1 GEMM=fp16 loss_scale=128
+[v7_6l_base_8m      s=0] step    1/1500  train_bpb=7.8195    15.9k tok/s    1.0s
+[v7_6l_base_8m      s=0] step   20/1500  train_bpb=4.1768    22.5k tok/s   14.6s
+[v7_6l_base_8m      s=0] step  100/1500  train_bpb=1.9798    23.6k tok/s   69.4s
+[v7_6l_base_8m      s=0] step  300/1500  train_bpb=1.9923    24.2k tok/s  202.9s
+    [ckpt] saved 41225428 params -> ckpts/blood_v7_6l_base_8m.bin
+[v7_6l_base_8m      s=0] step  600/1500  train_bpb=1.1639    24.5k tok/s  400.6s
+    [ckpt] saved 41225428 params -> ckpts/blood_v7_6l_base_8m.bin
+[v7_6l_base_8m      s=0] step  900/1500  train_bpb=1.1286    24.6k tok/s  598.6s
+    [ckpt] saved 41225428 params -> ckpts/blood_v7_6l_base_8m.bin
+[v7_6l_base_8m      s=0] step 1200/1500  train_bpb=1.1047    24.7k tok/s  796.1s
+    [ckpt] saved 41225428 params -> ckpts/blood_v7_6l_base_8m.bin
+[v7_6l_base_8m      s=0] step 1500/1500  train_bpb=1.0853    24.7k tok/s  993.4s
+    [ckpt] saved 41225428 params -> ckpts/blood_v7_6l_base_8m.bin
+==> v7_6l_base_8m      s=0 params=41225428 | val=1.0132 (q1=1.291->q4=0.871) | 2T_tail=0.9111 4T_tail=0.8538 | ood=2.345 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 993.5s (25k/s)
+    B1_Fn (greedy):     let sum: u64 = 0
+    let sum: u64 = 0
+    let sum: u64 = 0
+    let sum: u64 = 0
+    let sum: u64 = 0
+    let sum: u64 = 0
+    let sum: u64 = 0
+    let sum: 
+Sun Dec 27 10:39:41 AM UTC 2026

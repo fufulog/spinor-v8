@@ -1,0 +1,10 @@
+In file included from experiments/micro.c:7:
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/bench_bc5_kv.c:11:9: warning: ‘_DEFAULT_SOURCE’ redefined
+   11 | #define _DEFAULT_SOURCE
+      |         ^~~~~~~~~~~~~~~
+In file included from /usr/include/bits/libc-header-start.h:33,
+                 from /usr/include/stdio.h:28,
+                 from experiments/micro.c:4:
+/usr/include/features.h:256:10: note: this is the location of the previous definition
+  256 | # define _DEFAULT_SOURCE        1
+      |          ^~~~~~~~~~~~~~~

@@ -1,0 +1,32 @@
+arm=v6_ridge_5m seed=0 data=blood_v5 B=8 T=1024 accumulation=2 steps=6000 lr=0.003 muon=0.03 wsd=1 GEMM=fp16 loss_scale=128
+[v6_ridge_5m        s=0] step     1/6000  lr=7.50e-06  train=7.5658  val=7.6441 (q4=7.639)   20.1k tok/s     0.8s
+[v6_ridge_5m        s=0] step    20/6000  lr=1.50e-04  train=5.5271  val=5.7110 (q4=5.661)   32.8k tok/s    10.0s
+[v6_ridge_5m        s=0] step   100/6000  lr=7.50e-04  train=2.4667  val=2.7669 (q4=2.725)   33.9k tok/s    48.3s
+[v6_ridge_5m        s=0] step   500/6000  lr=3.00e-03  train=1.2801  val=1.6337 (q4=1.532)   33.5k tok/s   244.3s
+[v6_ridge_5m        s=0] step  1000/6000  lr=3.00e-03  train=1.5633  val=1.1923 (q4=1.064)   33.6k tok/s   487.7s
+[v6_ridge_5m        s=0] step  1500/6000  lr=3.00e-03  train=1.1330  val=1.1308 (q4=0.999)   33.8k tok/s   727.0s
+[v6_ridge_5m        s=0] step  2000/6000  lr=3.00e-03  train=0.9240  val=1.0984 (q4=0.967)   33.9k tok/s   966.2s
+    [ckpt] saved 38734062 params -> ckpts/blood_v6_ridge_6k.bin
+[v6_ridge_5m        s=0] step  2500/6000  lr=3.00e-03  train=0.7403  val=1.0692 (q4=0.945)   34.0k tok/s  1203.2s
+[v6_ridge_5m        s=0] step  3000/6000  lr=3.00e-03  train=0.8399  val=1.0486 (q4=0.923)   34.2k tok/s  1439.1s
+[v6_ridge_5m        s=0] step  3500/6000  lr=3.00e-03  train=0.8614  val=1.0426 (q4=0.910)   34.2k tok/s  1676.4s
+[v6_ridge_5m        s=0] step  4000/6000  lr=3.00e-03  train=0.8313  val=1.0295 (q4=0.901)   34.3k tok/s  1913.3s
+    [ckpt] saved 38734062 params -> ckpts/blood_v6_ridge_6k.bin
+[v6_ridge_5m        s=0] step  4500/6000  lr=3.00e-03  train=0.8936  val=1.0108 (q4=0.891)   34.2k tok/s  2157.1s
+[v6_ridge_5m        s=0] step  5000/6000  lr=1.84e-03  train=0.8527  val=0.9841 (q4=0.857)   34.2k tok/s  2394.2s
+    [ckpt] saved 38734062 params -> ckpts/blood_v6_ridge_6k.bin.soup1
+[v6_ridge_5m        s=0] step  5500/6000  lr=8.23e-04  train=1.0875  val=0.9482 (q4=0.821)   34.2k tok/s  2631.0s
+    [ckpt] saved 38734062 params -> ckpts/blood_v6_ridge_6k.bin.soup2
+    [ckpt] saved 38734062 params -> ckpts/blood_v6_ridge_6k.bin.soup3
+[v6_ridge_5m        s=0] step  6000/6000  lr=1.50e-04  train=0.7562  val=0.9310 (q4=0.802)   34.2k tok/s  2871.6s
+    [ckpt] saved 38734062 params -> ckpts/blood_v6_ridge_6k.bin
+    [ckpt] saved 38734062 params -> ckpts/blood_v6_ridge_6k.bin.soup4
+==> v6_ridge_5m        s=0 params=38734062 | val=0.9323 (q1=1.211->q4=0.788) | 2T_tail=0.8286 4T_tail=1.1275 | ood=2.181 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 2872.1s (34k/s)
+    B1_Fn (greedy):     let n: u64 = xs.len()
+    let n: u64 = 0u64
+    let i: u64 = 0u64
+    while i < n {
+        let c: u64 = xs[i]
+        if c == '\\' {
+            if c == '\
+Sun Dec 27 06:47:16 AM UTC 2026

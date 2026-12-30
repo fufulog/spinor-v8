@@ -1,0 +1,8 @@
+clang -std=c11 -O3 -march=native -fno-math-errno -Wall -Wextra -Werror -O1 -g -Wno-unknown-pragmas -fsanitize=address,undefined -fno-sanitize-recover=all written/check.c daughter/daughter.c -lm -o runs/written/build/check
+gcc -std=c11 -O3 -march=native -fno-math-errno -Wall -Wextra -Werror -Wno-unused-function -fopenmp written/score.c written/machine.c -lm -o runs/written/build/score
+gcc -std=c11 -O3 -march=native -fno-math-errno -Wall -Wextra -Werror -Wno-unused-function -fopenmp written/compress.c written/corpus.c -lm -o runs/written/build/compress
+gcc -std=c11 -O3 -march=native -fno-math-errno -Wall -Wextra -Werror -Wno-unused-function -fopenmp written/hints.c written/corpus.c -lm -o runs/written/build/hints
+gcc -std=c11 -O3 -march=native -fno-math-errno -Wall -Wextra -Werror -Wno-unused-function -fopenmp written/trace.c daughter/daughter.c -lm -o runs/written/build/trace
+runs/written/build/check
+all 256 labels, sum 1.000000000000000, worst path error 3.55e-15 nats
+lexer, source ranks, reset, causal replay and checkpoint checks passed. Model 786948, memory 2109632 bytes

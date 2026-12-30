@@ -1,0 +1,6 @@
+train v5 linear 42 runs/daughter/models/v5.linear.42.bin 0.002 train
+2978ad956cd4e9dff9972cb3a297922c37e2de39fd22358dbca8326c399d5472  runs/daughter/build/bench
+a08821a539345c81804f8cef4f0c40c48c309c59fe299ed5ea69fa9726097d94  runs/daughter/paths/v5.train.sha256
+a1ba04615aa298b585731c2f22b5ec70108516bf34434170fb62fc6514c81772  runs/daughter/inputs.sha256
+53b55f9a428c7327539e435e1b249acfd890da0f0c17db7e9e38807710f609c7  runs/daughter/train/v5.linear.42.csv
+0eba924deb9accc38cd601f007ca84258d2e541ddc1c0235fc3f338240db6c4f  runs/daughter/models/v5.linear.42.bin

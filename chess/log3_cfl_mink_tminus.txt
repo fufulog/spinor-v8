@@ -1,0 +1,16 @@
+0 1164 0.72692 1s
+100 1164 0.69742 129s
+200 1164 0.53836 255s
+300 1164 0.49335 395s
+400 1164 0.47801 524s
+500 1164 0.48076 646s
+600 1164 0.46487 783s
+700 1164 0.4717 912s
+800 1164 0.46433 1025s
+900 1164 0.46767 1151s
+1000 1164 0.45887 1286s
+1100 1164 0.46355 1415s
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/chess/train2.py:42: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  "dt": float(m.step_dt()), "curve": curve, "by_loops": {}}
+cfl_mink_tminus 2702 {1: (0.47519, 0.191), 2: (0.46241, 0.23), 3: (0.45683, 0.223), 4: (1.21929, 0.14), 5: (3.65505, 0.113), 6: (8.28699, 0.096), 8: (22.08288, 0.087), 12: (68.21016, 0.088), 16: (136.92079, 0.083)}

@@ -1,0 +1,13 @@
+make: 'runs/loop/build/prior' is up to date.
+verified runs/loop/cache/m3.train.42
+m3 train 43, 63 files, 0.476983412 BPB, max rounding 4.93e-07 nats, 1.31s
+m3 train 44, 63 files, 0.477036854 BPB, max rounding 4.77e-07 nats, 1.28s
+v5 train 42, 63 files, 0.518083838 BPB, max rounding 4.83e-07 nats, 1.31s
+v5 train 43, 63 files, 0.517691486 BPB, max rounding 4.89e-07 nats, 1.29s
+v5 train 44, 63 files, 0.517503326 BPB, max rounding 4.93e-07 nats, 1.31s
+verified runs/loop/cache/m3.val.42
+m3 val 43, 242 files, 0.546881145 BPB, max rounding 5.34e-07 nats, 4.60s
+m3 val 44, 242 files, 0.547089214 BPB, max rounding 6.15e-07 nats, 4.61s
+v5 val 42, 242 files, 0.587558223 BPB, max rounding 5.73e-07 nats, 4.60s
+v5 val 43, 242 files, 0.587157005 BPB, max rounding 4.96e-07 nats, 4.62s
+v5 val 44, 242 files, 0.587284127 BPB, max rounding 5.46e-07 nats, 4.62s

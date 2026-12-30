@@ -1,0 +1,22 @@
+{
+  "time": 1.0,
+  "nodes": 0,
+  "pairs": [
+    "dual4-search:Stockfish"
+  ],
+  "openings": "legacy",
+  "threads": 1,
+  "hash": 64,
+  "skill": 20,
+  "limit": false,
+  "seeds": [
+    11,
+    23,
+    37,
+    43,
+    59,
+    67,
+    79,
+    97
+  ]
+}

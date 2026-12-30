@@ -1,0 +1,10 @@
+SPLIT-SPAN ALGEBRAIC MERGE (val, 64 files, 16.40s):
+  mute          bpb=0.8611012  first256=1.1207025
+  half_A        bpb=0.8390054  first256=1.0889149
+  half_B        bpb=0.8365363  first256=1.0769067
+  wb_union      bpb=0.8370303  first256=1.0815878
+  wb_convex     bpb=0.8372468  first256=1.0822392
+  full_2048     bpb=0.8372413  first256=1.0826774
+  wb_union vs full_2048: saved=+0.0002110 [+0.0001411, +0.0002815] wins=47/64
+  wb_union vs half_B   : saved=-0.0004940 [-0.0009048, -0.0000892] wins=25/64
+  wb_union vs half_A   : saved=+0.0019751 [+0.0014905, +0.0024930] wins=55/64

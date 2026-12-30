@@ -1,0 +1,33 @@
+{
+  "ckpt": "ckpts/blood_v7_6l_coder_v2.bin",
+  "verified_specs": 2087,
+  "drafts_graded": 4174,
+  "status_counts": {
+    "pass": 542,
+    "semantic_fail": 1315,
+    "check_fail": 2316,
+    "timeout": 0,
+    "harness_err": 1
+  },
+  "unique_semantic_repairs": {
+    "float": 273,
+    "slice": 186,
+    "int": 389,
+    "str": 361
+  },
+  "unique_check_repairs": {
+    "float": 579,
+    "slice": 308,
+    "int": 588,
+    "str": 631
+  },
+  "final_counts": {
+    "total": 15789,
+    "normal": 10996,
+    "check_repair": 2400,
+    "semantic_repair": 2400
+  },
+  "size_bytes": 6528316,
+  "sha256": "162b106dd0fc1eb86db23a22022d235754047e6c314443f3550745f0cf45b803",
+  "stripped_val_test_substring_hits": 7
+}

@@ -1,0 +1,8 @@
+v11
+v11 dev {'tokens': 48324, 'prefill': 12076, 'decode': 4951, 'forks': 224, 'copied': 1360504576, 'cpu': 56.041219999999996, 'seconds': 16.235, 'workers': 4, 'queries': 228}
+binding      n=  48 exact=10 stay=10 change=0 example-prefix top1=24 binary=24 bits=3.6403 stripped=0
+description  n=  48 exact=10 stay=10 change=0 example-prefix top1=24 binary=24 bits=3.6619 stripped=0
+balanced_s17
+balanced_s17 dev {'tokens': 48324, 'prefill': 12076, 'decode': 3682, 'forks': 224, 'copied': 1360504576, 'cpu': 52.539750000000005, 'seconds': 15.693, 'workers': 4, 'queries': 228}
+binding      n=  48 exact=21 stay=19 change=2 example-prefix top1=24 binary=24 bits=2.3900 stripped=0
+description  n=  48 exact=22 stay=18 change=4 example-prefix top1=26 binary=26 bits=2.1151 stripped=0

@@ -1,0 +1,2 @@
+run norm seed=42 threads=12 rows=18000
+train norm 42 112 4.7052230 5.089

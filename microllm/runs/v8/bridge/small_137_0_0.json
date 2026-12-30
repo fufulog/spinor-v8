@@ -1,0 +1,22 @@
+{
+  "inputs": {
+    "runs/v8/build/bridge_a": "edb685bf4ca269654129a4b94b6c9a8d465c43ef818f024b464b68fbfae5f344",
+    "runs/v8/data.sha256": "ba5ae170b079d0632b7deaf424445419ba0a7bd983777d55db8604dd4e1d3641",
+    "runs/v8/memory.sha256": "21707fc6fa99814c8dfd3b3f7e5a84db20b519eb950e00e8d97be48787a92bc7",
+    "runs/v8/train/small_137_0_0.f32": "06c6f35e00c1a09ae2306f8ba9d37dd5d0c02bed191a576058245e4a0dedc126"
+  },
+  "outputs": {
+    "runs/v8/bridge/small_137_0_0.gates.csv": "a3954639eb3e9923009e8571d4095b040df3e3138756582e0b6fec55305bb1d7",
+    "runs/v8/bridge/small_137_0_0.read8": "573c13960fd92ccd82270a710314a63248591d848899f74d0c56c6bebcc1f107",
+    "runs/v8/bridge/small_137_0_0.val.csv": "18798ecf2b5d4b0fc51b55736c5270baf159d4733e4a82edaed9a0da01772ba4",
+    "runs/v8/bridge/small_137_0_0.test.csv": "3fb34e820fcf41dec23e3cb277baed6f359c3d7b956bb89ffef8144bf5731ad9",
+    "runs/v8/bridge/small_137_0_0.log": "7db911d7dabd03c7d6a901b125f1315bbec0a0e794ebe807ac7229f3bf6ebfef"
+  },
+  "args": [
+    "small",
+    137,
+    0,
+    0
+  ],
+  "threads": "5"
+}

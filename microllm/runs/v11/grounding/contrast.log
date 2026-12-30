@@ -1,0 +1,8 @@
+84 pairs decoded, 51 baselines matched
+copy 9 9 9 gains [] losses []
+edited 6 3 4 gains ['cayley_cos'] losses []
+eve 15 2 1 gains [] losses ['pow2']
+formula 6 4 4 gains [] losses []
+rule 24 1 2 gains ['cell_code_0_0'] losses []
+switch 18 14 15 gains ['^|&'] losses []
+worked 6 6 4 gains [] losses ['1_cayley_cosh', '6_spinor_energy']

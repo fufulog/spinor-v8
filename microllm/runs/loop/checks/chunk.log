@@ -1,0 +1,16 @@
+gcc -std=c11 -O3 -march=native -fno-math-errno -Wall -Wextra -Werror  loop/algebra.c -lm -o runs/loop/build/algebra
+gcc -std=c11 -O3 -march=native -fno-math-errno -Wall -Wextra -Werror -DSINGLE loop/algebra.c -lm -o runs/loop/build/algebra32
+clang -std=c11 -O3 -march=native -fno-math-errno -Wall -Wextra -Werror -DCHECK_REAL  -Iruns/loop/build -Iwritten \
+	-Wno-unused-function -Wno-unused-parameter loop/head.c loop/algebra.c daughter/daughter.c -ldl -lm -o runs/loop/build/head
+clang -std=c11 -O3 -march=native -fno-math-errno -Wall -Wextra -Werror -DCHECK_REAL -DSINGLE -Iruns/loop/build -Iwritten \
+	-Wno-unused-function -Wno-unused-parameter loop/head.c loop/algebra.c daughter/daughter.c -ldl -lm -o runs/loop/build/head32
+runs/loop/build/algebra
+fp64: 48 blocks, length 64, width 32, max |delta c| 2.22477863e-16, max |delta y| 2.29927765e-16
+runs/loop/build/algebra32
+fp32: 48 blocks, length 64, width 32, max |delta c| 1.19572534e-07, max |delta y| 1.24894489e-07
+runs/loop/build/head
+[ckpt] loaded 9965511 params <- ckpts/blood_10m_m3.bin
+M3, 64 heads x 64 steps x 32 complex coordinates, max |delta c| 1.21182572e-16, |delta y| 3.16766397e-16, |delta vs GPU| 6.93389792e-08
+runs/loop/build/head32
+[ckpt] loaded 9965511 params <- ckpts/blood_10m_m3.bin
+M3, 64 heads x 64 steps x 32 complex coordinates, max |delta c| 6.14390615e-08, |delta y| 1.60166203e-07, |delta vs GPU| 1.78585543e-07

@@ -1,0 +1,152 @@
+
+======================================================================================
+ROUND 3 ARM=bare (mem_mode=0, pen=1.00, draws=16)
+======================================================================================
+Generated 160 completions in 10.70s | code_v8_mem mode=0 pen=1.00 seed=77 tasks=10 draws=16 bytes=18311 time=10.60s (1727.4 B/s)
+
+[1a_lerp_f32_clean] compile=13/16  PASS= 0/16  greedy=test_fail
+  greedy: '    let r = a % b\n    if r < 0.0 { r + t * (3.0 - 2.0 * r) } else { t }\n}'
+  near-miss compiling (d0): '    let r = a % b\n    if r < 0.0 { r + t * (3.0 - 2.0 * r) } else { t }\n}'
+
+[1b_kr_blend_clean_vars] compile= 3/16  PASS= 0/16  greedy=check_fail
+  greedy: '    let sum: f32 = 0.0\n    for p in prev { sum += alpha.abs() * p }\n    sum\n}'
+  near-miss compiling (d5): '    let low = prev + alpha\n    let rest = prev + low\n    if rest < 0.0 { return 1.0 }\n    let sum = 1.0 - low\n    if rest > 1.0 { 1.0 } else { rest }\n}'
+
+[2a_sum_sq_clean] compile= 9/16  PASS= 0/16  greedy=check_fail
+  greedy: '    let n: u64 = xs.len\n    if n == 0u64 {\n        return 0.0\n    }\n    let sum: f32 = 0.0\n    let i: u64 = 0\n    while i < n {\n        sum = sum + xs[i]\n        i += 1\n '
+  near-miss compiling (d3): '    let n: u64 = xs.len\n    if n == 0u64 {\n        return 0.0\n    }\n    let sum: f32 = 0.0\n    for x in xs {\n        sum += x * 10.0\n    }\n    sum\n}'
+
+[2b_spinor_energy_with_dot_sibling] compile=15/16  PASS= 0/16  greedy=test_fail
+  greedy: '    let sum: f32 = 0.0f32\n    for i in 0u64..xs.len() {\n        sum += xs[i]\n    }\n    sum\n}'
+  near-miss compiling (d0): '    let sum: f32 = 0.0f32\n    for i in 0u64..xs.len() {\n        sum += xs[i]\n    }\n    sum\n}'
+
+[3a_cayley_cosh_seed] compile=10/16  PASS= 0/16  greedy=check_fail
+  greedy: '    if t2 < 0.0 {\n        t2 * (1.0 - t2) } else { (t2 * t2 + 0.5).floor().to_f32() * (1.0 - t2)\n    }\n}'
+  near-miss compiling (d2): '    if t2 < 0.0 { t2 + 1.0 } else { t2 }\n}'
+
+[3b_cayley_sinh_after_cosh] compile=12/16  PASS= 0/16  greedy=test_fail
+  greedy: '    let t2 = t * t\n    if t2 < 0.0f32 {\n        t2 * t2 * t2\n    } else {\n        t\n    }\n}'
+  near-miss compiling (d0): '    let t2 = t * t\n    if t2 < 0.0f32 {\n        t2 * t2 * t2\n    } else {\n        t\n    }\n}'
+
+[4a_lorentz_boost_x_bare_sig] compile= 0/16  PASS= 0/16  greedy=check_fail
+  greedy: '    let x_y = t * y\n    let x_x = x * x\n    let x_y = y * y\n    let x_z = x * x\n    let x_z = x_z * x\n    let y_z = x_y * x\n    let y_z = y_z * x\n    let sinh = y_z * x_z'
+  greedy err: [load] rejected unclosed_delimiter: unclosed delimiter (missing `}` before `test`) (lib.blood) at lib.blood:14:55 | --> lib.blood:14:55
+
+[4b_lorentz_boost_x_seeded] compile= 6/16  PASS= 0/16  greedy=test_fail
+  greedy: '    ((x * 10.0f32 + y * 10.0f32) + (y * 10.0f32)) * 10.0f32\n}'
+  near-miss compiling (d0): '    ((x * 10.0f32 + y * 10.0f32) + (y * 10.0f32)) * 10.0f32\n}'
+
+[5a_split_norm_clean_vars] compile=10/16  PASS= 0/16  greedy=check_fail
+  greedy: '    let a = a * b\n    let c = a * c\n    let d = a * c\n    let t = if d < 0.0 { 0.0 } else if d > 1.0 { 1.0 } else { d }\n    true\n}'
+  near-miss compiling (d1): '    let a = a * b\n    let b = a * c\n    let c = b * d\n    let d = c * d\n    if d < 0.0 { 0.0 } else if d > 1.0 { d } else { 1.0 }\n}'
+
+[6_fused_lorentz_kr_step] compile=10/16  PASS= 0/16  greedy=test_fail
+  greedy: '    let sum = 0.0f32\n    for i in 0..3u64 {\n        let x = ((anchor * i.to_f32() + boosted) / (2.0f32 * i.to_f32() + 0.5f32)) * 0.5f32\n        sum += x * x * x\n    }\n   '
+  near-miss compiling (d0): '    let sum = 0.0f32\n    for i in 0..3u64 {\n        let x = ((anchor * i.to_f32() + boosted) / (2.0f32 * i.to_f32() + 0.5f32)) * 0.5f32\n        sum += x * x * x\n    }\n   '
+
+>>> ARM=bare TOTAL: compile=88/160  PASS=0/160
+
+======================================================================================
+ROUND 3 ARM=live_mem (mem_mode=1, pen=1.00, draws=16)
+======================================================================================
+Generated 160 completions in 7.79s | code_v8_mem mode=1 pen=1.00 seed=77 tasks=10 draws=16 bytes=15115 time=7.70s (1962.3 B/s)
+
+[1a_lerp_f32_clean] compile=13/16  PASS= 0/16  greedy=test_fail
+  greedy: '    let r = a % b\n    if r < 0.0 { r + t * (3.0 - 2.0 * r) } else { t }\n}'
+  near-miss compiling (d0): '    let r = a % b\n    if r < 0.0 { r + t * (3.0 - 2.0 * r) } else { t }\n}'
+
+[1b_kr_blend_clean_vars] compile= 1/16  PASS= 0/16  greedy=check_fail
+  greedy: '    let sum: f32 = 0.0\n    for p in prev { sum += alpha.abs() * p }\n    sum\n}'
+  near-miss compiling (d14): '    let s = if prev > 0.0 { prev } else { 0.0 }\n    let s = if s < 0.0 { 0.0 } else if s < anchor { anchor } else { s }\n    s\n}'
+
+[2a_sum_sq_clean] compile= 7/16  PASS= 0/16  greedy=check_fail
+  greedy: '    let n: u64 = xs.len\n    if n == 0u64 {\n        return 0.0\n    }\n    let sum: f32 = 0.0\n    let i: u64 = 0\n    while i < n {\n        sum = sum + xs[i]\n        i += 1\n '
+  near-miss compiling (d3): '    let n: u64 = xs.len\n    if n == 0u64 {\n        return 0.0\n    }\n    let sum: f32 = 0.0\n    for x in xs {\n        sum += x * 10.0\n    }\n    sum\n}'
+
+[2b_spinor_energy_with_dot_sibling] compile=16/16  PASS= 0/16  greedy=test_fail
+  greedy: '    let sum: f32 = 0.0f32\n    for i in 0u64..xs.len() {\n        sum += xs[i]\n    }\n    sum\n}'
+  near-miss compiling (d0): '    let sum: f32 = 0.0f32\n    for i in 0u64..xs.len() {\n        sum += xs[i]\n    }\n    sum\n}'
+
+[3a_cayley_cosh_seed] compile=10/16  PASS= 0/16  greedy=check_fail
+  greedy: '    if t2 < 0.0 {\n        t2 * (1.0 - t2) } else { (t2 * t2 + 0.5).floor().to_f32() * (1.0 - t2)\n    }\n}'
+  near-miss compiling (d2): '    if t2 < 0.0 { t2 + 1.0 } else { t2 }\n}'
+
+[3b_cayley_sinh_after_cosh] compile=16/16  PASS= 0/16  greedy=test_fail
+  greedy: '    let t2 = t * t\n    (1.0f32 + t2) / (1.0f32 + t2)\n}'
+  near-miss compiling (d0): '    let t2 = t * t\n    (1.0f32 + t2) / (1.0f32 + t2)\n}'
+
+[4a_lorentz_boost_x_bare_sig] compile=14/16  PASS= 0/16  greedy=test_fail
+  greedy: '    let t2 = t * t\n    (2.0f32 * t2 * y) / (1.0f32 * t2 * x)\n}'
+  near-miss compiling (d0): '    let t2 = t * t\n    (2.0f32 * t2 * y) / (1.0f32 * t2 * x)\n}'
+
+[4b_lorentz_boost_x_seeded] compile= 4/16  PASS= 0/16  greedy=check_fail
+  greedy: '    ((x * 10.0f32 + y * 10.0f32) + (y * 10.0f32) + (z * 10.0f32))\n}'
+  near-miss compiling (d1): '    if s < 0.0f32 { 0.0f32 } else if s < 0.0f32 { s } else { c }\n}'
+
+[5a_split_norm_clean_vars] compile=11/16  PASS= 0/16  greedy=test_fail
+  greedy: '    let a = a * a\n    let b = b * c\n    if c < 0.0 { return d }\n    let s = if c > 0.0 { c * (1.0 - d) } else { d * (1.0 - d) }\n    s\n}'
+  near-miss compiling (d0): '    let a = a * a\n    let b = b * c\n    if c < 0.0 { return d }\n    let s = if c > 0.0 { c * (1.0 - d) } else { d * (1.0 - d) }\n    s\n}'
+
+[6_fused_lorentz_kr_step] compile=11/16  PASS= 0/16  greedy=test_fail
+  greedy: '    let sum = 0.0f32\n    for i in 0..3u64 {\n        let x = ((anchor * i.to_f32() + boosted) / (2.0f32 * i.to_f32() + 0.5f32)) * 0.5f32\n        sum += x * x * y\n    }\n   '
+  near-miss compiling (d0): '    let sum = 0.0f32\n    for i in 0..3u64 {\n        let x = ((anchor * i.to_f32() + boosted) / (2.0f32 * i.to_f32() + 0.5f32)) * 0.5f32\n        sum += x * x * y\n    }\n   '
+
+>>> ARM=live_mem TOTAL: compile=103/160  PASS=0/160
+
+======================================================================================
+TOKEN-LEVEL COGNITIVE MICROSCOPE (`gen_cpu --trace-topk 4`, greedy)
+======================================================================================
+
+--- MICROSCOPE: lerp_f32 ---
+OUT: '    let r = a % b\n    if r < 0.0 { r + t * (3.0 '
+Top-6 highest-entropy decision forks:
+  step=008 H=3.68b [r:0.25] [a:0.16] [s:0.09] [n:0.07]
+  step=044 H=2.88b [3:0.28] [1:0.23] [(:0.14] [b:0.12]
+  step=039 H=2.11b [t:0.64] [(:0.14] [3:0.06] [2:0.04]
+  step=014 H=1.87b [%:0.62] [/:0.22] [*:0.07] [-:0.02]
+  step=012 H=1.42b [a:0.64] [i:0.26] [(:0.07] [t:0.01]
+  step=027 H=1.36b [<:0.71] [!:0.15] [=:0.09] [>:0.05]
+
+--- MICROSCOPE: spinor_energy_with_dot ---
+OUT: '    let sum: f32 = 0.0f32\n    for i in 0u64..xs.'
+Top-6 highest-entropy decision forks:
+  step=008 H=2.01b [s:0.51] [n:0.29] [o:0.09] [x:0.03]
+  step=034 H=1.46b [i:0.63] [x:0.28] [(:0.04] [_:0.02]
+  step=045 H=1.07b [x:0.79] [(:0.15] [s:0.04] [3:0.01]
+  step=009 H=0.83b [u:0.90] [::0.02] [SP:0.02] [x:0.02]
+  step=030 H=0.59b [f:0.89] [l:0.10] [SP:0.01] [F:0.00]
+  step=019 H=0.48b [0:0.93] [1:0.06] [2:0.00] [3:0.00]
+
+--- MICROSCOPE: lorentz_boost_x_seeded ---
+OUT: '    ((x * 10.0f32 + y * 10.0f32) + (y * 10.0f32)'
+Top-6 highest-entropy decision forks:
+  step=010 H=2.97b [1:0.20] [s:0.18] [x:0.17] [y:0.16]
+  step=005 H=2.95b [(:0.39] [\n:0.17] [x:0.14] [s:0.08]
+  step=020 H=2.63b [y:0.35] [0:0.26] [1:0.19] [x:0.06]
+  step=006 H=2.38b [x:0.56] [(:0.12] [c:0.09] [1:0.07]
+  step=036 H=2.30b [y:0.55] [1:0.13] [(:0.10] [x:0.10]
+  step=011 H=2.13b [0:0.57] [2:0.13] [6:0.11] [.:0.10]
+
+--- MICROSCOPE: split_norm_clean_vars ---
+OUT: '    let a = a * b\n    let c = a * c\n    let d = '
+Top-6 highest-entropy decision forks:
+  step=044 H=3.06b [d:0.43] [t:0.11] [r:0.10] [s:0.09]
+  step=009 H=2.96b [SP:0.60] [*:0.06] [::0.04] [b:0.03]
+  step=034 H=2.78b [c:0.32] [d:0.22] [a:0.20] [b:0.08]
+  step=008 H=2.41b [a:0.53] [s:0.17] [d:0.11] [n:0.03]
+  step=016 H=2.23b [b:0.38] [a:0.27] [c:0.23] [1:0.03]
+  step=030 H=2.01b [a:0.47] [c:0.32] [b:0.13] [d:0.02]
+
+--- MICROSCOPE: fused_lorentz_kr_step ---
+OUT: '    let sum = 0.0f32\n    for i in 0..3u64 {\n    '
+Top-6 highest-entropy decision forks:
+  step=009 H=3.88b [u:0.20] [i:0.13] [SP:0.10] [c:0.10]
+  step=008 H=3.74b [s:0.20] [r:0.20] [d:0.09] [a:0.09]
+  step=037 H=2.48b [3:0.56] [4:0.12] [2:0.07] [(:0.07]
+  step=014 H=2.33b [0:0.38] [a:0.31] [1:0.16] [(:0.08]
+  step=011 H=1.31b [SP:0.74] [::0.16] [_:0.07] [m:0.01]
+  step=010 H=1.28b [m:0.73] [n:0.21] [f:0.01] [r:0.01]
+
+======================================================================================
+PASSING SUMMARY ACROSS NOVEL HYPERBOLIC SPINOR KERNEL COMPONENTS
+======================================================================================

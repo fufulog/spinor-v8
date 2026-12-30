@@ -1,0 +1,26 @@
+=== 1. Ordinary Blood & Out-of-Grammar Fail-Closed Audit ===
+  blood_prim_sft_val         total=  224  accepted=  0  declined=  224
+  blood_prim_sft_tr          total= 5397  accepted=  0  declined= 5397
+  bench_18_tasks             total=   18  accepted=  0  declined=   18
+  eve_31_prompts             total=    0  accepted=  0  declined=    0
+  v11_ood_12_prompts         total=   12  accepted=  0  declined=   12
+  adversarial_near_grammar   total=    5  accepted=  0  declined=    5
+
+=== 2. Daughter Latency, Footprint, and Amortized Cost Accounting ===
+  daughter.json footprint   : 792 bytes (32 non-zero float weights)
+  daughter.py latency       : 7.24 us/prompt (0.139s for 19200 prompts)
+  confident / abstained     : 312/384 confident (81.2%), 72/384 abstained (18.8%)
+  CPU Spinor-V7 per byte    : 3.932 ms/byte (254.3 B/s, 1-core)
+  parent unshared greedy    : ~1218.0 ms/prompt (274B prompt + 36B body)
+  parent unshared slot      : ~1161.3 ms/prompt (295B prefix, 0 decode bytes)
+  abstain_slot amortized    : ~217.7 ms/prompt (5.59x faster than greedy; 168260x faster when confident)
+
+=== 3. V11 6-Function Formula/English BPB Regression Check ===
+  model          form_macro form_micro  eng_macro rule30_form
+  v11              0.080027   0.126497   0.777266    0.299998
+  balanced_s17     0.067376   0.111456   0.818005    0.269002
+  balanced_s29     0.073884   0.120605   0.844908    0.280543
+  balanced_s41     0.076534   0.118514   0.811004    0.260206
+  copy_s17         0.070215   0.117821   0.816641    0.291534
+  copy_s29         0.073857   0.122792   0.860802    0.294951
+  copy_s41         0.075738   0.120327   0.830218    0.270307

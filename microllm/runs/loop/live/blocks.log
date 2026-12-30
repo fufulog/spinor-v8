@@ -1,0 +1,2 @@
+[ckpt] loaded 9965511 params <- ckpts/blood_10m_m3.bin
+one hot M3 step: 161 direct launches, 242 cuBLAS SGEMMs, 50 D2D copies

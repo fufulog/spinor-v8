@@ -1,0 +1,6 @@
+[ckpt] loaded 9965511 params <- ckpts/blood_10m_m3.bin
+M3 init 1.0798 s, maximum block 16, shard 65536 bytes
+M3 6 docs, 1 passes, state 5079044 bytes, exact output and state, 636 audited blocks
+[ckpt] loaded 1455347 params <- ckpts/blood_1p5m_boltz256.bin
+S15 init 0.3921 s, maximum block 32, shard 32768 bytes
+S15 6 docs, 1 passes, state 1286148 bytes, exact output and state, 407 audited blocks

@@ -1,0 +1,28 @@
+Loaded pool: train=2600 (norm=600 chk=500 sem=1200 v5_rep=300, 1.31M tok, 5.69 GB FP16 cache) | prim_val=256 | gen_val=16
+    [probe w1r    ] ana=3.727800e-03 num=3.664260e-03 rel=8.481e-03
+    [probe w1i    ] ana=3.616213e-03 num=3.576665e-03 rel=5.423e-03
+    [probe w2r    ] ana=5.454842e-03 num=5.368204e-03 rel=7.932e-03
+    [probe w2i    ] ana=4.506964e-03 num=4.441370e-03 rel=7.249e-03
+    [probe w3r    ] ana=-1.121778e-02 num=-1.124146e-02 rel=1.050e-03
+    [probe w3i    ] ana=1.169515e-02 num=1.175170e-02 rel=2.402e-03
+    [probe wngor  ] ana=2.359143e-03 num=2.424001e-03 rel=1.328e-02
+    [probe wngoi  ] ana=-2.532464e-03 num=-2.506717e-03 rel=5.010e-03
+    [probe ngb2   ] ana=-3.994159e-02 num=-4.001011e-02 rel=8.560e-04
+    [probe d6r    ] ana=-1.056555e-02 num=-1.074138e-02 rel=8.214e-03
+    [probe rl     ] ana=-9.853642e-04 num=-9.802174e-04 rel=2.492e-03
+    [probe A0r    ] ana=3.972929e-03 num=3.989878e-03 rel=2.102e-03
+=== TRAIN_CODER_V3_CPU GRADCHECK (argmax-|g| across all 16 param tensors) ===
+  TrainableParams=737555 | MaxGradRel=1.328e-02 (wngor) | |g(wngor)|=2.36e-03 | |g(A0r)|=3.97e-03 | |g(rl)|=9.85e-04
+Cached eval prefixes (256 prim_val + 16 gen_val) in 28.5s
+Cached 2600 train episodes (1.31M tok) in 473.2s (2765 tok/s)
+STEP   0/450 | prim_val=0.51981 | gen_val=1.18830
+STEP  50/450 | lr=1.99e-04 | train=0.49133 | prim_val=0.51914 (+0.00067) | gen_val=1.18822 (+0.00008) | 21.4s
+STEP 100/450 | lr=1.88e-04 | train=0.55030 | prim_val=0.51999 (-0.00018) | gen_val=1.18879 (-0.00049) | 43.0s
+STEP 150/450 | lr=1.66e-04 | train=0.46027 | prim_val=0.52037 (-0.00055) | gen_val=1.18876 (-0.00046) | 65.2s
+STEP 200/450 | lr=1.37e-04 | train=0.49479 | prim_val=0.52022 (-0.00041) | gen_val=1.18905 (-0.00075) | 88.0s
+STEP 250/450 | lr=1.03e-04 | train=0.38301 | prim_val=0.52051 (-0.00070) | gen_val=1.18934 (-0.00104) | 111.3s
+STEP 300/450 | lr=7.10e-05 | train=0.37507 | prim_val=0.52092 (-0.00111) | gen_val=1.18974 (-0.00144) | 134.1s
+STEP 350/450 | lr=4.40e-05 | train=0.34353 | prim_val=0.52083 (-0.00102) | gen_val=1.18978 (-0.00148) | 156.6s
+STEP 400/450 | lr=2.62e-05 | train=0.46984 | prim_val=0.52087 (-0.00106) | gen_val=1.18984 (-0.00154) | 179.9s
+STEP 450/450 | lr=2.00e-05 | train=0.34593 | prim_val=0.52086 (-0.00105) | gen_val=1.18996 (-0.00166) | 202.2s
+SAVED final checkpoint -> ckpts/blood_v7_6l_coder_v3_cpu.bin (best_prim_val=0.51914 vs init=0.51981)

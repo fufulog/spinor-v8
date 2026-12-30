@@ -1,0 +1,58 @@
+[
+  {
+    "round": 1,
+    "n_prompts": 120,
+    "pass1": 113,
+    "pass16": 117,
+    "mixed_zpd": 20,
+    "d_all": 0.054,
+    "d_correct": 0.0381,
+    "uniq_asts_zpd": 1.2,
+    "pos_eps": 129,
+    "neg_eps": 29,
+    "ckpt": "runs/v16/v16_rlvr_41m/round_1/model.bin",
+    "val_line": "==> v7_6l_base_8m      s=162 params=41225428 | val=0.8986 (q1=1.171->q4=0.759) | 2T_tail=0.7974 4T_tail=0.7484 | ood=2.143 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 71.3s (18k/s)"
+  },
+  {
+    "round": 2,
+    "n_prompts": 120,
+    "pass1": 105,
+    "pass16": 113,
+    "mixed_zpd": 20,
+    "d_all": 0.0434,
+    "d_correct": 0.0068,
+    "uniq_asts_zpd": 1.35,
+    "pos_eps": 140,
+    "neg_eps": 43,
+    "ckpt": "runs/v16/v16_rlvr_41m/round_2/model.bin",
+    "val_line": "==> v7_6l_base_8m      s=163 params=41225428 | val=0.8981 (q1=1.171->q4=0.758) | 2T_tail=0.7945 4T_tail=0.7446 | ood=2.146 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 71.6s (18k/s)"
+  },
+  {
+    "round": 3,
+    "n_prompts": 120,
+    "pass1": 105,
+    "pass16": 113,
+    "mixed_zpd": 20,
+    "d_all": 0.0375,
+    "d_correct": 0.0059,
+    "uniq_asts_zpd": 1.0,
+    "pos_eps": 144,
+    "neg_eps": 38,
+    "ckpt": "runs/v16/v16_rlvr_41m/round_3/model.bin",
+    "val_line": "==> v7_6l_base_8m      s=164 params=41225428 | val=0.8972 (q1=1.170->q4=0.757) | 2T_tail=0.7951 4T_tail=0.7455 | ood=2.141 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 68.6s (19k/s)"
+  },
+  {
+    "round": 4,
+    "n_prompts": 120,
+    "pass1": 106,
+    "pass16": 110,
+    "mixed_zpd": 12,
+    "d_all": 0.0238,
+    "d_correct": 0.0046,
+    "uniq_asts_zpd": 1.25,
+    "pos_eps": 128,
+    "neg_eps": 21,
+    "ckpt": "runs/v16/v16_rlvr_41m/round_4/model.bin",
+    "val_line": "==> v7_6l_base_8m      s=165 params=41225428 | val=0.8968 (q1=1.170->q4=0.757) | 2T_tail=0.7938 4T_tail=0.7438 | ood=2.143 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 72.3s (18k/s)"
+  }
+]

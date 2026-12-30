@@ -1,0 +1,259 @@
+[Event "Helium paired"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "1"]
+[White "h11_mf_log"]
+[Black "astra3"]
+[Result "0-1"]
+[FEN "rnbqkbnr/pp1p1pp1/2p1p2p/8/2P5/5P1N/PP1PP1PP/RNBQKB1R w KQkq - 0 4"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+4. Nc3 Qh4+ 5. Nf2 Qxc4 6. e3 Qh4 7. Bd3 Qg5 8. f4 Qa5 9. O-O h5 10. Qf3 Nf6 11. b3 h4 12. Bb2 d5 13. Ng4 Bd6 14. Nxf6+ gxf6 15. Rf2 Nd7 16. Re1 Nc5 17. e4 d4 18. Na4 Nxa4 19. Bxd4 Nb6 20. Bxf6 Rh6 21. e5 Rxf6 22. exf6 Qxa2 23. Rb1 Bc5 24. Qe4 Bxf2+ 25. Kxf2 Qxd2+ 26. Kg1 Qc3 27. f5 Qxf6 28. Rf1 e5 29. Re1 Nd7 30. Rc1 Qh6 31. Rc4 Qd2 32. Bc2 Qc1+ 33. Kf2 Qd2+ 34. Kg1 Qc1+ 35. Kf2 Ke7 36. Bd3 Qd2+ 37. Be2 Kf6 38. Qd3 Qxd3 39. Bxd3 Kg5 40. Kg1 Nb6 41. Re4 Kf6 42. g4 hxg3 43. Re3 gxh2+ 44. Kxh2 Bxf5 45. Bxf5 Kxf5 46. Rf3+ Ke6 47. Re3 Rg8 48. Rg3 Rh8+ 49. Rh3 Rxh3+ 50. Kxh3 Kf5 51. Kh2 a5 52. Kh1 a4 53. bxa4 Nxa4 54. Kg1 Nc3 55. Kh1 Ne4 56. Kg2 Kg4 57. Kg1 Kg3 58. Kf1 Nc3 59. Ke1 Ne4 60. Kd1 c5 61. Kc2 c4 62. Kb2 Kf3 63. Kc2 c3 64. Kb3 b6 65. Kc2 Kg4 66. Kb3 Kg5 67. Kc2 Kg4 68. Kb3 Kh3 69. Kc4 c2 70. Kd5 Nc5 71. Kd6 c1=Q 72. Kxe5 Qh6 73. Kf5 Qe6+ 74. Kf4 Qd5 75. Ke3 Kg2 76. Kf4 Nb3 77. Kg4 f6 78. Kf4 Qf3# 0-1
+
+[Event "Helium paired"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "1"]
+[White "astra3"]
+[Black "h11_mf_log"]
+[Result "1-0"]
+[FEN "rnbqkbnr/pp1p1pp1/2p1p2p/8/2P5/5P1N/PP1PP1PP/RNBQKB1R w KQkq - 0 4"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+4. d4 Nf6 5. Bf4 g5 6. Bxb8 Rxb8 7. e3 Bd6 8. Bd3 b5 9. c5 Bxc5 10. dxc5 Qc7 11. Be2 Qe5 12. Qd4 Qxd4 13. exd4 e5 14. dxe5 Nd5 15. Nc3 Nxc3 16. bxc3 d6 17. cxd6 O-O 18. Nf2 Re8 19. Nd3 Bf5 20. Kd2 Bxd3 21. Bxd3 Rxe5 22. Be4 Rd8 23. a3 Rxd6+ 24. Bd3 Red5 25. Kc2 Rxd3 26. Kb3 h5 27. h4 g4 28. fxg4 hxg4 29. Rae1 Rd2 30. Re8+ Kg7 31. Rg1 Re6 32. Ra8 Ree2 33. Rb1 Rxg2 34. Rxa7 Rge2 35. Ra6 Rd6 36. Rg1 Re4 37. Ra8 Rd5 38. Ra1 g3 39. Rg1 Re3 40. Rc1 Re4 41. Rg1 Re3 42. Ra1 c5 43. Rg1 c4+ 44. Kb4 Kg6 45. Rg8+ Kh5 46. Rh8+ Kg6 47. Rg8+ Kh5 48. Rh8+ Kg4 49. Rf1 g2 50. Rg8+ Kxh4 51. Rxf7 Rg3 52. Rf4+ Kh3 53. Rh8+ Rh5 54. Rxh5# 1-0
+
+[Event "Helium paired"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "2"]
+[White "h11_mf_log"]
+[Black "astra3"]
+[Result "0-1"]
+[FEN "rnbqkbnr/ppppp3/5p2/2P3pp/4P3/7N/PP1P1PPP/RNBQKB1R b KQkq - 1 4"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+4... g4 5. Nc3 gxh3 6. Qf3 hxg2 7. Bxg2 e5 8. d3 Bxc5 9. Be3 Bxe3 10. Qxe3 Qe7 11. Nd5 Qd6 12. Rc1 c6 13. Nc3 Qb4 14. O-O Qxb2 15. Bf3 Qb4 16. a3 Qxa3 17. Rfe1 d6 18. Rc2 Qb3 19. Rec1 c5 20. Rd2 Be6 21. Bd1 Qa3 22. Ba4+ Kf7 23. Re2 Bb3 24. Bxb3+ Qxb3 25. Rcc2 Ne7 26. f4 Ng6 27. f5 Ne7 28. Rg2 h4 29. h3 Nbc6 30. Kf1 Nd4 31. Rc1 Rhg8 32. Rg4 Rxg4 33. hxg4 Rg8 34. Ne2 Nb5 35. Qf3 Rh8 36. Rc4 Qd1+ 37. Kg2 h3+ 38. Kg3 h2 39. Nc3 Qxf3+ 40. Kxf3 h1=Q+ 41. Kf2 Rh2+ 42. Ke3 Nd4 43. Ne2 Qe1 44. g5 Nd5+ 45. exd5 Qxe2# 0-1
+
+[Event "Helium paired"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "2"]
+[White "astra3"]
+[Black "h11_mf_log"]
+[Result "1-0"]
+[FEN "rnbqkbnr/ppppp3/5p2/2P3pp/4P3/7N/PP1P1PPP/RNBQKB1R b KQkq - 1 4"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+4... e6 5. d4 Nc6 6. Bb5 a6 7. Bxc6 Ne7 8. Ba4 b5 9. cxb6 cxb6 10. Qd3 Bb7 11. Na3 Qc7 12. Bd2 Bg7 13. Rc1 Bc6 14. Bxc6 Nxc6 15. Nc4 O-O 16. Ke2 Rae8 17. Ra1 b5 18. Na3 Qd6 19. Nc2 Rf7 20. Be3 Rc8 21. f4 Nb4 22. Nxb4 Qxb4 23. Qb3 Qd6 24. Rac1 Rxc1 25. Rxc1 Kh7 26. g3 h4 27. gxh4 g4 28. Nf2 Bh6 29. Nxg4 Bxf4 30. h3 a5 31. Qxb5 Bxe3 32. Nxe3 Qxd4 33. Rc4 Qe5 34. Qxe5 fxe5 35. b4 axb4 36. Rxb4 Rf4 37. Ng2 Rf6 38. Rb5 d6 39. Rb7+ Kg8 40. Rb8+ Rf8 41. Rxf8+ Kxf8 42. Ne3 Ke8 43. Nc4 Kd7 44. Kf3 Ke7 45. Kf2 Kd7 46. Ne3 Kc7 47. Nc4 Kd7 48. Kg2 Kc7 49. Kf3 Kc6 50. Ke3 Kc7 51. Ke2 Kd7 52. Nb6+ Kc7 53. Na4 d5 54. exd5 Kd6 55. dxe6 Kd5 56. e7 Kd4 57. e8=Q Kd5 58. Ke3 Kd6 59. Ke4 Kc7 60. Kxe5 Kb7 61. Kd5 Ka7 62. Kc6 Ka6 63. Qa8# 1-0
+
+[Event "Helium paired"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "3"]
+[White "h11_mf_log"]
+[Black "astra3"]
+[Result "0-1"]
+[FEN "rnbqkbnr/p2pp1pp/1p6/2p2p2/4NP2/8/PPPPP1PP/R1BQKBNR w KQkq - 0 4"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+4. Nc3 Bb7 5. Nf3 Bxf3 6. exf3 Qc7 7. Nd5 Qb7 8. Bc4 b5 9. Qe2 bxc4 10. Qxc4 e6 11. Nc3 d5 12. Qe2 Kd7 13. Qb5+ Qxb5 14. Nxb5 a6 15. Nc3 d4 16. Ne2 Nc6 17. d3 Nb4 18. Bd2 Nxc2+ 19. Kd1 Nxa1 20. Nxd4 cxd4 21. Re1 Rb8 22. Re5 Rxb2 23. Kc1 Rxa2 24. Kd1 Nb3 25. Ba5 Ra1+ 26. Kc2 Nxa5 27. Kb2 Ra3 28. Kc2 Bd6 29. g4 Bxe5 30. fxe5 Ra2+ 31. Kb1 Rxh2 32. gxf5 exf5 33. e6+ Kxe6 34. f4 Rd2 35. Kc1 Rxd3 36. Kc2 Rf3 37. Kd1 Rxf4 38. Kd2 Rf2+ 39. Ke1 Rc2 40. Kd1 Rb2 41. Kc1 Nc4 42. Kd1 Nf6 43. Ke1 Kd6 44. Kf1 Re8 45. Kg1 Re1# 0-1
+
+[Event "Helium paired"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "3"]
+[White "astra3"]
+[Black "h11_mf_log"]
+[Result "1-0"]
+[FEN "rnbqkbnr/p2pp1pp/1p6/2p2p2/4NP2/8/PPPPP1PP/R1BQKBNR w KQkq - 0 4"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+4. Nc3 Nf6 5. e3 Nc6 6. Bb5 a6 7. Bxc6 dxc6 8. Qf3 Qd6 9. Na4 Rb8 10. Qg3 Ne4 11. Qh4 g5 12. Qh5+ Qg6 13. Qxg6+ hxg6 14. fxg5 Be6 15. Nf3 Bg7 16. d3 Nd6 17. Kf2 f4 18. exf4 O-O 19. Re1 Bd5 20. Rxe7 Rf7 21. Re1 Bxf3 22. Kxf3 Bd4 23. c3 Bg7 24. Re6 Rd7 25. Bd2 c4 26. d4 Kh8 27. Rxg6 Kh7 28. Re6 Kh8 29. g6 Bf8 30. Kg4 Kg7 31. Rae1 Kh8 32. f5 Bh6 33. Bxh6 c5 34. Bf4 Rbd8 35. Nxb6 cxd4 36. Nxd7 Rxd7 37. Rxd6 Rxd6 38. Bxd6 dxc3 39. f6 a5 40. a3 c2 41. Kf5 c1=N 42. Re7 Nb3 43. Re8# 1-0
+
+[Event "Helium paired"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "4"]
+[White "h11_mf_log"]
+[Black "astra3"]
+[Result "0-1"]
+[FEN "rnbqkbnr/ppp1pppp/3p4/8/6P1/1PP4P/P2PPP2/RNBQKBNR b KQkq - 0 4"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+4... d5 5. Nf3 Qd6 6. Ba3 Qb6 7. c4 dxc4 8. Nc3 Qa5 9. bxc4 Qxa3 10. Qc2 Qc5 11. Ne4 Qa5 12. Rb1 c6 13. g5 f5 14. Nc3 e6 15. e4 fxe4 16. Qxe4 Bd6 17. Bd3 Qf5 18. Ke2 Qxe4+ 19. Nxe4 Ba3 20. Rb3 Be7 21. Nd4 c5 22. Nf3 Nc6 23. a3 Nd4+ 24. Nxd4 cxd4 25. c5 a6 26. Rc1 h5 27. c6 bxc6 28. Rc4 Kd7 29. Rxd4+ Kc7 30. Bc4 c5 31. Rdd3 Bb7 32. Rxb7+ Kxb7 33. Rb3+ Kc6 34. Bxe6 Bd8 35. Rc3 Kb6 36. Rb3+ Kc6 37. Rc3 Bc7 38. Rxc5+ Kb6 39. Rxc7 Kxc7 40. Bc4 Ne7 41. Nc5 Kb6 42. Nd7+ Kc6 43. Ne5+ Kc7 44. Nd3 Rhf8 45. Be6 Kd6 46. Bc4 a5 47. Ke3 Rac8 48. Kd4 Rf3 49. Ba6 Rb8 50. Ke4 Rxh3 51. Bc4 h4 52. f3 Rg3 53. f4 Rg2 54. Ne5 Rxd2 55. Nf3 Rd1 56. Nd4 Kc5 57. Bd3 Re1+ 58. Ne2 Ra1 59. Nd4 Rxa3 60. Ne6+ Kd6 61. Nd4 Ra1 62. Nb5+ Kc5 63. Nd4 Ra4 64. Ke3 Rxd4 65. f5 Rb3 66. Kf2 Rdxd3 67. f6 Rf3+ 68. Kg1 gxf6 69. gxf6 Rb1+ 70. Kg2 Rxf6 71. Kh3 Rg6 72. Kh2 Kc4 73. Kh3 Rh1# 0-1
+
+[Event "Helium paired"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "4"]
+[White "astra3"]
+[Black "h11_mf_log"]
+[Result "1/2-1/2"]
+[FEN "rnbqkbnr/ppp1pppp/3p4/8/6P1/1PP4P/P2PPP2/RNBQKBNR b KQkq - 0 4"]
+[SetUp "1"]
+[Termination "THREEFOLD_REPETITION"]
+
+4... Nc6 5. d3 Be6 6. Bg2 Nf6 7. g5 Nd5 8. b4 Qd7 9. b5 Ne5 10. c4 c6 11. cxd5 Bxd5 12. Bxd5 cxd5 13. f4 Rc8 14. fxe5 Rxc1 15. Qxc1 Qf5 16. exd6 exd6 17. Nf3 Be7 18. h4 h6 19. Rg1 hxg5 20. hxg5 Rh3 21. Nd4 Qd7 22. Kf2 Rh2+ 23. Kg3 Rh3+ 24. Kf2 Rh2+ 25. Kg3 Rh3+ 1/2-1/2
+
+[Event "Helium paired"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "5"]
+[White "h11_mf_log"]
+[Black "astra3"]
+[Result "0-1"]
+[FEN "rnb1kbnr/1pqpp1pp/p1p2p2/8/PP6/2P3P1/3PPP1P/RNBQKBNR w KQkq - 1 5"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+5. Nf3 d5 6. Qc2 Bg4 7. h3 Bxf3 8. exf3 Qe5+ 9. Be2 Qc7 10. c4 d4 11. Qe4 e5 12. c5 a5 13. Na3 axb4 14. Nc4 Nd7 15. Bb2 Nxc5 16. Qc2 b3 17. Qf5 g6 18. Qd3 Nxd3+ 19. Bxd3 Nh6 20. O-O Bb4 21. Ra3 Bxa3 22. Bxa3 Rxa4 23. Nd6+ Kd7 24. Bc5 b6 25. Ne4 Ke6 26. Bd6 Qf7 27. Rc1 Kd7 28. g4 b2 29. Re1 Qb3 30. Be2 b1=Q 31. Rxb1 Qxb1+ 32. Kg2 Nf7 33. Ba3 Rxa3 34. Nxf6+ Ke7 35. Ne4 Nd6 36. Nxd6 Kxd6 37. Bc4 Rf8 38. h4 Raxf3 39. d3 Rxf2+ 40. Kg3 Qh1 41. Be6 e4 42. h5 R8f7 43. Bb3 Kc5 44. hxg6 Kd6 45. Bc2 h6 46. Bb1 R7f4 47. g7 Re2 48. g5 Qg2+ 49. Kxf4 exd3 50. Bxd3 Rf2# 0-1
+
+[Event "Helium paired"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "5"]
+[White "astra3"]
+[Black "h11_mf_log"]
+[Result "1-0"]
+[FEN "rnb1kbnr/1pqpp1pp/p1p2p2/8/PP6/2P3P1/3PPP1P/RNBQKBNR w KQkq - 1 5"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+5. d4 d5 6. Bh3 Bxh3 7. Nxh3 Nd7 8. g4 Nh6 9. Bxh6 gxh6 10. Na3 Rg8 11. e3 a5 12. f4 axb4 13. cxb4 e6 14. Nc2 Bd6 15. Kd2 h5 16. gxh5 Rg2+ 17. Kc3 Bxb4+ 18. Kxb4 Qd6+ 19. Kb3 Ra5 20. Qf3 Rg7 21. Rhg1 Rxg1 22. Rxg1 Nb6 23. Ra1 c5 24. dxc5 Rxc5 25. Nf2 e5 26. fxe5 fxe5 27. Qf5 Nc4 28. Qxh7 Nd2+ 29. Kb2 Nc4+ 30. Ka2 Qb6 31. Qg8+ Ke7 32. Qg7+ Kd8 33. Rb1 Qd6 34. Rxb7 Kc8 35. Nd3 Rc6 36. Ra7 Nb6 37. Qg8+ Qd8 38. Qxd8+ Kxd8 39. Ncb4 Rd6 40. Nxe5 Ke8 41. a5 Nc4 42. Ra8+ Ke7 43. Ra7+ Ke8 44. Ra8+ Ke7 45. Ng4 d4 46. Ra7+ Kd8 47. Ra8+ Kc7 48. exd4 Kb7 49. Rg8 Rxd4 50. a6+ Kb6 51. Kb3 Nd2+ 52. Kc3 Rd6 53. Rb8+ Kc7 54. Rb7+ Kd8 55. Rb8+ Kc7 56. Rb7+ Kd8 57. Rf7 Ne4+ 58. Kc4 Nd2+ 59. Kb5 Ke8 60. a7 Rb6+ 61. Kxb6 Nc4+ 62. Kc7 Kxf7 63. a8=Q Kg7 64. Qa2 Nb6 65. Kxb6 Kh7 66. h6 Kg6 67. Qd5 Kh7 68. Qf7+ Kh8 69. Qf8+ Kh7 70. Qf6 Kg8 71. Kb7 Kh7 72. Nf2 Kg8 73. Kc8 Kh7 74. Nh3 Kg8 75. Nc6 Kh7 76. Kb8 Kg8 77. Ka8 Kh7 78. Kb7 Kg8 79. Ne7+ Kh7 80. Qg5 Kh8 81. Ka7 Kh7 82. Kb6 Kh8 83. Qe5+ Kh7 84. Ka5 Kxh6 85. Qh8# 1-0
+
+[Event "Helium paired"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "6"]
+[White "h11_mf_log"]
+[Black "astra3"]
+[Result "0-1"]
+[FEN "rnbqkbnr/p1ppppp1/8/1p5p/6P1/1P3P2/P1PPP2P/RNBQKBNR w KQkq - 0 4"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+4. Nc3 hxg4 5. e4 b4 6. Nd5 e6 7. Nf4 Qh4+ 8. Ke2 Bd6 9. d4 Ba6+ 10. Ke3 Bxf4+ 11. Kxf4 g3+ 12. Ke3 Bxf1 13. Qxf1 gxh2 14. Qc4 Qg5+ 15. Kd3 hxg1=Q 16. Bxg5 Qxh1 17. Rxh1 Rxh1 18. d5 c6 19. dxe6 dxe6 20. Qd4 f6 21. Be3 a5 22. Qc4 Kd7 23. Qd4+ Ke8 24. Qc4 Kd7 25. Qd4+ Ke8 26. c3 Rd1+ 27. Bd2 bxc3 28. Kxc3 e5 29. Qc4 Ne7 30. Kc2 Rh1 31. a3 Rh3 32. Qf1 Rh4 33. Qf2 Rh3 34. Qf1 Rh4 35. Qf2 Rh1 36. Qg2 Rh7 37. Qg4 g5 38. Qe6 Nd7 39. Be3 Rh2+ 40. Kc3 Ra2 41. Kd3 Rxa3 42. Kd2 Ra2+ 43. Kd1 Ra1+ 44. Ke2 a4 45. b4 Rh1 46. Qc4 Rh2+ 47. Ke1 Rh1+ 48. Ke2 Rh2+ 49. Ke1 a3 50. Qc3 a2 51. Bf4 Rh1+ 52. Kd2 a1=Q 53. Qxa1 Raxa1 54. Be3 Ra2+ 55. Kd3 Rh3 56. Kc3 Rxf3 57. Kd3 Ra3+ 58. Kc2 Raxe3 59. b5 cxb5 60. Kd1 Rf2 61. Kc1 Rb3 62. Kd1 Re3 63. Kc1 Rh3 64. Kb1 Nf8 65. Kc1 Rhh2 66. Kd1 Rh1# 0-1
+
+[Event "Helium paired"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "6"]
+[White "astra3"]
+[Black "h11_mf_log"]
+[Result "1-0"]
+[FEN "rnbqkbnr/p1ppppp1/8/1p5p/6P1/1P3P2/P1PPP2P/RNBQKBNR w KQkq - 0 4"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+4. e3 Nf6 5. Bxb5 hxg4 6. fxg4 Bb7 7. Nf3 a6 8. Bd3 Rh3 9. Ng5 Rh4 10. Rg1 Nc6 11. h3 e5 12. Qf3 Bc5 13. Qf2 Qe7 14. Qxh4 e4 15. Bc4 d5 16. Be2 d4 17. c3 d3 18. Bd1 Qe5 19. Qh8+ Bf8 20. Qh4 Rd8 21. a3 Bc5 22. Qh8+ Bf8 23. Qh4 Bc5 24. Kf1 Rd5 25. Qh8+ Bf8 26. Nh7 Nxh7 27. Qxh7 Qf6+ 28. Kg2 g6 29. Rf1 Qe6 30. c4 Rc5 31. Bb2 Bd6 32. Qh8+ Kd7 33. Rf6 Be5 34. Bxe5 Qxe5 35. Rxf7+ Kd6 36. Qxe5+ Nxe5 37. Rh7 g5 38. h4 Bc8 39. hxg5 Bxg4 40. Bxg4 Nxg4 41. Nc3 Re5 42. Kg3 Nxe3 43. dxe3 Rxg5+ 44. Kf4 Rg6 45. Kxe4 d2 46. Rd1 Re6+ 47. Kd3 Kc6 48. Rxd2 Rd6+ 49. Nd5 Rd7 50. Rdh2 Rxh7 51. Rxh7 Kd6 52. Nxc7 a5 53. Nd5 Ke6 54. Ra7 Kf5 55. Rxa5 Kg6 56. Ra7 Kh6 57. Ke4 Kg6 58. Kf4 Kh6 59. Kf5 Kh5 60. Rh7# 1-0
+
+[Event "Helium paired"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "7"]
+[White "h11_mf_log"]
+[Black "astra3"]
+[Result "1/2-1/2"]
+[FEN "rnq1kbnr/pppbp1pp/3p4/3P1p2/P7/6PN/1PP1PP1P/RNBQKB1R b KQkq - 0 5"]
+[SetUp "1"]
+[Termination "THREEFOLD_REPETITION"]
+
+5... e5 6. Qd3 e4 7. Qd4 c5 8. Qc4 Qd8 9. Nc3 Nf6 10. Bg2 Na6 11. Be3 Qb6 12. Nf4 Qxb2 13. Rb1 Qxc2 14. Rxb7 Nb4 15. O-O a5 16. Rc1 Qb2 17. g4 Nxg4 18. Bxe4 Nxe3 19. fxe3 Qxc1+ 20. Kf2 fxe4 21. Qxe4+ Be7 22. Qc4 Bh4+ 23. Kf3 Qf1+ 24. Ke4 Qh1+ 25. Ng2 Qxg2+ 26. Kf4 Qf2+ 27. Ke4 Qg2+ 28. Kf4 Qf2+ 29. Ke4 1/2-1/2
+
+[Event "Helium paired"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "7"]
+[White "astra3"]
+[Black "h11_mf_log"]
+[Result "1-0"]
+[FEN "rnq1kbnr/pppbp1pp/3p4/3P1p2/P7/6PN/1PP1PP1P/RNBQKB1R b KQkq - 0 5"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+5... e5 6. Bg2 Be7 7. Qd3 e4 8. Qd4 Bf6 9. Qb4 Na6 10. Qa3 Ne7 11. c4 O-O 12. Be3 c5 13. f3 exf3 14. Bxf3 Qc7 15. Qb3 Nb4 16. Bd2 Ng6 17. Bh5 Rae8 18. Bxg6 hxg6 19. Nf4 g5 20. Ng6 Kf7 21. Nxf8 Kxf8 22. h4 gxh4 23. gxh4 Re4 24. h5 f4 25. a5 Bf5 26. Kf1 Rd4 27. Bxb4 cxb4 28. Kf2 Qc5 29. Kg2 Be4+ 30. Kh2 Qxc4 31. Qxc4 Rxc4 32. Nd2 Bxd5 33. Nxc4 Bxc4 34. Rab1 Bxe2 35. Kg2 Bc4 36. Rbd1 Bxb2 37. Rxd6 Be5 38. Rd7 Be6 39. Rd8+ Ke7 40. Rd3 Bc4 41. Rdd1 Ke6 42. Rh3 Bd5+ 43. Kf2 Be4 44. Ke2 Bd5 45. Rc1 Bb2 46. Rd1 Be5 47. Rc1 Bd4 48. Rh4 Kf5 49. Rc8 Ke4 50. Rh1 f3+ 51. Kd2 Be3+ 52. Kc2 b3+ 53. Kc3 Bd4+ 54. Kd2 Be3+ 55. Kc3 Bd4+ 56. Kd2 Kf5 57. Rd8 Ke5 58. Re1+ Be4 59. Re8+ Kd5 60. R1xe4 f2 61. Rf4 f1=Q 62. Rd8+ Kc5 63. Rxf1 b2 64. Rd7 b5 65. Rxa7 Kd6 66. Rb7 Kc5 67. Rf5+ Kc6 68. Rbxb5 Kc7 69. Rb4 b1=Q 70. Rf7+ Kd6 71. Rxb1 Ke6 72. Rbf1 Kd5 73. Rd7+ Ke4 74. Re1+ Kf3 75. Rxd4 Kf2 76. Rg4 Kf3 77. Rxg7 Kf4 78. Kd3 Kf5 79. Kd4 Kf6 80. Rg6+ Kf7 81. a6 Kf8 82. a7 Kf7 83. Kc3 Kf8 84. a8=Q+ Kf7 85. Qe4 Kf8 86. Qc2 Kf7 87. Qa2+ Kf8 88. Qg8# 1-0
+
+[Event "Helium paired"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "8"]
+[White "h11_mf_log"]
+[Black "astra3"]
+[Result "1/2-1/2"]
+[FEN "rnbqkbnr/1pppp1p1/p4p2/7p/1PP5/6PP/P2PPP2/RNBQKBNR b KQkq - 0 4"]
+[SetUp "1"]
+[Termination "THREEFOLD_REPETITION"]
+
+4... e5 5. Nc3 Bxb4 6. Qc2 Bxc3 7. dxc3 d6 8. Qg6+ Kf8 9. Nf3 Ne7 10. Qd3 c5 11. Rb1 Kf7 12. Bg2 Ra7 13. e4 a5 14. O-O a4 15. Rb5 b6 16. Rd1 Ba6 17. Rb2 Nbc6 18. Be3 a3 19. Rb3 Na5 20. Qxd6 Qxd6 21. Rxd6 Nxc4 22. Rbxb6 Nxb6 23. Bxc5 Nbc8 24. Rd5 Nxd5 25. exd5 Bb5 26. Bf1 Bxf1 27. Kxf1 Ra5 28. Bb4 Rxd5 29. c4 Rd7 30. c5 Ra7 31. Kg2 e4 32. Nd4 Ra4 33. Nc2 Rd8 34. f3 exf3+ 35. Kxf3 Rd3+ 36. Kg2 Na7 37. Ne1 Rxg3+ 38. Kxg3 Rxb4 39. Nd3 Rc4 40. Kf2 Rc2+ 41. Kf3 Nc6 42. Ke3 g5 43. h4 gxh4 44. Kf3 Kg7 45. Ke3 Kf7 46. Kf3 Kg7 47. Ke3 1/2-1/2
+
+[Event "Helium paired"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "8"]
+[White "astra3"]
+[Black "h11_mf_log"]
+[Result "1-0"]
+[FEN "rnbqkbnr/1pppp1p1/p4p2/7p/1PP5/6PP/P2PPP2/RNBQKBNR b KQkq - 0 4"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+4... Nc6 5. Qb3 e5 6. a3 Nd4 7. Qd3 Bxb4 8. Qg6+ Kf8 9. axb4 Ne7 10. Qd3 Nef5 11. e3 e4 12. Qxe4 Qe7 13. Qxe7+ Kxe7 14. exd4 d5 15. cxd5 Nxd4 16. Ra2 Bf5 17. d3 c5 18. bxc5 b6 19. cxb6 Rhd8 20. Ba3+ Rd6 21. Bxd6+ Kxd6 22. Nc3 Re8+ 23. Kd1 Nb5 24. Nge2 Bxd3 25. Bg2 Kc5 26. Na4+ Kb4 27. Nc1 Bf5 28. Re1 Rxe1+ 29. Kxe1 Nd6 30. Nb2 Kb5 31. Bf1+ Kc5 32. Ra5+ Kb4 33. b7 Kxa5 34. b8=Q Nb5 35. Qf4 g6 36. Nb3+ Kb6 37. Qb8# 1-0
+
+[Event "Helium paired"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "9"]
+[White "h11_mf_log"]
+[Black "astra3"]
+[Result "0-1"]
+[FEN "r1bqkb1r/ppppppp1/n4n1p/1N6/8/8/PPPPPPPP/1RBQKBNR w Kkq - 0 4"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+4. b4 c6 5. Nc3 c5 6. b5 Nb8 7. Nf3 Qa5 8. e4 d6 9. Bc4 e5 10. Bb2 Be6 11. Bxe6 fxe6 12. Qe2 Be7 13. Qc4 Kf7 14. O-O Nbd7 15. a3 Nb6 16. Qd3 c4 17. Qe3 Ng4 18. Qe2 Rac8 19. h3 Nf6 20. Qe3 Rc5 21. g4 Rxb5 22. d4 exd4 23. Qxd4 Rc5 24. e5 dxe5 25. Qe3 Nfd7 26. Ne4 Rd5 27. Bc3 Qa4 28. Rfc1 Bxa3 29. h4 Bxc1 30. Rxc1 g6 31. Nd6+ Rxd6 32. Bxe5 Nxe5 33. Qf4+ Kg8 34. Nxe5 Rh7 35. Nxg6 Rd8 36. Ne5 c3 37. Qe3 Qd4 38. Rb1 Qxe3 39. fxe3 Rd5 40. Nd3 Nc4 41. e4 Ra5 42. Nf4 Nd2 43. Rb4 Ra1+ 44. Kh2 Re7 45. Ng6 Nf3+ 46. Kg3 Rf7 47. Nf4 e5 48. Kxf3 Rxf4+ 49. Kg3 Rg1+ 50. Kh3 Rfxg4 51. h5 Rg7 52. Kh2 R1g5 53. Rb5 Rxh5# 0-1
+
+[Event "Helium paired"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "9"]
+[White "astra3"]
+[Black "h11_mf_log"]
+[Result "1/2-1/2"]
+[FEN "r1bqkb1r/ppppppp1/n4n1p/1N6/8/8/PPPPPPPP/1RBQKBNR w Kkq - 0 4"]
+[SetUp "1"]
+[Termination "THREEFOLD_REPETITION"]
+
+4. e3 d5 5. d4 Bf5 6. Bd3 Qd7 7. Nc3 Nb4 8. a3 Nxd3+ 9. cxd3 e6 10. b4 Qc6 11. Rb3 Bd6 12. b5 Qd7 13. Qc2 a6 14. bxa6 Rxa6 15. Rxb7 Rb6 16. Rxb6 cxb6 17. Nf3 O-O 18. Nh4 g5 19. Nxf5 exf5 20. Ke2 Rc8 21. Qb3 Rxc3 22. Qxc3 Qc7 23. Qxc7 Bxc7 24. Bb2 Bd6 25. g3 h5 26. f4 gxf4 27. gxf4 Kg7 28. Rc1 Be7 29. Rc7 Kf8 30. Rc6 b5 31. Rc8+ Kg7 32. Rc7 Bd6 33. Rc6 Be7 34. Rc7 Bf8 35. Rb7 b4 36. axb4 h4 37. Rb6 h3 38. Rb5 Be7 39. Rb7 Bf8 40. Rb5 Be7 41. Rb7 Bf8 1/2-1/2
+
+[Event "Helium paired"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "10"]
+[White "h11_mf_log"]
+[Black "astra3"]
+[Result "0-1"]
+[FEN "rnbqk1nr/1ppp1ppp/p3p3/8/1b1P4/4B2P/PPP1PPP1/RN1QKBNR w KQkq - 1 4"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+4. Nc3 Bxc3+ 5. bxc3 Qf6 6. Nf3 d6 7. Bg5 Qf5 8. g4 Qa5 9. Qd3 f6 10. Bf4 g5 11. Bxd6 cxd6 12. h4 h6 13. Qg6+ Kf8 14. Kd2 Nc6 15. hxg5 Nce7 16. Qe4 fxg5 17. Rxh6 Rxh6 18. Qe3 Nd5 19. Qd3 Nf4 20. e3 Nxd3 21. Bxd3 Nf6 22. e4 Nxg4 23. Rg1 Nxf2 24. Rxg5 Qxa2 25. Ke3 Nxd3 26. Kxd3 Rh3 27. Ke3 Qxc2 28. c4 Qc3+ 29. Kf2 Qxf3+ 30. Ke1 Qe3+ 31. Kd1 Qxg5 32. e5 Rh2 33. Ke1 Rb8 34. Kf1 Qc1# 0-1
+
+[Event "Helium paired"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "10"]
+[White "astra3"]
+[Black "h11_mf_log"]
+[Result "1-0"]
+[FEN "rnbqk1nr/1ppp1ppp/p3p3/8/1b1P4/4B2P/PPP1PPP1/RN1QKBNR w KQkq - 1 4"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+4. c3 Bd6 5. h4 Nf6 6. Qd3 Nc6 7. a4 O-O 8. Bg5 h6 9. Bxf6 Qxf6 10. Nd2 b6 11. Nc4 b5 12. axb5 axb5 13. Rxa8 bxc4 14. Qxc4 Qf4 15. e3 Qg4 16. Qb3 Qe4 17. Ra1 Qd5 18. Qxd5 exd5 19. Kd2 Bb7 20. Bd3 Re8 21. Bf5 g6 22. Bxd7 Re7 23. Bh3 f5 24. Nf3 Re6 25. g4 Rf6 26. g5 hxg5 27. hxg5 Re6 28. Bf1 f4 29. Bd3 fxe3+ 30. fxe3 Kf8 31. Rh8+ Kg7 32. Rah1 Bh2 33. R1xh2 Re8 34. R2h7# 1-0

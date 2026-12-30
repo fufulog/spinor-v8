@@ -1,0 +1,7 @@
+block16 warmtest.4096 files=179 W=4096 warm=1 threads=12
+  wrote 32 new in 121.75 s
+  wrote 64 new in 211.74 s
+  wrote 96 new in 303.98 s
+  wrote 128 new in 407.15 s
+  wrote 160 new in 500.01 s
+  warmtest.4096 written 179 reused 0 time 554.039 s batch 2646.7 input B/s

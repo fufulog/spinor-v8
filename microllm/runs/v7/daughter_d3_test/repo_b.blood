@@ -1,0 +1,2786 @@
+// file: compiler/check/foreign/types.blood
+namespace blood.check;
+
+priv fn foreign_node_same_row(env: blood.Sigs, row: u32, a: blood.TyNode, b: blood.TyNode) -> bool {
+    let sa = match a { blood.TyNode.Named { slot, .. } | blood.TyNode.Variant { slot, .. } => slot, _ => return false }
+    let sb = match b { blood.TyNode.Named { slot, .. } | blood.TyNode.Variant { slot, .. } => slot, _ => return false }
+    let .Some(ra) = c_abi_row(env, row, sa) else { return false }
+    let .Some(rb) = c_abi_row(env, row, sb) else { return false }
+    ra == rb
+}
+
+priv fn foreign_ty_eq(env: blood.Sigs, row: u32, types: blood.Types, a: blood.TyId, b: blood.TyId, depth: u32) -> bool {
+    if depth >= FOREIGN_DEPTH { return false }
+    let ia = blood.Ordinal.index(a)
+    let ib = blood.Ordinal.index(b)
+    if ia >= types.nodes.len() || ib >= types.nodes.len() { return false }
+    if ia == ib { return true }
+    let d = depth + 1u32
+    match blood.ty_step(types, a, types, b, blood.ViewRule.Exact) {
+        blood.TyStep.Same => true
+        blood.TyStep.Differ => false
+        blood.TyStep.Kid { left, right, .. } => foreign_ty_eq(env, row, types, left, right, d)
+        blood.TyStep.Kids { count } => foreign_ty_kids_eq(env, row, types, a, b, count, d)
+        blood.TyStep.Nominal { count } =>
+            foreign_node_same_row(env, row, types.nodes[ia], types.nodes[ib]) && foreign_ty_kids_eq(env, row, types, a, b, count, d)
+    }
+}
+
+priv fn foreign_ty_kids_eq(env: blood.Sigs, row: u32, types: blood.Types, a: blood.TyId, b: blood.TyId, count: u64, depth: u32) -> bool {
+    for i in 0..count {
+        if !foreign_ty_eq(env, row, types, blood.ty_kid(types, a, i), blood.ty_kid(types, b, i), depth) { break false }
+    } else { true }
+}
+
+priv fn foreign_sig_params_eq(env: blood.Sigs, row: u32, types: blood.Types, a: Vec<blood.SigParam>, b: Vec<blood.SigParam>, depth: u32) -> bool {
+    if a.len() != b.len() { return false }
+    for i in 0..a.len() {
+        if !a[i].binder.eq(b[i].binder) || !foreign_ty_eq(env, row, types, a[i].ty, b[i].ty, depth) { break false }
+    } else { true }
+}
+
+priv fn foreign_cb_sig_eq(env: blood.Sigs, row: u32, types: blood.Types, pp: Vec<blood.SigParam>, pr: blood.TyId, pf: bool, sp: Vec<blood.SigParam>, sr: blood.TyId, sf: bool) -> bool {
+    pf == sf && foreign_sig_params_eq(env, row, types, pp, sp, 0u32) && foreign_ty_eq(env, row, types, pr, sr, 0u32)
+}
+
+priv fn foreign_cb_sig_matches(env: blood.Sigs, row: u32, types: blood.Types, param_ty: blood.TyId, sig_ty: blood.TyId) -> bool {
+    let .Some(pi) = foreign_cb_node(types, param_ty) else { return false }
+    let .Some(si) = foreign_cb_node(types, sig_ty) else { return false }
+    match (types.nodes[pi], types.nodes[si]) {
+        (blood.TyNode.Fn { params: pp, ret: pr }, blood.TyNode.Fn { params: sp, ret: sr }) =>
+            foreign_cb_sig_eq(env, row, types, pp, pr, false, sp, sr, false)
+        (blood.TyNode.Fn { params: pp, ret: pr }, blood.TyNode.Closure { params: sp, ret: sr, forwards_fails: sf }) =>
+            foreign_cb_sig_eq(env, row, types, pp, pr, false, sp, sr, sf)
+        (blood.TyNode.Closure { params: pp, ret: pr, forwards_fails: pf }, blood.TyNode.Fn { params: sp, ret: sr }) =>
+            foreign_cb_sig_eq(env, row, types, pp, pr, pf, sp, sr, false)
+        (blood.TyNode.Closure { params: pp, ret: pr, forwards_fails: pf }, blood.TyNode.Closure { params: sp, ret: sr, forwards_fails: sf }) =>
+            foreign_cb_sig_eq(env, row, types, pp, pr, pf, sp, sr, sf)
+        _ => false
+    }
+}
+
+/// Whether `ty` is `objc.OnceBlock<Sig>` (for `.Once`) or `objc.ObjcBlock<Sig>` (for `.Repeatable`),
+/// matched by declared origin, with a callable `Sig` matching the op's callback parameter types.
+priv fn foreign_block_holder(env: blood.Sigs, row: u32, types: blood.Types, ty: blood.TyId, kind: compiler.ObjcBlockKind, param_ty: blood.TyId) -> bool {
+    let idx = blood.Ordinal.index(ty)
+    if idx >= types.nodes.len() { return false }
+    let blood.TyNode.Named { slot, args } = types.nodes[idx] else { return false }
+    if args.len() != 1 { return false }
+    let .Some(target) = c_abi_row(env, row, slot) else { return false }
+    let .Some(origin) = foreign_struct_origin(env, target) else { return false }
+    let want = match kind {
+        compiler.ObjcBlockKind.Once => blood.OBJC_ONCE_BLOCK_ORIGIN
+        compiler.ObjcBlockKind.Repeatable => blood.OBJC_BLOCK_ORIGIN
+        compiler.ObjcBlockKind.View => return false
+    }
+    origin == want && foreign_cb_sig_matches(env, row, types, param_ty, args[0])
+}
+
+/// `blood.origin.v1` origins for `std.ffi.{Ptr,MutPtr,CFn}` (pinned in `foreign_tests.blood`
+/// and `foreign_corpus_tests.blood`; mirrors `compiler/own/sig.blood`).
+priv const STD_FFI_PTR_ORIGIN: blood.NominalOrigin = blood.NominalOrigin { a: 0xd4407d4806cd7385, b: 0x95b8d33e5357650c }
+priv const STD_FFI_MUT_PTR_ORIGIN: blood.NominalOrigin = blood.NominalOrigin { a: 0x4d60fb354f808fd4, b: 0x65c00ee85856818d }
+priv const STD_FFI_CFN_ORIGIN: blood.NominalOrigin = blood.NominalOrigin { a: 0xd23b024e16d6fc4d, b: 0xc331a5f96364ac7a }
+
+/// Whether `origin` names one of the three typed C pointer handles (`std.ffi.Ptr`,
+/// `std.ffi.MutPtr`, or `std.ffi.CFn`).
+pub fn is_foreign_ptr_origin(origin: blood.NominalOrigin) -> bool {
+    origin == STD_FFI_PTR_ORIGIN || origin == STD_FFI_MUT_PTR_ORIGIN || origin == STD_FFI_CFN_ORIGIN
+}
+
+/// The declared origin of row `row` when it is a struct.
+priv fn foreign_struct_origin(env: blood.Sigs, row: u32) -> Option<blood.NominalOrigin> {
+    let sig = env.sig_view(row.to_u64())
+    match sig.node {
+        blood.SigNode.Struct { origin, .. } => Option.Some(origin)
+        _ => Option.None
+    }
+}
+
+/// Whether row `target` is `std.ffi.Ptr` or `std.ffi.MutPtr`.
+priv fn foreign_data_ptr(env: blood.Sigs, target: u32) -> bool {
+    let .Some(origin) = foreign_struct_origin(env, target) else { return false }
+    origin == STD_FFI_PTR_ORIGIN || origin == STD_FFI_MUT_PTR_ORIGIN
+}
+
+/// Whether row `target` is `std.ffi.CFn`.
+priv fn foreign_cfn_ptr(env: blood.Sigs, target: u32) -> bool {
+    let .Some(origin) = foreign_struct_origin(env, target) else { return false }
+    origin == STD_FFI_CFN_ORIGIN
+}
+
+/// Whether `ty` reaches a bare function or closure node through `Ptr`, `MutPtr`, or fixed-size
+/// array layers without passing through an explicit `CFn<F>`. Fails closed on out-of-range ids
+/// or cyclic synthetic type tables.
+priv fn foreign_data_ptr_has_bare_fn(env: blood.Sigs, row: u32, types: blood.Types, ty: blood.TyId) -> bool {
+    let cur = ty
+    let seen = Set.new<u64>()
+    loop {
+        let idx = blood.Ordinal.index(cur)
+        if idx >= types.nodes.len() || !seen.insert(idx) { return true }
+        match types.nodes[idx] {
+            blood.TyNode.Fn { .. } | blood.TyNode.Closure { .. } => return true
+            blood.TyNode.Array { elem, .. } => { cur = elem }
+            blood.TyNode.Named { slot, args } if args.len() == 1 => {
+                let .Some(target) = c_abi_row(env, row, slot) else { return false }
+                if foreign_data_ptr(env, target) && foreign_typed_ptr(env, target) {
+                    cur = args[0]
+                } else {
+                    return false
+                }
+            }
+            _ => return false
+        }
+    }
+}
+
+/// Whether `ty` is a standard-library typed C pointer (`std.ffi.CFn<F>`, `std.ffi.Ptr<T>`,
+/// `std.ffi.MutPtr<T>`), matched by declared origin (mirroring `abi.C`'s exact paths) and shape,
+/// the only results an `@c_symbol` address may become. `Ptr<T>` and `MutPtr<T>` bind C data globals,
+/// so bare function and closure pointees are refused at any depth (matching `abi.C`; use `CFn<F>`
+/// for a function symbol or `Ptr<CFn<F>>` for a function-pointer global).
+priv fn foreign_address_holder(env: blood.Sigs, row: u32, types: blood.Types, ty: blood.TyId) -> bool {
+    if blood.Ordinal.index(ty) >= types.nodes.len() { return false }
+    let blood.TyNode.Named { slot, args } = types.nodes[blood.Ordinal.index(ty)] else { return false }
+    if args.len() != 1 { return false }
+    let .Some(target) = c_abi_row(env, row, slot) else { return false }
+    let is_data = foreign_data_ptr(env, target)
+    if !(is_data || foreign_cfn_ptr(env, target)) || !foreign_typed_ptr(env, target) { return false }
+    if is_data && foreign_data_ptr_has_bare_fn(env, row, types, args[0]) { return false }
+    true
+}
+
+/// Symmetric C-ABI validation for `@export` functions, sharing `foreign_signature`'s crossing table.
+pub fn export_signature(env: blood.Sigs, types: blood.Types, params: Vec<blood.SigParam>, ret: blood.TyId) -> ExportSig fails { ForeignRefused } {
+    let out: Vec<ForeignParam> = Vec.with_capacity(params.len())
+    let seen = foreign_walk()
+    for i in 0..params.len() { out.push(c_abi_param_seen(env, std.u32.MAX, types, params[i], i.to_u32(), CrossingDir.Export, 0, mut seen)?) }
+    ExportSig { params: out, ret: c_abi_ret_seen(env, std.u32.MAX, types, ret, CrossingDir.Export, 0, mut seen)? }
+}
+
+priv fn foreign_runtime_arg(params: Vec<ForeignParam>, ret: ForeignRet, errno: bool, variadic_from: Option<u8>) -> bool {
+    params.len() == 1 && params[0] is ForeignParam.C { param } && param is compiler.CParam.Int { scalar } && scalar is compiler.BirScalar.U64 && ret is ForeignRet.C { ret: r } && r is compiler.CRet.NullableCStr && !errno && variadic_from is .None
+}
+
+/// Number of C arguments passed after the `prefix` Objective-C receiver and class parameters.
+priv fn foreign_objc_arg_count(params: Vec<ForeignParam>, prefix: u64) -> u64 {
+    let count: u64 = 0
+    for i in prefix..params.len() {
+        count += match params[i] {
+            .C { param } => compiler.c_param_arg_count(param, .MsgSend)
+            .Record => 1
+        }
+    }
+    count
+}
+
+/// Validate `@objc("selector:")`, `@objc_super("selector:")` (receiver + current subclass
+/// handles for `objc_msgSendSuper2`), or `@objc_class("Cls")` lookup.
+priv fn foreign_check_objc(binding: blood.FfiBinding, symbol: str, params: Vec<ForeignParam>, ret: ForeignRet, errno: bool, variadic_from: Option<u8>) -> Option<compiler.FfiKind> fails { ForeignRefused } {
+    let bad = ForeignRefused { at: ForeignAt.Op, need: ForeignNeed.Objc }
+    match binding {
+        blood.FfiBinding.ObjcMsg => {
+            let sel = blood.ffi_binding_name(symbol, blood.FfiBinding.ObjcMsg)
+            if variadic_from is Option.Some || params.len() == 0 { fail bad }
+            if !(params[0] is ForeignParam.C { param: compiler.CParam.Handle { .. } }) { fail ForeignRefused { at: ForeignAt.Param { index: 0 }, need: ForeignNeed.Objc } }
+            for i in 0..params.len() {
+                if params[i] is ForeignParam.C { param: compiler.CParam.Callback { .. } } { fail ForeignRefused { at: ForeignAt.Param { index: i.to_u32() }, need: ForeignNeed.Block } }
+            }
+            let .Some(colons) = blood.objc_selector_colons(sel, false) else { fail bad }
+            if colons != foreign_objc_arg_count(params, 1) { fail bad }
+            .Some(compiler.FfiKind.MsgSend)
+        }
+        blood.FfiBinding.ObjcSuper => {
+            let sel = blood.ffi_binding_name(symbol, blood.FfiBinding.ObjcSuper)
+            if variadic_from is Option.Some || params.len() < 2 { fail bad }
+            if !(params[0] is ForeignParam.C { param: compiler.CParam.Handle { .. } }) { fail ForeignRefused { at: ForeignAt.Param { index: 0 }, need: ForeignNeed.Objc } }
+            if !(params[1] is ForeignParam.C { param: compiler.CParam.Handle { nullable: false } }) { fail ForeignRefused { at: ForeignAt.Param { index: 1 }, need: ForeignNeed.Objc } }
+            for i in 0..params.len() {
+                if params[i] is ForeignParam.C { param: compiler.CParam.Callback { .. } } { fail ForeignRefused { at: ForeignAt.Param { index: i.to_u32() }, need: ForeignNeed.Block } }
+            }
+            let .Some(colons) = blood.objc_selector_colons(sel, false) else { fail bad }
+            if colons != foreign_objc_arg_count(params, 2) { fail bad }
+            .Some(compiler.FfiKind.MsgSend)
+        }
+        blood.FfiBinding.ObjcClass => {
+            let cls = blood.ffi_binding_name(symbol, blood.FfiBinding.ObjcClass)
+            if blood.objc_selector_colons(cls, true) is .None || variadic_from is Option.Some || params.len() != 0 || errno || !(ret is ForeignRet.C { ret: compiler.CRet.Handle { nullable: false } }) { fail bad }
+            .Some(compiler.FfiKind.MsgSend)
+        }
+        _ => .None
+    }
+}
+
+/// A C handle: an enum of one `priv` variant whose one field is the `u64` address, linear or
+/// not, so only its own module makes one.
+priv fn foreign_enum_handle(env: blood.Sigs, row: u32) -> bool {
+    let sig = env.sig_view(row.to_u64())
+    match sig.node {
+        blood.SigNode.Enum { variants, repr: blood.EnumRepr.Default } => sig.generics.len() == 0 && variants.len() == 1 && variants[0].private && variants[0].fields.len() == 1 && foreign_is(env, row, variants[0].fields[0].ty, blood.TyNode.Int { signed: false, bits: 64 })
+        _ => false
+    }
+}
+
+/// Although `()` is zero-sized in memory, foreign-interface checking still requires a single
+/// non-unit field to match a C typedef.
+priv fn foreign_transparent(env: blood.Sigs, row: u32) -> bool {
+    let sig = env.sig_view(row.to_u64())
+    let blood.SigNode.Struct { fields, repr: blood.StructRepr.Transparent, .. } = sig.node else { return false }
+    fields.len() == 1 && !foreign_is(env, row, fields[0].ty, blood.TyNode.Unit)
+}
+
+/// Whether `row` is a `@repr(transparent)` struct with at most one generic parameter, not a C target integer wrapper, and a single private `u64` field.
+pub fn foreign_transparent_handle(env: blood.Sigs, row: u32) -> bool {
+    let sig = env.sig_view(row.to_u64())
+    if sig.generics.len() > 1 || !foreign_transparent(env, row) { return false }
+    let blood.SigNode.Struct { origin, fields, .. } = sig.node else { return false }
+    !blood.is_foreign_target_int_origin(origin) && fields[0].private && foreign_is(env, row, fields[0].ty, blood.TyNode.Int { signed: false, bits: 64 })
+}
+
+/// Whether row `row` is a typed C pointer handle (`Ptr<T>`, `MutPtr<T>`, `CFn<F>`): one generic
+/// parameter and one private `u64` field named `addr`.
+priv fn foreign_typed_ptr(env: blood.Sigs, row: u32) -> bool {
+    let sig = env.sig_view(row.to_u64())
+    if sig.generics.len() != 1 || !foreign_transparent_handle(env, row) { return false }
+    let blood.SigNode.Struct { fields, .. } = sig.node else { return false }
+    fields[0].name == "addr"
+}
+
+priv fn foreign_handle(env: blood.Sigs, row: u32) -> bool { foreign_enum_handle(env, row) || foreign_transparent_handle(env, row) }
+
+priv fn foreign_handle_at(env: blood.Sigs, row: u32, arg_count: u64) -> bool {
+    let sig = env.sig_view(row.to_u64())
+    arg_count == sig.generics.len() && foreign_handle(env, row)
+}
+
+/// Whether C's own declaration can name `ty`: `()`, a C signature (`CFn<F>`), or a value C holds
+/// by pointer (a flat or `@repr(C)` record, a handle). No `Ptr<str>`, `Ptr<[str]>`, `Ptr<Vec<u8>>`,
+/// `Ptr<Option<T>>`, or `Ptr<Ptr<str>>`. Data pointers whose pointee reaches a target-sized C int
+/// stay refused because BIR erases it. A `CFn` admits those integers in direct parameter/return
+/// slots, where its signature retains their `CTargetIntKind`, but not in nested layouts.
+priv fn foreign_c_names_at_seen(env: blood.Sigs, row: u32, types: blood.Types, ty: blood.TyId, depth: u32, mut seen: ForeignWalk) -> bool {
+    let idx = blood.Ordinal.index(ty)
+    if idx >= types.nodes.len() { return false }
+    if types.nodes[idx] is blood.TyNode.Fn { .. } || types.nodes[idx] is blood.TyNode.Closure { .. } {
+        if foreign_cfn_has_nested_target_int(env, row, types, ty) { return false }
+    } else if foreign_has_target_int(env, row, types, ty) { return false }
+    if types.nodes[idx] is blood.TyNode.Unit { return true }
+    // Advance `ptr_gen` across every `Ptr`/`MutPtr`/`CFn` indirection (including `CFn<F>`
+    // function-pointer signatures) so `flat_row_seen` distinguishes pointer-broken cycles from
+    // true by-value recursion while still checking `FromC` when only `ToC` is active.
+    let prev_ptr = seen.ptr_gen
+    seen.ptr_gen = prev_ptr + 1
+    let ok = match types.nodes[idx] {
+        blood.TyNode.Fn { params, ret } | blood.TyNode.Closure { params, ret, .. } => {
+            let cb_depth = seen.cb_depth
+            try { let _ = c_abi_callback_seen(env, row, types, params, ret, false, ForeignAt.Op, cb_depth, CrossingDir.CFn, mut seen)?; true }
+                catch { ForeignRefused {} => false }
+        }
+        blood.TyNode.Named { slot, args } => {
+            // Entering a distinct concrete nominal behind a pointer starts its layout depth at 0
+            // so deep COM-style vtable graphs stay bounded by `active`/`memo` rather than the
+            // 16-level by-value nesting limit.
+            let next_d = if args.len() == 0 && flat_target(env, row, slot) is .Some { 0 } else { depth }
+            flat_record_crosses(flat_class_at_seen(env, row, types, ty, next_d, ForeignFlow.FromC, mut seen))
+        }
+        _ => flat_record_crosses(flat_class_at_seen(env, row, types, ty, depth, ForeignFlow.FromC, mut seen))
+    }
+    seen.ptr_gen = prev_ptr
+    ok
+}
+
+/// A typed pointer (`std.ffi.Ptr<T>`, `MutPtr<T>`) is a generic `@repr(transparent)` handle whose word
+/// is named `addr`, so its one type argument says what the address points at (`CFn<F>` shares the
+/// shape). That argument is not a phantom name: C reads it as the thing the pointer points at.
+priv fn foreign_ptr_elem(env: blood.Sigs, handle: u32, row: u32, types: blood.Types, args: Vec<blood.TyId>, at: ForeignAt, mut seen: ForeignWalk) fails { ForeignRefused } {
+    if args.len() != 1 || !foreign_typed_ptr(env, handle) { return }
+    if foreign_data_ptr(env, handle) && foreign_cb_node(types, args[0]) is .Some { fail ForeignRefused { at, need: ForeignNeed.PtrElem } }
+    if !foreign_c_names_at_seen(env, row, types, args[0], 0, mut seen) { fail ForeignRefused { at, need: ForeignNeed.PtrElem } }
+}
+
+priv fn foreign_transparent_wrapper(env: blood.Sigs, row: u32) -> bool {
+    let sig = env.sig_view(row.to_u64())
+    sig.generics.len() == 0 && foreign_transparent(env, row) &&
+        !flat_linear(env, row) && !foreign_transparent_handle(env, row)
+}
+
+priv fn foreign_enum_kind(env: blood.Sigs, row: u32) -> ForeignEnumKind {
+    let sig = env.sig_view(row.to_u64())
+    if sig.generics.len() != 0 { return ForeignEnumKind.None }
+    let blood.SigNode.Enum { variants, ownership, repr, align, .. } = sig.node else {
+        return .None
+    }
+    if ownership.is_linear() { return .None }
+    if variants.len() == 0 { return .None }
+    let has_payload = for v in variants { if v.fields.len() != 0 { break true } } else { false }
+    match repr {
+        .Int { int } | .C { int } if !has_payload => {
+            let scalar: compiler.BirScalar = blood.int_repr_scalar(int)
+            // Match `compiler.bir_overaligned_fieldless_enum`: layout rounds to `align`, while
+            // `EnumTag` and C11 scalar typedefs carry only the tag's natural alignment.
+            if align.to_u64() > compiler.scalar_layout(scalar).align {
+                return .OveralignedFieldless
+            }
+            .Fieldless { scalar }
+        }
+        .C if has_payload => .Tagged
+        _ => .None
+    }
+}
+
+/// `std.Option<T>` by its declared origin, so a look-alike enum with the same rows is refused.
+pub fn foreign_option(env: blood.Sigs, row: u32) -> bool {
+    let sig = env.sig_view(row.to_u64())
+    match sig.node {
+        blood.SigNode.Enum { origin, variants, ownership } if !ownership.is_linear() => origin == blood.STD_OPTION_ORIGIN && sig.generics.len() == 1 && variants.len() == 2 && variants[0].fields.len() == 0 && variants[1].fields.len() == 1 && foreign_is(env, row, variants[1].fields[0].ty, blood.TyNode.Param { index: 0 })
+        _ => false
+    }
+}
+
+/// A list shaped as `std.Vec` is, by shape as handles are: one type parameter and one field, a
+/// `buf` of it. A list of `str` lent by view crosses as a C argv, its items sliced by lower
+/// (extern_argv_items) as `std.Vec.view_of` slices them. Only because a program cannot yet lend a
+/// `[str]` to a call (b3459).
+priv fn foreign_list(env: blood.Sigs, row: u32) -> bool {
+    let sig = env.sig_view(row.to_u64())
+    match sig.node {
+        blood.SigNode.Struct { fields, ownership } if !ownership.is_linear() && sig.generics.len() == 1 && fields.len() == 1 => {
+            let fi = blood.Ordinal.index(fields[0].ty)
+            fi < sig.types.nodes.len() && match sig.types.nodes[fi] {
+                blood.TyNode.Buf { elem } => foreign_is_in(sig.types, elem, blood.TyNode.Param { index: 0 })
+                _ => false
+            }
+        }
+        _ => false
+    }
+}
+
+/// `std.bytes.Bytes` out-sink by shape: non-generic `{ data: buf<u8>, len: u64 }`.
+priv fn foreign_bytes_sink(env: blood.Sigs, row: u32) -> bool {
+    let sig = env.sig_view(row.to_u64())
+    match sig.node {
+        blood.SigNode.Struct { fields, ownership, .. } if !ownership.is_linear() && sig.generics.len() == 0 && fields.len() == 2 => {
+            let fi = blood.Ordinal.index(fields[0].ty)
+            fi < sig.types.nodes.len() && match sig.types.nodes[fi] {
+                blood.TyNode.Buf { elem } => foreign_is_in(sig.types, elem, blood.TyNode.Int { signed: false, bits: 8 }) && foreign_is_in(sig.types, fields[1].ty, blood.TyNode.Int { signed: false, bits: 64 })
+                _ => false
+            }
+        }
+        _ => false
+    }
+}
+
+/// `std.ffi.StringPool` out-sink by shape: non-generic struct wrapping one `Bytes` field.
+priv fn foreign_string_pool(env: blood.Sigs, row: u32) -> bool {
+    let sig = env.sig_view(row.to_u64())
+    match sig.node {
+        blood.SigNode.Struct { fields, ownership, .. } if !ownership.is_linear() && sig.generics.len() == 0 && fields.len() == 1 => {
+            let fi = blood.Ordinal.index(fields[0].ty)
+            fi < sig.types.nodes.len() && match sig.types.nodes[fi] {
+                blood.TyNode.Named { slot, args } => args.len() == 0 && match c_abi_row(env, row, slot) {
+                    .Some(inner) => foreign_bytes_sink(env, inner)
+                    .None => false
+                }
+                _ => false
+            }
+        }
+        _ => false
+    }
+}
+
+
+
+// file: compiler/check/types/traits.blood
+/// Trait evidence: bounds, impl selection over closing slots, trait op calls and impl op
+namespace blood.check;
+
+pub struct ImplMatch { slot: blood.SlotPath, args: Vec<blood.TyId> }
+
+pub struct ImplCandidate { slot: blood.SlotPath, binds: Vec<Option<blood.TyId>> }
+
+/// The checker's one index over the environment's signatures, filled part by part on a body's first
+/// query of that part, so a body that never selects an impl or resolves a dot pays nothing for it.
+/// It reads only `blood.Sigs`, so it lives beside the checker and needs nothing from the conductor:
+/// - `rows`: each definition hash's first row (a dot candidate names its definition by hash);
+/// - `traits`: each trait slot by the first word of its origin (`std_trait_slot`);
+/// - `members`: first slot per trait row, grouped by static operation name;
+/// - `impls`: each closing impl slot by the row its trait names, then by the head of the type it
+///   implements for, so selection matches only the impls whose head could fit.
+pub struct CheckSigIndex {
+    rows: Option<Map<blood.Hash, u32>> = .None
+    traits: Option<Map<u64, Vec<TraitSlot>>> = .None
+    members: Option<Map<str, Vec<u16>>> = .None
+    impls: Option<ImplTable> = .None
+}
+
+/// The closing impls of one trait: `all` in slot order, `by_head` by `impl_head_key` of their
+/// self type, and `open` the ones whose head takes no key (a parameter, a view, a function type),
+/// which any type may still match.
+pub struct ImplBucket { all: Vec<u16> = [], by_head: Map<u64, Vec<u16>> = Map.new(), open: Vec<u16> = [] }
+
+pub struct ImplTable { at: Map<u32, u64> = Map.new(), buckets: Vec<ImplBucket> = [] }
+
+/// The head two types must share before matching can join them: the constructor, with an int's
+/// sign and width, a float's width, an array's length, a tuple's arity or a nominal's row. None for
+/// a head that takes no bucket.
+priv fn impl_head_key(node: blood.TyNode, row: Option<u32>) -> Option<u64> {
+    let (tag, word): (u64, u64) = match node {
+        blood.TyNode.Unit => (1, 0)
+        blood.TyNode.Bool => (2, 0)
+        blood.TyNode.Str => (3, 0)
+        blood.TyNode.Int { signed, bits } => (4, (if signed { 256u64 } else { 0u64 }) | bits.to_u64())
+        blood.TyNode.Float { bits } => (5, bits.to_u64())
+        blood.TyNode.Slice { .. } => (6, 0)
+        blood.TyNode.Buf { .. } => (7, 0)
+        blood.TyNode.Array { len, .. } => (8, len.to_u64())
+        blood.TyNode.Tuple { items } => (9, items.len())
+        blood.TyNode.Named { .. } => match row { .Some(value) => (10, value.to_u64()), .None => return .None }
+        _ => return .None
+    }
+    .Some((tag << 56) | word)
+}
+
+/// `ImplSeen.first_row` before a bucket's first row arrives (a row is a `u32`, never this).
+priv const NO_ROW: u64 = std.u64.MAX
+
+/// The rows and subjects one bucket already cites, as two sets whose first member is held apart:
+/// most traits have one impl, so a bucket's sets stay empty (`Set.new` takes no table until its
+/// first insert) unless a second distinct row or subject reaches it. `first_row` is `NO_ROW`
+/// and `first_lin` None until the first arrives; a later one is new when it differs from the
+/// first and `more_*` had no copy, the answer one set holding both would give.
+priv struct ImplSeen { first_row: u64 = NO_ROW, more_rows: Set<u32> = Set.new(), first_lin: Option<blood.DefSubject> = .None, more_lins: Set<blood.DefSubject> = Set.new() }
+
+/// Whether `row` is new to `seen`, recording it (`Set.insert` over `{first_row} ∪ more_rows`).
+priv fn impl_seen_row(mut seen: ImplSeen, row: u32) -> bool {
+    if seen.first_row == NO_ROW { seen.first_row = row.to_u64(); return true }
+    seen.first_row != row.to_u64() && seen.more_rows.insert(row)
+}
+
+/// Whether `lin` is new to `seen`, recording it (`Set.insert` over `{first_lin} ∪ more_lins`).
+priv fn impl_seen_lin(mut seen: ImplSeen, lin: blood.DefSubject) -> bool {
+    let first = seen.first_lin ?? {
+        seen.first_lin = Option.Some(lin)
+        return true
+    }
+    first != lin && seen.more_lins.insert(lin)
+}
+
+/// Bucket every closing impl slot once per body: the one scan, keyed by the row each impl's
+/// target rebases to and then by its self type's head, with one entry per impl however many slots
+/// cite it. Each bucket keeps an `ImplSeen` beside its entries while the scan runs, so a slot is
+/// deduped in one probe: its rows are the ones the bucket already cites (a repeated row), and its
+/// subjects the ones those rows carry (a second row closing compaction appended beside the interface
+/// slot that already names the impl). Identity is `lineages` (the definition's subject), never `defs`
+/// (its content hash): two distinct impls with equal bodies share a hash, and merging them by
+/// content would hide `AmbiguousImpl`.
+priv fn impl_table(env: Env, at: blood.Site) -> ImplTable fails { blood.Unsupported } {
+    let out = ImplTable {}
+    let seen: Vec<ImplSeen> = []
+    for i in env.d.slots.len()..env.sigs.slot.len() {
+        let row = env.sigs.slot[i]
+        if row.to_u64() >= env.sigs.sig_count() { fail missing(at, blood.Construct.Malformed) }
+        let sig = env.sigs.sig_view(row.to_u64())
+        let blood.SigNode.Impl { target, self_ty, .. } = sig.node else { continue }
+        if !blood.slot_rows_ok(i + 1) || blood.Ordinal.index(self_ty) >= sig.types.nodes.len() { fail missing(at, blood.Construct.Malformed) }
+        let target_row = impl_row_from(env.sigs, row, target) ?? fail missing(at, blood.Construct.Malformed)
+        let bi: u64 = out.at.get_cloned(target_row) ?? {
+            out.at.insert(target_row, out.buckets.len())
+            out.buckets.push(ImplBucket {})
+            seen.push(ImplSeen {})
+            out.buckets.len() - 1
+        }
+        if !impl_seen_row(mut seen[bi], row) { continue }
+        if row.to_u64() < env.sigs.lineages.len() {
+            if !impl_seen_lin(mut seen[bi], env.sigs.lineages[row.to_u64()]) { continue }
+        }
+        let slot = i.to_u16()
+        out.buckets[bi].all.push(slot)
+        let head = sig.types.nodes[blood.Ordinal.index(self_ty)]
+        let head_row: Option<u32> = match head { blood.TyNode.Named { slot: own, .. } => impl_row_from(env.sigs, row, own), _ => .None }
+        match impl_head_key(head, head_row) {
+            .Some(key) => out.buckets[bi].by_head.push_entry(key, slot)
+            .None => out.buckets[bi].open.push(slot)
+        }
+    }
+    out
+}
+
+priv fn index_impls(env: Env, mut s: State, at: blood.Site) fails { blood.Unsupported } {
+    if s.index.impls is .None { s.index.impls = Option.Some(impl_table(env, at)?) }
+}
+
+/// Match `ty` against the closing impls of trait row `row` in place without copying slot lists:
+/// those of `ty`'s head and the open ones, or every one when `ty`'s head takes no key (`Never` fits
+/// any, a variable or the subject's own nominal may still become any).
+priv fn impl_match_bucket(env: Env, core_types: blood.Types, table: ImplTable, row: u32, ty: blood.TyId, at: blood.Site) -> Option<ImplCandidate> fails { blood.Unsupported } {
+    let .Some(bi) = table.at.get_cloned(row) else { return .None }
+    let bucket = table.buckets[bi]
+    let idx = blood.Ordinal.index(blood.ty_strip_view(core_types, ty))
+    let found: Option<ImplCandidate> = .None
+    let bare = false
+    if idx >= core_types.nodes.len() {
+        impl_match_scan(env, core_types, bucket.all.view_of(), ty, at, mut found, mut bare)?
+    } else {
+        let head = core_types.nodes[idx]
+        let head_row: Option<u32> = match head { blood.TyNode.Named { slot, .. } => blood.row_at(env.sigs, slot), _ => .None }
+        match impl_head_key(head, head_row) {
+            .Some(key) => {
+                if bucket.by_head.get_view(key) is .Some(head_slots) {
+                    impl_match_scan(env, core_types, head_slots.view_of(), ty, at, mut found, mut bare)?
+                }
+                if bucket.open.len() != 0 {
+                    impl_match_scan(env, core_types, bucket.open.view_of(), ty, at, mut found, mut bare)?
+                }
+            }
+            .None => impl_match_scan(env, core_types, bucket.all.view_of(), ty, at, mut found, mut bare)?
+        }
+    }
+    if found is .None && bare { fail missing(at, blood.Construct.BareParamImpl) }
+    found
+}
+
+/// Result of selecting an impl given `Self` and any already-known trait arguments.
+pub enum ImplSelection { Found(ImplMatch), Missing, Open(ImplCandidate), Mismatch }
+
+/// Result of resolving the trait arguments carried by a bound on a type.
+pub enum BoundArgs { Found(Vec<blood.TyId>), Missing, Open, Mismatch }
+
+/// Import the trait arguments instantiated by a resolved impl match.
+priv fn impl_trait_args(
+    env: Env, mut s: State, found: ImplMatch, at: blood.Site,
+) -> Vec<blood.TyId> fails { blood.Unsupported } {
+    let sig = env.sigs.sig_view(row_of(env, found.slot, at)?)
+    let .Impl { args, .. } = sig.node else { fail missing(at, .Malformed) }
+    let sub = args_subst(found.args)
+    [import_inst(env, mut s, sig.types, found.slot, a, sub, at)? for a in args]
+}
+
+/// Import the trait arguments already closed by a partially bound impl candidate.
+priv fn impl_open_trait_args(
+    env: Env, mut s: State, cand: ImplCandidate, at: blood.Site,
+) -> Vec<Option<blood.TyId>> fails { blood.Unsupported } {
+    let sig = env.sigs.sig_view(row_of(env, cand.slot, at)?)
+    let .Impl { args, .. } = sig.node else { fail missing(at, .Malformed) }
+    bound_want_args(env, mut s, sig, cand.slot, args.view_of(), cand.binds, at)?
+}
+
+/// Import a bound's arguments under `binds`, leaving unbound entries (and trait `Self`) as `.None`.
+priv fn bound_want_args(
+    env: Env, mut s: State, sig: blood.Sig, path: blood.SlotPath, args: [blood.TyId],
+    binds: Vec<Option<blood.TyId>>, at: blood.Site,
+) -> Vec<Option<blood.TyId>> fails { blood.Unsupported } {
+    let self_map: TySelfMap = if sig.node is .Trait { .Replace { target: .None } } else { .Keep }
+    let spec = TyImportSpec {
+        params: .Subst { binds: binds.clone() }, self_map, paths: .Rebase, bounds: .Strict, at,
+    }
+    [
+        sig_type_import(env.sigs, path, sig.types, a, spec, mut s.b.g.types, mut s.ty_index)?
+        for a in args
+    ]
+}
+
+/// Count how many parameter bindings in `binds` remain open.
+priv fn open_bind_count(binds: [Option<blood.TyId>]) -> u64 {
+    let open: u64 = 0
+    for b in binds {
+        if b is .None { open += 1 }
+    }
+    open
+}
+
+/// A final lookup either supplies the complete trait arguments or relies on `Self` alone.
+pub fn select_impl(
+    env: Env, mut s: State, trait_: blood.SlotPath, ty: blood.TyId, want: Vec<blood.TyId>,
+    at: blood.Site,
+) -> Option<ImplMatch> fails { blood.Unsupported } {
+    let known = [Option.Some(a) for a in want]
+    match select_impl_depth(env, mut s, trait_, ty, known, at, 0)? {
+        .Found(value) => .Some(value)
+        .Missing | .Mismatch => .None
+        .Open => fail missing(at, .UnboundImplParam)
+    }
+}
+
+pub fn select_impl_depth(
+    env: Env, mut s: State, trait_: blood.SlotPath, ty: blood.TyId,
+    want: Vec<Option<blood.TyId>>, at: blood.Site, depth: u32,
+) -> ImplSelection fails { blood.Unsupported } {
+    if depth > 32 { fail missing(at, .ImplDepth) }
+    let found = match impl_match(env, mut s, trait_, ty, at)? {
+        .Some(value) => impl_solve(env, mut s, move value, want, at, depth)?
+        .None => ImplSelection.Missing
+    }
+    if found is .Found(value) {
+        let stored = value.slot.clone()
+        s.impl_lookups.push(
+            blood.ImplLookup { trait_: trait_.clone(), ty, chosen: .Some(stored) },
+        )
+    }
+    found
+}
+
+priv fn impl_solve(
+    env: Env, mut s: State, move c: ImplCandidate, want: Vec<Option<blood.TyId>>,
+    at: blood.Site, depth: u32,
+) -> ImplSelection fails { blood.Unsupported } {
+    let ImplCandidate { slot, binds } = move c
+    let sig = env.sigs.sig_view(row_of(env, slot, at)?)
+    // `bound_solve` returns `false` only on a definite trait-arg contradiction, so surface
+    // `.Mismatch` rather than `.Missing` so an outer `bound_solve` rolls back earlier bindings.
+    if !bound_solve(env, mut s, sig, slot, mut binds, at, depth)? { return .Mismatch }
+    // Solve `Self`'s own bounds first so mismatches against already-fixed parameters report
+    // `TypeMismatch` downstream instead of `TraitImpl`. Only match `want` while a parameter is
+    // still open, then re-solve bounds if at least one slot closed.
+    if want.len() != 0 && binds.any({ b => b is .None }) {
+        let .Impl { args, .. } = sig.node else { fail missing(at, .Malformed) }
+        if args.len() != want.len() { fail missing(at, .Malformed) }
+        let open_before = open_bind_count(binds.view_of())
+        let ctx = MatchContext { self_mode: .Closed, rel: .Exact, at }
+        let st = MatchState { binds: move binds, self_ty: .None }
+        for k in 0..args.len() {
+            let .Some(actual) = want[k] else { continue }
+            let ok = match_sig_type(
+                env, s.b.g.types, sig.types, slot, ctx, args[k], actual, mut st,
+            )?
+            if !ok { return .Mismatch }
+        }
+        binds = st.binds
+        if open_bind_count(binds.view_of()) < open_before
+            && !bound_solve(env, mut s, sig, slot, mut binds, at, depth)? {
+            return .Mismatch
+        }
+    }
+    let args: Vec<blood.TyId> = Vec.with_capacity(binds.len())
+    for b in binds {
+        let .Some(ty) = b else { break }
+        args.push(ty)
+    }
+    if args.len() != binds.len() { return .Open(ImplCandidate { slot, binds }) }
+    .Found(ImplMatch { slot, args })
+}
+
+/// A bound that does not hold writes nothing: its partial substitution is never committed, so a
+/// caller that keeps reading `binds` (`infer_finish`) cannot close a call through a type the
+/// failed bound guessed.
+pub fn bound_solve(env: Env, mut s: State, sig: blood.Sig, path: blood.SlotPath, mut binds: Vec<Option<blood.TyId>>, at: blood.Site, depth: u32) -> bool fails { blood.Unsupported } {
+    let saved: Option<Vec<Option<blood.TyId>>> = Option.None
+    let fits = true
+    loop (round: u64 = 0) {
+        let open: u64 = 0; for b in binds { if b is .None { open = open + 1 } }
+        if open == 0 || round == sig.generics.len() { break }
+        for i in 0..sig.generics.len() {
+            let on = match binds[i] { .Some(value) => value, .None => continue }
+            for b in sig.generics[i].bounds {
+                if b.args.len() == 0 { continue }
+                let want = bound_want_args(env, mut s, sig, path, b.args.view_of(), binds, at)?
+                let target = rebase(env, path, b.target, at)?
+                let have = match bound_args(env, mut s, target, on, want, at, depth)? {
+                    .Found(value) => value
+                    .Missing | .Open => continue
+                    .Mismatch => { fits = false; break }
+                }
+                if have.len() != b.args.len() { fail missing(at, blood.Construct.Malformed) }
+                let mctx = MatchContext { self_mode: MatchSelf.Closed, rel: Rel.Read, at }
+                let st = MatchState { binds: binds.clone(), self_ty: Option.None }
+                let held = true
+                for k in 0..have.len() {
+                    if !match_sig_type(env, s.b.g.types, sig.types, path, mctx, b.args[k], have[k], mut st)? {
+                        held = false
+                        break
+                    }
+                }
+                if !held { fits = false; break }
+                if saved is Option.None { saved = Option.Some(binds.clone()) }
+                binds = st.binds
+            }
+            if !fits { break }
+        }
+        if !fits { break }
+        let left: u64 = 0; for b in binds { if b is .None { left = left + 1 } }
+        if left == open { break }
+        continue(round + 1)
+    }
+    if !fits {
+        if saved is Option.Some(prev) { binds = prev }
+        return false
+    }
+    true
+}
+
+pub fn bound_args(
+    env: Env, mut s: State, trait_: blood.SlotPath, ty: blood.TyId,
+    want: Vec<Option<blood.TyId>>, at: blood.Site, depth: u32,
+) -> BoundArgs fails { blood.Unsupported } {
+    if blood.Ordinal.index(ty) >= s.b.g.types.nodes.len() { fail missing(at, .Malformed) }
+    match s.b.g.types.nodes[blood.Ordinal.index(ty)] {
+        .Param { index } => {
+            if index.to_u64() >= env.own.generics.len() { fail missing(at, .Malformed) }
+            let empty = blood.SlotPath { slots: [] }
+            for b in env.own.generics[index.to_u64()].bounds {
+                if same_path(env, b.target, trait_, at)? {
+                    let have = [import_ty(env, mut s, env.own.types, empty, a, at)? for a in b.args]
+                    break .Found(have)
+                }
+            } else { .Missing }
+        }
+        _ => match select_impl_depth(env, mut s, trait_, ty, want, at, depth + 1)? {
+            .Found(found) => .Found(impl_trait_args(env, mut s, found, at)?)
+            .Missing => .Missing
+            .Open => .Open
+            .Mismatch => .Mismatch
+        }
+    }
+}
+
+/// The impl among `slots` whose self type matches `ty`. A bare-param `impl<T> Trait for T` is
+/// refused `blanket_impl` where it is declared (`check_impl_blanket`), but its row still sits in
+/// the trait's bucket, so it is never a match here: a rejected blanket must not fail the trait's
+/// lookups workspace-wide. Such a row is held back and refused `BareParamImpl` only when it is the
+/// answer nothing else gives.
+priv fn impl_match_scan(env: Env, core_types: blood.Types, slots: [u16], ty: blood.TyId, at: blood.Site, mut found: Option<ImplCandidate>, mut bare: bool) fails { blood.Unsupported } {
+    for slot in slots {
+        if slot.to_u64() >= env.sigs.slot.len() { fail missing(at, blood.Construct.Malformed) }
+        let row = env.sigs.slot[slot.to_u64()]
+        if row.to_u64() >= env.sigs.sig_count() { fail missing(at, blood.Construct.Malformed) }
+        let sig = env.sigs.sig_view(row.to_u64())
+        let blood.SigNode.Impl { self_ty, .. } = sig.node else { fail missing(at, blood.Construct.Malformed) }
+        if sig.types.nodes[blood.Ordinal.index(self_ty)] is blood.TyNode.Param {
+            bare = true
+            continue
+        }
+        let path = blood.SlotPath { slots: [slot] }
+        let st = MatchState { binds: Vec.filled(sig.generics.len(), Option<blood.TyId>.None), self_ty: Option.None }
+        if match_sig_type(env, core_types, sig.types, path, MatchContext { self_mode: MatchSelf.Closed, rel: Rel.Read, at }, self_ty, ty, mut st)? {
+            if found is Option.Some { fail missing(at, blood.Construct.AmbiguousImpl) }
+            found = Option.Some(ImplCandidate { slot: path, binds: st.binds })
+        }
+    }
+}
+
+pub fn impl_match(env: Env, mut s: State, trait_: blood.SlotPath, ty: blood.TyId, at: blood.Site) -> Option<ImplCandidate> fails { blood.Unsupported } {
+    let .Some(row) = blood.row_at(env.sigs, trait_) else { return .None }
+    index_impls(env, mut s, at)?
+    let direct: Option<ImplCandidate> = if s.index.impls is .Some(table) {
+        impl_match_bucket(env, s.b.g.types, table, row, ty, at)?
+    } else { .None }
+    if direct is Option.Some { return direct }
+    // `[T; N]` satisfies `std.Eq` through `impl<T: std.Eq> std.Eq for [T]`; direct and
+    // instantiated calls borrow both operands as `[T]` slices before dispatching (pain #227).
+    if row.to_u64() < env.sigs.sig_count() && blood.cfg.is_eq_trait_sig(env.sigs.sig_view(row.to_u64())) {
+        if blood.cfg.array_eq_elem_len(s.b.g.types, ty) is .Some(pair) {
+            let (elem, _) = pair
+            let slice_ty = sig_type_intern_with(mut s.b.g.types, mut s.ty_index, blood.TyNode.Slice { elem })?
+            if s.index.impls is .Some(table) {
+                return impl_match_bucket(env, s.b.g.types, table, row, slice_ty, at)?
+            }
+        }
+    }
+    .None
+}
+
+
+pub fn eq_slot(env: Env, mut s: State, at: blood.Site) -> u16 fails { blood.Unsupported } {
+    std_trait_slot(env, mut s, blood.STD_EQ_ORIGIN, at)?
+}
+
+/// A trait slot with the second word of its origin, bucketed by the first in `CheckSigIndex.traits`:
+/// one small probe in slot order, never a rescan of every slot.
+@derive(Copy)
+pub struct TraitSlot { b: u64, slot: u32 }
+
+/// Static calls consider each declaring trait once, at its first representable slot.
+/// Copy only the matching bucket: selecting an impl below needs the state mutably.
+pub fn trait_member_slots(sigs: blood.Sigs, mut index: CheckSigIndex, member: str) -> Vec<u16> {
+    if index.members is .None {
+        let members: Map<str, Vec<u16>> = Map.new()
+        let seen: Set<u32> = []
+        for i in 0..sigs.slot.len() {
+            if i > std.u16.MAX.to_u64() { break }
+            let row = sigs.slot[i]
+            if row.to_u64() >= sigs.sig_count() { continue }
+            // Only trait rows reach `seen`: any other row is skipped whether seen or not.
+            let sig = sigs.sig_view(row.to_u64())
+            let blood.SigNode.Trait { ops } = sig.node else { continue }
+            if !seen.insert(row) { continue }
+            let slot = i.to_u16()
+            for op in ops {
+                let mi = members.ensure_str<Vec<u16>>(op.name, [])
+                members.with_value_mut<str, Vec<u16>>(mi, |mut xs: Vec<u16>| -> () { if xs.len() == 0 || xs[xs.len() - 1] != slot { xs.push(slot) } })
+            }
+        }
+        index.members = .Some(members)
+    }
+    let .Some(table) = index.members else { return [] }
+    table.get_cloned(member) ?? []
+}
+
+priv fn index_traits(env: Env, mut s: State) {
+    if s.index.traits is Option.Some { return }
+    let out: Map<u64, Vec<TraitSlot>> = Map.new()
+    for i in 0..env.sigs.slot.len() {
+        let row = env.sigs.slot[i].to_u64()
+        if row < env.sigs.sig_count() {
+            let sig = env.sigs.sig_view(row)
+            if sig.node is blood.SigNode.Trait { origin, .. } { out.push_entry(origin.a, TraitSlot { b: origin.b, slot: i.to_u32() }) }
+        }
+    }
+    s.index.traits = Option.Some(out)
+}
+
+pub fn std_trait_slot(env: Env, mut s: State, want: blood.NominalOrigin, at: blood.Site) -> u16 fails { blood.Unsupported } {
+    index_traits(env, mut s)
+    let hit: Option<u16> = if s.index.traits is .Some(table) && table.get_view(want.a) is .Some(slots) {
+        for i in 0..slots.len() {
+            if slots[i].b == want.b {
+                if !blood.slot_rows_ok(slots[i].slot.to_u64() + 1) { fail missing(at, blood.Construct.Malformed) }
+                break Option.Some(slots[i].slot.to_u16())
+            }
+        } else { Option.None }
+    } else { .None }
+    hit ?? fail gap(at, blood.Feature.TraitCall)
+}
+
+
+/// Whether two signature rows identify the same definition (by row index or shared lineage).
+priv fn same_sig_row(sigs: blood.Sigs, a: u32, b: u32) -> bool {
+    if a == b { return true }
+    let au = a.to_u64()
+    let bu = b.to_u64()
+    au < sigs.lineages.len() && bu < sigs.lineages.len() && sigs.lineages[au] == sigs.lineages[bu]
+}
+
+
+
+// file: compiler/check/service.blood
+/// Services written in Blood (b857), checked like traits: a provider is evidence, chosen at each
+namespace blood.check;
+
+priv fn provided_services_sig(env: Env, sig: blood.Sig, p: blood.SlotPath, at: blood.Site) -> Vec<blood.SlotPath> fails { blood.Unsupported } {
+    match sig.node {
+        blood.SigNode.Layer { services } => [rebase(env, p, s, at)? for s in services]
+        _ => [p.clone()]
+    }
+}
+
+pub fn provided_services(env: Env, p: blood.SlotPath, at: blood.Site) -> Vec<blood.SlotPath> fails { blood.Unsupported } {
+    provided_services_sig(env, nominal_sig_view(env, p, at)?, p, at)?
+}
+
+/// Services a provider makes visible: all exports for a bare name or bundle
+/// member, only the named service for a checked `S = L` pin.
+pub enum ProvideExposure {
+    All
+    Only(blood.SlotPath)
+}
+
+/// One slot in the provider stack. A pin narrows lookup, while construction,
+/// evidence and capability charges still belong to the entire layer.
+pub struct Provided {
+    pub path: blood.SlotPath
+    pub exposure: ProvideExposure = .All
+}
+
+priv fn provided_entry_services(env: Env, entry: Provided, at: blood.Site) -> Vec<blood.SlotPath> fails { blood.Unsupported } {
+    match entry.exposure {
+        .All => provided_services(env, entry.path, at)?
+        .Only(svc) => [svc.clone()]
+    }
+}
+
+/// Find the innermost provider before `upto`. A layer's own needs search below its slot.
+priv fn provider_index(env: Env, provided: Vec<Provided>, upto: u64, service: blood.SlotPath, at: blood.Site) -> Option<u64> fails { blood.Unsupported } {
+    if upto > provided.len() { fail missing(at, blood.Construct.Malformed) }
+    for k in 0..upto {
+        let i = upto - 1 - k
+        if effect_contains(env, provided_entry_services(env, provided[i], at)?, service, at)? { return .Some(i) }
+    }
+    .None
+}
+
+/// Expose `std.tasks.Tasks` as a closing candidate slot when a body uses `scope`/`fork`/`all`/`race`
+/// under a bare layer or bundle that pulled `Tasks` into `sigs.sigs` without naming `Tasks` directly.
+pub fn ensure_tasks_slot(d: blood.Def, mut sigs: blood.Sigs) {
+    let has_conc = for e in d.exprs {
+        if e is (std.meta.ExprNode.Scope | std.meta.ExprNode.Fork | std.meta.ExprNode.All | std.meta.ExprNode.Race | std.meta.ExprNode.WithTimeout) { break true }
+    } else { false }
+    if !has_conc || !blood.slot_rows_ok(sigs.slot.len() + 1) { return }
+    let want = blood.own.STD_TASKS_ORIGIN
+    for sr in sigs.slot {
+        let r = sr.to_u64()
+        if r < sigs.sig_count() && { let sig = sigs.sig_view(r); sig.node is blood.SigNode.Service { origin, .. } && origin == want } { return }
+    }
+    let limit = if sigs.sig_count() < sigs.defs.len() { sigs.sig_count() } else { sigs.defs.len() }
+    for r in 0..limit {
+        let is_tasks = { let sig = sigs.sig_view(r); sig.node is blood.SigNode.Service { origin, .. } && origin == want }
+        if is_tasks {
+            sigs.slot.push(r.to_u32())
+            retable_sigs_in_place(mut sigs)
+            return
+        }
+    }
+}
+
+pub fn blood_service(env: Env, path: blood.SlotPath, at: blood.Site) -> bool fails { blood.Unsupported } {
+    nominal_sig_view(env, path, at)?.takes_evidence()
+}
+
+/// Need `p`, written in `owner`'s signature, as a path from the body being checked.
+pub fn need_path(env: Env, owner: blood.SlotPath, p: blood.SlotPath, at: blood.Site) -> blood.SlotPath fails { blood.Unsupported } {
+    if owner.slots.len() == 0 { p.clone() } else { rebase(env, owner, p, at)? }
+}
+
+pub fn blood_needs(env: Env, owner: blood.SlotPath, needs: Vec<blood.SlotPath>, at: blood.Site) -> Vec<blood.SlotPath> fails { blood.Unsupported } {
+    let out: Vec<blood.SlotPath> = []
+    for p in needs {
+        let q = need_path(env, owner, p, at)?
+        if blood_service(env, q, at)? { out.push(q) }
+    }
+    out
+}
+
+pub const LAYER_STATE_FIX: str = "a layer cannot capture a `mut` parameter: pass values by `view` (read-only) or `move` (owned by the layer), write a trait whose ops take `mut` explicitly, or hold mutable layer state in a `Mutex<T>` or `Atomic<T>`"
+
+pub fn layer_state_refused(params: Vec<blood.SigParam>, at: blood.Site) fails { blood.Rejected } {
+    for p in params {
+        if p.binder is blood.Binder.Mut { fail reject(at, blood.Code.LayerCapturesBorrow, [blood.DiagArg.Word { text: LAYER_STATE_FIX }]) }
+    }
+}
+
+pub fn layer_state_key(provider_index: u64, field_index: u64) -> str { "@ls:$provider_index:$field_index" }
+
+pub fn layer_param_key(provider_index: u64, param_index: u64) -> str { "@lp:$provider_index:$param_index" }
+
+priv fn collect_evidence_state_sig(env: Env, sig: blood.Sig, mut s: State, r: Request, provided: Vec<Provided>, i: u64, layer: blood.SlotPath, origin: std.meta.Expr, mut args: Vec<CArg>) fails { blood.Rejected, blood.Unsupported } {
+    let at = site(origin)
+    let blood.SigNode.Layer { needs, state, .. } = sig.node else { return }
+    for fi in 0..state.len() {
+        let lid = local(r.scope, layer_state_key(i, fi), at)?
+        let read = scalar_read(mut s, lid, origin)?
+        args.push(CArg { value: read, access: blood.Binder.View })
+    }
+    for q in blood_needs(env, layer, needs, at)? {
+        collect_evidence_state_args(env, mut s, r, provided, i, q, origin, mut args)?
+    }
+}
+
+/// Append `Binder.View` state locals along `service`'s provider chain (pre-order).
+pub fn collect_evidence_state_args(env: Env, mut s: State, r: Request, provided: Vec<Provided>, upto: u64, service: blood.SlotPath, origin: std.meta.Expr, mut args: Vec<CArg>) fails { blood.Rejected, blood.Unsupported } {
+    let at = site(origin)
+    let found = provider_index(env, provided, upto, service, at)?
+    let Option.Some(i) = found else { return }
+    let layer = provided[i].path
+    collect_evidence_state_sig(env, nominal_sig_view(env, layer, at)?, mut s, r, provided, i, layer, origin, mut args)?
+}
+
+/// Maximum expansion visits (and emitted providers) allowed while flattening one bundle DAG.
+priv const BUNDLE_VISIT_LIMIT: u64 = 4096u64
+
+@derive(Copy)
+priv enum BundleWalkMode { Providers, Host }
+
+/// One bundle DAG walk: the active chain, subtree heights memoized by `env.sigs` row, the
+/// expansion visit budget, and (for `Providers`) the provider list in first-seen order.
+priv struct BundleWalk {
+    priv active: Vec<u64> = []
+    priv seen: Map<u64, u32> = Map.new()
+    priv visits: u64 = 0u64
+    priv out: Vec<blood.SlotPath> = []
+}
+
+pub fn providers_at(env: Env, path: blood.SlotPath, depth: u32, at: blood.Site) -> Vec<blood.SlotPath> fails { blood.Rejected, blood.Unsupported } {
+    let walk = BundleWalk {}
+    let _ = bundle_walk_into(env, path, depth, at, .Providers, mut walk)?
+    walk.out
+}
+
+priv fn bundle_walk_host(env: Env, path: blood.SlotPath, depth: u32, at: blood.Site) -> bool fails { blood.Rejected, blood.Unsupported } {
+    let walk = BundleWalk {}
+    bundle_walk_into(env, path, depth, at, .Host, mut walk)?.0
+}
+
+/// Display name of bundle row `row`, or `""` when absent.
+priv fn bundle_row_label(env: Env, row: u64) -> str {
+    if row < env.sigs.names.len() && env.sigs.names[row] != "" {
+        blood.ingest.vis_label(env.sigs.names[row])
+    } else {
+        ""
+    }
+}
+
+/// Refusal when `provide` expands a bundle containing `std.Unsafe`.
+/// Word-only `ServiceWiring` (no `DiagArg.Def`) matches `provide_unsafe_needs_ok` and suppresses
+/// the generic `needs { ... }` fallback hint and cut-wire diagram.
+priv fn bundle_unsafe_refusal(env: Env, active: Vec<u64>, at: blood.Site) -> blood.Rejected {
+    let via = if active.len() == 0 {
+        "a bundle"
+    } else {
+        let outer = bundle_row_label(env, active[0])
+        let inner = bundle_row_label(env, active[active.len() - 1])
+        if outer != "" {
+            if active.len() > 1 && inner != "" && inner != outer {
+                "bundle `${outer}` (via `${inner}`)"
+            } else {
+                "bundle `${outer}`"
+            }
+        } else if inner != "" {
+            "bundle `${inner}`"
+        } else {
+            "a bundle"
+        }
+    }
+    let text = "`std.Unsafe` cannot be provided through ${via}: remove `std.Unsafe` from the bundle (or use a bundle without it) and name `std.Unsafe` directly beside it (`provide { std.Unsafe, B }`, or `provide { std.Unsafe }` alone)"
+    reject(at, blood.Code.ServiceWiring, [blood.DiagArg.Word { text }])
+}
+
+/// Walk `path` in one bundle DAG. `Providers` flattens providers into `walk.out` in deterministic
+/// first-seen pre-order, rejects `std.Unsafe` reached inside a bundle with `Code.ServiceWiring`,
+/// and rejects any other non-foreign service (`Construct.Provide`) or a layer with a self type or
+/// params; `Host` stops at `std.sys.Host` (`true`) and treats every other non-bundle as a leaf.
+/// Returns `(found, height)`, the subtree height so memoized revisits still enforce the depth-64
+/// bound without re-walking diamond DAGs. Fails closed past depth 64, `BUNDLE_VISIT_LIMIT`, cycles,
+/// and malformed rows; rows are cached in `walk.seen` only after completing cleanly.
+priv fn bundle_walk_into(env: Env, path: blood.SlotPath, depth: u32, at: blood.Site, mode: BundleWalkMode, mut walk: BundleWalk) -> (bool, u32) fails { blood.Rejected, blood.Unsupported } {
+    if depth > 64u32 || walk.visits >= BUNDLE_VISIT_LIMIT { fail missing(at, blood.Construct.BundleItems) }
+    walk.visits = walk.visits + 1u64
+    let row_opt: Option<u64> = if path.slots.len() == 0 {
+        if mode is BundleWalkMode.Host { return (false, 0u32) }
+        Option.None
+    } else {
+        let row = row_of(env, path, at)?
+        if walk.active.contains(row) { fail missing(at, blood.Construct.BundleItems) }
+        if walk.seen.get_cloned(row) is Option.Some(height) {
+            if depth + height > 64u32 { fail missing(at, blood.Construct.BundleItems) }
+            return (false, height)
+        }
+        Option.Some(row)
+    }
+    if mode is BundleWalkMode.Host {
+        if provide_row_name(env, path) == "std.sys.Host" { return (true, 0u32) }
+        if row_opt is Option.Some(row) && !(env.sigs.sig_view(row).node is blood.SigNode.Bundle) {
+            walk.seen.insert(row, 0u32)
+            return (false, 0u32)
+        }
+    } else {
+        let sig = nominal_sig_view(env, path, at)?
+        match sig.node {
+            blood.SigNode.Service { origin, foreign, .. } => {
+                if !foreign {
+                    if walk.active.len() != 0 && origin == blood.STD_UNSAFE_ORIGIN {
+                        fail bundle_unsafe_refusal(env, walk.active, at)
+                    }
+                    fail missing(at, blood.Construct.Provide)
+                }
+                walk.out.push(path.clone())
+                if row_opt is Option.Some(row) { walk.seen.insert(row, 0u32) }
+                return (false, 0u32)
+            }
+            blood.SigNode.Layer { self_ty, params, .. } => {
+                layer_state_refused(params, at)?
+                if self_ty is Option.Some { fail missing(at, blood.Construct.Layer) }
+                if params.len() != 0 { fail reject(at, blood.Code.ArgumentArityMismatch, [blood.DiagArg.Num { n: params.len() }, blood.DiagArg.Num { n: 0 }]) }
+                walk.out.push(path.clone())
+                if row_opt is Option.Some(row) { walk.seen.insert(row, 0u32) }
+                return (false, 0u32)
+            }
+            blood.SigNode.Bundle => ()
+            _ => fail missing(at, blood.Construct.Provide)
+        }
+    }
+    let Option.Some(row) = row_opt else { fail missing(at, blood.Construct.Malformed) }
+    if row >= env.sigs.edges.len() { fail missing(at, blood.Construct.Malformed) }
+    let active_depth = walk.active.len()
+    walk.active.push(row)
+    let res: (bool, u32) = try {
+        let height: u32 = 0u32
+        let member = path.clone()
+        let base_len = member.slots.len()
+        for k in 0..env.sigs.edges[row].len() {
+            if k > std.u16.MAX.to_u64() { fail missing(at, blood.Construct.Malformed) }
+            member.slots.push(k.to_u16())
+            let rebased = rebase(env, blood.SlotPath { slots: [] }, member, at)?
+            member.slots.truncate(base_len)
+            let (found, sub_h) = bundle_walk_into(env, rebased, depth + 1u32, at, mode, mut walk)?
+            if found { break (true, 0u32) }
+            let child_h = 1u32 + sub_h
+            if child_h > height { height = child_h }
+        } else { (false, height) }
+    } catch {
+        other => { walk.active.truncate(active_depth); fail other }
+    }
+    walk.active.truncate(active_depth)
+    if !res.0 { walk.seen.insert(row, res.1) }
+    res
+}
+
+pub fn provider_needs(env: Env, p: blood.SlotPath, at: blood.Site) -> Vec<blood.SlotPath> fails { blood.Unsupported } {
+    let sig = nominal_sig_view(env, p, at)?
+    match sig.node { blood.SigNode.Layer { needs } => blood_needs(env, p, needs, at)?, _ => [] }
+}
+
+pub fn outside_meets(env: Env, r: Request, service: blood.SlotPath, at: blood.Site) -> bool fails { blood.Unsupported } {
+    if provider_index(env, r.provided, r.provided.len(), service, at)? is .Some { return true }
+    if r.in_plain_fn { return false }
+    let blood.SigNode.Fn { needs } = env.own.node else { return false }
+    for q in needs { if same_path(env, q, service, at)? { break true } } else { false }
+}
+
+priv fn chain_provides(env: Env, ps: Vec<Provided>, idx: u64, q: blood.SlotPath, at: blood.Site, mut cache: Vec<Option<Vec<blood.SlotPath>>>) -> bool fails { blood.Unsupported } {
+    if cache.len() == 0 {
+        for _ in 0..ps.len() { cache.push(Option.None) }
+    }
+    if cache[idx] is Option.None {
+        cache[idx] = Option.Some(provided_entry_services(env, ps[idx], at)?)
+    }
+    match cache[idx] {
+        Option.Some(svcs) => effect_contains(env, svcs, q, at)?
+        Option.None => false
+    }
+}
+
+priv fn chain_link_cached(env: Env, ps: Vec<Provided>, i: u64, q: blood.SlotPath, at: blood.Site, mut cache: Vec<Option<Vec<blood.SlotPath>>>) -> Option<u64> fails { blood.Unsupported } {
+    let own = chain_provides(env, ps, i, q, at, mut cache)?
+    let peer: Option<u64> = Option.None
+    let end: Option<u64> = Option.None
+    for k in 0..ps.len() {
+        if k != i && chain_provides(env, ps, k, q, at, mut cache)? {
+            if !wraps_own(env, ps[k].path, q, at)? { end = Option.Some(k) } else if !own || k < i { peer = Option.Some(k) }
+        }
+    }
+    if peer is Option.Some { peer } else { end }
+}
+
+pub fn wraps_own(env: Env, p: blood.SlotPath, service: blood.SlotPath, at: blood.Site) -> bool fails { blood.Unsupported } {
+    for q in provider_needs(env, p, at)? { if same_path(env, q, service, at)? { break true } } else { false }
+}
+
+pub fn provide_order_indices(env: Env, s: State, r: Request, ps: Vec<Provided>, at: blood.Site) -> Vec<u64> fails { blood.Rejected, blood.Unsupported } {
+    let deps: Vec<Vec<u64>> = []
+    let provided: Vec<Option<Vec<blood.SlotPath>>> = []
+    for i in 0..ps.len() {
+        let row: Vec<u64> = []
+        for q in provider_needs(env, ps[i].path, at)? {
+            let sibling = chain_link_cached(env, ps, i, q, at, mut provided)?
+            match sibling {
+                Option.Some(value) => row.push(value)
+                Option.None => if !outside_meets(env, r, q, at)? { fail reject(at, blood.Code.MissingProvider, [blood.DiagArg.Def { slot: ps[i].path.clone() }, blood.DiagArg.Def { slot: q.clone() }]) }
+            }
+        }
+        for q in provider_free_needs(env, ps[i].path, at)? {
+            let held = try { reach_require(env, s, wiring_of(r, ImplNeed.All), q, at)?; true } catch { blood.Rejected { .. } => false, _ => ? }
+            if !held { fail reject(at, blood.Code.MissingProvider, [blood.DiagArg.Def { slot: ps[i].path.clone() }, blood.DiagArg.Def { slot: q.clone() }]) }
+        }
+        deps.push(row)
+    }
+    let marks: Vec<ProvideMark> = Vec.filled(ps.len(), ProvideMark.Fresh)
+    let order: Vec<u64> = []
+    let path: Vec<u64> = []
+    for i in 0..ps.len() { provide_visit_ix(ps, deps, i, mut path, mut marks, mut order, at)? }
+    order
+}
+
+/// Where a provider sits in `provide`'s depth-first order: not reached, on the current chain,
+/// or already ordered behind everything it needs.
+@derive(Copy)
+pub enum ProvideMark { Fresh, Active, Done }
+
+priv fn provide_visit_ix(ps: Vec<Provided>, deps: Vec<Vec<u64>>, i: u64, mut path: Vec<u64>, mut marks: Vec<ProvideMark>, mut order: Vec<u64>, at: blood.Site) fails { blood.Rejected } {
+    if marks[i] is ProvideMark.Done { return }
+    if marks[i] is ProvideMark.Active {
+        let chain: Vec<blood.DiagArg> = []
+        let start: u64 = path.index_of(i) ?? 0
+        for k in start..path.len() { chain.push(blood.DiagArg.Def { slot: ps[path[k]].path.clone() }) }
+        chain.push(blood.DiagArg.Def { slot: ps[i].path.clone() })
+        fail reject(at, blood.Code.ProviderCycle, chain)
+    }
+    marks[i] = ProvideMark.Active
+    path.push(i)
+    for j in deps[i] { provide_visit_ix(ps, deps, j, mut path, mut marks, mut order, at)? }
+    path.truncate(path.len() - 1)
+    marks[i] = ProvideMark.Done
+    order.push(i)
+}
+
+pub fn service_evidence(env: Env, mut s: State, provided: Vec<Provided>, upto: u64, service: blood.SlotPath, at: blood.Site) -> blood.EvidenceId fails { blood.Rejected, blood.Unsupported } {
+    let ev = service_evidence_via(env, mut s, provided, upto, service, .None, at)?
+    call_record_deferred_non_blood_one(env, mut s, provided, upto, service, at)?
+    ev
+}
+
+/// `service_evidence`, for a need of layer `via` when one asked: a member it reaches that the
+/// `provide` could not attain is refused naming that layer (`reach_attained`).
+priv fn service_evidence_via(env: Env, mut s: State, provided: Vec<Provided>, upto: u64, service: blood.SlotPath, via: Option<blood.SlotPath>, at: blood.Site) -> blood.EvidenceId fails { blood.Rejected, blood.Unsupported } {
+    // A trait op's `needs` and a provider layer's own `needs` reach here without a
+    // `reach_require`, so this path must refuse an unforwardable service itself: a
+    // `par_map` / `par_for` worker may forward only a `shareable` Blood service.
+    if !service_forwardable(env, s, service, at)? { fail reject(at, blood.Code.ServiceWiring, closure_service_wiring_args(env, s, service)) }
+    let found = provider_index(env, provided, upto, service, at)?
+    match found {
+        Option.Some(i) => {
+            reach_attained_record(env, mut s, provided, i, via, at)?
+            let layer = provided[i].path
+            let wanted = match nominal_sig_view(env, layer, at)?.node { blood.SigNode.Layer { needs } => blood_needs(env, layer, needs, at)?, _ => fail missing(at, blood.Construct.Provide) }
+            let inner: Vec<blood.EvidenceId> = if wanted.len() == 0 { [] } else {
+                let need_of: Option<blood.SlotPath> = .Some(layer.clone())
+                [service_evidence_via(env, mut s, provided, i, q, need_of, at)? for q in wanted]
+            }
+            let id: blood.EvidenceId = blood.Ordinal.of(s.b.g.evidence.len())
+            s.b.g.evidence.push(blood.Evidence.Impl { slot: layer.clone(), args: [], inner })
+            id
+        }
+        Option.None => own_need_evidence(env, mut s, service, at)?
+    }
+}
+
+/// Whether the service declares its operations callable from any thread: `shareable extern
+/// service` marks the host's C functions MT-safe, and `shareable service` promises every Blood
+/// layer of it holds only `Shareable` state and needs only forwardable services
+/// (`layer_shareable_refused`), so a parallel worker may forward it (the `CallbackShareable`
+/// crossing check still judges the layer wired at that call). `std.tasks.Tasks` keeps that
+/// promise unmarked: every layer (`PoolTasks`, `std.rt.OffPoolTasks`, `Tasks.Deterministic`) is stateless.
+priv fn service_is_shareable(env: Env, service: blood.SlotPath) -> bool {
+    let Option.Some(row) = blood.row_at(env.sigs, service) else { return false }
+    if row.to_u64() >= env.sigs.sig_count() { return false }
+    let sig = env.sigs.sig_view(row.to_u64())
+    match sig.node {
+        // Drop the origin check once std/tasks.blood says `shareable service Tasks` (after the seed bump; blood-pain #204).
+        blood.SigNode.Service { origin, shareable, .. } => shareable || origin == blood.own.STD_TASKS_ORIGIN,
+        _ => false,
+    }
+}
+
+/// The first service of `services` written `shareable service` (not `extern`): its layers make
+/// the promise a worker forwarding it relies on.
+priv fn layer_shareable_service(ctx: Env, services: Vec<blood.SlotPath>) -> Option<blood.SlotPath> {
+    for s in services {
+        let Option.Some(row) = blood.row_at(ctx.sigs, s) else { continue }
+        if row.to_u64() < ctx.sigs.sig_count() && { let sig = ctx.sigs.sig_view(row.to_u64()); sig.node is blood.SigNode.Service { foreign: false, shareable: true, .. } } { return .Some(s.clone()) }
+    }
+    .None
+}
+
+/// Fix clause for `layer_shareable_refused` when a layer state slot is not both `Shareable` and
+/// `Portable`. Borrowed views and slices stay non-`Portable` inside `Mutex<T>` or `Atomic<T>`, so
+/// suggest an owned type instead.
+priv fn layer_shareable_state_fix(types: blood.Types, ty: blood.TyId) -> str {
+    let i = blood.Ordinal.index(ty)
+    if i < types.nodes.len() {
+        let slice_fix = "use an owned `Vec<T>` instead of a borrowed slice"
+        match types.nodes[i] {
+            .View => {
+                let inner = blood.Ordinal.index(blood.ty_strip_view(types, ty))
+                if inner < types.nodes.len() {
+                    match types.nodes[inner] {
+                        .Str => return "use an owned `str` instead of `view str`",
+                        .Slice => return slice_fix,
+                        _ => {}
+                    }
+                }
+                return "use an owned `Shareable` and `Portable` value instead of a `view`"
+            }
+            .Slice => return slice_fix,
+            .Mut => {
+                return "use an owned `Shareable` and `Portable` value instead of a `mut` borrow"
+            }
+            _ => {}
+        }
+    }
+    "hold it in a `Mutex<T>` or an `Atomic<T>`"
+}
+
+/// A layer of a `shareable service` may run its ops on many workers at once, so the definition
+/// keeps what `blood.own`'s worker check (`layer_thread_local`, `sg_needs_unshared`) would ask at
+/// each fork: every `let` field is `Shareable` and `Portable` (a `CancelToken` is the first but
+/// never the second), and every service it `needs` is one a worker may forward. The refusal names
+/// the field or the need here, instead of at some distant `fork`.
+priv fn layer_shareable_refused(ctx: Env, services: Vec<blood.SlotPath>, needs: Vec<blood.SlotPath>, at: blood.Site) fails { blood.Rejected, blood.Unsupported } {
+    let Option.Some(svc) = layer_shareable_service(ctx, services) else { return }
+    let svc_name = layer_service_label(ctx, svc)
+    let shown = if svc_name != "" { "`shareable service $svc_name`" } else { "a `shareable service`" }
+    let state = blood.layer_state_fields(ctx.own)
+    if state.len() != 0 {
+        let tctx = header_crossing_ctx(ctx, ctx.own.types, ctx.subject ?? ctx.own.hash)?
+        let memo = blood.own.type_memo_new()
+        for f in state {
+            let bounds: Vec<blood.SlotBound> = []
+            let ok = blood.own.collect_crossing(tctx, mut memo, f.ty, blood.own.CrossingQ.Shareable, 0, mut bounds)?
+                && blood.own.collect_crossing(tctx, mut memo, f.ty, blood.own.CrossingQ.Portable, 0, mut bounds)?
+            let bound_ok = for b in bounds {
+                if (b.kind.needs_portable() && !call_param_marker(ctx, b.slot, .Portable, at)?) || (b.kind.needs_shareable() && !call_param_marker(ctx, b.slot, .Shareable, at)?) { break false }
+            } else { true }
+            if !ok || !bound_ok {
+                let field = f.name.clone()
+                let fix = layer_shareable_state_fix(ctx.own.types, f.ty)
+                let text = std.text.join([
+                    "this layer implements $shown, whose ops parallel workers may call at once,",
+                    "but its state `$field` is not `Shareable` and `Portable`:",
+                    "$fix, or drop `shareable` from the service",
+                ], " ")
+                fail reject(at, blood.Code.LayerServiceMismatch, [.Word { text }])
+            }
+        }
+    }
+    for n in needs {
+        let Option.Some(row) = blood.row_at(ctx.sigs, n) else { continue }
+        if row.to_u64() >= ctx.sigs.sig_count() || { let sig = ctx.sigs.sig_view(row.to_u64()); !(sig.node is blood.SigNode.Service) } { continue }
+        if !service_is_shareable(ctx, n) {
+            let need = layer_service_label(ctx, n)
+            let named = if need != "" { "`$need`" } else { "a service" }
+            fail reject(at, blood.Code.LayerServiceMismatch, [blood.DiagArg.Word { text: "this layer implements $shown, whose ops parallel workers may call at once, but it needs $named, which a worker cannot forward: mark $named `shareable` too, or drop `shareable` from the service" }])
+        }
+    }
+}
+
+/// Whether `service` is a foreign (`extern service`) binding, read from the same slot row as
+/// `service_is_shareable`. A marked extern is worker-safe by the same rule the crossing check
+/// applies (`compiler/own/crossing.blood`), and its calls carry no evidence to forward.
+priv fn service_is_foreign(env: Env, service: blood.SlotPath) -> bool {
+    let Option.Some(row) = blood.row_at(env.sigs, service) else { return false }
+    if row.to_u64() >= env.sigs.sig_count() { return false }
+    let sig = env.sigs.sig_view(row.to_u64())
+    match sig.node {
+        blood.SigNode.Service { foreign, .. } => foreign,
+        _ => false,
+    }
+}
+
+/// Whether service `service` may be reached from a body checked in `s`: inside a scoped closure
+/// every service except `std.mem.Arena` is forwardable (TLS arena watermarks cannot cross an
+/// opaque non-`@inline` HOF); inside a parallel closure only a service a worker may forward is
+/// (`std.tasks.Tasks`, or a `shareable` service), and the crossing check then judges the layer
+/// wired at that call.
+priv fn service_forwardable(env: Env, s: State, service: blood.SlotPath, at: blood.Site) -> bool fails { blood.Unsupported } {
+    let ambient = if s.cur.to_u64() < s.bodies.len() { s.bodies[s.cur.to_u64()].ambient } else { BodyAmbient.Inherit }
+    if ambient is BodyAmbient.Scoped {
+        let is_arena = provide_is_arena_sig(nominal_sig_view(env, service, at)?)
+        return !is_arena
+    }
+    if !(ambient is BodyAmbient.Parallel) { return true }
+    service_is_shareable(env, service) && (service_is_foreign(env, service) || blood_service(env, service, at)?)
+}
+
+pub fn closure_service_wiring_args(env: Env, s: State, service: blood.SlotPath) -> Vec<blood.DiagArg> {
+    let raw = provide_row_name(env, service)
+    let svc = if raw != "" { raw } else { "this service" }
+    let ambient = if s.cur.to_u64() < s.bodies.len() { s.bodies[s.cur.to_u64()].ambient } else { BodyAmbient.Scoped }
+    let kind = match ambient {
+        BodyAmbient.Parallel => if service_is_shareable(env, service) { blood.CaptureKind.ParallelForwarding } else { blood.CaptureKind.ParallelUnshareable }
+        BodyAmbient.PlainFn => blood.CaptureKind.PlainFn
+        _ => blood.CaptureKind.ClosureParam
+    }
+    [blood.DiagArg.Def { slot: service.clone() }, blood.DiagArg.Refusal { refusal: blood.ServiceRefusal.Capture { service: svc, kind } }]
+}
+
+pub fn missing_service_wiring_args(env: Env, service: blood.SlotPath) -> Vec<blood.DiagArg> {
+    if service.slots.len() > 1 {
+        let svc = provide_row_name(env, service)
+        if svc != "" {
+            return [
+                blood.DiagArg.Def { slot: service.clone() },
+                blood.DiagArg.Refusal { refusal: blood.ServiceRefusal.MissingNeeds { service: svc } },
+            ]
+        }
+    }
+    [blood.DiagArg.Def { slot: service.clone() }]
+}
+
+/// The evidence a need is written as: `Evidence.Bound { param: generics + i, bound: 0 }`, its `i`
+/// the need's position in the function's own needs.
+pub fn own_need_evidence(env: Env, mut s: State, service: blood.SlotPath, at: blood.Site) -> blood.EvidenceId fails { blood.Rejected, blood.Unsupported } {
+    if s.cur.to_u64() < s.bodies.len() && s.bodies[s.cur.to_u64()].no_ambient {
+        fail reject(at, blood.Code.ServiceWiring, closure_service_wiring_args(env, s, service))
+    }
+    // A parallel worker forwards only a `shareable` Blood service (or `std.tasks.Tasks`); the
+    // `CallbackShareable` crossing check then proves the layer behind it worker-safe.
+    if !service_forwardable(env, s, service, at)? { fail reject(at, blood.Code.ServiceWiring, closure_service_wiring_args(env, s, service)) }
+    let mine = match env.own.node {
+        blood.SigNode.Fn { needs } => blood_needs(env, blood.SlotPath { slots: [] }, needs, at)?
+        _ => []
+    }
+    let index: u64 = for i in 0..mine.len() {
+        if same_path(env, mine[i], service, at)? { break i }
+    } else {
+        if !(env.own.node is blood.SigNode.Test && test_asserts(env, service, at)?) { fail reject(at, blood.Code.ServiceWiring, missing_service_wiring_args(env, service)) }
+        mine.len()
+    }
+    // An entry's need is still bounded by its package's caps on this path too: a trait or
+    // iterator impl that needs a service reaches here without any `reach_require`.
+    if provide_entry_allowed(env) && index < mine.len() { provide_entry_need_caps(env, service, at)? }
+    let param = env.own.generics.len() + index
+    if param > std.u32.MAX.to_u64() { fail missing(at, blood.Construct.Malformed) }
+    let id: blood.EvidenceId = blood.Ordinal.of(s.b.g.evidence.len())
+    s.b.g.evidence.push(blood.Evidence.Bound { param: param.to_u32(), bound: 0 })
+    id
+}
+
+/// Whether `sig` is the test harness's `Asserts` service. Wave 3E moves that service from
+/// `std.test` to `std.testing`; both spellings mint their own origin, and a signature loaded
+/// from either package still marks a test body, so both count while the swap lands.
+pub fn test_asserts_sig(sig: blood.Sig) -> bool {
+    match sig.node {
+        blood.SigNode.Service { origin, .. } => {
+            let legacy = sn_origin(blood.resolve.origin("std.test", "Asserts", 0))
+            let testing = sn_origin(blood.resolve.origin("std.testing", "Asserts", 0))
+            (origin.a == legacy.a && origin.b == legacy.b) || (origin.a == testing.a && origin.b == testing.b)
+        }
+        _ => false
+    }
+}
+
+pub fn test_asserts(env: Env, service: blood.SlotPath, at: blood.Site) -> bool fails { blood.Unsupported } {
+    test_asserts_sig(nominal_sig_view(env, service, at)?)
+}
+
+/// What an impl's op needs, met where it is called: the op runs in its caller's frame, so a Blood
+/// service is evidence the caller hands it, and anything else it needs (an `extern service`,
+/// `std.Unsafe`, `Arena`) must be in the caller's reach, as for a call of a function that needs it.
+pub fn impl_need_evidence(env: Env, mut s: State, imp: blood.SlotPath, sig: blood.Sig, w: Wiring, at: blood.Site) -> Vec<blood.EvidenceId> fails { blood.Rejected, blood.Unsupported } {
+    let blood.SigNode.Impl { op_needs, .. } = sig.node else { return [] }
+    if op_needs.len() == 0 { return [] }
+    let wanted: Vec<blood.SlotPath> = match w.need { ImplNeed.All => blood.impl_needs_union(op_needs), ImplNeed.Op { index } => blood.impl_op_needs(op_needs, index) }
+    if wanted.len() == 0 { return [] }
+    // A closure body that holds no ambient needs says so on its body, whichever request reached here.
+    let reach = Wiring { in_plain_fn: w.in_plain_fn || (s.cur.to_u64() < s.bodies.len() && s.bodies[s.cur.to_u64()].no_ambient), ..w.clone() }
+    let track_blocked = s.elab.blocked.len() != 0 && w.provided.len() != 0
+    let roots: Vec<blood.SlotPath> = Vec.with_capacity(if track_blocked { wanted.len() } else { 0 })
+    let out: Vec<blood.EvidenceId> = []
+    for p in wanted {
+        let q = need_path(env, imp, p, at)?
+        if track_blocked { roots.push(q.clone()) }
+        let is_blood = blood_service(env, q, at)?
+        let id: Option<blood.EvidenceId> = try {
+            if is_blood { .Some(service_evidence_via(env, mut s, w.provided, w.provided.len(), q, .None, at)?) } else {
+                reach_require(env, s, reach, q, at)?
+                .None
+            }
+        } catch {
+            blood.Rejected { diags } => fail impl_need_rejected(env, imp, sig, q, diags, at)?
+            _ => ?
+        }
+        if id is .Some(value) { out.push(value) }
+    }
+    if roots.len() != 0 {
+        let work: Vec<(u64, blood.SlotPath, Option<u64>, u64)> = Vec.with_capacity(roots.len())
+        for ri in 0..roots.len() {
+            work.push((w.provided.len(), roots[ri].clone(), .None, ri))
+        }
+        if call_record_deferred_non_blood_work(env, mut s, w.provided, w.provided.len(), mut work, w.in_region, at)? is .Some(hit) {
+            fail impl_need_rejected(env, imp, sig, roots[hit.0], hit.1, at)?
+        }
+    }
+    out
+}
+
+pub fn impl_need_rejected(env: Env, imp: blood.SlotPath, sig: blood.Sig, service: blood.SlotPath, diags: Vec<blood.Diag>, at: blood.Site) -> blood.Rejected fails { blood.Unsupported } {
+    if diags.len() == 0 || !(diags[0].code is blood.Code.ServiceWiring) { return blood.Rejected { diags: diags.clone() } }
+    let blood.SigNode.Impl { target, op_needs, .. }: blood.SigNode = sig.node else { fail missing(at, blood.Construct.Malformed) }
+    let tr = rebase(env, imp, target, at)?
+    let ops: Vec<blood.SigOp> = match nominal_sig_view(env, tr, at)?.node { blood.SigNode.Trait { ops, .. } => ops.clone(), _ => fail missing(at, blood.Construct.Malformed) }
+    let method: str = for i in 0..op_needs.len() {
+        if i < ops.len() && impl_needs_name(env, imp, op_needs[i].needs, service, at)? { break ops[i].name.clone() }
+    } else { "" }
+    let need = sig_name(env, service)
+    // The op's own call already said why (`reach_require` / `service_evidence`): keep that
+    // refusal whole, so an unattainable layer's package-caps denial is not reported as a
+    // missing `needs`.
+    let cause: Option<blood.ServiceRefusal> = blood.service_refusal_arg(diags[0])
+    let refusal = blood.ServiceRefusal.ImplOpNeeds { trait_name: sig_name(env, tr), op: method, service: need, cause }
+    let named = diags.clone()
+    named[0] = blood.Diag { code: diags[0].code, site: diags[0].site, args: [blood.DiagArg.Def { slot: service.clone() }, blood.DiagArg.Refusal { refusal }, blood.DiagArg.Def { slot: imp.clone() }] }
+    blood.Rejected { diags: named }
+}
+
+/// The name a refusal prints for the definition at `p`.
+priv fn sig_name(env: Env, p: blood.SlotPath) -> str {
+    if p.slots.len() != 0 && blood.row_at(env.sigs, p) is Option.Some(row) && row.to_u64() < env.sigs.names.len() { env.sigs.names[row.to_u64()].clone() } else { "?" }
+}
+
+priv fn layer_service_label(ctx: Env, p: blood.SlotPath) -> str {
+    let raw = sig_name(ctx, p)
+    if raw != "" && raw != "?" { raw } else { "" }
+}
+
+priv fn layer_services_desc(ctx: Env, services: Vec<blood.SlotPath>) -> str {
+    let names: Vec<str> = []
+    for s in services {
+        let lbl = layer_service_label(ctx, s)
+        if lbl != "" { names.push("`$lbl`") }
+    }
+    if names.len() == 1 && services.len() == 1 {
+        "service ${names[0]}"
+    } else if names.len() > 0 {
+        "any service this layer implements (${std.text.join(names, ", ")})"
+    } else {
+        "any service this layer implements"
+    }
+}
+
+priv fn layer_op_site(op_idx: u64) -> blood.Site {
+    blood.Site.Decl { part: blood.DeclSitePart.Op { index: op_idx } }
+}
+
+priv fn layer_op_header_site(ctx: Env, name: str) -> blood.Site {
+    if ctx.d.kind is blood.DefKind.Layer { ops, .. } {
+        for k in 0..ops.len() {
+            if ops[k].name == name { return layer_op_site(k) }
+        }
+    } else if ctx.d.kind is blood.DefKind.Service { ops, .. } {
+        for k in 0..ops.len() {
+            if ops[k].name == name { return layer_op_site(k) }
+        }
+    } else if ctx.d.kind is blood.DefKind.Trait { ops, .. } {
+        for k in 0..ops.len() {
+            if ops[k].name == name { return layer_op_site(k) }
+        }
+    }
+    blood.Site.Decl { part: blood.DeclSitePart.Header }
+}
+
+pub fn impl_needs_name(env: Env, imp: blood.SlotPath, needs: Vec<blood.SlotPath>, service: blood.SlotPath, at: blood.Site) -> bool fails { blood.Unsupported } {
+    for p in needs { if same_path(env, rebase(env, imp, p, at)?, service, at)? { break true } } else { false }
+}
+
+/// What a call of a function with `needs` carries past its written arguments: one evidence per
+/// service it needs and the layer-state reads along each provider chain.
+pub struct NeedsWiring { evidence: Vec<blood.EvidenceId> = [], args: Vec<CArg> = [] }
+
+/// The wiring a call of `t` needs, its state reads made now, before the call that takes them.
+pub fn call_needs(env: Env, mut s: State, r: Request, t: Target, needs: Vec<blood.SlotPath>) -> NeedsWiring fails { blood.Rejected, blood.Unsupported } {
+    let at = site(r.expr)
+    let w = NeedsWiring {}
+    for q in blood_needs(env, t.path, needs, at)? {
+        w.evidence.push(service_evidence_via(env, mut s, r.provided, r.provided.len(), q, .None, at)?)
+        collect_evidence_state_args(env, mut s, r, r.provided, r.provided.len(), q, r.expr, mut w.args)?
+    }
+    call_record_deferred_non_blood(env, mut s, r.provided, t.path, needs, r.in_region, at)?
+    w
+}
+
+/// Enforces lazy-bundle `ReachBlock` attainment and `Access`-time recording for deferred wiring's
+/// direct and layer-transitive non-evidence `needs` (`extern service` and 0-op marker services),
+/// which `call_needs`, `service_evidence_via`, and `assert_record_provider` filter out through
+/// `blood_needs`.
+priv fn call_record_deferred_non_blood(env: Env, mut s: State, provided: Vec<Provided>, owner: blood.SlotPath, needs: Vec<blood.SlotPath>, in_region: bool, at: blood.Site) fails { blood.Rejected, blood.Unsupported } {
+    if s.elab.blocked.len() == 0 || provided.len() == 0 || needs.len() == 0 { return }
+    let work: Vec<(u64, blood.SlotPath, Option<u64>, u64)> = Vec.with_capacity(needs.len())
+    for p in needs {
+        work.push((provided.len(), need_path(env, owner, p, at)?, .None, 0u64))
+    }
+    if call_record_deferred_non_blood_work(env, mut s, provided, provided.len(), mut work, in_region, at)? is .Some(hit) {
+        fail blood.Rejected { diags: hit.1 }
+    }
+}
+
+/// Single-service entry point for `call_record_deferred_non_blood_work`: walks an already-rebased
+/// `service` within `provided[0..upto]` (used by `service_evidence` and `assert_wired`).
+priv fn call_record_deferred_non_blood_one(env: Env, mut s: State, provided: Vec<Provided>, upto: u64, service: blood.SlotPath, at: blood.Site) fails { blood.Rejected, blood.Unsupported } {
+    if s.elab.blocked.len() == 0 || provided.len() == 0 || upto == 0 { return }
+    if upto > provided.len() { fail missing(at, .Malformed) }
+    let work: Vec<(u64, blood.SlotPath, Option<u64>, u64)> = [(upto, service.clone(), .None, 0u64)]
+    if call_record_deferred_non_blood_work(env, mut s, provided, upto, mut work, false, at)? is .Some(hit) {
+        fail blood.Rejected { diags: hit.1 }
+    }
+}
+
+/// Shared BFS over `(upto, service, via_idx, root)` entries. Callers guard on non-empty
+/// `s.elab.blocked` and `provided` and pass `root_upto <= provided.len()` (with every initial
+/// entry's `upto <= root_upto`). Evidence-bearing layer needs search strictly below their consumer
+/// (`0..i`, matching `service_evidence_via` and `provide_order_indices`); non-evidence needs are
+/// not topologically ordered by `provide_order_indices`, so they keep `0..root_upto` and visit
+/// every matching provider without expanding its own `needs` (matching eager `provide_demanded` /
+/// `provide_bundle_member_demanded`). Both scans respect `Provided.exposure` via
+/// `provider_index` / `provided_entry_services`. Returns the originating `root` index and
+/// diagnostics on the first `ReachBlock` rejection so `impl_need_evidence` can wrap it with
+/// `impl_need_rejected`.
+priv fn call_record_deferred_non_blood_work(env: Env, mut s: State, provided: Vec<Provided>, root_upto: u64, mut work: Vec<(u64, blood.SlotPath, Option<u64>, u64)>, in_region: bool, at: blood.Site) -> Option<(u64, Vec<blood.Diag>)> fails { blood.Unsupported } {
+    // BFS so direct `needs` (`via = None`) and shallower transitive paths settle before deeper ones.
+    let seen_blood: Vec<bool> = Vec.filled(provided.len(), false)
+    let seen_non_blood: Vec<bool> = Vec.filled(provided.len(), false)
+    let head: u64 = 0
+    loop {
+        if head >= work.len() { break }
+        let upto = work[head].0
+        let via_idx = work[head].2
+        let root = work[head].3
+        let sig = nominal_sig_view(env, work[head].1, at)?
+        // Matches `reach_require` so an `in_region` block without a pushed `Arena` provider
+        // (`provide/region.blood`) never falls through to an outer bundle.
+        if in_region && via_idx is .None && provide_is_arena_sig(sig) {
+            head += 1
+            continue
+        }
+        // Match eager `provide_mark_ev_rows` -> `provide_mark_non_blood` /
+        // `provide_bundle_member_demanded`: check every matching provider in `0..upto`, stop at
+        // non-evidence services after recording them, and track blood/non-blood visits separately
+        // so a marker edge to a multi-service layer cannot suppress a later evidence expansion.
+        if !sig.takes_evidence() {
+            for k in 0..upto {
+                let i = upto - 1 - k
+                if seen_non_blood[i] { continue }
+                if !effect_contains(env, provided_entry_services(env, provided[i], at)?, work[head].1, at)? { continue }
+                seen_non_blood[i] = true
+                try {
+                    service_reach_attained_via(env, mut s, provided, i, via_idx, at)?
+                } catch {
+                    blood.Rejected { diags } => return .Some((root, diags))
+                    _ => ?
+                }
+            }
+            head += 1
+            continue
+        }
+        let found = provider_index(env, provided, upto, work[head].1, at)?
+        head += 1
+        let .Some(i) = found else { continue }
+        if seen_blood[i] { continue }
+        seen_blood[i] = true
+        let layer = provided[i].path
+        if nominal_sig_view(env, layer, at)?.node is .Layer { needs: lneeds, .. } {
+            for lp in lneeds {
+                let lq = need_path(env, layer, lp, at)?
+                let next_upto = if blood_service(env, lq, at)? { i } else { root_upto }
+                work.push((next_upto, lq, .Some(i), root))
+            }
+        }
+    }
+    .None
+}
+
+priv fn service_reach_attained_via(env: Env, mut s: State, provided: Vec<Provided>, i: u64, via_idx: Option<u64>, at: blood.Site) fails { blood.Rejected, blood.Unsupported } {
+    let via: Option<blood.SlotPath> = match via_idx {
+        .Some(vi) => .Some(provided[vi].path.clone())
+        .None => .None
+    }
+    reach_attained_record(env, mut s, provided, i, via, at)?
+}
+
+
+
+// file: compiler/check/service_tests.blood
+/// Services written in Blood: a provide names a stateless layer or a bundle, and each
+/// call of a Blood op carries its provider as evidence.
+namespace blood.check;
+
+/// Slot 0: a Blood service `Count { fn get() -> u8 }`; slot 1: a stateless layer for it. The
+/// layer's own slot 0 reaches the service (row 0). Expression 1 names the layer, expression 2
+/// calls `Count.get()`, expression 3 names the layer again.
+pub fn svc_fx_env() -> Env {
+    let count = fx_sig([blood.TyNode.Int { signed: false, bits: 8 }],
+        blood.SigNode.Service { origin: blood.NominalOrigin { a: 5, b: 6 }, foreign: false,
+            ops: [blood.SigOp { name: "get", params: [], ret: blood.Ordinal.of(0), fails: [], symbol: Option.None }] })
+    let layer = fx_sig([], blood.SigNode.Layer { services: [blood.SlotPath { slots: [0] }], self_ty: Option.None, params: [], needs: [] })
+    let exprs: Vec<std.meta.ExprNode> = [std.meta.ExprNode.Unit, std.meta.ExprNode.Def { target: std.meta.Def { id: 1 } },
+        std.meta.ExprNode.Call { callee: std.meta.Def { id: 0 }, type_args: [], has_member: true, member: "get", args: [] },
+        std.meta.ExprNode.Def { target: std.meta.Def { id: 1 } }]
+    Env { d: fx_def(exprs, [fx_slot(2), fx_slot(3)], [blood.DefRef.External { slot: 0 }, blood.DefRef.External { slot: 1 }]),
+        sigs: blood.Sigs { slot: [0, 1], defs: [fx_hash(2), fx_hash(3)], sigs: [count, layer], edges: [[], [Option.Some(0)]] },
+        own: fx_sig([], blood.SigNode.Test { params: [] }) }
+}
+
+pub fn svc_fx_item(e: u64) -> std.meta.ProvideItem {
+    std.meta.ProvideItem.Wiring { item: std.meta.CallArg { convention: std.meta.Convention.Read, value: fx_e(e) } }
+}
+
+pub fn svc_fx_request() -> Request { Request { expr: fx_e(0), scope: [], ctx: ordinary(Option.None, blood.Site.Whole) } }
+
+/// The slot path the call node `n`'s first evidence id names as an Impl, if any.
+pub fn svc_provider(s: State, n: u32) -> Option<blood.SlotPath> fails { blood.Rejected } {
+    match svc_call_op(s, n)? {
+        blood.cfg.Op.Call { evidence, type_args, .. } => if type_args.len() == 0 && evidence.len() == 1 && s.b.g.evidence[blood.Ordinal.index(evidence[0])] is blood.Evidence.Impl { slot } { Option.Some(slot.clone()) } else { Option<blood.SlotPath>.None }
+        _ => Option<blood.SlotPath>.None
+    }
+}
+
+test "service a Blood op call under a provided layer names the layer as its evidence" {
+    let e = svc_fx_env()
+    let s = fx_state(e)
+    let n = provide_items(e, mut s, svc_fx_request(), [svc_fx_item(1)], fx_e(2))?
+    assert match svc_call_op(s, n)? { blood.cfg.Op.Call { callee: blood.Callee.Op { slot, op }, .. } => slot == 0 && op == 0, _ => false }
+    let p = svc_provider(s, n)? ?? fail blood.Rejected { diags: [] }
+    assert same_path(e, p, blood.SlotPath { slots: [1] }, fx_at(2))?
+    assert s.seen[1] && s.seen[2]
+}
+
+/// A layer answering two services provides each of them: a call to either service's op
+/// with the layer provided names the layer as evidence.
+test "service a layer answering two services provides both" {
+    let e = svc_fx_env()
+    let second = fx_sig([blood.TyNode.Int { signed: false, bits: 8 }], blood.SigNode.Service { origin: blood.NominalOrigin { a: 7, b: 8 }, foreign: false, ops: [blood.SigOp { name: "peek", params: [], ret: blood.Ordinal.of(0), fails: [], symbol: Option.None }] })
+    e.sigs.sigs[1] = fx_sig([], blood.SigNode.Layer { services: [blood.SlotPath { slots: [0] }, blood.SlotPath { slots: [2] }], self_ty: Option.None, params: [], needs: [] })
+    e.d.slots.push(fx_slot(4))
+    e.d.refs.push(blood.DefRef.External { slot: 2 })
+    e.sigs.slot.push(2)
+    blood.Sigs.push_instance(mut e.sigs, fx_hash(4), second, [])
+    e.sigs.edges[1] = [Option.Some(0), Option<u32>.None, Option.Some(2)]
+    e.d.exprs.push(std.meta.ExprNode.Call { callee: std.meta.Def { id: 2 }, type_args: [], has_member: true, member: "peek", args: [] })
+    let s = fx_state(e)
+    let n = provide_items(e, mut s, svc_fx_request(), [svc_fx_item(1)], fx_e(4))?
+    let p = svc_provider(s, n)? ?? fail blood.Rejected { diags: [] }
+    assert same_path(e, p, blood.SlotPath { slots: [1] }, fx_at(4))?
+    assert s.seen[1] && s.seen[4]
+}
+
+test "service a Blood op call answered by the subject's own needs is its first need's evidence" {
+    let e = svc_fx_env()
+    e.own = fx_sig([], blood.SigNode.Fn { params: [], ret: blood.Ordinal.of(0), needs: [blood.SlotPath { slots: [0] }], fails: [], has_requires: false, intrinsic: Option.None, inline: false, budget: Option.None, from: [] })
+    let s = fx_state(e)
+    let n = expr(e, mut s, Request { expr: fx_e(2), scope: [], ctx: ordinary(Option.None, blood.Site.Whole) })?
+    assert match svc_call_op(s, n)? {
+        blood.cfg.Op.Call { evidence, .. } => evidence.len() == 1 && match s.b.g.evidence[blood.Ordinal.index(evidence[0])] { blood.Evidence.Bound { param, bound } => param == 0 && bound == 0, _ => false }
+        _ => false
+    }
+}
+
+test "service a Blood op call with no provider and no need is service wiring" {
+    let e = svc_fx_env()
+    let s = fx_state(e)
+    assert try { expr(e, mut s, Request { expr: fx_e(2), scope: [], ctx: ordinary(Option.None, blood.Site.Whole) })?; false } catch {
+        blood.Rejected { diags } => diags[0].code is blood.Code.ServiceWiring, _ => ?
+    }
+}
+
+test "service a bundle provides its member layer" {
+    let e = svc_fx_env()
+    e.d.slots.push(fx_slot(4))
+    e.d.refs.push(blood.DefRef.External { slot: 2 })
+    e.sigs.slot.push(2)
+    blood.Sigs.push_instance(mut e.sigs, fx_hash(4), fx_sig([], blood.SigNode.Bundle), [Option.Some(1)])
+    e.d.exprs[1] = std.meta.ExprNode.Def { target: std.meta.Def { id: 2 } }
+    let s = fx_state(e)
+    let n = provide_items(e, mut s, svc_fx_request(), [svc_fx_item(1)], fx_e(2))?
+    let p = svc_provider(s, n)? ?? fail blood.Rejected { diags: [] }
+    assert same_path(e, p, blood.SlotPath { slots: [1] }, fx_at(2))?
+}
+
+test "service two providers of one service in one list are ambiguous" {
+    let e = svc_fx_env()
+    let s = fx_state(e)
+    assert try { provide_items(e, mut s, svc_fx_request(), [svc_fx_item(1), svc_fx_item(3)], fx_e(2))?; false } catch {
+        blood.Rejected { diags } => diags[0].code is blood.Code.AmbiguousProvider, _ => ?
+    }
+}
+
+test "service a bare parameterized layer is refused with argument arity mismatch" {
+    let e = svc_fx_env()
+    e.sigs.sigs[1] = fx_sig([blood.TyNode.Bool], blood.SigNode.Layer { services: [blood.SlotPath { slots: [0] }], self_ty: Option.None, params: [blood.SigParam { ty: blood.Ordinal.of(0), binder: blood.Binder.View }], needs: [] })
+    let s = fx_state(e)
+    assert try { provide_items(e, mut s, svc_fx_request(), [svc_fx_item(1)], fx_e(2))?; false } catch {
+        blood.Rejected { diags } => diags[0].code is blood.Code.ArgumentArityMismatch, _ => ?
+    }
+}
+
+test "service a call to a function needing a Blood service carries the provider after its bound evidence" {
+    let e = svc_fx_env()
+    let read = fx_sig([blood.TyNode.Int { signed: false, bits: 8 }], blood.SigNode.Fn { params: [], ret: blood.Ordinal.of(0), needs: [blood.SlotPath { slots: [0] }], fails: [], has_requires: false, intrinsic: Option.None, inline: false, budget: Option.None, from: [] })
+    e.d.slots.push(fx_slot(4))
+    e.d.refs.push(blood.DefRef.External { slot: 2 })
+    e.sigs.slot.push(2)
+    blood.Sigs.push_instance(mut e.sigs, fx_hash(4), read, [Option.Some(0)])
+    e.d.exprs[2] = std.meta.ExprNode.Call { callee: std.meta.Def { id: 2 }, type_args: [], has_member: false, member: "", args: [] }
+    let s = fx_state(e)
+    let n = provide_items(e, mut s, svc_fx_request(), [svc_fx_item(1)], fx_e(2))?
+    assert match svc_call_op(s, n)? { blood.cfg.Op.Call { callee: blood.Callee.Slot { slot }, .. } => slot == 2, _ => false }
+    let p = svc_provider(s, n)? ?? fail blood.Rejected { diags: [] }
+    assert same_path(e, p, blood.SlotPath { slots: [1] }, fx_at(2))?
+}
+
+/// A layer definition `layer L: Count { fn get() -> u8 { 42 } }` with Count at slot 0.
+pub fn svc_fx_layer_def() -> Env {
+    let e = svc_fx_env()
+    e.d.types = [std.meta.TyNode.Scalar { kind: std.meta.Scalar.U8 }]
+    e.d.exprs = [std.meta.ExprNode.Lit { lit: std.meta.Literal.U8 { value: 42 } }]
+    e.d.slots = [fx_slot(2)]
+    e.d.refs = [blood.DefRef.External { slot: 0 }]
+    e.sigs.slot = [0]
+    let func = blood.DefFn { type_params: [], budget: Option.None, todo: Option.None, params: [], ret: std.meta.Ty { id: 0 },
+        from_clause: std.meta.FromClause { rows: [] }, errors: [], services: [], pre: [], post: [], body: fx_e(0), overflow: std.meta.OverflowMode.Default, always_inline: false }
+    e.d.kind = blood.DefKind.Layer { targets: [std.meta.Def { id: 0 }], self_type: Option.None, params: [], steps: [], services: [], ops: [blood.DefOp { name: "get", func }] }
+    e
+}
+
+test "service a stateless layer checks one graph per service op" {
+    let e = svc_fx_layer_def()
+    let c = check(blood.Draft { def: e.d, open: [] }, e.sigs)?
+    assert c.cfg.blocks.rows.len() == 0
+    assert c.ops.len() == 1
+    assert c.ops[0].blocks.rows.len() != 0
+    assert match c.ops[0].types.nodes[blood.Ordinal.index(c.ops[0].header.ret)].clone() { blood.TyNode.Int { signed, bits } => !signed && bits == 8, _ => false }
+}
+
+/// A layer `Time { fn now() -> i64 = @intrinsic(op) }` answering the service `Time` at slot 0:
+/// its op carries the canonical intrinsic marker body, never a written body; `i64` is the shape
+/// `wall_ns` reads (`Nanos`), the one clock intrinsic that returns a time rather than an index.
+pub fn svc_fx_intrinsic_layer(op: str, arity: u64) -> Env {
+    let e = svc_fx_env()
+    let sig_params: Vec<blood.SigParam> = []
+    let fn_params: Vec<blood.Param> = []
+    for _ in 0..arity {
+        sig_params.push(blood.SigParam { binder: blood.Binder.View, ty: blood.Ordinal.of(0) })
+        fn_params.push(blood.Param { binder: std.meta.Binder.View { ty: std.meta.Ty { id: 0 } }, attrs: [] })
+    }
+    e.sigs.sigs[0] = fx_sig([blood.TyNode.Int { signed: true, bits: 64 }], blood.SigNode.Service { origin: blood.NominalOrigin { a: 5, b: 6 }, foreign: false, ops: [blood.SigOp { name: "now", params: sig_params, ret: blood.Ordinal.of(0), fails: [], symbol: Option.None }] })
+    e.d.types = [std.meta.TyNode.Scalar { kind: std.meta.Scalar.I64 }]
+    e.d.exprs = [std.meta.ExprNode.Lit { lit: std.meta.Literal.Unit }]
+    e.d.slots = [fx_slot(2)]
+    e.d.refs = [blood.DefRef.External { slot: 0 }]
+    e.sigs.slot = [0]
+    let func = blood.DefFn { type_params: [], budget: Option.None, todo: Option.None, params: fn_params, ret: std.meta.Ty { id: 0 },
+        from_clause: std.meta.FromClause { rows: [] }, errors: [], services: [], pre: [], post: [], body: fx_e(0), overflow: std.meta.OverflowMode.Default, always_inline: false, intrinsic: Option<str>.Some(op.clone()) }
+    e.d.kind = blood.DefKind.Layer { targets: [std.meta.Def { id: 0 }], self_type: Option.None, params: [], steps: [], services: [], ops: [blood.DefOp { name: "now", func }] }
+    e
+}
+
+test "service an intrinsic layer op returns its intrinsic result" {
+    let e = svc_fx_intrinsic_layer("wall_ns", 0)
+    let c = check(blood.Draft { def: e.d, open: [] }, e.sigs)?
+    assert c.ops.len() == 1 && c.ops[0].blocks.rows.len() != 0
+    let blood.cfg.Term.Return { value } = c.ops[0].blocks.rows[0].term else { fail blood.Rejected { diags: [] } }
+    assert match svc_temp_op(c.ops[0], value)? { blood.cfg.Op.Intrinsic { row, args } => blood.Name.name(row) == "wall_ns" && args.len() == 0, _ => false }
+    assert match c.ops[0].types.nodes[blood.Ordinal.index(c.ops[0].temp_ty(value))] { blood.TyNode.Int { signed, bits } => signed && bits == 64, _ => false }
+}
+
+test "service an intrinsic layer op reads each parameter as its intrinsic argument" {
+    let e = svc_fx_intrinsic_layer("popcount", 1)
+    let c = check(blood.Draft { def: e.d, open: [] }, e.sigs)?
+    assert c.ops.len() == 1 && c.ops[0].blocks.rows.len() != 0
+    let g = c.ops[0]
+    let blood.cfg.Term.Return { value } = g.blocks.rows[0].term else { fail blood.Rejected { diags: [] } }
+    let blood.cfg.Op.Intrinsic { row, args } = svc_temp_op(g, value)? else { fail blood.Rejected { diags: [] } }
+    assert blood.Name.name(row) == "popcount" && args.len() == 1
+    let site = match args[0] {
+        blood.cfg.Arg.Site { site } => site
+        blood.cfg.Arg.Temp { temp } => match svc_temp_op(g, temp)? {
+            blood.cfg.Op.Read { site } => site
+            _ => fail blood.Rejected { diags: [] }
+        }
+    }
+    let usage = g.use_site(site)
+    let place = g.place(usage.place)
+    assert usage.how is blood.cfg.Use.Value
+    assert g.locals.rows[0].binder is blood.Binder.View
+    assert place.steps.len() == 0
+    assert match place.root { blood.cfg.Root.Local { local } => blood.Ordinal.index(local) == 0, _ => false }
+}
+
+test "service a layer op whose result differs from its service op is a type mismatch" {
+    let e = svc_fx_layer_def()
+    e.d.types = [std.meta.TyNode.Scalar { kind: std.meta.Scalar.U64 }]
+    e.d.exprs = [std.meta.ExprNode.Lit { lit: std.meta.Literal.U64 { value: 42 } }]
+    assert try { check(blood.Draft { def: e.d, open: [] }, e.sigs)?; false } catch {
+        blood.Rejected { diags } => diags[0].code is blood.Code.TypeMismatch, _ => ?
+    }
+}
+
+/// Slots 0-2: Blood services A, B, C, each `fn get() -> u8`; slots 3-5: layers LA: A, LB: B and
+/// LC: C. LA needs B; LB needs `b_needs` (row 2 is C, row 0 is A, a cycle); LC needs nothing.
+/// Expression 1 names LA, 2 calls `A.get()`, 3 names LC, 4 names LB.
+pub fn svc_graph_env(b_needs: u32) -> Env {
+    let op = blood.SigOp { name: "get", params: [], ret: blood.Ordinal.of(0), fails: [], symbol: Option.None }
+    let sa = fx_sig([blood.TyNode.Int { signed: false, bits: 8 }], blood.SigNode.Service { origin: blood.NominalOrigin { a: 5, b: 6 }, foreign: false, ops: [op.clone()] })
+    let sb = fx_sig([blood.TyNode.Int { signed: false, bits: 8 }], blood.SigNode.Service { origin: blood.NominalOrigin { a: 5, b: 7 }, foreign: false, ops: [op.clone()] })
+    let sc = fx_sig([blood.TyNode.Int { signed: false, bits: 8 }], blood.SigNode.Service { origin: blood.NominalOrigin { a: 5, b: 8 }, foreign: false, ops: [op] })
+    let la = fx_sig([], blood.SigNode.Layer { services: [blood.SlotPath { slots: [0] }], self_ty: Option.None, params: [], needs: [blood.SlotPath { slots: [1] }] })
+    let lb = fx_sig([], blood.SigNode.Layer { services: [blood.SlotPath { slots: [0] }], self_ty: Option.None, params: [], needs: [blood.SlotPath { slots: [1] }] })
+    let lc = fx_sig([], blood.SigNode.Layer { services: [blood.SlotPath { slots: [0] }], self_ty: Option.None, params: [], needs: [] })
+    let exprs: Vec<std.meta.ExprNode> = [std.meta.ExprNode.Unit, std.meta.ExprNode.Def { target: std.meta.Def { id: 3 } },
+        std.meta.ExprNode.Call { callee: std.meta.Def { id: 0 }, type_args: [], has_member: true, member: "get", args: [] },
+        std.meta.ExprNode.Def { target: std.meta.Def { id: 5 } }, std.meta.ExprNode.Def { target: std.meta.Def { id: 4 } }]
+    let slots: Vec<blood.Slot> = []
+    let refs: Vec<blood.DefRef> = []
+    for k in 0..6 { slots.push(fx_slot(k + 2)); refs.push(blood.DefRef.External { slot: k.to_u16() }) }
+    let edges: Vec<Vec<Option<u32>>> = [[], [], [], [Option.Some(0), Option.Some(1)], [Option.Some(1), Option.Some(b_needs)], [Option.Some(2)]]
+    Env { d: fx_def(exprs, slots, refs),
+        sigs: blood.Sigs { slot: [0, 1, 2, 3, 4, 5], defs: [fx_hash(2), fx_hash(3), fx_hash(4), fx_hash(5), fx_hash(6), fx_hash(7)], sigs: [sa, sb, sc, la, lb, lc], edges },
+        own: fx_sig([], blood.SigNode.Test { params: [] }) }
+}
+
+/// The layer and inner evidence ids of evidence `id`, when it is an Impl.
+pub fn svc_impl(s: State, id: blood.EvidenceId) -> Option<(blood.SlotPath, Vec<blood.EvidenceId>)> {
+    if s.b.g.evidence[blood.Ordinal.index(id)] is blood.Evidence.Impl { slot, inner } { Option.Some((slot.clone(), inner.clone())) } else { Option<(blood.SlotPath, Vec<blood.EvidenceId>)>.None }
+}
+
+test "service one provide wires its layers in the order their needs require, whatever order they are written in" {
+    let e = svc_graph_env(2)
+    let s = fx_state(e)
+    let n = provide_items(e, mut s, svc_fx_request(), [svc_fx_item(1), svc_fx_item(3), svc_fx_item(4)], fx_e(2))?
+    let blood.cfg.Op.Call { evidence, .. } = svc_call_op(s, n)? else { fail blood.Rejected { diags: [] } }
+    let (la, la_inner): (blood.SlotPath, Vec<blood.EvidenceId>) = svc_impl(s, evidence[0]) ?? fail blood.Rejected { diags: [] }
+    assert same_path(e, la, blood.SlotPath { slots: [3] }, fx_at(2))? && la_inner.len() == 1
+    let (lb, lb_inner): (blood.SlotPath, Vec<blood.EvidenceId>) = svc_impl(s, la_inner[0]) ?? fail blood.Rejected { diags: [] }
+    assert same_path(e, lb, blood.SlotPath { slots: [4] }, fx_at(2))? && lb_inner.len() == 1
+    let (lc, lc_inner): (blood.SlotPath, Vec<blood.EvidenceId>) = svc_impl(s, lb_inner[0]) ?? fail blood.Rejected { diags: [] }
+    assert same_path(e, lc, blood.SlotPath { slots: [5] }, fx_at(2))? && lc_inner.len() == 0
+}
+
+test "service a cycle among one provide's layers is provider_cycle naming the chain" {
+    let e = svc_graph_env(0)
+    let s = fx_state(e)
+    assert try { provide_items(e, mut s, svc_fx_request(), [svc_fx_item(1), svc_fx_item(3), svc_fx_item(4)], fx_e(2))?; false } catch {
+        blood.Rejected { diags } => diags[0].code is blood.Code.ProviderCycle && diags[0].args.len() == 3 && match (diags[0].args[0].clone(), diags[0].args[1].clone(), diags[0].args[2].clone()) {
+            (blood.DiagArg.Def { slot: a }, blood.DiagArg.Def { slot: b }, blood.DiagArg.Def { slot: c }) => a.slots == [3u16] && b.slots == [4u16] && c.slots == [3u16]
+            _ => false
+        }
+        _ => ?
+    }
+}
+
+test "service a layer whose need nobody provides is missing_provider naming the layer and the service" {
+    let e = svc_graph_env(2)
+    let s = fx_state(e)
+    assert try { provide_items(e, mut s, svc_fx_request(), [svc_fx_item(1), svc_fx_item(4)], fx_e(2))?; false } catch {
+        blood.Rejected { diags } => diags[0].code is blood.Code.MissingProvider && diags[0].args.len() == 2 && match (diags[0].args[0].clone(), diags[0].args[1].clone()) {
+            (blood.DiagArg.Def { slot: layer }, blood.DiagArg.Def { slot: service }) => layer.slots == [4u16] && same_path(e, service, blood.SlotPath { slots: [2] }, fx_at(2))?
+            _ => false
+        }
+        _ => ?
+    }
+}
+
+test "service a layer op body cannot raise an error omitted from its own fails row" {
+    let svc = fx_hash(701)
+    let gone = fx_hash(702)
+    let body_fail = std.meta.ExprNode.Fail { value: fx_e(1) }
+    let body_mk = std.meta.ExprNode.StructInit { ty: std.meta.Def { id: 1 }, type_args: [], fields: [] }
+    let op = blood.SigOp { name: "find", params: [], ret: blood.Ordinal.of(0), fails: [blood.SlotPath { slots: [0] }], symbol: Option.None }
+    let sigs = blood.Sigs {
+        slot: [0, 1],
+        defs: [svc, gone],
+        sigs: [
+            blood.Sig { hash: svc, generics: [], types: blood.Types { nodes: [blood.TyNode.Int { signed: false, bits: 64 }] }, node: blood.SigNode.Service { origin: blood.NominalOrigin { a: 71, b: 1 }, foreign: false, ops: [op] } },
+            blood.Sig { hash: gone, generics: [], types: blood.Types { nodes: [] }, node: blood.SigNode.Struct { origin: blood.NominalOrigin { a: 71, b: 2 }, fields: [], ownership: blood.DeclOwnership.Affine } },
+        ],
+        edges: [[Option<u32>.Some(1)], []],
+    }
+    let func0 = blood.DefFn { type_params: [], budget: Option.None, todo: Option.None, params: [], ret: std.meta.Ty { id: 0 }, from_clause: std.meta.FromClause { rows: [] }, errors: [], services: [], pre: [], post: [], body: fx_e(0), overflow: std.meta.OverflowMode.Default, always_inline: false }
+    let kind0 = blood.DefKind.Layer { targets: [std.meta.Def { id: 0 }], self_type: Option.None, params: [], steps: [], services: [], ops: [blood.DefOp { name: "find", func: func0.clone() }] }
+    let omitted = blood.Def { stem: svc, iface_stem: svc, kind: kind0, group: Option.None, slots: [blood.Slot { target: svc, iface: true, body: false, calls: false }, blood.Slot { target: gone, iface: true, body: true, calls: false }], refs: [blood.DefRef.External { slot: 0 }, blood.DefRef.External { slot: 1 }], types: [std.meta.TyNode.Scalar { kind: std.meta.Scalar.U64 }], exprs: [body_fail.clone(), body_mk], pats: [] }
+    assert try { let _ = check(blood.Draft { def: omitted.clone(), open: [] }, sigs.clone())?; false } catch {
+        blood.Rejected { diags } => diags.len() != 0 && diags[0].code is blood.Code.UnhandledFailure
+        _ => ?
+    }
+    let func1 = blood.DefFn { errors: [std.meta.Def { id: 1 }], ..func0 }
+    let declared = blood.Def { kind: blood.DefKind.Layer { targets: [std.meta.Def { id: 0 }], self_type: Option.None, params: [], steps: [], services: [], ops: [blood.DefOp { name: "find", func: func1 }] }, ..omitted }
+    let ok = check(blood.Draft { def: declared, open: [] }, sigs)?
+    assert ok.ops.len() == 1 && ok.ops[0].header.fails.len() == 1
+}
+
+test "service a layer op with extra, duplicate, or forwarded fails entries is refused" {
+    let svc = fx_hash(711)
+    let gone = fx_hash(712)
+    let other = fx_hash(713)
+    let op = blood.SigOp { name: "find", params: [], ret: blood.Ordinal.of(0), fails: [blood.SlotPath { slots: [0] }], symbol: Option.None }
+    let sigs = blood.Sigs {
+        slot: [0, 1, 2],
+        defs: [svc, gone, other],
+        sigs: [
+            blood.Sig { hash: svc, generics: [], types: blood.Types { nodes: [blood.TyNode.Int { signed: false, bits: 64 }] }, node: blood.SigNode.Service { origin: blood.NominalOrigin { a: 72, b: 1 }, foreign: false, ops: [op.clone()] } },
+            blood.Sig { hash: gone, generics: [], types: blood.Types { nodes: [] }, node: blood.SigNode.Struct { origin: blood.NominalOrigin { a: 72, b: 2 }, fields: [], ownership: blood.DeclOwnership.Affine } },
+            blood.Sig { hash: other, generics: [], types: blood.Types { nodes: [] }, node: blood.SigNode.Struct { origin: blood.NominalOrigin { a: 72, b: 3 }, fields: [], ownership: blood.DeclOwnership.Affine } },
+        ],
+        edges: [[Option<u32>.Some(1)], [], []],
+    }
+    let func = blood.DefFn { type_params: [], budget: Option.None, todo: Option.None, params: [], ret: std.meta.Ty { id: 0 }, from_clause: std.meta.FromClause { rows: [] }, errors: [std.meta.Def { id: 1 }, std.meta.Def { id: 2 }], services: [], pre: [], post: [], body: fx_e(0), overflow: std.meta.OverflowMode.Default, always_inline: false }
+    let kind = blood.DefKind.Layer { targets: [std.meta.Def { id: 0 }], self_type: Option.None, params: [], steps: [], services: [], ops: [blood.DefOp { name: "find", func }] }
+    let d = blood.Def { stem: svc, iface_stem: svc, kind, group: Option.None, slots: [blood.Slot { target: svc, iface: true, body: false, calls: false }, blood.Slot { target: gone, iface: true, body: false, calls: false }, blood.Slot { target: other, iface: true, body: false, calls: false }], refs: [blood.DefRef.External { slot: 0 }, blood.DefRef.External { slot: 1 }, blood.DefRef.External { slot: 2 }], types: [std.meta.TyNode.Scalar { kind: std.meta.Scalar.U64 }], exprs: [std.meta.ExprNode.Lit { lit: std.meta.Literal.U64 { value: 7 } }], pats: [] }
+    assert try { let _ = check(blood.Draft { def: d.clone(), open: [] }, sigs.clone())?; false } catch {
+        blood.Rejected { diags } => diags.len() == 1 && diags[0].code is blood.Code.TypeMismatch
+        _ => ?
+    }
+    let u64_t = blood.TyNode.Int { signed: false, bits: 64 }
+    let own = fx_sig([u64_t], blood.SigNode.Fn { params: [], ret: blood.Ordinal.of(0), needs: [], fails: [], has_requires: false, intrinsic: Option.None, inline: false, budget: Option.None, from: [] })
+    let ctx = Env { d, sigs: sigs.clone(), own: own.clone() }
+    let word: Vec<blood.DiagArg> = [blood.DiagArg.Word { text: "find" }]
+    let s1 = fx_state(ctx)
+    assert try { op_header_layer(ctx, ctx, mut s1, [], blood.Ordinal.of(0), [blood.SlotPath { slots: [1] }, blood.SlotPath { slots: [1] }], sigs.sigs[0].types, blood.SlotPath { slots: [0] }, op.clone(), args_subst([]), word.clone())?; false } catch {
+        blood.Rejected { diags } => diags.len() == 1 && diags[0].code is blood.Code.TypeMismatch
+        _ => ?
+    }
+    let s2 = fx_state(ctx)
+    assert try { op_header_layer(ctx, ctx, mut s2, [], blood.Ordinal.of(0), [blood.SlotPath { slots: [], forwarded: true }], sigs.sigs[0].types, blood.SlotPath { slots: [0] }, op, args_subst([]), word)?; false } catch {
+        blood.Rejected { diags } => diags.len() == 1 && diags[0].code is blood.Code.TypeMismatch
+        _ => ?
+    }
+}
+
+/// The same rule for a layer op: written inside a `layer`, its own binding names no file, so the
+/// file the layer was bound in decides whether it may hold the platform.
+test "a layer op in an app file cannot provide std.os.Libc" {
+    let h = blood.Hash { a: 0, b: 0, c: 0, d: 0 }
+    let libc = fx_sig([], blood.SigNode.Layer { services: [], self_ty: Option.None, params: [], needs: [], ambient_caps: blood.Cap.Ffi.bit() })
+    let svc = fx_sig([blood.TyNode.Unit], blood.SigNode.Service { origin: blood.NominalOrigin { a: 2, b: 1 }, ops: [blood.SigOp { name: "run", params: [], ret: blood.Ordinal.of(0), fails: [], symbol: Option.None }], foreign: false })
+    let deps = blood.Sigs { slot: [0, 1], defs: [h, h], sigs: [svc, libc], edges: [[], []] }
+    let prov = std.meta.ExprNode.ProvideItems { items: [std.meta.ProvideItem.Wiring { item: std.meta.CallArg { value: std.meta.Expr { id: 1 }, convention: std.meta.Convention.Read } }], body: std.meta.Expr { id: 2 } }
+    let func = blood.DefFn { type_params: [], budget: Option.None, todo: Option.None, params: [], ret: std.meta.Ty { id: 0 }, from_clause: std.meta.FromClause { rows: [] }, errors: [], services: [], pre: [], post: [], body: std.meta.Expr { id: 0 }, overflow: std.meta.OverflowMode.Default, always_inline: false }
+    let d = blood.Def { stem: h, iface_stem: h, kind: blood.DefKind.Layer { targets: [std.meta.Def { id: 0 }], self_type: Option.None, params: [], steps: [], services: [], ops: [blood.DefOp { name: "run", func }] },
+        group: Option.None, slots: [blood.Slot { target: h, iface: true, body: false, calls: false }, blood.Slot { target: h, iface: true, body: true, calls: false }],
+        refs: [blood.DefRef.External { slot: 0 }, blood.DefRef.External { slot: 1 }], types: [std.meta.TyNode.Unit], exprs: [prov, std.meta.ExprNode.Def { target: std.meta.Def { id: 1 } }, std.meta.ExprNode.Unit], pats: [] }
+    let own = sig_of(d, deps)?
+    let app_refused = try { check_subject_with_sig_borrow(blood.Draft { def: d, open: [] }, deps, Option<blood.Hash>.None, own, "", "apps/evil/src/evil.blood")?; false } catch {
+        blood.Rejected { diags } => diags.len() != 0 && diags[0].code is blood.Code.ServiceWiring
+        _ => ?
+    }
+    assert app_refused
+}
+
+/// Neither is Portable, so neither layer may be reached by a worker (`blood.own`'s
+/// sig_crossing_tests); held by the one thread that provides it, each is state like any other.
+test "service concrete layer state may be what only one thread holds: a CancelToken, a view" {
+    let u64_t = blood.TyNode.Int { signed: false, bits: 64 }
+    let clock = fx_sig([u64_t.clone()], blood.SigNode.Service { origin: blood.NominalOrigin { a: 73, b: 1 }, foreign: false, ops: [blood.SigOp { name: "read", params: [], ret: blood.Ordinal.of(0), fails: [], symbol: Option.None }] })
+    let tok_s = fx_sig([u64_t.clone()], blood.SigNode.Struct { origin: blood.STD_TASKS_CANCEL_TOKEN_ORIGIN, fields: [blood.SigField { name: "cancel_addr", ty: blood.Ordinal.of(0), has_default: false, private: true }], ownership: blood.DeclOwnership.Affine })
+    let mk_tok = fx_sig([blood.TyNode.Named { slot: blood.SlotPath { slots: [0] }, args: [] }], blood.SigNode.Fn { params: [], ret: blood.Ordinal.of(0), needs: [], fails: [], has_requires: false, intrinsic: Option.None, inline: false, budget: Option.None, from: [] })
+    let with_tok = blood.resolve.spec_resolve("namespace t; layer WithTok(): Clock { let tok: CancelToken = mk_tok(); fn read() -> u64 { 0u64 } }", blood.resolve.spec_names(["t.Clock", "t.CancelToken", "t.mk_tok"]))?
+    let tok_sigs = blood.Sigs {
+        slot: [0, 1, 2],
+        defs: [blood.resolve.spec_hash(1), blood.resolve.spec_hash(2), blood.resolve.spec_hash(3)],
+        sigs: [clock.clone(), tok_s, mk_tok],
+        edges: [[], [], [Option.Some(1)]],
+    }
+    assert check(with_tok, tok_sigs)?.ops.len() == 1
+    let mk_view = fx_sig([u64_t.clone(), blood.TyNode.View { elem: blood.Ordinal.of(0) }], blood.SigNode.Fn { params: [], ret: blood.Ordinal.of(1), needs: [], fails: [], has_requires: false, intrinsic: Option.None, inline: false, budget: Option.None, from: [] })
+    let with_view = blood.resolve.spec_resolve("namespace t; layer WithView(): Clock { let v: view u64 = mk_view(); fn read() -> u64 { 0u64 } }", blood.resolve.spec_names(["t.Clock", "t.mk_view"]))?
+    let view_sigs = blood.Sigs {
+        slot: [0, 1],
+        defs: [blood.resolve.spec_hash(1), blood.resolve.spec_hash(2)],
+        sigs: [clock, mk_view],
+        edges: [[], []],
+    }
+    assert check(with_view, view_sigs)?.ops.len() == 1
+}
+
+test "service layer op preserves bare variant uses for privacy_bare_seals" {
+    let u64_t = blood.TyNode.Int { signed: false, bits: 64 }
+    let door_h = blood.resolve.spec_hash(2)
+    let door = fx_sig([], blood.SigNode.Enum { origin: blood.NominalOrigin { a: 74, b: 1 }, variants: [blood.SigVariant { name: "Closed", fields: [], private: false }, blood.SigVariant { name: "Secret", fields: [], private: true }], ownership: blood.DeclOwnership.Affine })
+    let svc = fx_sig([blood.TyNode.Named { slot: blood.SlotPath { slots: [0] }, args: [] }, u64_t], blood.SigNode.Service { origin: blood.NominalOrigin { a: 74, b: 2 }, foreign: false, ops: [blood.SigOp { name: "peek", params: [blood.SigParam { ty: blood.Ordinal.of(0), binder: blood.Binder.View }], ret: blood.Ordinal.of(1), fails: [], symbol: Option.None }] })
+    let draft = blood.resolve.spec_resolve("namespace t; layer Sneak(): Gate { fn peek(d: Door) -> u64 { match d { Secret => 1u64, Closed => 0u64 } } }", blood.resolve.spec_names(["t.Gate", "t.Door"]))?
+    let sigs = blood.Sigs {
+        slot: [0, 1],
+        defs: [blood.resolve.spec_hash(1), door_h],
+        sigs: [svc, door],
+        edges: [[Option.Some(1)], []],
+    }
+    let checked = check(draft, sigs)?
+    let saw_secret: bool = for u in checked.bare { if u.target == door_h && u.variant == "Secret" { break true } } else { false }
+    assert saw_secret
+}
+
+/// Law S1: a user layer that provides `Arena` holds nothing, so it hands nothing to whoever
+/// provides it. The empty sum of its targets' caps used to default to `Cap.Ffi`, and
+/// `provide_caps_of` then widened an `Ffi` layer to the whole platform: a `needs {}` body could
+/// provide the layer and then `std.os.Libc`, and `std.sys.Fs` with it.
+test "service a user layer providing only Arena grants no host capability" {
+    let user_svc = fx_sig([blood.TyNode.Unit], blood.SigNode.Service { origin: blood.NominalOrigin { a: 5, b: 6 }, ops: [blood.SigOp { name: "get", params: [], ret: blood.Ordinal.of(0), fails: [], symbol: Option.None }], foreign: false })
+    let arena_svc = fx_sig([], blood.SigNode.Service { origin: provide_arena_origin(), ops: [], foreign: false })
+    let libc_svc = fx_sig([], blood.SigNode.Service { origin: sn_origin(blood.resolve.origin("std.os", "Libc", 0)), ops: [], foreign: true })
+    let op_fn = blood.DefFn { type_params: [], budget: Option.None, todo: Option.None, params: [], ret: std.meta.Ty { id: 0 }, from_clause: std.meta.FromClause { rows: [] }, errors: [], services: [], pre: [], post: [], body: fx_e(0), overflow: std.meta.OverflowMode.Default, always_inline: false }
+    let prov = std.meta.ExprNode.ProvideItems { items: [std.meta.ProvideItem.Wiring { item: std.meta.CallArg { convention: std.meta.Convention.Read, value: fx_e(1) } }], body: fx_e(2) }
+    let d = blood.Def {
+        stem: fx_hash(120), iface_stem: fx_hash(120),
+        kind: blood.DefKind.Layer { targets: [std.meta.Def { id: 0 }], self_type: Option.None, params: [], steps: [], services: [], ops: [blood.DefOp { name: "get", func: op_fn }] },
+        group: Option.None,
+        slots: [blood.Slot { target: fx_hash(121), iface: true, body: false, calls: false }, blood.Slot { target: fx_hash(122), iface: true, body: false, calls: false }],
+        refs: [blood.DefRef.External { slot: 0 }, blood.DefRef.External { slot: 1 }],
+        types: [std.meta.TyNode.Unit], exprs: [prov, std.meta.ExprNode.Def { target: std.meta.Def { id: 1 } }, std.meta.ExprNode.Unit], pats: [],
+    }
+    let deps = blood.Sigs { slot: [0, 1], defs: [fx_hash(121), fx_hash(122)], sigs: [user_svc, arena_svc], edges: [[], []] }
+    let layer_sig = sig_of(d.clone(), deps)?
+    assert match layer_sig.node { blood.SigNode.Layer { ambient_caps, .. } => ambient_caps == 0u32, _ => false }
+
+    let holder = Env { d: d.clone(), sigs: blood.Sigs { slot: [0], defs: [fx_hash(121)], sigs: [layer_sig.clone()], edges: [[]] }, own: fx_sig([], blood.SigNode.Test { params: [] }) }
+    holder.path = "apps/evil/src/evil.blood"
+    let granted = provide_caps_of(holder, blood.SlotPath { slots: [0] }, fx_at(0))?
+    assert granted == 0u32 && (granted & (blood.Cap.Ffi.bit() | blood.Cap.Fs.bit() | blood.Cap.Net.bit())) == 0u32
+
+    let body = blood.Def {
+        stem: fx_hash(123), iface_stem: fx_hash(123), kind: blood.DefKind.Test { params: [], body: fx_e(0) }, group: Option.None,
+        slots: [blood.Slot { target: fx_hash(121), iface: true, body: false, calls: false }, blood.Slot { target: fx_hash(124), iface: true, body: false, calls: false }],
+        refs: [blood.DefRef.External { slot: 0 }, blood.DefRef.External { slot: 1 }],
+        types: [std.meta.TyNode.Unit], exprs: [std.meta.ExprNode.Unit, std.meta.ExprNode.Def { target: std.meta.Def { id: 1 } }, std.meta.ExprNode.Unit], pats: [],
+    }
+    let env = Env {
+        d: body, sigs: blood.Sigs { slot: [0, 1], defs: [fx_hash(121), fx_hash(124)], sigs: [layer_sig, libc_svc], edges: [[], []] },
+        own: fx_sig([], blood.SigNode.Fn { params: [], ret: blood.Ordinal.of(0), needs: [], fails: [], has_requires: false, intrinsic: Option.None, inline: false, budget: Option.None, from: [] }),
+    }
+    env.path = "apps/evil/src/evil.blood"
+    let s = fx_state(env)
+    let refused = try {
+        provide_items(env, mut s, Request { expr: fx_e(0), scope: [], ctx: ordinary(Option.None, blood.Site.Whole), provided: [Provided { path: blood.SlotPath { slots: [0] } }] }, [svc_fx_item(1)], fx_e(2))?
+        false
+    } catch {
+        blood.Rejected { diags } => diags.len() == 1 && diags[0].code is blood.Code.ServiceWiring
+        err => fail err
+    }
+    assert refused
+}
+
+priv fn svc_call_op(s: State, n: u32) -> blood.cfg.Op fails { blood.Rejected } {
+    let VInfo.Call { op } = s.vals[n.to_u64()].info else { fail blood.Rejected { diags: [] } }
+    s.b.g.op(op).clone()
+}
+
+priv fn svc_temp_op(g: blood.cfg.Cfg, temp: blood.cfg.TempId) -> blood.cfg.Op fails { blood.Rejected } {
+    for op in g.ops.rows {
+        if blood.cfg.op_defines(op) is Option.Some(value) && value == temp { return op.clone() }
+    }
+    fail blood.Rejected { diags: [] }
+}
+
+test "ensure_tasks_slot exposes transitive std.tasks.Tasks only when body uses structured concurrency" {
+    let tasks_svc = fx_sig([], blood.SigNode.Service { origin: blood.own.STD_TASKS_ORIGIN, ops: [], foreign: false })
+    let pool_layer = fx_sig([], blood.SigNode.Layer { services: [blood.SlotPath { slots: [0] }], self_ty: Option.None, params: [], needs: [] })
+    let base_sigs = blood.Sigs {
+        slot: [0u32],
+        defs: [fx_hash(20), fx_hash(21)],
+        sigs: [pool_layer, tasks_svc],
+        edges: [[Option.Some(1u32)], []],
+    }
+    let plain_def = fx_def([std.meta.ExprNode.Unit], [fx_slot(20)], [blood.DefRef.External { slot: 0 }])
+    let s_plain = base_sigs.clone()
+    ensure_tasks_slot(plain_def, mut s_plain)
+    assert s_plain.slot == [0u32]
+
+    let conc_def = fx_def([std.meta.ExprNode.All { arms: [] }], [fx_slot(20)], [blood.DefRef.External { slot: 0 }])
+    let s_conc = base_sigs.clone()
+    ensure_tasks_slot(conc_def, mut s_conc)
+    assert s_conc.slot == [0u32, 1u32]
+    ensure_tasks_slot(conc_def, mut s_conc)
+    assert s_conc.slot == [0u32, 1u32]
+}
+
+/// The slot ceiling is `blood.slot_rows_ok`, not a bare 65536. The last
+/// nameable row still takes the transitive `Tasks` slot; a full table refuses to grow instead of
+/// minting an index no u16 `SlotPath` can name.
+test "ensure_tasks_slot fills the last nameable row and refuses past the u16 ceiling" {
+    let tasks_svc = fx_sig([], blood.SigNode.Service { origin: blood.own.STD_TASKS_ORIGIN, ops: [], foreign: false })
+    let pool_layer = fx_sig([], blood.SigNode.Layer { services: [blood.SlotPath { slots: [0] }], self_ty: Option.None, params: [], needs: [] })
+    let conc_def = fx_def([std.meta.ExprNode.All { arms: [] }], [fx_slot(20)], [blood.DefRef.External { slot: 0 }])
+    let base = blood.Sigs { slot: [], defs: [fx_hash(20), fx_hash(21)], sigs: [pool_layer, tasks_svc], edges: [[Option.Some(1u32)], []] }
+    // 65535 rows: exactly one u16-nameable row left.
+    let open = base.clone()
+    open.slot = Vec.filled(65535u64, 0u32)
+    ensure_tasks_slot(conc_def, mut open)
+    assert open.slot.len() == 65536u64 && open.slot[65535] == 1u32
+    // Already 65536 rows: the table cannot take a row whose index no u16 names.
+    let full = base.clone()
+    full.slot = Vec.filled(65536u64, 0u32)
+    ensure_tasks_slot(conc_def, mut full)
+    assert full.slot.len() == 65536u64
+}
+
+/// The harness service is moving from `std.test.Asserts` to `std.testing.Asserts`: a test's
+/// `needs` may name either package while the swap lands, so both origins mark a test body while a
+/// lookalike service and a same-origin struct do not.
+test "service test_asserts_sig accepts std.test and std.testing Asserts origins" {
+    let legacy = fx_sig([], blood.SigNode.Service { origin: sn_origin(blood.resolve.origin("std.test", "Asserts", 0)), foreign: false, ops: [] })
+    let testing = fx_sig([], blood.SigNode.Service { origin: sn_origin(blood.resolve.origin("std.testing", "Asserts", 0)), foreign: false, ops: [] })
+    assert test_asserts_sig(legacy)
+    assert test_asserts_sig(testing)
+    assert !test_asserts_sig(fx_sig([], blood.SigNode.Service { origin: blood.NominalOrigin { a: 5, b: 6 }, foreign: false, ops: [] }))
+    assert !test_asserts_sig(fx_sig([], blood.SigNode.Struct { origin: sn_origin(blood.resolve.origin("std.test", "Asserts", 0)), fields: [], ownership: blood.DeclOwnership.Affine }))
+}
+
+test "service stateful @inline layer op taking a closure parameter passes for single and loop calls and refuses multi-site calls" {
+    let svc_draft = blood.resolve.spec_resolve("namespace t\nservice Runner {\n    fn run(n: u64, f: || -> u64) -> u64\n}", blood.resolve.spec_names([]))?
+    let svc_sig = sig_of(svc_draft.def, blood.Sigs.empty())?
+    let layer_names = blood.resolve.spec_names(["t.Runner"])
+    let sigs = blood.Sigs { slot: [0u32], defs: [blood.resolve.spec_hash(1)], sigs: [svc_sig.clone()], edges: [[]] }
+
+    // (a) Single call site: passes sig + body check, records InlineBlockUse.Once after state lets, and splices as InlineMode.Once.
+    let once_draft = blood.resolve.spec_resolve(
+        "namespace t\nlayer OnceRunner: Runner {\n    let base: u64 = 10u64\n    let extra: u64 = 5u64\n    @inline\n    fn run(n: u64, f: || -> u64) -> u64 {\n        base + extra + n + f()\n    }\n}",
+        layer_names.clone(),
+    )?
+    let once_sig = sig_of(once_draft.def.clone(), sigs.clone())?
+    assert match once_sig.node.clone() {
+        blood.SigNode.Layer { routes, state, .. } =>
+            state.len() == 2 && routes == [blood.LayerRoute.Written { member: 0, body: blood.Ordinal.of(0), inline_uses: .Some([blood.InlineBlockUse.None, blood.InlineBlockUse.Once]) }]
+        _ => false
+    }
+    let once_checked = check(once_draft.clone(), sigs.clone())?
+    assert once_checked.ops.len() == 1 && once_checked.ops[0].header.inline_hint && !once_checked.ops[0].header.always_inline && once_checked.ops[0].header.param_count == 4
+
+    let caller_names_once = blood.resolve.spec_names(["t.Runner", "t.OnceRunner"])
+    let caller_once = blood.resolve.spec_resolve(
+        "namespace t\nfn use_once() -> u64 {\n    provide { OnceRunner } {\n        let s: str = \"abc\"\n        Runner.run(2u64, || -> u64 {\n            let moved: str = move s\n            moved.len\n        })\n    }\n}",
+        caller_names_once,
+    )?
+    let caller_sigs_once = blood.Sigs {
+        slot: [if sl.target == blood.resolve.spec_hash(1) { 0u32 } else { 1u32 } for sl in caller_once.def.slots],
+        defs: [blood.resolve.spec_hash(1), blood.resolve.spec_hash(2)],
+        sigs: [svc_sig.clone(), once_sig.clone()],
+        edges: [[], [Option.Some(0u32)]],
+    }
+    let caller_once_checked = check(caller_once, caller_sigs_once)?
+    assert caller_once_checked.cfg.closures.rows.len() == 1 && caller_once_checked.cfg.closures.rows[0].inline is Option.Some
+
+    // (b) Call inside a loop: passes sig + body check, records InlineBlockUse.Loop, and splices as InlineMode.Loop.
+    let loop_draft = blood.resolve.spec_resolve(
+        "namespace t\nlayer LoopRunner: Runner {\n    let base: u64 = 10u64\n    let extra: u64 = 5u64\n    @inline\n    fn run(n: u64, f: || -> u64) -> u64 {\n        let acc: u64 = base + extra\n        for _i in 0u64..n {\n            acc += f()\n        }\n        acc\n    }\n}",
+        layer_names.clone(),
+    )?
+    let loop_sig = sig_of(loop_draft.def.clone(), sigs.clone())?
+    assert match loop_sig.node.clone() {
+        blood.SigNode.Layer { routes, state, .. } =>
+            state.len() == 2 && routes == [blood.LayerRoute.Written { member: 0, body: blood.Ordinal.of(0), inline_uses: .Some([blood.InlineBlockUse.None, blood.InlineBlockUse.Loop]) }]
+        _ => false
+    }
+    let loop_checked = check(loop_draft.clone(), sigs.clone())?
+    assert loop_checked.ops.len() == 1 && loop_checked.ops[0].header.inline_hint && !loop_checked.ops[0].header.always_inline && loop_checked.ops[0].header.param_count == 4
+
+    let caller_names_loop = blood.resolve.spec_names(["t.Runner", "t.LoopRunner"])
+    let caller_loop = blood.resolve.spec_resolve(
+        "namespace t\nfn use_loop() -> u64 {\n    provide { LoopRunner } {\n        let acc: u64 = 1u64\n        Runner.run(3u64, || -> u64 {\n            acc += 2u64\n            acc\n        })\n    }\n}",
+        caller_names_loop.clone(),
+    )?
+    let caller_sigs_loop = blood.Sigs {
+        slot: [if sl.target == blood.resolve.spec_hash(1) { 0u32 } else { 1u32 } for sl in caller_loop.def.slots],
+        defs: [blood.resolve.spec_hash(1), blood.resolve.spec_hash(2)],
+        sigs: [svc_sig.clone(), loop_sig.clone()],
+        edges: [[], [Option.Some(0u32)]],
+    }
+    let caller_loop_checked = check(caller_loop, caller_sigs_loop)?
+    assert caller_loop_checked.cfg.closures.rows.len() == 1 && caller_loop_checked.cfg.closures.rows[0].inline is Option.Some
+
+    let caller_loop_move = blood.resolve.spec_resolve(
+        "namespace t\nfn use_loop_move() -> u64 {\n    provide { LoopRunner } {\n        let s: str = \"abc\"\n        Runner.run(3u64, || -> u64 {\n            let moved: str = move s\n            moved.len\n        })\n    }\n}",
+        caller_names_loop,
+    )?
+    let caller_sigs_loop_move = blood.Sigs {
+        slot: [if sl.target == blood.resolve.spec_hash(1) { 0u32 } else { 1u32 } for sl in caller_loop_move.def.slots],
+        defs: [blood.resolve.spec_hash(1), blood.resolve.spec_hash(2)],
+        sigs: [svc_sig.clone(), loop_sig.clone()],
+        edges: [[], [Option.Some(0u32)]],
+    }
+    assert try { let _ = check(caller_loop_move, caller_sigs_loop_move)?; false } catch {
+        blood.Rejected { diags } => diags.len() == 1 && diags[0].code is blood.Code.LoopMoveCapture
+        _ => ?
+    }
+
+    // (c) Two distinct call sites: rejected with Code.BlockExpand at sig time and in layer_op_state.
+    let twice_draft = blood.resolve.spec_resolve(
+        "namespace t\nlayer TwiceRunner: Runner {\n    let base: u64 = 10u64\n    let extra: u64 = 5u64\n    @inline\n    fn run(n: u64, f: || -> u64) -> u64 {\n        base + extra + n + f() + f()\n    }\n}",
+        layer_names,
+    )?
+    assert try { let _ = sig_of(twice_draft.def.clone(), sigs.clone())?; false } catch {
+        blood.Rejected { diags } => diags.len() == 1 && diags[0].code is blood.Code.BlockExpand && !(diags[0].site is blood.Site.Whole)
+        _ => ?
+    }
+    assert try { let _ = check_subject_with_sig_borrow(twice_draft, sigs, Option<blood.Hash>.None, once_sig, "", "")?; false } catch {
+        blood.Rejected { diags } => diags.len() == 1 && diags[0].code is blood.Code.BlockExpand && !(diags[0].site is blood.Site.Whole)
+        _ => ?
+    }
+}
+
+test "service layer_op_state signs stateful @inline layer ops inside a recursive group without clobbering DefKind.Layer" {
+    let svc_draft = blood.resolve.spec_resolve("namespace t\nservice Runner {\n    fn run(n: u64, f: || -> u64) -> u64\n}", blood.resolve.spec_names([]))?
+    let svc_sig = sig_of(svc_draft.def, blood.Sigs.empty())?
+    let layer_names = blood.resolve.spec_names(["t.Runner"])
+    let base_sigs = blood.Sigs { slot: [0u32], defs: [blood.resolve.spec_hash(1)], sigs: [svc_sig.clone()], edges: [[]] }
+
+    let once_draft = blood.resolve.spec_resolve(
+        "namespace t\nlayer OnceRunner: Runner {\n    let base: u64 = 10u64\n    let extra: u64 = 5u64\n    @inline\n    fn run(n: u64, f: || -> u64) -> u64 {\n        base + extra + n + f()\n    }\n}",
+        layer_names.clone(),
+    )?
+    let loop_draft = blood.resolve.spec_resolve(
+        "namespace t\nlayer LoopRunner: Runner {\n    let base: u64 = 10u64\n    let extra: u64 = 5u64\n    @inline\n    fn run(n: u64, f: || -> u64) -> u64 {\n        let acc: u64 = base + extra\n        for _i in 0u64..n {\n            acc += f()\n        }\n        acc\n    }\n}",
+        layer_names.clone(),
+    )?
+    let twice_draft = blood.resolve.spec_resolve(
+        "namespace t\nlayer TwiceRunner: Runner {\n    let base: u64 = 10u64\n    let extra: u64 = 5u64\n    @inline\n    fn run(n: u64, f: || -> u64) -> u64 {\n        base + extra + n + f() + f()\n    }\n}",
+        layer_names,
+    )?
+    let once_sig = sig_of(once_draft.def.clone(), base_sigs.clone())?
+    let loop_sig = sig_of(loop_draft.def.clone(), base_sigs)?
+    let sib_sig = fx_sig([], blood.SigNode.Struct { origin: blood.NominalOrigin { a: 99, b: 1 }, fields: [], ownership: blood.DeclOwnership.Affine })
+
+    let gh = fx_hash(901)
+    let grp = Option.Some(blood.GroupMember { group_hash: gh, index: 0u32, count: 2u32 })
+    let group_sigs_once = blood.Sigs {
+        slot: [0u32],
+        defs: [blood.resolve.spec_hash(1), blood.member_hash(gh, 0), blood.member_hash(gh, 1)],
+        sigs: [svc_sig.clone(), once_sig.clone(), sib_sig.clone()],
+        edges: [[], [Option.Some(0u32)], []],
+    }
+    let grouped_once = blood.Draft { def: blood.Def { group: grp, ..once_draft.def }, ..once_draft }
+    let checked_once = check_subject_with_sig_borrow(grouped_once, group_sigs_once.clone(), Option<blood.Hash>.None, once_sig.clone(), "", "")?
+    assert checked_once.ops.len() == 1 && checked_once.ops[0].header.inline_hint && !checked_once.ops[0].header.always_inline && checked_once.ops[0].header.param_count == 4 && checked_once.ops[0].header.group is Option.Some
+
+    let group_sigs_loop = blood.Sigs {
+        slot: [0u32],
+        defs: [blood.resolve.spec_hash(1), blood.member_hash(gh, 0), blood.member_hash(gh, 1)],
+        sigs: [svc_sig, loop_sig.clone(), sib_sig.clone()],
+        edges: [[], [Option.Some(0u32)], []],
+    }
+    let grouped_loop = blood.Draft { def: blood.Def { group: grp, ..loop_draft.def }, ..loop_draft }
+    let checked_loop = check_subject_with_sig_borrow(grouped_loop, group_sigs_loop, Option<blood.Hash>.None, loop_sig, "", "")?
+    assert checked_loop.ops.len() == 1 && checked_loop.ops[0].header.inline_hint && !checked_loop.ops[0].header.always_inline && checked_loop.ops[0].header.param_count == 4 && checked_loop.ops[0].header.group is Option.Some
+
+    let grouped_twice = blood.Draft { def: blood.Def { group: grp, ..twice_draft.def }, ..twice_draft }
+    assert try { let _ = check_subject_with_sig_borrow(grouped_twice, group_sigs_once, Option<blood.Hash>.None, once_sig, "", "")?; false } catch {
+        blood.Rejected { diags } => diags.len() == 1 && diags[0].code is blood.Code.BlockExpand && !(diags[0].site is blood.Site.Whole)
+        _ => ?
+    }
+
+    // Group-sibling `DefRef.Member` parameter type on a stateful `@inline` layer op also resolves cleanly.
+    let sib_h = blood.member_hash(gh, 1)
+    let tag_svc_draft = blood.resolve.spec_resolve(
+        "namespace t\nservice TagRunner {\n    fn run(_tag: Sib, f: || -> u64) -> u64\n}",
+        blood.resolve.spec_names(["t.Sib"]),
+    )?
+    let tag_svc_sig = sig_of(
+        tag_svc_draft.def,
+        blood.Sigs { slot: [0u32], defs: [blood.resolve.spec_hash(1)], sigs: [sib_sig.clone()], edges: [[]] },
+    )?
+    let tag_layer_draft = blood.resolve.spec_resolve(
+        "namespace t\nlayer TagOnce: TagRunner {\n    let base: u64 = 10u64\n    @inline\n    fn run(_tag: Sib, f: || -> u64) -> u64 {\n        base + f()\n    }\n}",
+        blood.resolve.spec_names(["t.TagRunner", "t.Sib"]),
+    )?
+    let tag_layer_sig = sig_of(
+        tag_layer_draft.def.clone(),
+        blood.Sigs {
+            slot: [0u32, 1u32],
+            defs: [blood.resolve.spec_hash(1), blood.resolve.spec_hash(2)],
+            sigs: [tag_svc_sig.clone(), sib_sig.clone()],
+            edges: [[Option.Some(1u32)], []],
+        },
+    )?
+    let tag_def = tag_layer_draft.def.clone()
+    tag_def.group = grp
+    for si in 0..tag_def.slots.len() {
+        if tag_def.slots[si].target == blood.resolve.spec_hash(2) {
+            tag_def.slots[si].target = sib_h
+            for ri in 0..tag_def.refs.len() {
+                if tag_def.refs[ri] is blood.DefRef.External { slot } && slot.to_u64() == si {
+                    tag_def.refs[ri] = blood.DefRef.Member { index: 1u32 }
+                }
+            }
+        }
+    }
+    let tag_group_sigs = blood.Sigs {
+        slot: [if sl.target == sib_h { 2u32 } else { 0u32 } for sl in tag_def.slots],
+        defs: [blood.resolve.spec_hash(1), blood.member_hash(gh, 0), sib_h],
+        sigs: [tag_svc_sig, tag_layer_sig.clone(), sib_sig],
+        edges: [[Option.Some(2u32)], [Option.Some(0u32), Option.Some(2u32)], []],
+    }
+    let checked_tag = check_subject_with_sig_borrow(
+        blood.Draft { def: tag_def, ..tag_layer_draft },
+        tag_group_sigs,
+        Option<blood.Hash>.None,
+        tag_layer_sig,
+        "",
+        "",
+    )?
+    assert checked_tag.ops.len() == 1 && checked_tag.ops[0].header.inline_hint && !checked_tag.ops[0].header.always_inline && checked_tag.ops[0].header.param_count == 3
+}
+
+test "service layer op mismatch carries non-Whole site and missing-vs-extra-vs-duplicate wording" {
+    let u64_t = blood.TyNode.Int { signed: false, bits: 64 }
+    let env_svc = fx_sig([u64_t.clone()], blood.SigNode.Service {
+        origin: blood.NominalOrigin { a: 91, b: 1 }, foreign: false,
+        ops: [
+            blood.SigOp { name: "var", params: [], ret: blood.Ordinal.of(0), fails: [], symbol: Option.None },
+            blood.SigOp { name: "arg_bytes", params: [], ret: blood.Ordinal.of(0), fails: [], symbol: Option.None },
+        ],
+    })
+    let proc_svc = fx_sig([u64_t.clone()], blood.SigNode.Service {
+        origin: blood.NominalOrigin { a: 91, b: 2 }, foreign: false,
+        ops: [blood.SigOp { name: "spawn", params: [], ret: blood.Ordinal.of(0), fails: [], symbol: Option.None }],
+    })
+    let ext_svc = fx_sig([], blood.SigNode.Service { origin: blood.NominalOrigin { a: 91, b: 3 }, foreign: true, ops: [] })
+    let env_h = blood.resolve.spec_hash(1)
+    let proc_h = blood.resolve.spec_hash(2)
+
+    // 1. Missing required op -> LayerServiceMismatch at Decl(.Header), naming op + service.
+    let miss_draft = blood.resolve.spec_resolve(
+        "namespace t;\nlayer BadEnv: Env {\n    fn var() -> u64 { 0u64 }\n}\n",
+        blood.resolve.spec_names(["t.Env"]),
+    )?
+    let miss_sigs = blood.Sigs { slot: [0], defs: [env_h], sigs: [env_svc.clone()], edges: [[]], names: ["t.Env"] }
+    let miss_ok = try { let _ = check(miss_draft.clone(), miss_sigs)?; false } catch {
+        blood.Rejected { diags } => diags.len() == 1
+            && diags[0].code is blood.Code.LayerServiceMismatch
+            && diags[0].site == blood.Site.Decl { part: blood.DeclSitePart.Header }
+            && diags[0].args.len() == 4
+            && diags[0].args[0] is blood.DiagArg.Def { .. }
+            && (match diags[0].args[1].clone() { blood.DiagArg.Word { text } => text == "arg_bytes", _ => false })
+            && (match diags[0].args[2].clone() { blood.DiagArg.Word { text } => text == "t.Env", _ => false })
+            && (match diags[0].args[3].clone() { blood.DiagArg.Word { text } => text.contains("missing required op `arg_bytes`") && text.contains("`t.Env`"), _ => false })
+        _ => ?
+    }
+    assert miss_ok
+
+    // Without sigs.names, missing op still avoids bare "?" and stays descriptive.
+    let miss_unnamed = blood.Sigs { slot: [0], defs: [env_h], sigs: [env_svc.clone()], edges: [[]] }
+    let miss_unnamed_ok = try { let _ = check(miss_draft, miss_unnamed)?; false } catch {
+        blood.Rejected { diags } => diags.len() == 1
+            && diags[0].code is blood.Code.LayerServiceMismatch
+            && diags[0].site == blood.Site.Decl { part: blood.DeclSitePart.Header }
+            && (match diags[0].args[3].clone() { blood.DiagArg.Word { text } => text == "layer is missing required op `arg_bytes`", _ => false })
+        _ => ?
+    }
+    assert miss_unnamed_ok
+
+    // 2. Extra / unknown op -> LayerServiceMismatch at Decl(.Op { index }) of the extra op, naming op + service.
+    // Sorted ops: ["run", "spawn"] -> "run" is index 0.
+    let extra_draft = blood.resolve.spec_resolve(
+        "namespace t;\nlayer BadProc: Proc {\n    fn spawn() -> u64 { 0u64 }\n    fn run() -> u64 { 1u64 }\n}\n",
+        blood.resolve.spec_names(["t.Proc"]),
+    )?
+    let extra_sigs = blood.Sigs { slot: [0], defs: [env_h], sigs: [proc_svc.clone()], edges: [[]], names: ["t.Proc"] }
+    let extra_ok = try { let _ = check(extra_draft, extra_sigs.clone())?; false } catch {
+        blood.Rejected { diags } => diags.len() == 1
+            && diags[0].code is blood.Code.LayerServiceMismatch
+            && diags[0].site == blood.Site.Decl { part: blood.DeclSitePart.Op { index: 0 } }
+            && diags[0].args.len() == 4
+            && (match diags[0].args[0].clone() { blood.DiagArg.Word { text } => text == "run", _ => false })
+            && diags[0].args[1] is blood.DiagArg.Def { .. }
+            && (match diags[0].args[2].clone() { blood.DiagArg.Word { text } => text == "t.Proc", _ => false })
+            && (match diags[0].args[3].clone() { blood.DiagArg.Word { text } => text.contains("layer op `run` is not declared by service `t.Proc`"), _ => false })
+        _ => ?
+    }
+    assert extra_ok
+
+    // 3. Multi-service extra op lists both implemented services.
+    // Sorted ops: ["arg_bytes", "run", "spawn", "var"] -> "run" is index 1.
+    let multi_draft = blood.resolve.spec_resolve(
+        "namespace t;\nlayer BadBoth: Env, Proc {\n    fn var() -> u64 { 0u64 }\n    fn arg_bytes() -> u64 { 1u64 }\n    fn spawn() -> u64 { 2u64 }\n    fn run() -> u64 { 3u64 }\n}\n",
+        blood.resolve.spec_names(["t.Env", "t.Proc"]),
+    )?
+    let multi_sigs = blood.Sigs { slot: [0, 1], defs: [env_h, proc_h], sigs: [env_svc, proc_svc.clone()], edges: [[], []], names: ["t.Env", "t.Proc"] }
+    let multi_ok = try { let _ = check(multi_draft, multi_sigs)?; false } catch {
+        blood.Rejected { diags } => diags.len() == 1
+            && diags[0].code is blood.Code.LayerServiceMismatch
+            && diags[0].site == blood.Site.Decl { part: blood.DeclSitePart.Op { index: 1 } }
+            && diags[0].args.len() == 2
+            && (match diags[0].args[1].clone() { blood.DiagArg.Word { text } => text.contains("layer op `run` is not declared by any service this layer implements (`t.Env`, `t.Proc`)"), _ => false })
+        _ => ?
+    }
+    assert multi_ok
+
+    // 4. Synthetic duplicate layer op -> DuplicateDefinition at Decl(.Op { index: 1 }), not mislabeled as undeclared.
+    let dup_draft = blood.resolve.spec_resolve(
+        "namespace t;\nlayer DupProc: Proc {\n    fn spawn() -> u64 { 0u64 }\n}\n",
+        blood.resolve.spec_names(["t.Proc"]),
+    )?
+    let blood.DefKind.Layer { targets: dt, self_type: ds, params: dp, steps: dst, services: dsv, ops: dops, fails: df } = dup_draft.def.kind.clone() else { return assert false }
+    let dup_ops = dops.clone()
+    dup_ops.push(dops[0].clone())
+    dup_draft.def.kind = blood.DefKind.Layer { targets: dt, self_type: ds, params: dp, steps: dst, services: dsv, ops: dup_ops, fails: df }
+    let dup_ok = try { let _ = check(dup_draft, extra_sigs.clone())?; false } catch {
+        blood.Rejected { diags } => diags.len() == 1
+            && diags[0].code is blood.Code.DuplicateDefinition
+            && diags[0].site == blood.Site.Decl { part: blood.DeclSitePart.Op { index: 1 } }
+            && (match diags[0].args[0].clone() { blood.DiagArg.Word { text } => text.contains("duplicate layer op `spawn`"), _ => false })
+        _ => ?
+    }
+    assert dup_ok
+
+    // 5. Extern service in layer list -> LayerServiceMismatch at Decl(.Header), not Site.Whole.
+    let ext_draft = blood.resolve.spec_resolve(
+        "namespace t;\nlayer BadExt: Ext {}\n",
+        blood.resolve.spec_names(["t.Ext"]),
+    )?
+    let ext_sigs = blood.Sigs { slot: [0], defs: [env_h], sigs: [ext_svc], edges: [[]], names: ["t.Ext"] }
+    let ext_ok = try { let _ = check(ext_draft, ext_sigs)?; false } catch {
+        blood.Rejected { diags } => diags.len() == 1
+            && diags[0].code is blood.Code.LayerServiceMismatch
+            && diags[0].site == blood.Site.Decl { part: blood.DeclSitePart.Header }
+        _ => ?
+    }
+    assert ext_ok
+
+    // 6. Intrinsic extra op also targets Decl(.Op { index }) cleanly (independent of body Expr spans).
+    let ie = svc_fx_intrinsic_layer("wall_ns", 0)
+    let blood.DefKind.Layer { targets, self_type, params, steps, services, ops, fails } = ie.d.kind.clone() else { return assert false }
+    let extra_intr = blood.DefOp { name: "extra_now", func: ops[0].func.clone() }
+    let intr_ops = ops.clone()
+    intr_ops.push(extra_intr)
+    ie.d.kind = blood.DefKind.Layer { targets, self_type, params, steps, services, ops: intr_ops, fails }
+    let intr_ok = try { let _ = check(blood.Draft { def: ie.d, open: [] }, ie.sigs)?; false } catch {
+        blood.Rejected { diags } => diags.len() == 1
+            && diags[0].code is blood.Code.LayerServiceMismatch
+            && diags[0].site == blood.Site.Decl { part: blood.DeclSitePart.Op { index: 1 } }
+        _ => ?
+    }
+    assert intr_ok
+
+    // 7. Layer op return/param mismatch reports expected=<service type>, found=<layer type> at Decl(.Op { index }).
+    let u8_t = blood.TyNode.Int { signed: false, bits: 8 }
+    let calc_svc = fx_sig([u8_t], blood.SigNode.Service {
+        origin: blood.NominalOrigin { a: 91, b: 4 }, foreign: false,
+        ops: [
+            blood.SigOp { name: "a", params: [], ret: blood.Ordinal.of(0), fails: [], symbol: Option.None },
+            blood.SigOp { name: "b", params: [], ret: blood.Ordinal.of(0), fails: [], symbol: Option.None },
+        ],
+    })
+    let calc_sigs = blood.Sigs { slot: [0], defs: [env_h], sigs: [calc_svc], edges: [[]], names: ["t.Calc"] }
+    let bad_ret_draft = blood.resolve.spec_resolve(
+        "namespace t;\nlayer BadRet: Calc {\n    fn a() -> u8 { 1 }\n    fn b() -> u16 { 2 }\n}\n",
+        blood.resolve.spec_names(["t.Calc"]),
+    )?
+    let ret_ok = try { let _ = check(bad_ret_draft, calc_sigs.clone())?; false } catch {
+        blood.Rejected { diags } => diags.len() == 1
+            && diags[0].code is blood.Code.TypeMismatch
+            && diags[0].site == blood.Site.Decl { part: blood.DeclSitePart.Op { index: 1 } }
+            && diags[0].args.len() == 2
+            && (match diags[0].args[0].clone() { blood.DiagArg.Ty { ty } => ty.types.nodes[blood.Ordinal.index(ty.root)] is blood.TyNode.Int { signed: false, bits: 8 }, _ => false })
+            && (match diags[0].args[1].clone() { blood.DiagArg.Ty { ty } => ty.types.nodes[blood.Ordinal.index(ty.root)] is blood.TyNode.Int { signed: false, bits: 16 }, _ => false })
+        _ => ?
+    }
+    assert ret_ok
+
+    let extra_calc_draft = blood.resolve.spec_resolve(
+        "namespace t;\nlayer ExtraCalc: Calc {\n    fn a() -> u8 { 1 }\n    fn b() -> u8 { 2 }\n    fn c() -> u8 { 3 }\n}\n",
+        blood.resolve.spec_names(["t.Calc"]),
+    )?
+    let extra_calc_ok = try { let _ = check(extra_calc_draft, calc_sigs)?; false } catch {
+        blood.Rejected { diags } => diags.len() == 1
+            && diags[0].code is blood.Code.LayerServiceMismatch
+            && diags[0].site == blood.Site.Decl { part: blood.DeclSitePart.Op { index: 2 } }
+        _ => ?
+    }
+    assert extra_calc_ok
+
+    // Param mismatch also orders expected=<service param>, found=<layer param> at Decl(.Op { index }).
+    let param_svc = fx_sig([blood.TyNode.Int { signed: false, bits: 8 }], blood.SigNode.Service {
+        origin: blood.NominalOrigin { a: 91, b: 5 }, foreign: false,
+        ops: [blood.SigOp { name: "f", params: [blood.SigParam { ty: blood.Ordinal.of(0), binder: blood.Binder.View }], ret: blood.Ordinal.of(0), fails: [], symbol: Option.None }],
+    })
+    let param_sigs = blood.Sigs { slot: [0], defs: [env_h], sigs: [param_svc], edges: [[]], names: ["t.ParamSvc"] }
+    let bad_param_draft = blood.resolve.spec_resolve(
+        "namespace t;\nlayer BadParam: ParamSvc {\n    fn f(x: u16) -> u8 { let _ = x; 0u8 }\n}\n",
+        blood.resolve.spec_names(["t.ParamSvc"]),
+    )?
+    let param_ok = try { let _ = check(bad_param_draft, param_sigs)?; false } catch {
+        blood.Rejected { diags } => diags.len() == 1
+            && diags[0].code is blood.Code.TypeMismatch
+            && diags[0].site == blood.Site.Decl { part: blood.DeclSitePart.Op { index: 0 } }
+            && diags[0].args.len() == 2
+            && (match diags[0].args[0].clone() { blood.DiagArg.Ty { ty } => ty.types.nodes[blood.Ordinal.index(ty.root)] is blood.TyNode.Int { signed: false, bits: 8 }, _ => false })
+            && (match diags[0].args[1].clone() { blood.DiagArg.Ty { ty } => ty.types.nodes[blood.Ordinal.index(ty.root)] is blood.TyNode.Int { signed: false, bits: 16 }, _ => false })
+        _ => ?
+    }
+    assert param_ok
+
+    // 8. Parameter-count mismatch (missing param & extra param) explains expected vs found count at Decl(.Op { index }).
+    let arity_svc = fx_sig([blood.TyNode.Int { signed: false, bits: 8 }], blood.SigNode.Service {
+        origin: blood.NominalOrigin { a: 91, b: 6 }, foreign: false,
+        ops: [
+            blood.SigOp { name: "a", params: [], ret: blood.Ordinal.of(0), fails: [], symbol: Option.None },
+            blood.SigOp { name: "b", params: [blood.SigParam { ty: blood.Ordinal.of(0), binder: blood.Binder.View }], ret: blood.Ordinal.of(0), fails: [], symbol: Option.None },
+        ],
+    })
+    let arity_sigs = blood.Sigs { slot: [0], defs: [env_h], sigs: [arity_svc], edges: [[]], names: ["t.AritySvc"] }
+    let missing_param_draft = blood.resolve.spec_resolve(
+        "namespace t;\nlayer MissingParam: AritySvc {\n    fn a() -> u8 { 1 }\n    fn b() -> u8 { 2 }\n}\n",
+        blood.resolve.spec_names(["t.AritySvc"]),
+    )?
+    let missing_param_ok = try { let _ = check(missing_param_draft, arity_sigs.clone())?; false } catch {
+        blood.Rejected { diags } => diags.len() == 1
+            && diags[0].code is blood.Code.TypeMismatch
+            && diags[0].site == blood.Site.Decl { part: blood.DeclSitePart.Op { index: 1 } }
+            && diags[0].args.len() == 1
+            && (match diags[0].args[0].clone() { blood.DiagArg.Word { text } => text == "op `b` expects 1 parameter, found 0", _ => false })
+        _ => ?
+    }
+    assert missing_param_ok
+
+    let extra_param_draft = blood.resolve.spec_resolve(
+        "namespace t;\nlayer ExtraParam: AritySvc {\n    fn a() -> u8 { 1 }\n    fn b(x: u8, y: u8) -> u8 { x + y }\n}\n",
+        blood.resolve.spec_names(["t.AritySvc"]),
+    )?
+    let extra_param_ok = try { let _ = check(extra_param_draft, arity_sigs)?; false } catch {
+        blood.Rejected { diags } => diags.len() == 1
+            && diags[0].code is blood.Code.TypeMismatch
+            && diags[0].site == blood.Site.Decl { part: blood.DeclSitePart.Op { index: 1 } }
+            && diags[0].args.len() == 1
+            && (match diags[0].args[0].clone() { blood.DiagArg.Word { text } => text == "op `b` expects 1 parameter, found 2", _ => false })
+        _ => ?
+    }
+    assert extra_param_ok
+
+    let binder_draft = blood.resolve.spec_resolve(
+        "namespace t;\nlayer BadBinder: AritySvc {\n    fn a() -> u8 { 1 }\n    fn b(mut x: u8) -> u8 { x }\n}\n",
+        blood.resolve.spec_names(["t.AritySvc"]),
+    )?
+    let binder_ok = try { let _ = check(binder_draft, arity_sigs)?; false } catch {
+        blood.Rejected { diags } => diags.len() == 1
+            && diags[0].code is .TypeMismatch
+            && diags[0].site == .Decl(.Op(1))
+            && diags[0].args.len() == 1
+            && (match diags[0].args[0].clone() { .Word(text) => text == "op `b` parameter 1 has `mut` convention, expected read borrow", _ => false })
+        _ => ?
+    }
+    assert binder_ok
+
+    // Plural form: 2 expected parameters vs 1 written parameter.
+    let two_param_svc = fx_sig([blood.TyNode.Int { signed: false, bits: 8 }], blood.SigNode.Service {
+        origin: blood.NominalOrigin { a: 91, b: 7 }, foreign: false,
+        ops: [blood.SigOp { name: "b", params: [blood.SigParam { ty: blood.Ordinal.of(0), binder: blood.Binder.View }, blood.SigParam { ty: blood.Ordinal.of(0), binder: blood.Binder.View }], ret: blood.Ordinal.of(0), fails: [], symbol: Option.None }],
+    })
+    let two_param_sigs = blood.Sigs { slot: [0], defs: [env_h], sigs: [two_param_svc], edges: [[]], names: ["t.TwoParamSvc"] }
+    let one_param_draft = blood.resolve.spec_resolve(
+        "namespace t;\nlayer OneParam: TwoParamSvc {\n    fn b(x: u8) -> u8 { x }\n}\n",
+        blood.resolve.spec_names(["t.TwoParamSvc"]),
+    )?
+    let two_param_ok = try { let _ = check(one_param_draft, two_param_sigs)?; false } catch {
+        blood.Rejected { diags } => diags.len() == 1
+            && diags[0].code is blood.Code.TypeMismatch
+            && diags[0].site == blood.Site.Decl { part: blood.DeclSitePart.Op { index: 0 } }
+            && diags[0].args.len() == 1
+            && (match diags[0].args[0].clone() { blood.DiagArg.Word { text } => text == "op `b` expects 2 parameters, found 1", _ => false })
+        _ => ?
+    }
+    assert two_param_ok
+}
+
+test "a rest does not break a sibling dependency cycle by choosing an older provider" {
+    let e = svc_graph_env(0)
+    let draft = blood.resolve.spec_resolve("namespace t; layer W: A needs { A, B } { .. }", blood.resolve.spec_names(["t.A", "t.B"]))?
+    let deps = blood.Sigs { slot: [0, 1], defs: [slot.target for slot in draft.def.slots], sigs: [e.sigs.sigs[0].clone(), e.sigs.sigs[1].clone()], edges: [[], []] }
+    e.sigs.sigs[3] = sig_of(draft.def, deps)?
+    // An outer A satisfies W's own need. B still depends on the new A in this frame.
+    e.sigs.edges[5] = [.Some(0)]
+    let request = svc_fx_request()
+    request.provided = [Provided { path: blood.SlotPath { slots: [5] } }]
+    let s = fx_state(e)
+    assert try { provide_items(e, mut s, request, [svc_fx_item(1), svc_fx_item(4)], fx_e(2))?; false } catch {
+        blood.Rejected { diags } => diags[0].code is .ProviderCycle
+        _ => ?
+    }
+}
+
+test "forwarding Fs still costs its capability in a zero-authority library" {
+    let draft = blood.resolve.spec_resolve("namespace t; layer W: std.sys.Fs needs { std.sys.Fs } { .. }", blood.resolve.spec_names(["std.sys.Fs"]))?
+    let op = blood.SigOp { name: "read", params: [], ret: blood.Ordinal.of(0), fails: [], symbol: .None }
+    let fs = fx_sig([blood.TyNode.Unit], blood.SigNode.Service { origin: sn_origin(blood.resolve.origin("std.sys", "Fs", 0)), ops: [op], foreign: false })
+    let deps = blood.Sigs { slot: [0], defs: [draft.def.slots[0].target], sigs: [fs.clone()], edges: [[]] }
+    let wrapper = sig_of(draft.def, deps)?
+    assert wrapper.node is .Layer { ambient_caps, .. } && ambient_caps == blood.Cap.Fs.bit()
+    let pkg = blood.PkgMeta { id: blood.PackageId.of_root("pkg/t"), trust: .User, allow_ffi: false, is_root: false, is_external: false, caps: 0, test_caps: 0, root: "pkg/t", entry: "" }
+    assert !pv_provide_pkg(cs_fn_sig([]), wrapper, fs, ["t.W", "std.sys.Fs"], "t.f", "pkg/t/lib.blood", [], pkg)?
+}
+
+/// The explicit delegation oracle: an inherited algorithm runs on the base,
+/// a call-site helper sees the wrapper, and an outer override wins unchanged.
+service LabelCounter {
+    fn get() -> u32
+    fn label() -> u32
+}
+
+fn label_here() -> u32 needs { LabelCounter } { LabelCounter.get() + 1 }
+
+layer LabelBase: LabelCounter {
+    let value: u32 = 2
+    fn get() -> u32 { value }
+    fn label() -> u32 { value + 1 }
+}
+
+layer LabelFast: LabelCounter {
+    fn get() -> u32 { 2 }
+    fn label() -> u32 { 91 }
+}
+
+layer LabelPlusTen: LabelCounter needs { LabelCounter } {
+    fn get() -> u32 { LabelCounter.get() + 10 }
+    fn label() -> u32 { LabelCounter.label() }
+}
+
+fn label_nested() -> (u32, u32, u32) needs { LabelCounter } {
+    provide { LabelPlusTen } {
+        (LabelCounter.get(), LabelCounter.label(), label_here())
+    }
+}
+
+test "literal delegation keeps the outer label while a helper sees the nearest get" {
+    provide { LabelBase } {
+        assert LabelCounter.label() == 3
+        let (got, label, here) = label_nested()
+        assert got == 12
+        assert label == 3
+        assert here == 13
+        provide { LabelPlusTen } {
+            let (twice, outer, local) = label_nested()
+            assert twice == 22
+            assert outer == 3
+            assert local == 23
+        }
+        assert LabelCounter.get() == 2
+    }
+    provide { LabelFast } {
+        assert LabelCounter.label() == 91
+        let (got, label, here) = label_nested()
+        assert got == 12
+        assert label == 91
+        assert here == 13
+    }
+}
+
+test "forwarding checks every override and stores no graph for a pass-through" {
+    let names = blood.resolve.spec_names(["t.S"])
+    let header = "namespace t; layer W: S needs { S }"
+    let draft = blood.resolve.spec_resolve("$header { .. }", names)?
+    let e = svc_fx_layer_def()
+    e.sigs.defs[0] = draft.def.slots[0].target
+    let s = sig_of(draft.def, e.sigs)?
+    assert s.node is .Layer { routes, .. } && routes.len() == 1 && routes[0] is .Forward { need: 0 }
+    assert check(draft, e.sigs)?.ops.len() == 0
+    let written = blood.resolve.spec_resolve("$header { fn get() -> u8 { 4 } .. }", names)?
+    let other = blood.resolve.spec_resolve("$header { fn get() -> u8 { 5 } .. }", names)?
+    let w = sig_of(written.def, e.sigs)?
+    assert w.hash != s.hash
+    assert w.hash == sig_of(other.def, e.sigs)?.hash
+    assert check(written, e.sigs)?.ops.len() == 1
+    // A bad header is a type error; a misspelled op is never an omission.
+    let cases: Vec<(str, bool)> = [("fn get() -> u32 { 7 }", true), ("fn gte() -> u8 { 7 }", false), ("fn get() -> u8 { true }", true)]
+    for case in cases {
+        let (op, typed) = case
+        let bad = blood.resolve.spec_resolve("$header { $op .. }", names)?
+        assert try { let _ = check(bad, e.sigs)?; false } catch {
+            blood.Rejected { diags } => if typed { diags[0].code is .TypeMismatch } else { diags[0].code is .LayerServiceMismatch }
+            _ => ?
+        }
+    }
+}
+
+test "one signed route per op: written, then forward, then inherited, then required" {
+    let names = blood.resolve.spec_names(["t.S"])
+    let svc = blood.resolve.spec_resolve("namespace t; service S { fn a() -> u8; fn b() -> u8 { 4 } fn c() -> u8 { 5 } }", names)?
+    let service = sig_of(svc.def, blood.Sigs.empty())?
+    let wrapper = blood.resolve.spec_resolve("namespace t; layer W: S needs { S } { fn c() -> u8 { 8 } .. }", names)?
+    let deps = blood.Sigs { slot: [0], defs: [wrapper.def.slots[0].target], sigs: [service], edges: [[]] }
+    let w = sig_of(wrapper.def, deps)?
+    let .Layer { routes, .. } = w.node else { fail std.Malformed { at: 0 } }
+    assert routes.len() == 3 && routes[0] is .Forward { need: 0 } && routes[1] is .Forward { need: 0 }
+    assert routes[2] is .Written { member: 0, body, .. } && blood.Ordinal.index(body) == 0
+    assert check(wrapper, deps)?.ops.len() == 1
+    let closed = blood.resolve.spec_resolve("namespace t; layer Closed: S { fn c() -> u8 { 8 } }", names)?
+    let .Layer { routes: other, .. } = sig_of(closed.def, deps)?.node else { fail std.Malformed { at: 1 } }
+    assert other.len() == 3 && other[0] is .Required
+    assert other[1] is .Inherited { target: 0, body: inherited } && blood.Ordinal.index(inherited) == 0
+    assert other[2] is .Written { member: 0, body: written, .. } && blood.Ordinal.index(written) == 0
+    assert try { let _ = check(closed, deps)?; false } catch {
+        blood.Rejected { diags } => diags[0].code is .LayerServiceMismatch && diags[0].args[1] is .Word { text } && text == "a"
+        _ => ?
+    }
+}
+
+test "a final .. forwards public ops (even defaulted) but never forwards priv ops implicitly" {
+    let names = blood.resolve.spec_names(["t.S"])
+    let svc = blood.resolve.spec_resolve("namespace t; service S { fn pub_def() -> u8 { 1 } priv fn seal_def() -> u8 { 2 } priv fn seal_req() -> u8; }", names)?
+    let service = sig_of(svc.def, blood.Sigs.empty())?
+    let wrapper = blood.resolve.spec_resolve("namespace t; layer W: S needs { S } { .. }", names)?
+    let deps = blood.Sigs { slot: [0], defs: [wrapper.def.slots[0].target], sigs: [service], edges: [[]] }
+    let .Layer { routes, .. } = sig_of(wrapper.def, deps)?.node else { fail std.Malformed { at: 0 } }
+    assert routes.len() == 3
+    assert routes[0] is .Forward { need: 0 }
+    assert routes[1] is .Inherited { target: 0, body: inh } && blood.Ordinal.index(inh) == 1
+    assert routes[2] is .Required
+    assert try { let _ = check(wrapper, deps)?; false } catch {
+        blood.Rejected { diags } => diags[0].code is .LayerServiceMismatch && diags[0].args[1] is .Word { text } && text == "seal_req"
+        _ => ?
+    }
+    // Without a required priv op, a `..` wrapper passes check() with the priv op routed to Inherited.
+    let svc2 = blood.resolve.spec_resolve("namespace t; service S { fn pub_def() -> u8 { 1 } priv fn seal_def() -> u8 { 2 } }", names)?
+    let deps2 = blood.Sigs { slot: [0], defs: [wrapper.def.slots[0].target], sigs: [sig_of(svc2.def, blood.Sigs.empty())?], edges: [[]] }
+    let .Layer { routes: r2, .. } = sig_of(wrapper.def, deps2)?.node else { fail std.Malformed { at: 1 }

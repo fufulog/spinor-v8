@@ -1,0 +1,6 @@
+train m3 real 44 runs/daughter/models/m3.real.44.bin 0.002 train
+2978ad956cd4e9dff9972cb3a297922c37e2de39fd22358dbca8326c399d5472  runs/daughter/build/bench
+e4705d49f7aee349c1dc21012196c1ceeee0ec0747189dcd4f3f555e83abec28  runs/daughter/paths/m3.train.sha256
+a1ba04615aa298b585731c2f22b5ec70108516bf34434170fb62fc6514c81772  runs/daughter/inputs.sha256
+eb072f5419b9c9b08fa6ed90f1692d8b424a8aac56a479728ca668a95a808b0c  runs/daughter/train/m3.real.44.csv
+ad4834ca9d76e000ac15119fe5585b8b673028f7420aa2f03ba770939cc0bc4d  runs/daughter/models/m3.real.44.bin

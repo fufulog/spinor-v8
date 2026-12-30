@@ -1,0 +1,4 @@
+namespace sandbox
+
+/// Returns the sum of a and b.
+pub fn add(a: u64, b: u64) -> u64 {

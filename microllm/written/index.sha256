@@ -1,0 +1,4 @@
+82d1babfbc2a34df29c48d656878d33a803b81c003fbeff722895b53acd77b5b  runs/written/index/corpus.bin
+63fc79d2f052f87ed4b7b8a15df3bc2eb52c25a8e527594415b76fc85957599d  runs/written/index/corpus.train.bin
+60c50a7936e82e3ad16db41cffb57523f68d044ca21780a113639dfecaa8adf2  runs/written/index/corpus.val.bin
+ca074038a825de5c8895b649e4543e21ec81fe4caad4c1c50b520c08f3e363a9  runs/written/index/corpus.test.bin

@@ -1,0 +1,58 @@
+namespace sandbox
+
+// Model-authored by 41.2M Spinor-V7 (SpecGnd-GPU-41M+bare, draw d0):
+pub fn cayley_cosh(t: f32) -> f32 {
+    let t2 = t * t
+    (1.0f32 + t2) / (1.0f32 - t2)
+}
+
+// Model-authored by 41.2M Spinor-V7 (SpecGnd-GPU-41M+bare, draw d0):
+pub fn cayley_sinh(t: f32) -> f32 {
+    let t2 = t * t
+    (2.0f32 * t) / (1.0f32 - t2)
+}
+
+// Model-authored by 41.2M Spinor-V7 (SpecGnd-GPU-41M+bare, draw d0):
+pub fn lorentz_boost_x(x: f32, y: f32, t: f32) -> f32 {
+    cayley_cosh(t) * x + cayley_sinh(t) * y
+}
+
+// Model-authored by 41.2M Spinor-V7 (SpecGnd-GPU-41M+bare, draw d0):
+pub fn kr_blend(a: f32, b: f32, t: f32) -> f32 {
+    (1.0f32 - t) * a + t * b
+}
+
+// Model-authored by 41.2M Spinor-V7 (SpecGnd-GPU-41M+bare, draw d0):
+pub fn split_norm_sq(a: f32, b: f32, c: f32, d: f32) -> f32 {
+    a * a + b * b - c * c - d * d
+}
+
+// Model-authored by 41.2M Spinor-V7 (SpecGnd-GPU-41M+bare, draw d0):
+pub fn spinor_energy(xs: [f32]) -> f32 {
+    let sum: f32 = 0.0f32
+    for i in 0u64..xs.len() {
+        sum += xs[i] * xs[i]
+    }
+    sum
+}
+
+test "lorentz_cayley_invariants" {
+    let c = cayley_cosh(0.5f32)
+    let s = cayley_sinh(0.5f32)
+    let id = c * c - s * s
+    assert id > 0.999f32 && id < 1.001f32
+    let x0 = 3.0f32
+    let y0 = 1.0f32
+    let x1 = lorentz_boost_x(x0, y0, 0.4f32)
+    let y1 = lorentz_boost_x(y0, x0, 0.4f32)
+    let inv0 = x0 * x0 - y0 * y0
+    let inv1 = x1 * x1 - y1 * y1
+    assert (inv1 - inv0) > -0.002f32 && (inv1 - inv0) < 0.002f32
+    let x_kr = kr_blend(x1, 0.0f32, 0.25f32)
+    assert x_kr > 0.74f32 * x1 && x_kr < 0.76f32 * x1
+    let sn = split_norm_sq(x1, 0.0f32, y1, 0.0f32)
+    assert (sn - inv0) > -0.002f32 && (sn - inv0) < 0.002f32
+    let st: Vec<f32> = [x0, y0]
+    let en = spinor_energy(st.view_of())
+    assert en > 9.999f32 && en < 10.001f32
+}

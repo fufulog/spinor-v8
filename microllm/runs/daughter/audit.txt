@@ -1,0 +1,6 @@
+eligible val/test files,242,231
+val/test bodies duplicated in train,0,0
+test bodies duplicated in val,0
+parent,non_test_files,non_test_bytes,base,copy,daughter,hit_gain,miss_gain,first_window_gain,later_gain
+m3,141,1809408,0.8112083,0.7293260,0.6389772,0.1002296,0.1018742,0.0520087,0.1040345
+v5,141,1809408,0.8742722,0.8125648,0.7240303,0.0916087,0.1083317,0.0420519,0.1019285

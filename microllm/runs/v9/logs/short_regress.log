@@ -1,0 +1,60 @@
+v85 42 test n=131200 plain=2.228142549 full=2.201875805 seconds=1.366
+v85 137 test n=131200 plain=2.229702849 full=2.201498453 seconds=1.359
+runs/v9/scores/local_pack_all_42 test parent=2.2018758 fixed=2.1866608 restart=2.1820729 persist=2.1787650 guard=2.1793792 wrong=2.3051131 wrong_guard=2.2092656 cut=2.1853885
+runs/v9/scores/local_pack_all_137 test parent=2.2014985 fixed=2.1847354 restart=2.1806535 persist=2.1768590 guard=2.1775615 wrong=2.3062242 wrong_guard=2.2088440 cut=2.1846706
+runs/v9/scores/local_pack_inv_42 test parent=2.2018758 fixed=2.1870300 restart=2.1826594 persist=2.1795253 guard=2.1801322 wrong=2.3047035 wrong_guard=2.2092663 cut=2.1858237
+runs/v9/scores/local_pack_inv_137 test parent=2.2014985 fixed=2.1851019 restart=2.1810709 persist=2.1775052 guard=2.1781797 wrong=2.3060098 wrong_guard=2.2088473 cut=2.1848459
+runs/v9/scores/local_pack_last_42 test parent=2.2018758 fixed=2.1893033 restart=2.1867861 persist=2.1834071 guard=2.1837716 wrong=2.2955962 wrong_guard=2.2091138 cut=2.1896289
+runs/v9/scores/local_pack_last_137 test parent=2.2014985 fixed=2.1874908 restart=2.1854907 persist=2.1815376 guard=2.1820273 wrong=2.2971946 wrong_guard=2.2087169 cut=2.1887742
+runs/v9/scores/local_bare_all_42 test parent=2.2281425 fixed=2.2183998 restart=2.2139019 persist=2.2110805 guard=2.2115897 wrong=2.3124289 wrong_guard=2.2353382 cut=2.2163190
+runs/v9/scores/local_bare_all_137 test parent=2.2297028 fixed=2.2186622 restart=2.2146388 persist=2.2113578 guard=2.2119972 wrong=2.3148530 wrong_guard=2.2368368 cut=2.2175537
+runs/v9/scores/local_bare_inv_42 test parent=2.2281425 fixed=2.2187857 restart=2.2144619 persist=2.2117669 guard=2.2122839 wrong=2.3120014 wrong_guard=2.2353255 cut=2.2167645
+runs/v9/scores/local_bare_inv_137 test parent=2.2297028 fixed=2.2190424 restart=2.2150505 persist=2.2119469 guard=2.2125713 wrong=2.3146012 wrong_guard=2.2368281 cut=2.2178002
+runs/v9/scores/local_bare_last_42 test parent=2.2281425 fixed=2.2209754 restart=2.2180621 persist=2.2153015 guard=2.2155846 wrong=2.3028424 wrong_guard=2.2350686 cut=2.2199881
+runs/v9/scores/local_bare_last_137 test parent=2.2297028 fixed=2.2213810 restart=2.2189638 persist=2.2156782 guard=2.2161190 wrong=2.3063129 wrong_guard=2.2366149 cut=2.2210984
+ring parity 20480 positions including full-window expiry
+verify seed=42 split=test labels=131200 guard=2.179379161 max_bpb_err=5e-12 max_mass_err=4.22e-15
+verify seed=137 split=test labels=131200 guard=2.177561486 max_bpb_err=5e-12 max_mass_err=4.44e-15
+size=498 resident=130324
+runs/v9/scores/ext_498_live_42 test parent=2.1793792 fixed=2.1846187 restart=2.1637925 persist=2.1571542 guard=2.1574650 wrong=2.3133748 wrong_guard=2.1871519 cut=2.1642672
+runs/v9/scores/ext_498_live_137 test parent=2.1775615 fixed=2.1827063 restart=2.1619208 persist=2.1555080 guard=2.1559138 wrong=2.3141738 wrong_guard=2.1853245 cut=2.1625959
+runs/v9/scores/ext_498_pack_42 test parent=2.2018758 fixed=2.2070690 restart=2.1862351 persist=2.1796120 guard=2.1798930 wrong=2.3360585 wrong_guard=2.2096456 cut=2.1867565
+runs/v9/scores/ext_498_pack_137 test parent=2.2014985 fixed=2.2063180 restart=2.1854203 persist=2.1790382 guard=2.1794633 wrong=2.3392794 wrong_guard=2.2092623 cut=2.1861480
+runs/v9/scores/ext_498_bare_42 test parent=2.2281425 fixed=2.2242963 restart=2.2038215 persist=2.1958137 guard=2.1967724 wrong=2.3965720 wrong_guard=2.2359400 cut=2.2049607
+runs/v9/scores/ext_498_bare_137 test parent=2.2297028 fixed=2.2248080 restart=2.2039741 persist=2.1962977 guard=2.1974289 wrong=2.4027589 wrong_guard=2.2374958 cut=2.2054642
+size=16000 resident=4145456
+runs/v9/scores/ext_16000_live_42 test parent=2.1793792 fixed=2.0703548 restart=2.0495116 persist=2.0245028 guard=2.0276773 wrong=2.6685342 wrong_guard=2.1871917 cut=2.0644909
+runs/v9/scores/ext_16000_live_137 test parent=2.1775615 fixed=2.0691695 restart=2.0480777 persist=2.0236705 guard=2.0269407 wrong=2.6702678 wrong_guard=2.1853740 cut=2.0633675
+runs/v9/scores/ext_16000_pack_42 test parent=2.2018758 fixed=2.0921015 restart=2.0707463 persist=2.0458812 guard=2.0489677 wrong=2.6954276 wrong_guard=2.2096883 cut=2.0856315
+runs/v9/scores/ext_16000_pack_137 test parent=2.2014985 fixed=2.0919506 restart=2.0703053 persist=2.0460810 guard=2.0493266 wrong=2.6997491 wrong_guard=2.2093110 cut=2.0854958
+runs/v9/scores/ext_16000_bare_42 test parent=2.2281425 fixed=2.1002842 restart=2.0745496 persist=2.0475286 guard=2.0510881 wrong=2.7646776 wrong_guard=2.2359550 cut=2.0920341
+runs/v9/scores/ext_16000_bare_137 test parent=2.2297028 fixed=2.1012993 restart=2.0747042 persist=2.0485423 guard=2.0523204 wrong=2.7703636 wrong_guard=2.2375153 cut=2.0924387
+size=128000 resident=33154096
+runs/v9/scores/ext_128000_live_42 test parent=2.1793792 fixed=1.9763090 restart=1.9505313 persist=1.9183459 guard=1.9229878 wrong=2.9317084 wrong_guard=2.1871917 cut=1.9757621
+runs/v9/scores/ext_128000_live_137 test parent=2.1775615 fixed=1.9748882 restart=1.9494696 persist=1.9176261 guard=1.9221430 wrong=2.9337677 wrong_guard=2.1853740 cut=1.9748160
+runs/v9/scores/ext_128000_pack_42 test parent=2.2018758 fixed=1.9968844 restart=1.9697890 persist=1.9380143 guard=1.9425837 wrong=2.9614467 wrong_guard=2.2096883 cut=1.9946619
+runs/v9/scores/ext_128000_pack_137 test parent=2.2014985 fixed=1.9967666 restart=1.9697453 persist=1.9384323 guard=1.9428878 wrong=2.9659488 wrong_guard=2.2093110 cut=1.9947332
+runs/v9/scores/ext_128000_bare_42 test parent=2.2281425 fixed=2.0037718 restart=1.9722408 persist=1.9387214 guard=1.9434383 wrong=3.0281312 wrong_guard=2.2359550 cut=1.9999549
+runs/v9/scores/ext_128000_bare_137 test parent=2.2297028 fixed=2.0048508 restart=1.9729129 persist=1.9399473 guard=1.9446574 wrong=3.0330986 wrong_guard=2.2375153 cut=2.0005838
+pack vs fixed                      2.201687 -> 2.185698 +0.015989 [+0.012773,+0.019361] 181/264 seeds 2/2
+pack vs restart                    2.201687 -> 2.181363 +0.020324 [+0.017332,+0.023476] 204/264 seeds 2/2
+pack vs persist                    2.201687 -> 2.177812 +0.023875 [+0.020386,+0.027567] 204/264 seeds 2/2
+pack vs guard                      2.201687 -> 2.178470 +0.023217 [+0.020011,+0.026657] 228/264 seeds 2/2
+pack vs wrong                      2.201687 -> 2.305669 -0.103982 [-0.109820,-0.098302] 0/264 seeds 0/2
+pack vs wrong_guard                2.201687 -> 2.209055 -0.007368 [-0.007487,-0.007215] 1/264 seeds 0/2
+pack vs cut                        2.201687 -> 2.185030 +0.016658 [+0.014485,+0.018962] 221/264 seeds 2/2
+pack restart vs persist            2.181363 -> 2.177812 +0.003551 [+0.002676,+0.004467] 188/264 seeds 2/2
+pack cut vs persist                2.185030 -> 2.177812 +0.007218 [+0.005737,+0.008778] 180/264 seeds 2/2
+pack inv vs all                    2.178515 -> 2.177812 +0.000703 [+0.000464,+0.000950] 154/264 seeds 2/2
+pack last vs all                   2.182472 -> 2.177812 +0.004660 [+0.003800,+0.005592] 190/264 seeds 2/2
+bare vs fixed                      2.228923 -> 2.218531 +0.010392 [+0.007679,+0.013230] 156/264 seeds 2/2
+bare vs restart                    2.228923 -> 2.214270 +0.014652 [+0.012257,+0.017213] 197/264 seeds 2/2
+bare vs persist                    2.228923 -> 2.211219 +0.017704 [+0.014824,+0.020779] 200/264 seeds 2/2
+bare vs guard                      2.228923 -> 2.211793 +0.017129 [+0.014487,+0.019973] 216/264 seeds 2/2
+bare vs wrong                      2.228923 -> 2.313641 -0.084718 [-0.089620,-0.079949] 0/264 seeds 0/2
+bare vs wrong_guard                2.228923 -> 2.236088 -0.007165 [-0.007294,-0.007008] 1/264 seeds 0/2
+bare vs cut                        2.228923 -> 2.216936 +0.011986 [+0.010197,+0.013884] 209/264 seeds 2/2
+bare restart vs persist            2.214270 -> 2.211219 +0.003051 [+0.002236,+0.003911] 179/264 seeds 2/2
+bare cut vs persist                2.216936 -> 2.211219 +0.005717 [+0.004415,+0.007076] 169/264 seeds 2/2
+bare inv vs all                    2.211857 -> 2.211219 +0.000638 [+0.000420,+0.000872] 148/264 seeds 2/2
+bare last vs all                   2.215490 -> 2.211219 +0.004271 [+0.003432,+0.005188] 185/264 seeds 2/2

@@ -1,0 +1,101 @@
+
+========================================================================
+ARM=v7_6l_base_8m  seed=29  params=41225428  steps=200  K=6  ds=blood_coder_v3
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let n = xs.len()
+    if n == 0 {
+        return 0
+    }
+    let sum: u64 = 0
+    for i in 0..n {
+        sum += xs[i]
+    }
+    sum
+}
+
+/// The sum of a file that is not a sum of the sum of the sum of the sum of the s
+  sample:
+    let n: u64 = 0u64
+    for i in 0u64..xs.len() {
+        if xs[i] > xs[0u64] { n += 1u64 }
+    }
+    n
+}
+
+/// Computes `complete_sum` for a full `CompleteMatcher` buffer for `complete_sum`.
+pub fn sum_matcher_for_comp
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub stack: Vec<Stack<T>>
+    pub stack: Vec<Stack<T>>
+    pub stack: Vec<Stack<T>>
+    pub stack: Vec<Stack<T>>
+    pub stack: Vec<Stack<T>>
+    pub stack: Vec<Stack<T>>
+    pub stack: Vec<Stack<T>>
+    pub stack: Ve
+  sample:
+    pub stack: Vec<str>
+    pub path: str
+    pub status: str
+    pub status_text: str
+    pub result: str
+    pub status_set: bool
+    pub status_set_result: bool
+    pub status_set_status: str
+    pub status_set_status
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    for i in 0..s.len() {
+        let c = s.byte(i)
+        if c < '0' || c > '9' {
+            return .None
+        }
+    }
+    .Some(s.clone())
+}
+
+/// The parser and the parser and the parser
+  sample:
+        return .None
+    }
+    for i in 0..s.len() {
+        let c = s.byte(i)
+        let ok = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '_'
+        if !ok {
+            return .None
+        }
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let s = Search.new()
+    let _ = s.search_tests.blood
+s.search_tests.blood
+s.search_tests.blood
+s.search_tests.blood
+s.search_tests.blood
+s.search_tests.blood
+s.search_tests.blood
+s.search_tests.blood
+s.search_tests.
+  sample:
+    let search = SearchTests.new()
+    search.find("/")?
+    let _ = search.find("/")?
+    let _ = search.find("/")?
+    let _ = search.find("/")?
+    let _ = search.find("/")?
+    let _ = search.find("/")?
+    let _ = s

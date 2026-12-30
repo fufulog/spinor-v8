@@ -1,0 +1,95 @@
+
+========================================================================
+ARM=v7_6l_base_8m  seed=0  params=41225428  steps=1500  K=6  ds=blood_v3
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let sum: u64 = 0
+    let sum: u64 = 0
+    let sum: u64 = 0
+    let sum: u64 = 0
+    let sum: u64 = 0
+    let sum: u64 = 0
+    let sum: u64 = 0
+    let sum: u64 = 0
+    let sum: u64 = 0
+    let sum: u64 = 0
+    let su
+  sample:
+    let out: u64 = 0
+    let at: u64 = 0
+    while at < xs.len() {
+        let at = xs[at]
+        let start = at
+        while at < xs.len() {
+            let start = at
+            while at < xs.len() {
+               
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub stack: Vec<str>
+    pub stack: Vec<str>
+    pub stack: Vec<str>
+    pub stack: Vec<str>
+    pub stack: Vec<str>
+    pub stack: Vec<str>
+    pub stack: Vec<str>
+    pub stack: Vec<str>
+    pub stack: Vec<str>
+    
+  sample:
+    pub stack: Vec<Stack>
+    pub tag: u64
+    pub tag: u64
+    pub tag: u64
+    pub tag: u64
+    pub tag: u64
+    pub tag: u64
+    pub tag: u64
+    pub tag: u64
+    pub tag: u64
+    pub tag: u64
+    pub tag: u64
+    pub
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    let out: Vec<u64> = []
+    for i in 0..s.len() {
+        let c = s.byte(i)
+        if c == '\\' {
+            out.push(c)
+        } else {
+            out.push(c)
+        }
+    }
+    .None
+
+  sample:
+        return .None
+    }
+    if s.is_empty() {
+        return .None
+    }
+    let count: u64 = 0
+    while count < s.len() {
+        let count: u64 = 0
+        while count < s.len() {
+            let count: u64 = 0
+   
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let search = """
+                                                                                                                                                                                                       
+  sample:
+    let s = Search { file: "search", tests: ["search", "search", "search", "search", "search", "search", "search", "search", "search", "search", "search", "search", "search", "search", "search", "search", "search", "sear

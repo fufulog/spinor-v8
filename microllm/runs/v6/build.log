@@ -1,0 +1,4 @@
+make: Entering directory '/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/microllm/src'
+clang -O3 -march=native -Wall -Wextra -Wno-unused-parameter -std=c11 engine_v2.c -o engine_v2.tmp -ldl -lm
+mv engine_v2.tmp engine_v2
+make: Leaving directory '/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/microllm/src'

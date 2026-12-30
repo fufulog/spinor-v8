@@ -1,0 +1,13 @@
+suite,arm,tasks,draws_each,balanced,checked,passed,check_first,pass_first,check_brace,check_balanced,pass_balanced,any_check,any_pass
+all,parent,18,8,82,40,0,3,0,6,6,0,13,0
+all,daughter,18,8,98,49,0,6,0,7,8,0,14,0
+all,written-local,18,8,93,50,0,5,0,6,6,0,14,0
+all,written-full,18,8,77,36,1,4,0,8,8,1,13,1
+core,parent,14,8,65,40,0,3,0,6,6,0,13,0
+core,daughter,14,8,71,40,0,5,0,6,7,0,11,0
+core,written-local,14,8,72,41,0,4,0,5,5,0,11,0
+core,written-full,14,8,56,28,1,3,0,7,7,1,10,1
+kernel,parent,4,8,17,0,0,0,0,0,0,0,0,0
+kernel,daughter,4,8,27,9,0,1,0,1,1,0,3,0
+kernel,written-local,4,8,21,9,0,1,0,1,1,0,3,0
+kernel,written-full,4,8,21,8,0,1,0,1,1,0,3,0

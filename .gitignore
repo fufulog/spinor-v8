@@ -1,0 +1,35 @@
+# Large binary data, checkpoints, builds, and caches
+*.bin
+*.opt
+*.u16
+*.ptx
+*.cubin
+*.o
+*.so
+*.a
+*.srls
+*.rdidx
+*.png
+*.jpg
+*.jpeg
+*.pdf
+microllm/data/
+microllm/ckpts/
+microllm/runs/*/build/
+microllm/runs/*/*.bin
+microllm/runs/*/*/*.bin
+microllm/runs/*/*/*/*.bin
+microllm/runs/*/*.opt
+microllm/runs/*/*/*.opt
+microllm/runs/*/*.soup*
+microllm/runs/*/*/*.soup*
+**/__pycache__/
+*.pyc
+.DS_Store
+
+# Regenerable chess cache (chess/astra4_build.py, chess/astra4_prep.py and runs)
+chess/astra4_cache/
+chess/X2.npy
+chess/data.npz
+*.pth.tar
+*.f32

@@ -1,0 +1,29 @@
+=== Gradient check ===
+  sig=Cl(2,1) mode=squash_fp loss=0.47471 max_abs=4.98e-05 max_rel=1.39e-02
+  sig=Cl(2,1) mode=wave_norm loss=0.47626 max_abs=1.94e-05 max_rel=5.35e-03
+  sig=Cl(2,1) mode=damped_fp loss=0.48731 max_abs=2.67e-05 max_rel=4.45e-04
+  sig=Cl(1,2) mode=squash_fp loss=0.51804 max_abs=5.15e-05 max_rel=2.27e-03
+  sig=Cl(1,2) mode=wave_norm loss=0.47056 max_abs=2.15e-05 max_rel=1.41e-03
+  sig=Cl(1,2) mode=damped_fp loss=0.49404 max_abs=2.22e-05 max_rel=2.25e-03
+  sig=Cl(3,0) mode=squash_fp loss=0.47548 max_abs=3.03e-05 max_rel=1.78e-03
+  sig=Cl(3,0) mode=wave_norm loss=0.47019 max_abs=1.49e-05 max_rel=1.82e-03
+  sig=Cl(3,0) mode=damped_fp loss=0.47498 max_abs=1.33e-05 max_rel=1.17e-03
+  sig=Cl(0,3) mode=squash_fp loss=0.47454 max_abs=3.65e-05 max_rel=5.89e-04
+  sig=Cl(0,3) mode=wave_norm loss=0.48154 max_abs=4.18e-05 max_rel=1.13e-03
+  sig=Cl(0,3) mode=damped_fp loss=0.48202 max_abs=1.20e-05 max_rel=5.91e-04
+  sig=Real    mode=squash_fp loss=0.48645 max_abs=4.03e-05 max_rel=2.81e-04
+  sig=Real    mode=wave_norm loss=0.47057 max_abs=1.57e-05 max_rel=1.89e-03
+  sig=Real    mode=damped_fp loss=0.49481 max_abs=3.67e-05 max_rel=3.14e-03
+  sig=Local   mode=squash_fp loss=0.47836 max_abs=5.44e-05 max_rel=6.38e-04
+  sig=Local   mode=wave_norm loss=0.47388 max_abs=1.36e-05 max_rel=5.87e-04
+  sig=Local   mode=damped_fp loss=0.48264 max_abs=4.31e-05 max_rel=4.30e-04
+ALL GRAD CHECKS PASSED!
+
+c8_Cl12_squash_fp_s23_e2       p=2589 t=107.5s | n1=0.43816 n2=0.43547 n3=0.43314 n4=0.43115 n8=0.42372 n12=0.41563 | d(4-3)=-0.00198 svd3=0.43360
+c8_Cl21_squash_fp_s23_e2       p=2589 t=108.1s | n1=0.43797 n2=0.43622 n3=0.43471 n4=0.43361 n8=0.43259 n12=0.43460 | d(4-3)=-0.00110 svd3=0.43359
+c8_Cl12_squash_fp_s11_e2       p=2589 t=111.1s | n1=0.43623 n2=0.43399 n3=0.43180 n4=0.42969 n8=0.42433 n12=0.42498 | d(4-3)=-0.00211 svd3=0.43244
+c8_Cl21_squash_fp_s11_e2       p=2589 t=111.2s | n1=0.43747 n2=0.43645 n3=0.43583 n4=0.43544 n8=0.43464 n12=0.43457 | d(4-3)=-0.00040 svd3=0.43496
+c8_Cl30_squash_fp_s23_e2       p=2589 t=115.5s | n1=0.43721 n2=0.43496 n3=0.43294 n4=0.43146 n8=0.43340 n12=0.43786 | d(4-3)=-0.00148 svd3=0.43329
+c8_Cl30_squash_fp_s11_e2       p=2589 t=120.1s | n1=0.43678 n2=0.43459 n3=0.43333 n4=0.43277 n8=0.43501 n12=0.43949 | d(4-3)=-0.00056 svd3=0.43447
+c8_Cl03_squash_fp_s23_e2       p=2589 t=115.9s | n1=0.43715 n2=0.43565 n3=0.43476 n4=0.43450 n8=0.43679 n12=0.43785 | d(4-3)=-0.00026 svd3=0.43471
+c8_Cl03_squash_fp_s11_e2       p=2589 t=119.1s | n1=0.43601 n2=0.43394 n3=0.43323 n4=0.43375 n8=0.44512 n12=0.46136 | d(4-3)=+0.00052 svd3=0.43347

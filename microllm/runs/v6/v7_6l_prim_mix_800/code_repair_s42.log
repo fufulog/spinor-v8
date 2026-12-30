@@ -1,0 +1,7 @@
+
+=== EQUAL-BUDGET TEST-TIME COMPUTE (N=32 draws/task, ckpt=ckpts/blood_v7_6l_prim_mix_800.bin, seed=42) ===
+arm                  checked   passed  tasks_chk  tasks_pass  solved_tasks
+round0_16           105/288    8/288   16/18        3/18      [('abs_diff', 1), ('sum_slice', 4), ('count_byte', 3)]
+round1_16           127/288    1/288   14/18        1/18      [('count_byte', 1)]
+unguided_32         225/576   21/576   17/18        4/18      [('abs_diff', 1), ('clamp_u64', 4), ('sum_slice', 10), ('count_byte', 6)]
+repair_16+16        232/576    9/576   16/18        3/18      [('abs_diff', 1), ('sum_slice', 4), ('count_byte', 4)]

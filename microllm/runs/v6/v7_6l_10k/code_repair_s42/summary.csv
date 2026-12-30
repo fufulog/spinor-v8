@@ -1,0 +1,5 @@
+arm,checked,total,passed,tasks_chk,tasks_pass,solved_tasks
+round0_16,80,288,1,12,1,binary_search:1
+round1_16,85,288,0,8,0,
+unguided_32,163,576,3,14,2,clamp_u64:1;binary_search:2
+repair_16+16,165,576,1,13,1,binary_search:1

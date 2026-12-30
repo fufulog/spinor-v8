@@ -1,0 +1,11 @@
+==============================================================================================
+  SURGERY v7 (GRAND UNIFIED CLOSED-FORM REDUCTION ON LOCKED blood_test.bin, 16x1024 B)
+  Val-selected pure-conv Local heads: C16(R2>0.65,far16<10%)=9/48 | C64(R2>0.55,far64<10%)=20/48
+==============================================================================================
+  Graft                                    BPB       dBPB   KL(bit)    Top1%    Sec
+  original                             0.96424   +0.00000   0.00000  100.00%   7.3s
+  loc_conv16_pure (short-lag)          0.96561   +0.00137   0.00252   98.41%   6.2s
+  loc_conv64_pure (mid-lag)            0.96870   +0.00446   0.00460   98.16%   6.3s
+  4WAY: emaLTI+orthoR8+A0r16+dirac     0.96473   +0.00049   0.00091   99.19%  12.9s
+  5WAY: +loc_conv16_pure               0.96617   +0.00193   0.00358   98.14%  12.3s
+  5WAY: +loc_conv64_pure               0.96948   +0.00524   0.00583   97.84%  11.8s

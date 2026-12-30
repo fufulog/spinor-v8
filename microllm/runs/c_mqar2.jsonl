@@ -1,0 +1,4 @@
+{"task":"mqar","arm":"ref_rope","seed":0,"params":787840,"T":128,"pairs":16,"steps":600,"sec":15.73,"acc_T":10.96,"acc_2T":7.20}
+{"task":"mqar","arm":"lin_omega","seed":0,"params":788832,"T":128,"pairs":16,"steps":600,"sec":18.23,"acc_T":11.29,"acc_2T":4.42}
+{"task":"mqar","arm":"loxo_sl2c_delta","seed":0,"params":796776,"T":128,"pairs":16,"steps":600,"sec":24.81,"acc_T":1.73,"acc_2T":1.67}
+{"task":"mqar","arm":"loxo_sl2c_delta_loop","seed":0,"params":807462,"T":128,"pairs":16,"steps":600,"sec":64.04,"acc_T":1.81,"acc_2T":1.68}

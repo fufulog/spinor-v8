@@ -1,0 +1,22 @@
+{
+  "inputs": {
+    "runs/v8/build/score_v": "5cffec5ca0ce5732a8fcbe97990af523d159fc8ed412236c16562adadd5da37b",
+    "runs/v8/data.sha256": "ba5ae170b079d0632b7deaf424445419ba0a7bd983777d55db8604dd4e1d3641",
+    "runs/v8/memory.sha256": "21707fc6fa99814c8dfd3b3f7e5a84db20b519eb950e00e8d97be48787a92bc7",
+    "runs/v8/train/r4bus_137_0_0.f16": "8dc39b239b6c096b12faada6eb0352442504f9554141b279c2ca76ef80bc2696",
+    "runs/v8/train/r4bus_137_0_0.f32": "d7bc618c55069088380a9434470881de3fe1b9c0245d77a78c2e70ae21c95d18"
+  },
+  "outputs": {
+    "runs/v8/metrics/r4bus_137_0_0.val.csv": "c320319dff516f693814286062a85157d80b186520254f366630c3ae673a42d7",
+    "runs/v8/metrics/r4bus_137_0_0.test.csv": "d3460edc58c5d089d51bcb9769facdfa29c8c7ef6776c1be7bd3365b8ae8d6d6",
+    "runs/v8/metrics/r4bus_137_0_0.params.csv": "468b6644003118634913eaedb63ddc81626a7781988eb412d5ce2b1c5761ef33",
+    "runs/v8/metrics/r4bus_137_0_0.log": "325a972a05095ee0b229201f0f66f6b8875282aeb62c5272881b230fac01e23d"
+  },
+  "args": [
+    "r4bus",
+    137,
+    0,
+    0
+  ],
+  "threads": "12"
+}

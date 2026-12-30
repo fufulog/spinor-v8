@@ -1,0 +1,3 @@
+arm=v8_8l_d384_ng65k seed=80 data=blood_v5 B=4 T=1024 loc_w=1024 accumulation=4 steps=400 lr=0.0025 muon=0.025 wsd=1 GEMM=fp16 loss_scale=128
+[v8_8l_d384_ng65k   s=80] step     1/400  lr=9.62e-05  train=8.1823  val=7.7981 (q4=7.784)    9.0k tok/s     1.8s
+[v8_8l_d384_ng65k   s=80] step    20/400  lr=1.92e-03  train=3.5936  val=3.8497 (q4=3.844)   11.0k tok/s    29.7s

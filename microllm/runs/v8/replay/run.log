@@ -1,0 +1,20 @@
+slot 20 hash 10487808 FV 262144 train files 3644
+fit small       n=6704 sec=4.287 FV=0 HLM=0
+small       val   old64 3.5386107 framing 2653/8192 body[1078] 4.8727395 unplug 4.8727395
+small       test  old64 3.5035608 framing 2441/8192 body[1025] 4.8076204 unplug 4.8076204
+fit small_hash  n=6704 sec=5.037 FV=0 HLM=0.611788
+small_hash  val   old64 2.2748746 framing 2653/8192 body[1078] 3.1865053 unplug 6.4783154
+small_hash  test  old64 2.2267067 framing 2441/8192 body[1025] 3.1661701 unplug 6.4441769
+fit small_both  n=6704 sec=14.462 FV=0.299298 HLM=0.58844
+small_both  val   old64 2.2448467 framing 2653/8192 body[1078] 3.1643880 unplug 7.0099975
+small_both  test  old64 2.2035704 framing 2441/8192 body[1025] 3.1422615 unplug 6.9619327
+fit wide        n=117000 sec=23.718 FV=0 HLM=0
+wide        val   old64 2.4133644 framing 2653/8192 body[1078] 4.2523117 unplug 4.2523117
+wide        test  old64 2.3943860 framing 2441/8192 body[1025] 4.1991261 unplug 4.1991261
+fit wide_hash   n=117000 sec=24.569 FV=0 HLM=0.535206
+wide_hash   val   old64 2.0290978 framing 2653/8192 body[1078] 3.1093451 unplug 6.4036170
+wide_hash   test  old64 1.9638488 framing 2441/8192 body[1025] 3.0805356 unplug 6.4369433
+hash        val   old64 2.8346420 framing 2653/8192 body[1078] 3.5549276 unplug 3.5549276
+hash        test  old64 2.7852887 framing 2441/8192 body[1025] 3.5662577 unplug 3.5662577
+fv          val   old64 5.3087655 framing 2653/8192 body[1078] 6.8393133 unplug 6.8393133
+fv          test  old64 5.2742169 framing 2441/8192 body[1025] 6.8692081 unplug 6.8692081

@@ -1,0 +1,15 @@
+  verify3(dim=26) grad=1.85e-12 hess=1.49e-12
+  fit file26 steps=7 regularized_nats=-0.030312205 maxgrad=3.4e-11
+long sample warmfit width=4096 rows=125 seconds=0.368
+em carry=0 steps=120 train=0.62006335 last_loglik_gain=0.1728
+em carry=1 steps=120 train=0.61961698 last_loglik_gain=0.228
+runs/v9/scores/long_4096_live fit parent=0.6242393 fixed=0.6358227 restart=0.6200633 persist=0.6196170 guard=0.6194873 wrong=0.7751019 wrong_guard=0.6244834 cut=0.6201332
+em carry=0 steps=120 train=0.60612618 last_loglik_gain=0.1647
+em carry=1 steps=120 train=0.60334827 last_loglik_gain=0.9512
+runs/v9/scores/long_4096_warm fit parent=0.6242393 fixed=0.6149245 restart=0.6061262 persist=0.6033483 guard=0.6033007 wrong=0.9500094 wrong_guard=0.6244834 cut=0.6078464
+em carry=0 steps=120 train=0.58681880 last_loglik_gain=0.1082
+em carry=1 steps=120 train=0.58102392 last_loglik_gain=1.653
+runs/v9/scores/long_4096_file fit parent=0.6242393 fixed=0.5896797 restart=0.5868188 persist=0.5810239 guard=0.5810957 wrong=1.0921393 wrong_guard=0.6244834 cut=0.5919387
+em carry=0 steps=120 train=0.57648873 last_loglik_gain=0.5087
+em carry=1 steps=120 train=0.57475204 last_loglik_gain=0.8023
+runs/v9/scores/long_4096_stack fit parent=0.5805084 fixed=0.5888581 restart=0.5764887 persist=0.5747520 guard=0.5747272 wrong=0.7436499 wrong_guard=0.5807526 cut=0.5768129

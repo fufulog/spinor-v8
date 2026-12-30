@@ -1,0 +1,11 @@
+Loaded gold testbank: 2087 functions, counts={'float': 504, 'slice': 342, 'int': 609, 'str': 632}
+Generating 2 on-policy drafts/prompt for 2087 verified specs using ckpts/blood_v7_6l_coder_v2.bin...
+code_v6_cpu(16 thr): tasks=2087 draws=2 policy=1 seed=2027 total_bytes=432173 elapsed=257.629s (1677.5 B/s)
+Generated 4174 drafts in 257.7s -> cached at runs/v7/coder_v3_drafts.bin.
+Loaded gold testbank: 2087 functions, counts={'float': 504, 'slice': 342, 'int': 609, 'str': 632}
+Loaded 4174 cached drafts from runs/v7/coder_v3_drafts.bin.
+Loaded gold testbank: 2087 functions, counts={'float': 504, 'slice': 342, 'int': 609, 'str': 632}
+Loaded 4174 cached drafts from runs/v7/coder_v3_drafts.bin.
+Differential grading (4174 drafts) done in 187.5s: {'pass': 542, 'semantic_fail': 1315, 'check_fail': 2316, 'timeout': 0, 'harness_err': 1}
+Unique repair episodes <=1020B: semantic=1209 {'float': 273, 'slice': 186, 'int': 389, 'str': 361} | check=2106 {'float': 579, 'slice': 308, 'int': 588, 'str': 631}
+DONE: wrote data/blood_coder_v3_tr.bin: total=15796 (normal=10996, check_rep=2400, sem_rep=2400), size=6.53 MB, sha256=a66626effcaee0d62c52299f96b1113e8670ff29b62016474808fb20a4603363

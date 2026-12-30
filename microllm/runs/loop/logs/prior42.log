@@ -1,0 +1,3 @@
+gcc -std=c11 -O3 -march=native -fno-math-errno -Wall -Wextra -Werror -Wno-unused-function -fopenmp loop/prior.c -lm -o runs/loop/build/prior
+m3 train 42, 63 files, 0.477016804 BPB, max rounding 4.88e-07 nats, 0.97s
+m3 val 42, 242 files, 0.547016840 BPB, max rounding 6.15e-07 nats, 3.34s

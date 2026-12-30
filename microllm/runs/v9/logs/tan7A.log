@@ -1,0 +1,36 @@
+grouped fit united raw carry=1 rows=125 mean=3.41979 peak=45 max_identity=4.33e-15 sec=3.012
+tangent derivatives dim=24 grad=7.987e-11 Hess=2.051e-11
+  fit tangent steps=4 regularized_nats=0.400648015 maxgrad=1.08e-12
+dim=1 sec=0.130 tilt=0.8815
+  fit tangent steps=5 regularized_nats=0.397400844 maxgrad=1.49e-12
+dim=6 sec=0.229 tilt=0.78566
+  fit tangent steps=4 regularized_nats=0.396501285 maxgrad=1.05e-12
+dim=14 sec=0.234 tilt=0.97095
+  fit tangent steps=4 regularized_nats=0.393823615 maxgrad=2.04e-10
+dim=24 sec=0.350 tilt=0.794
+grouped val united raw carry=1 rows=61 mean=3.62222 peak=37 max_identity=4.441e-15 sec=1.643
+runs/v9/scores/tangent7_united_carry_raw.val.csv parent=0.66651779 internal=0.62482969 guard=0.62491197 t1=0.62251137 g=0.62270084 h=0.62227938 t6=0.61780830 g=0.61789105 h=0.61804184 t14=0.61607242 g=0.61615171 h=0.61629907 t24=0.61227049 g=0.61243988 h=0.61250884
+grouped fit united stack carry=1 rows=125 mean=3.41979 peak=45 max_identity=3.664e-15 sec=2.814
+tangent derivatives dim=24 grad=5.858e-12 Hess=1.851e-11
+  fit tangent steps=4 regularized_nats=0.397679459 maxgrad=1.47e-09
+dim=1 sec=0.124 tilt=0.7102
+  fit tangent steps=4 regularized_nats=0.397533387 maxgrad=2.43e-11
+dim=6 sec=0.187 tilt=0.20279
+  fit tangent steps=4 regularized_nats=0.396967423 maxgrad=4.02e-09
+dim=14 sec=0.256 tilt=0.50872
+  fit tangent steps=4 regularized_nats=0.396546315 maxgrad=6.92e-11
+dim=24 sec=0.325 tilt=0.45185
+grouped val united stack carry=1 rows=61 mean=3.62222 peak=37 max_identity=3.553e-15 sec=1.525
+runs/v9/scores/tangent7_united_carry_stack.val.csv parent=0.61960204 internal=0.61907838 guard=0.61864565 t1=0.61868956 g=0.61864544 h=0.61871189 t6=0.61838464 g=0.61832995 h=0.61848958 t14=0.61746616 g=0.61752966 h=0.61766402 t24=0.61678128 g=0.61688942 h=0.61696549
+grouped fit united file carry=1 rows=125 mean=3.41979 peak=45 max_identity=3.664e-15 sec=2.780
+tangent derivatives dim=24 grad=1.705e-11 Hess=7.44e-11
+  fit tangent steps=4 regularized_nats=0.398103373 maxgrad=1.1e-09
+dim=1 sec=0.138 tilt=0.82979
+  fit tangent steps=5 regularized_nats=0.397387645 maxgrad=3.65e-13
+dim=6 sec=0.253 tilt=0.48046
+  fit tangent steps=4 regularized_nats=0.396787979 maxgrad=5.96e-11
+dim=14 sec=0.236 tilt=0.6185
+  fit tangent steps=4 regularized_nats=0.396109444 maxgrad=2.03e-11
+dim=24 sec=0.343 tilt=0.60677
+grouped val united file carry=1 rows=61 mean=3.62222 peak=37 max_identity=3.775e-15 sec=1.505
+runs/v9/scores/tangent7_united_carry_file.val.csv parent=0.62550424 internal=0.62039027 guard=0.62012962 t1=0.61951191 g=0.61963884 h=0.61953208 t6=0.61827801 g=0.61829125 h=0.61849337 t14=0.61721041 g=0.61728287 h=0.61739728 t24=0.61610490 g=0.61624615 h=0.61623851

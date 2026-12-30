@@ -1,0 +1,13 @@
+run boost seed=42 threads=12 rows=16000
+train boost 42 100 4.8401600 4.783
+train boost 42 200 3.1361893 9.395
+train boost 42 300 2.7112166 14.041
+train boost 42 400 2.5070304 18.616
+train boost 42 500 2.3974189 23.297
+train boost 42 600 2.3207324 27.931
+train boost 42 700 2.2886511 32.619
+train boost 42 800 2.2435861 37.280
+train boost 42 900 2.1824800 41.862
+train boost 42 1000 2.0696960 46.468
+fit boost 42 rows=16000 active=237581 wall=46.46820 tps=44073
+validation boost 42 n=1078 bpb=2.256448136

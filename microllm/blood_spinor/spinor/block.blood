@@ -1,0 +1,246 @@
+/// Complete 4-Compartment Unified Spinor Field Head (`tri_r32_boltz`) with
+/// optional Tier-B External `SpinorBank` 5th-compartment readout and `blood bench`
+/// performance benchmarks.
+namespace spinor
+
+/// Streaming state for one complete 4-compartment unified spinor head (`D_h = 32`).
+/// Total persistent state per head: `M_t (8 KB) + Holonomy (512 B) + EMA (2 KB) + Ring (W * 256 B)`.
+pub struct UnifiedHeadState {
+    /// Compartment 1: Rank-32 two-sided orthogonal overwrite matrix `M_t`.
+    pub ortho: OrthoState32
+    /// Compartment 2: 64D Cayley `SO(64)` holonomy frame + online Eq. 3 `K_{ab}(t)`.
+    pub holo: HolonomyState64
+    /// Compartment 3: Boltzmann multi-timescale EMA-32 anchor states.
+    pub ema: BoltzEmaState32
+    /// Compartment 4: Circular lookback buffer of rotated keys `k_rot` (`window * 32`).
+    pub ring_kr: Vec<f32>
+    pub ring_ki: Vec<f32>
+    /// Compartment 4: Circular lookback buffer of values `v` (`window * 32`).
+    pub ring_vr: Vec<f32>
+    pub ring_vi: Vec<f32>
+    /// Configured local Boltzmann window (`W = 256` default).
+    pub window: u64
+    /// Current monotonic byte position `t`.
+    pub pos: u64
+}
+
+/// Allocates a fresh zero-initialized `UnifiedHeadState` for window `window`.
+pub fn UnifiedHeadState.new(window: u64, k_init: [f32]) -> UnifiedHeadState
+requires window > 0u64 && 64u64 <= k_init.len()
+{
+    UnifiedHeadState {
+        ortho: OrthoState32.zeros(),
+        holo: HolonomyState64.init(k_init),
+        ema: BoltzEmaState32.zeros(),
+        ring_kr: zeros_f32(window * 32u64),
+        ring_ki: zeros_f32(window * 32u64),
+        ring_vr: zeros_f32(window * 32u64),
+        ring_vi: zeros_f32(window * 32u64),
+        window: window,
+        pos: 0u64,
+    }
+}
+
+/// Hyperparameters and per-head geometric parameters for one Unified Spinor Head.
+pub struct UnifiedHeadConfig {
+    /// 16 damped `SL(2,C)` `Loxo-Rel` doublet rotors for Compartment 1.
+    pub rotors: Vec<LoxoParams>
+    /// True for slow timeless heads (`h < H/2`, `R = I`); false for fast `Loxo-Rel` heads.
+    pub timeless: bool
+    /// Raw wavepacket sharpness parameters `alpha_q`, `alpha_k`.
+    pub raw_alpha_q: f32
+    pub raw_alpha_k: f32
+    /// Compartment 2 holonomy anchor spinors `[8 * 64]` (real-interleaved 64D).
+    pub anchors_64: Vec<f32>
+    /// Compartment 2 Eq. 3 base couplings `raw_c` and inverse decay radii `inv_r` `[8 * 8]`.
+    pub raw_c: Vec<f32>
+    pub inv_r: Vec<f32>
+    pub bessel_eta: f32
+    pub bessel_kappa: f32
+    pub holo_tau: f32
+    pub geo_gamma: f32
+    /// Compartment 3 Boltzmann EMA anchors `[8 * 32]` (real/imag) + retention rates `[8]`.
+    pub ema_zr: Vec<f32>
+    pub ema_zi: Vec<f32>
+    pub ema_lambdas: Vec<f32>
+    pub ema_beta: f32
+    /// Compartment 4 local Boltzmann Loxo-Rel frequencies `[32]`, inverse temperature, decay.
+    pub loc_omega: Vec<f32>
+    pub loc_beta: f32
+    pub loc_gamma: f32
+    /// Compartment blend weights `(w_ortho, w_ema, w_loc, w_bank)`.
+    pub w_ortho: f32
+    pub w_ema: f32
+    pub w_loc: f32
+    pub w_bank: f32
+}
+
+/// Runs one O(1)-memory streaming step of the full 4-Compartment Unified Spinor Head
+/// (plus optional Tier-B external `SpinorBank` retrieval), updating `state` in place
+/// and writing the blended 32D complex output to `(out_r, out_i)`.
+pub fn unified_head_step(
+    mut state: UnifiedHeadState,
+    cfg: UnifiedHeadConfig,
+    raw_qr: [f32],
+    raw_qi: [f32],
+    raw_kr: [f32],
+    raw_ki: [f32],
+    raw_vr: [f32],
+    raw_vi: [f32],
+    s_gate: f32,
+    bank: SpinorBank,
+    mut out_r: [f32],
+    mut out_i: [f32],
+)
+requires 32u64 <= raw_qr.len() && 32u64 <= raw_qi.len() && 32u64 <= raw_kr.len() && 32u64 <= raw_ki.len() && 32u64 <= raw_vr.len() && 32u64 <= raw_vi.len() && 32u64 <= out_r.len() && 32u64 <= out_i.len()
+{
+    // 1. U(1)-equivariant wavepacket sharpness + S^63 unit normalization on Q, K, V.
+    let qr = zeros_f32(32u64)
+    let qi = zeros_f32(32u64)
+    let kr = zeros_f32(32u64)
+    let ki = zeros_f32(32u64)
+    let vr = zeros_f32(32u64)
+    let vi = zeros_f32(32u64)
+    let _ = sharp_unitnorm_32_fwd(raw_qr, raw_qi, 0u64, cfg.raw_alpha_q, mut qr, mut qi, 0u64)
+    let _ = sharp_unitnorm_32_fwd(raw_kr, raw_ki, 0u64, cfg.raw_alpha_k, mut kr, mut ki, 0u64)
+    let _ = sharp_unitnorm_32_fwd(raw_vr, raw_vi, 0u64, -10.0f32, mut vr, mut vi, 0u64)
+
+    // 2. Pack real-64 view `(k64, v64, q64)` and step Compartment 2 Holonomy + Eq. 3 Bessel ODE.
+    let k64 = zeros_f32(64u64)
+    let v64 = zeros_f32(64u64)
+    let q64 = zeros_f32(64u64)
+    for d in 0u64..32u64 {
+        k64[d] = kr[d]
+        k64[32u64 + d] = ki[d]
+        v64[d] = vr[d]
+        v64[32u64 + d] = vi[d]
+        q64[d] = qr[d]
+        q64[32u64 + d] = qi[d]
+    }
+    holonomy_bessel_step(
+        mut state.holo,
+        cfg.anchors_64,
+        k64, 0u64,
+        v64, 0u64,
+        cfg.raw_c,
+        cfg.inv_r,
+        cfg.bessel_eta,
+        cfg.bessel_kappa,
+        cfg.holo_tau,
+    )
+
+    // Geodesic-64 deform query `q` along current holonomy frame `psi` on `S^63`.
+    let q_def64 = zeros_f32(64u64)
+    geodesic_exp64_fwd(q64, 0u64, state.holo.psi, 0u64, cfg.geo_gamma, mut q_def64, 0u64)
+    let qdr = zeros_f32(32u64)
+    let qdi = zeros_f32(32u64)
+    for d in 0u64..32u64 {
+        qdr[d] = q_def64[d]
+        qdi[d] = q_def64[32u64 + d]
+    }
+
+    // 3. Compartment 1: Rank-32 Two-Sided Orthogonal Overwrite (Eq. 2).
+    let o1r = zeros_f32(32u64)
+    let o1i = zeros_f32(32u64)
+    ortho_r32_step(
+        mut state.ortho,
+        kr, ki, 0u64,
+        vr, vi, 0u64,
+        qdr, qdi, 0u64,
+        s_gate,
+        0.0f32,
+        cfg.rotors,
+        cfg.timeless,
+        mut o1r, mut o1i, 0u64,
+    )
+
+    // 4. Compartment 3: Boltzmann Multi-Timescale EMA-32.
+    let o3r = zeros_f32(32u64)
+    let o3i = zeros_f32(32u64)
+    boltz_ema32_step(
+        mut state.ema,
+        qr, qi, 0u64,
+        vr, vi, 0u64,
+        cfg.ema_zr,
+        cfg.ema_zi,
+        cfg.ema_lambdas,
+        cfg.ema_beta,
+        mut o3r, mut o3i, 0u64,
+    )
+
+    // 5. Compartment 4: Local W-byte Loxo-Rel Complex Boltzmann Spinor Field (streaming ring!).
+    let q_loc_r = zeros_f32(32u64)
+    let q_loc_i = zeros_f32(32u64)
+    let k_loc_r = zeros_f32(32u64)
+    let k_loc_i = zeros_f32(32u64)
+    loc_phase_rot_32(qr, qi, 0u64, cfg.loc_omega, state.pos, mut q_loc_r, mut q_loc_i, 0u64)
+    loc_phase_rot_32(kr, ki, 0u64, cfg.loc_omega, state.pos, mut k_loc_r, mut k_loc_i, 0u64)
+
+    let slot = (state.pos % state.window) * 32u64
+    for d in 0u64..32u64 {
+        state.ring_kr[slot + d] = k_loc_r[d]
+        state.ring_ki[slot + d] = k_loc_i[d]
+        state.ring_vr[slot + d] = vr[d]
+        state.ring_vi[slot + d] = vi[d]
+    }
+    let lookback = if state.pos + 1u64 < state.window { state.pos + 1u64 } else { state.window }
+    let o4r = zeros_f32(32u64)
+    let o4i = zeros_f32(32u64)
+    let m_run: f32 = -1.0e30f32
+    let l_run: f32 = 0.0f32
+    for age in 0u64..lookback {
+        let j_pos = state.pos - age
+        let j_slot = (j_pos % state.window) * 32u64
+        let ov = dot_cx_32(q_loc_r, q_loc_i, 0u64, state.ring_kr, state.ring_ki, j_slot)
+        let s = cfg.loc_beta * ov.re - cfg.loc_gamma * age.to_f32()
+        let m_new = if s > m_run { s } else { m_run }
+        let res = (m_run - m_new).exp()
+        let w = (s - m_new).exp()
+        l_run = l_run * res + w
+        m_run = m_new
+        for d in 0u64..32u64 {
+            o4r[d] = o4r[d] * res + w * state.ring_vr[j_slot + d]
+            o4i[d] = o4i[d] * res + w * state.ring_vi[j_slot + d]
+        }
+    }
+    let inv_l = 1.0f32 / (l_run + EPS)
+    for d in 0u64..32u64 {
+        o4r[d] = o4r[d] * inv_l
+        o4i[d] = o4i[d] * inv_l
+    }
+
+    // 6. Optional Tier-B Appendable External Spinor Bank readout.
+    let o5r = zeros_f32(32u64)
+    let o5i = zeros_f32(32u64)
+    if bank.len() > 0u64 && cfg.w_bank != 0.0f32 {
+        bank.query(qr, qi, 0u64, 8.0f32, mut o5r, mut o5i, 0u64)
+    }
+
+    // 7. Linear superposition of all spinor field compartments.
+    for d in 0u64..32u64 {
+        out_r[d] = cfg.w_ortho * o1r[d] + cfg.w_ema * o3r[d] + cfg.w_loc * o4r[d] + cfg.w_bank * o5r[d]
+        out_i[d] = cfg.w_ortho * o1i[d] + cfg.w_ema * o3i[d] + cfg.w_loc * o4i[d] + cfg.w_bank * o5i[d]
+    }
+    state.pos += 1u64
+}
+
+/// Statistical benchmark for SIMD 32D complex spinor inner product (`blood bench`).
+pub fn bench_dot_cx_32(mut b: std.perf.Bencher) -> u64 {
+    let ar = zeros_f32(32u64)
+    let ai = zeros_f32(32u64)
+    let br = zeros_f32(32u64)
+    let bi = zeros_f32(32u64)
+    for d in 0u64..32u64 {
+        let f = d.to_f32() * 0.1f32 + 0.05f32
+        ar[d] = f.cos()
+        ai[d] = f.sin()
+        br[d] = (f * 1.3f32).cos()
+        bi[d] = (f * 1.3f32).sin()
+    }
+    let acc: f32 = 0.0f32
+    while b.step() {
+        let c = dot_cx_32(ar, ai, 0u64, br, bi, 0u64)
+        acc += c.re + c.im
+    }
+    acc.to_bits().to_u64()
+}

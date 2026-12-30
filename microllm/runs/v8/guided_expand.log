@@ -1,0 +1,11 @@
+UNIT GATE D16->D32: passive_shock=4.460e-06 (new_gnorm=0.0000) | oneway_shock=2.468e-02 (new_gnorm=1.8448)
+RESULT scratch_D48              s=42  steps=1000 wall=16.24s (1.00x) shocks=0.000e+00/0.000e+00 val=2.776355 test=2.748350
+RESULT expand_freeze_trap1      s=42  steps=1000 wall=13.00s (0.80x) shocks=1.427e-03/1.782e-03 val=3.392412 test=3.357168
+RESULT expand_global_cos_trap5  s=42  steps=1000 wall=13.70s (0.84x) shocks=1.427e-03/1.149e-03 val=3.021293 test=2.985308
+RESULT expand_difflr_eqsteps    s=42  steps=1000 wall=11.52s (0.71x) shocks=1.427e-03/6.390e-04 val=3.078374 test=3.044415
+RESULT expand_difflr_eqtime     s=42  steps=1284 wall=16.24s (1.00x) shocks=1.427e-03/6.390e-04 val=2.881108 test=2.849705
+RESULT scratch_D48              s=137 steps=1000 wall=16.35s (1.00x) shocks=0.000e+00/0.000e+00 val=2.779691 test=2.748016
+RESULT expand_freeze_trap1      s=137 steps=1000 wall=11.37s (0.70x) shocks=4.388e-03/2.411e-03 val=3.390546 test=3.349827
+RESULT expand_global_cos_trap5  s=137 steps=1000 wall=11.21s (0.69x) shocks=4.388e-03/1.804e-03 val=3.052685 test=3.011319
+RESULT expand_difflr_eqsteps    s=137 steps=1000 wall=11.07s (0.68x) shocks=4.388e-03/9.809e-04 val=3.097966 test=3.055961
+RESULT expand_difflr_eqtime     s=137 steps=1334 wall=16.36s (1.00x) shocks=4.388e-03/9.809e-04 val=2.882183 test=2.842382

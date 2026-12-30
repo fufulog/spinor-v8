@@ -1,0 +1,347 @@
+/// Pure-Blood Stage 9A/9B/9C Pure-Spinor V2+V3 BPB-Annihilation Gauntlet Runner.
+/// Replaces `run_stage9a.py` completely with zero Python dependencies.
+namespace spinor_train
+
+pub const BASE_DIR: str = "/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/microllm"
+pub const ENGINE_V2: str = "/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/microllm/src/engine_v2"
+pub const ENGINE_V1: str = "/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/microllm/src/engine"
+pub const SANDBOX_DIR: str = "/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/microllm/blood_eval/sandbox"
+
+/// Parsed summary record from a single `engine_v2` JSONL benchmark run.
+pub struct RunRec {
+    pub arm: str
+    pub params: u64
+    pub val_bpb: f64
+    pub val_q1: f64
+    pub val_q4: f64
+    pub bpb_2t: f64
+    pub bpb_4t: f64
+    pub tok_per_sec: f64
+}
+
+/// Configuration for a Stage 9 Pure-Spinor BPB ablation gauntlet.
+pub struct GauntletCfg {
+    pub steps: str
+    pub batch: str
+    pub seq: str
+    pub lr: str
+    pub muon_lr: str
+    pub sched: str
+    pub seed: str
+    pub dataset: str
+    pub out_path: str
+    pub samples_path: str
+    pub use_fp16: bool
+    pub arms: Vec<str>
+}
+
+/// Writes text to stdout, reporting write failures to stderr.
+pub fn out_print(s: str) needs { std.sys.Stdio } {
+    let raw: [u8] = s
+    try {
+        std.sys.Stdio.write_out(raw)?
+    } catch {
+        std.sys.IoError { .. } => std.sys.Stdio.eprintln("[spinor_train] stdout write failed")
+    }
+}
+
+/// Default 19-arm Stage 9A Pure-Spinor V2+V3 BPB ablation ladder.
+pub fn default_stage9a_arms() -> Vec<str> {
+    [
+        "v2_base",
+        "v2_untied",
+        "v2_born",
+        "v2_gate",
+        "v2_bilin",
+        "v2_phase",
+        "v2_dyngam",
+        "v2_w512",
+        "v2_gsink",
+        "v2_conv16",
+        "v2_odecay",
+        "v2_dirac",
+        "v2_fconv",
+        "v2_unet",
+        "v2_mtp",
+        "v2_ngram_m",
+        "v2_ng_l1",
+        "v2_core_all",
+        "v2_full_all",
+    ]
+}
+
+/// Parses one JSONL result line produced by `engine` / `engine_v2`.
+pub fn parse_run_line(line: str) -> Option<RunRec> {
+    let trimmed: str = line.trim()
+    if trimmed.is_empty() {
+        return .None
+    }
+    let raw: [u8] = trimmed
+    try {
+        let c: std.json.Cursor = std.json.Cursor.new(raw)
+        let arm: str = c.field("arm")?.as_str()?
+        let params: u64 = c.field("params")?.as_u64()?
+        let val_bpb: f64 = c.field("val_bpb")?.as_f64()?
+        let val_q1: f64 = c.field("val_q1")?.as_f64()?
+        let val_q4: f64 = c.field("val_q4")?.as_f64()?
+        let bpb_2t: f64 = c.field("bpb_512_tail")?.as_f64()?
+        let bpb_4t: f64 = c.field("bpb_1024_tail")?.as_f64()?
+        let tok_s: f64 = c.field("tok_per_sec")?.as_f64()?
+        .Some(RunRec {
+            arm: arm,
+            params: params,
+            val_bpb: val_bpb,
+            val_q1: val_q1,
+            val_q4: val_q4,
+            bpb_2t: bpb_2t,
+            bpb_4t: bpb_4t,
+            tok_per_sec: tok_s,
+        })
+    } catch {
+        std.json.Bad { .. } => .None
+    }
+}
+
+/// Loads all completed runs from a JSONL file (latest record per arm wins).
+pub fn load_jsonl(path: str) -> Vec<RunRec> needs { std.sys.Fs, std.sys.Stdio } {
+    let out: Vec<RunRec> = []
+    let exists: bool = try {
+        std.sys.Fs.exists(path)?
+    } catch {
+        std.sys.IoError { .. } => false
+    }
+    if !exists {
+        return out
+    }
+    let text: str = try {
+        std.sys.Fs.read_text(path)?
+    } catch {
+        std.sys.IoError { .. } => {
+            std.sys.Stdio.eprintln("[spinor_train] warning: could not read $path")
+            return out
+        }
+        std.Malformed { .. } => {
+            std.sys.Stdio.eprintln("[spinor_train] warning: non-utf8 content in $path")
+            return out
+        }
+    }
+    let lines: Vec<str> = text.lines()
+    for i in 0u64..lines.len() {
+        if parse_run_line(lines[i]) is .Some(rec) {
+            let found: bool = false
+            for j in 0u64..out.len() {
+                if out[j].arm == rec.arm {
+                    out[j] = RunRec {
+                        arm: rec.arm.clone(),
+                        params: rec.params,
+                        val_bpb: rec.val_bpb,
+                        val_q1: rec.val_q1,
+                        val_q4: rec.val_q4,
+                        bpb_2t: rec.bpb_2t,
+                        bpb_4t: rec.bpb_4t,
+                        tok_per_sec: rec.tok_per_sec,
+                    }
+                    found = true
+                }
+            }
+            if !found {
+                out.push(move rec)
+            }
+        }
+    }
+    out
+}
+
+/// Looks up a record by arm name in `recs`.
+priv fn find_rec(recs: [RunRec], arm: str) -> Option<u64> {
+    for i in 0u64..recs.len() {
+        if recs[i].arm == arm {
+            return .Some(i)
+        }
+    }
+    .None
+}
+
+/// Formats a fixed-decimal `f64` with `dp` fractional digits and optional leading `+`.
+pub fn fmt_fixed(v: f64, dp: u64, signed: bool) -> str {
+    let neg: bool = v < 0.0f64
+    let av: f64 = if neg { -v } else { v }
+    let scale: u64 = 1u64
+    for _ in 0u64..dp {
+        scale = scale * 10u64
+    }
+    let scaled: u64 = (av * scale.to_f64() + 0.5f64).to_u64()
+    let whole: u64 = scaled / scale
+    let frac: u64 = scaled % scale
+    let s: str = ""
+    if neg {
+        s.push("-")
+    } else if signed {
+        s.push("+")
+    }
+    std.text.push_u64(mut s, whole)
+    if dp > 0u64 {
+        s.push(".")
+        let fstr: str = ""
+        std.text.push_u64(mut fstr, frac)
+        let pad: u64 = if fstr.len() < dp { dp - fstr.len() } else { 0u64 }
+        for _ in 0u64..pad {
+            s.push("0")
+        }
+        s.push(fstr)
+    }
+    s
+}
+
+/// Pads `s` on the right to at least `width` bytes.
+priv fn pad_right(s: str, width: u64) -> str {
+    let out: str = s.clone()
+    while out.len() < width {
+        out.push(" ")
+    }
+    out
+}
+
+/// Pads `s` on the left to at least `width` bytes.
+priv fn pad_left(s: str, width: u64) -> str {
+    let out: str = ""
+    let pad: u64 = if s.len() < width { width - s.len() } else { 0u64 }
+    for _ in 0u64..pad {
+        out.push(" ")
+    }
+    out.push(s)
+    out
+}
+
+/// Renders the formatted Pure-Spinor BPB delta leaderboard against `v2_base`.
+pub fn format_leaderboard(recs: [RunRec], order: [str]) -> str {
+    let b_val: f64 = 1.33020f64
+    let b_4t: f64 = 1.19053f64
+    if find_rec(recs, "v2_base") is .Some(bi) {
+        b_val = recs[bi].val_bpb
+        b_4t = recs[bi].bpb_4t
+    }
+    let out: str = "\n=== STAGE 9 PURE-SPINOR V2+V3+V4 BPB LEADERBOARD (vs v2_base=1.3302 / 4T=1.1905) ===\n"
+    out.push("Arm               Params  val_bpb    d_val        q1->q4  2T(1024)  4T(2048)     d_4T   tok/s\n")
+    out.push("---------------------------------------------------------------------------------------------\n")
+    let names: Vec<str> = []
+    for i in 0u64..order.len() {
+        names.push(order[i].clone())
+    }
+    for i in 0u64..recs.len() {
+        let seen: bool = false
+        for j in 0u64..names.len() {
+            if names[j] == recs[i].arm {
+                seen = true
+            }
+        }
+        if !seen {
+            names.push(recs[i].arm.clone())
+        }
+    }
+    for i in 0u64..names.len() {
+        if find_rec(recs, names[i]) is .Some(ri) {
+            let r: RunRec = RunRec {
+                arm: recs[ri].arm.clone(),
+                params: recs[ri].params,
+                val_bpb: recs[ri].val_bpb,
+                val_q1: recs[ri].val_q1,
+                val_q4: recs[ri].val_q4,
+                bpb_2t: recs[ri].bpb_2t,
+                bpb_4t: recs[ri].bpb_4t,
+                tok_per_sec: recs[ri].tok_per_sec,
+            }
+            let p_str: str = ""
+            std.text.push_u64(mut p_str, r.params)
+            let dv: str = fmt_fixed(r.val_bpb - b_val, 4u64, true)
+            let d4: str = fmt_fixed(r.bpb_4t - b_4t, 4u64, true)
+            let qq: str = fmt_fixed(r.val_q1, 3u64, false)
+            qq.push("->")
+            qq.push(fmt_fixed(r.val_q4, 3u64, false))
+            let tk: str = fmt_fixed(r.tok_per_sec / 1000.0f64, 1u64, false)
+            tk.push("k")
+            out.push(pad_right(r.arm, 15u64))
+            out.push(" ")
+            out.push(pad_left(p_str, 8u64))
+            out.push(" ")
+            out.push(pad_left(fmt_fixed(r.val_bpb, 4u64, false), 8u64))
+            out.push(" ")
+            out.push(pad_left(dv, 8u64))
+            out.push(" ")
+            out.push(pad_left(qq, 13u64))
+            out.push(" ")
+            out.push(pad_left(fmt_fixed(r.bpb_2t, 4u64, false), 9u64))
+            out.push(" ")
+            out.push(pad_left(fmt_fixed(r.bpb_4t, 4u64, false), 9u64))
+            out.push(" ")
+            out.push(pad_left(d4, 8u64))
+            out.push(" ")
+            out.push(pad_left(tk, 7u64))
+            out.push("\n")
+        }
+    }
+    out.push("\n")
+    out
+}
+
+/// Runs the Stage 9 Pure-Spinor V2+V3 ablation gauntlet sequentially in Pure Blood.
+pub fn run_gauntlet(cfg: GauntletCfg) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Process } {
+    let done: Vec<RunRec> = load_jsonl(cfg.out_path)
+    for i in 0u64..cfg.arms.len() {
+        let arm: str = cfg.arms[i].clone()
+        if find_rec(done.view_of(), arm) is .Some(_) {
+            out_print("[skip] $arm already in ${cfg.out_path}\n")
+        } else {
+            let cmd: std.sys.Command = std.sys.command(ENGINE_V2)
+            std.sys.arg(mut cmd, "bench")
+            std.sys.arg(mut cmd, "--arm")
+            std.sys.arg(mut cmd, arm)
+            std.sys.arg(mut cmd, "--big")
+            std.sys.arg(mut cmd, "--dataset")
+            std.sys.arg(mut cmd, cfg.dataset)
+            std.sys.arg(mut cmd, "--opt")
+            std.sys.arg(mut cmd, "muon")
+            std.sys.arg(mut cmd, "--lr")
+            std.sys.arg(mut cmd, cfg.lr)
+            std.sys.arg(mut cmd, "--muon-lr")
+            std.sys.arg(mut cmd, cfg.muon_lr)
+            std.sys.arg(mut cmd, "--sched")
+            std.sys.arg(mut cmd, cfg.sched)
+            std.sys.arg(mut cmd, "--steps")
+            std.sys.arg(mut cmd, cfg.steps)
+            std.sys.arg(mut cmd, "--batch")
+            std.sys.arg(mut cmd, cfg.batch)
+            std.sys.arg(mut cmd, "--seq")
+            std.sys.arg(mut cmd, cfg.seq)
+            std.sys.arg(mut cmd, "--seed")
+            std.sys.arg(mut cmd, cfg.seed)
+            std.sys.arg(mut cmd, "--out")
+            std.sys.arg(mut cmd, cfg.out_path)
+            std.sys.arg(mut cmd, "--samples")
+            std.sys.arg(mut cmd, cfg.samples_path)
+            if cfg.use_fp16 {
+                std.sys.arg(mut cmd, "--fp16")
+            }
+            cmd.stdout = std.sys.Stream.Inherit
+            cmd.stderr = std.sys.Stream.Inherit
+            out_print("\n>>> [Pure-Blood Gauntlet] Launching $arm (steps=${cfg.steps}, sched=${cfg.sched}, seq=${cfg.seq})\n")
+            let ok: bool = try {
+                let _ = std.sys.Process.run(cmd)?
+                true
+            } catch {
+                std.sys.IoError { .. } => false
+                std.sys.Nonzero { .. } => false
+            }
+            if !ok {
+                out_print("ERROR: arm $arm failed!\n")
+                return 1u8
+            }
+            done = load_jsonl(cfg.out_path)
+            out_print(format_leaderboard(done.view_of(), cfg.arms.view_of()))
+        }
+    }
+    if done.len() > 0u64 {
+        out_print(format_leaderboard(done.view_of(), cfg.arms.view_of()))
+    }
+    0u8
+}

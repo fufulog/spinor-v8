@@ -1,0 +1,64 @@
+
+========================================================================
+ARM=tri_r32_boltz  seed=0  params=1455347  steps=2000  K=4  ds=blood
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let sum = sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.su
+  sample:
+    let sum = sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.su
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    priv stack: Stack<T> = Stack.new()
+    priv stack: Stack<T> = Stack.new()
+    priv stack: Stack<T> = Stack.new()
+    priv stack: Stack<T> = Stack.new()
+    priv stack: Stack<T> = Stack.new()
+    priv stack: Stack<T> 
+  sample:
+    priv stack: Stack,
+    priv stack: Stack,
+    priv stack: Stack,
+    priv stack: Stack,
+}
+
+priv struct Stack {
+    priv stack: Stack,
+    priv stack: Stack,
+}
+
+priv struct Stack {
+    priv stack: Stack,
+    priv stac
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    let .Some(s) = s.starts_with(s) else { return .None }
+    let .Some(s) = s.starts_with(s) else { return .None }
+    let .Some(s) = s.starts_with(s) else { return .None }
+    let .Some(s) = 
+  sample:
+        let parsed: Option<u64> = std.sys.stat_match_file(s, s.target, s.target, s.target)
+        if parsed.is_empty() {
+            fail std.sys.io_of(s.target, s.target, s.target, s.target, s.target)
+        }
+    }
+ 
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let search_tests = "namespace t;\npub fn bad() -> u64 { 1 }\n"
+    let search_tests = "namespace t;\npub fn bad() -> u64 { 1 }\n"
+    let search_tests = "namespace t;\npub fn bad() -> u64 { 1 }\n"
+    let search_test
+  sample:
+    let files: Vec<str> = ["--search", "--search", "--search", "--search", "--search", "--search", "--search", "--search", "--search", "--search", "--search", "--search", "--search", "--search", "--search", "--search", "

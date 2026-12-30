@@ -1,0 +1,23 @@
+[V16 RLVR] Loaded 695 unique zero-leakage prompts with VM unit tests.
+
+=== V16 RLVR Round 1/4: rolling out 120 prompts x 16 on GPU ===
+  [Rollout R1] pass@1=113/120 (94.2%)  pass@16=117/120 (97.5%)  mixed_ZPD=20 zero=3 all=97
+  [Diversity R1] D_all=0.054  D_correct(D_c)=0.038  uniq_pass_ASTs/ZPD=1.20  pos_eps=129 neg_eps=29
+  [Update R1] 214.8s | ==> v7_6l_base_8m      s=162 params=41225428 | val=0.8986 (q1=1.171->q4=0.759) | 2T_tail=0.7974 4T_tail=0.7484 | ood=2.143 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 71.3s (18k/s)
+
+=== V16 RLVR Round 2/4: rolling out 120 prompts x 16 on GPU ===
+  [Rollout R2] pass@1=105/120 (87.5%)  pass@16=113/120 (94.2%)  mixed_ZPD=20 zero=7 all=93
+  [Diversity R2] D_all=0.043  D_correct(D_c)=0.007  uniq_pass_ASTs/ZPD=1.35  pos_eps=140 neg_eps=43
+  [Update R2] 217.5s | ==> v7_6l_base_8m      s=163 params=41225428 | val=0.8981 (q1=1.171->q4=0.758) | 2T_tail=0.7945 4T_tail=0.7446 | ood=2.146 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 71.6s (18k/s)
+
+=== V16 RLVR Round 3/4: rolling out 120 prompts x 16 on GPU ===
+  [Rollout R3] pass@1=105/120 (87.5%)  pass@16=113/120 (94.2%)  mixed_ZPD=20 zero=7 all=93
+  [Diversity R3] D_all=0.038  D_correct(D_c)=0.006  uniq_pass_ASTs/ZPD=1.00  pos_eps=144 neg_eps=38
+  [Update R3] 224.2s | ==> v7_6l_base_8m      s=164 params=41225428 | val=0.8972 (q1=1.170->q4=0.757) | 2T_tail=0.7951 4T_tail=0.7455 | ood=2.141 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 68.6s (19k/s)
+
+=== V16 RLVR Round 4/4: rolling out 120 prompts x 16 on GPU ===
+  [Rollout R4] pass@1=106/120 (88.3%)  pass@16=110/120 (91.7%)  mixed_ZPD=12 zero=10 all=98
+  [Diversity R4] D_all=0.024  D_correct(D_c)=0.005  uniq_pass_ASTs/ZPD=1.25  pos_eps=128 neg_eps=21
+  [Update R4] 219.0s | ==> v7_6l_base_8m      s=165 params=41225428 | val=0.8968 (q1=1.170->q4=0.757) | 2T_tail=0.7938 4T_tail=0.7438 | ood=2.143 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 72.3s (18k/s)
+
+Finished V16 RLVR (4 rounds)! Final checkpoint: runs/v16/v16_rlvr_41m/round_4/model.bin

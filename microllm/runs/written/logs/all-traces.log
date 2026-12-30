@@ -1,0 +1,18 @@
+runs/written/trace/m3.train.42 verified
+runs/written/trace/m3.train.43 verified
+runs/written/trace/m3.train.44 verified
+runs/written/trace/v5.train.42 verified
+runs/written/trace/v5.train.43 verified
+runs/written/trace/v5.train.44 verified
+runs/written/trace/m3.val.42 verified
+runs/written/trace/m3.val.43 verified
+runs/written/trace/m3.val.44 verified
+runs/written/trace/v5.val.42 verified
+runs/written/trace/v5.val.43 verified
+runs/written/trace/v5.val.44 verified
+m3 test seed 42 231 files, 0.59837878 BPB, max rounding 5.43e-07 nats
+m3 test seed 43 231 files, 0.59802625 BPB, max rounding 5.02e-07 nats
+m3 test seed 44 231 files, 0.59833455 BPB, max rounding 5.85e-07 nats
+v5 test seed 42 231 files, 0.67642325 BPB, max rounding 5.62e-07 nats
+v5 test seed 43 231 files, 0.67579262 BPB, max rounding 5.33e-07 nats
+v5 test seed 44 231 files, 0.67580130 BPB, max rounding 5.27e-07 nats

@@ -1,0 +1,24 @@
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_spec_ground_gpu.bin
+    [SLOT] loaded 3840 paired counterfactual episodes (exact stay/change balance)
+arm=v7_6l_base_8m seed=17 data=blood_coder_v3 B=8 T=1024 loc_w=1024 accumulation=2 steps=600 lr=0.00025 muon=0.0025 wsd=1 GEMM=fp16 loss_scale=128
+[v7_6l_base_8m      s=17] step     0/600  prim_tr=7680 prim_va=256  val=0.9007 (q4=0.781)  prim_val=0.5180
+[v7_6l_base_8m      s=17] step     1/600  lr=6.25e-06  train=2.7738  val=0.9007 (q4=0.781)  prim_val=0.5180    3.6k tok/s     4.6s
+[v7_6l_base_8m      s=17] step    20/600  lr=1.25e-04  train=0.5864  val=0.9026 (q4=0.784)  prim_val=0.5198   16.0k tok/s    20.5s
+[v7_6l_base_8m      s=17] step   100/600  lr=2.50e-04  train=0.4814  val=0.8993 (q4=0.788)  prim_val=0.5125   21.3k tok/s    76.9s
+[v7_6l_base_8m      s=17] step   200/600  lr=2.50e-04  train=0.3649  val=0.8946 (q4=0.779)  prim_val=0.5194   22.3k tok/s   146.7s
+    [ckpt] saved 41225428 params -> runs/v12_push/armB_bind_s17/model.bin
+[v7_6l_base_8m      s=17] step   300/600  lr=2.50e-04  train=0.4094  val=0.8937 (q4=0.778)  prim_val=0.5148   22.8k tok/s   215.2s
+[v7_6l_base_8m      s=17] step   400/600  lr=2.50e-04  train=0.3743  val=0.8913 (q4=0.775)  prim_val=0.5159   23.2k tok/s   283.1s
+    [ckpt] saved 41225428 params -> runs/v12_push/armB_bind_s17/model.bin
+[v7_6l_base_8m      s=17] step   500/600  lr=1.53e-04  train=0.3351  val=0.8933 (q4=0.776)  prim_val=0.5167   23.3k tok/s   351.1s
+[v7_6l_base_8m      s=17] step   600/600  lr=1.25e-05  train=0.4702  val=0.8912 (q4=0.772)  prim_val=0.5147   23.4k tok/s   419.7s
+    [ckpt] saved 41225428 params -> runs/v12_push/armB_bind_s17/model.bin
+==> v7_6l_base_8m      s=17 params=41225428 | val=0.8950 (q1=1.166->q4=0.757) | 2T_tail=0.7982 4T_tail=0.7448 | ood=2.144 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 423.5s (23k/s)
+    B1_Fn (greedy):     let sum: u64 = 0
+    for i in 0..xs.len() {
+        sum += xs[i]
+    }
+    sum
+}
+
+/// The sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum

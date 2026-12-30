@@ -1,0 +1,28 @@
+{
+  "inputs": {
+    "runs/v8/build/equal_a": "cbde47d6883278b15ca7df8e9655f4d211c6421abdd70e818c815482f1da8731",
+    "runs/v8/data.sha256": "ba5ae170b079d0632b7deaf424445419ba0a7bd983777d55db8604dd4e1d3641",
+    "runs/v8/memory.sha256": "21707fc6fa99814c8dfd3b3f7e5a84db20b519eb950e00e8d97be48787a92bc7",
+    "runs/v8/equal_input.sha256": "64a69871ca78ef3cb2b2d4939abcee789d3cdff01e97ba3fae31f24ec9d341ed",
+    "runs/v8/train/small_42_0_0.f16": "9af3501b1cfb1e7008fad505f3c165ff3d70785324662fb7a52ab4fd89c29ce9",
+    "runs/v8/train/small_42_0_0.f32": "7878ffa541989844f029487d70a331847c1db4731e8aaf2f21914a5f7c342d34",
+    "runs/v8/train/small_42_64_100.f16": "67b4b00f2c0f8adf0bab25a4b968ca1bffe880ece7c2ac8ed36e65048f656f90",
+    "runs/v8/train/small_42_64_100.f32": "afac2bb1e9f0c05e316e3facb284f620d6b5c9a22c22d80ca0f0f366297cb06e",
+    "runs/v8/train/small_42_215_100.f16": "1193ce57784017b91bdadb666ddaae36a8c610e050644555879869fd1babfd88",
+    "runs/v8/train/small_42_215_100.f32": "f6cbcd0409a5202536948535e8bced3ce24d2e8161f140857fb7b80303304e70"
+  },
+  "outputs": {
+    "runs/v8/equal/small_42_215_100.gates.csv": "b3eecb284534281fb5dfe60c3b1436bd8142b74acf38e21329fe25a789614661",
+    "runs/v8/equal/small_42_215_100.read8": "4e14996869cbcbe1013f467d875a0ec5c2c0b3a723fa76f999562d96c1114492",
+    "runs/v8/equal/small_42_215_100.val.csv": "e7cc5884e541e156417283f5c1ef60984752277673cc3cd165450f52eec8aec8",
+    "runs/v8/equal/small_42_215_100.test.csv": "1a0f8d2a70640ac1a30f838ac8890d1a193fc5a70598e239cc7701d5b3ea5dd1",
+    "runs/v8/equal/small_42_215_100.log": "16e93dffd6fbc0be34430e9fa367e6ed7e7002be169de93cebab6d3d17c98ccd"
+  },
+  "args": [
+    "small",
+    42,
+    215,
+    100
+  ],
+  "threads": "5"
+}

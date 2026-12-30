@@ -1,0 +1,31 @@
+start bridge small_42_0_0
+result val core 3.7882168 ctrl 3.7890975 orders 3.0310251 cont 2.9151339 packed 2.9154351 mix 2.9228028 wrong 5.1563248 wrong_mix 3.7943505 drift 0.062796
+result test core 3.7511489 ctrl 3.7513084 orders 2.9804411 cont 2.8731184 packed 2.8733954 mix 2.8796670 wrong 5.1248967 wrong_mix 3.7589614 drift 0.062796
+start bridge small_137_0_0
+result val core 3.7360964 ctrl 3.7371540 orders 3.0165106 cont 2.8999049 packed 2.9001589 mix 2.9073645 wrong 4.9799460 wrong_mix 3.7430126 drift 0.06154
+result test core 3.7029130 ctrl 3.7033272 orders 2.9683846 cont 2.8585820 packed 2.8588106 mix 2.8648845 wrong 4.9492912 wrong_mix 3.7107255 drift 0.06154
+start bridge wide_42_0_0
+result val core 2.6592646 ctrl 2.6625686 orders 2.5950750 cont 2.5580400 packed 2.5580366 mix 2.5620877 wrong 2.7624599 wrong_mix 2.6615993 drift 0.032427
+result test core 2.6215070 ctrl 2.6238199 orders 2.5516987 cont 2.5180017 packed 2.5180108 mix 2.5225825 wrong 2.7296540 wrong_mix 2.6265278 drift 0.032427
+start bridge wide_137_0_0
+result val core 2.6542302 ctrl 2.6569805 orders 2.5926145 cont 2.5544451 packed 2.5544471 mix 2.5584082 wrong 2.7583858 wrong_mix 2.6568604 drift 0.032803
+result test core 2.6195852 ctrl 2.6216887 orders 2.5524443 cont 2.5163381 packed 2.5163407 mix 2.5206542 wrong 2.7283624 wrong_mix 2.6244507 drift 0.032803
+Traceback (most recent call last):
+  File "/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/microllm/v8/bridge.py", line 12, in <module>
+    run()
+    ~~~^^
+  File "/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/microllm/v8/bridge.py", line 8, in run
+    submit(spec, WORK/'bridge', 'bridge', [TRAIN / (key+'.f32')],
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+           ['.gates.csv', '.read8', '.val.csv', '.test.csv'])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/microllm/v8/study.py", line 53, in submit
+    fingerprint = file_hashes([exe, WORK / "data.sha256", WORK / "memory.sha256", *inputs])
+  File "/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/microllm/v8/study.py", line 37, in file_hashes
+    return {str(f): digest(f) for f in paths}
+                    ~~~~~~^^^
+  File "/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/microllm/v8/study.py", line 33, in digest
+    with open(p, "rb") as f:
+         ~~~~^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'runs/v8/train/full_42_0_0.f32'
+make: *** [v8/Makefile:83: bridge] Error 1

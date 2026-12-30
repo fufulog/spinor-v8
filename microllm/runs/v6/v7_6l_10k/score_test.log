@@ -1,0 +1,11 @@
+v7_6l_base_8m test, 963 windows, 18.62s
+  native     0.8776221 BPB
+  muted      0.8909019 BPB
+  rls32      0.8776221 BPB
+  rls16      0.8776222 BPB
+  online16   0.8779765 BPB
+  pcg2       0.8779032 BPB
+  pcg3       0.8777183 BPB
+  pcg4       0.8776462 BPB
+  pcg8       0.8776221 BPB
+  pcg16      0.8776224 BPB

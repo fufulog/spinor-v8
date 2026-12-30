@@ -1,0 +1,74 @@
+=== 0. Verifying all 16 reference tasks (public + hidden Blood 0.0.25 tests) ===
+ALL 16/16 references passed BOTH public and hidden native `blood test` suites!
+
+
+==================== Coder_v3 ====================
+  sp  task                       | greedy(pub/hid)    | daughter(pub/hid)  | route (calls)
+  R1  max_run_byte               | wrong/SKIP         | FAIL/SKIP          | failed (12)
+  R1  count_leading_spaces       | wrong/SKIP         | FAIL/SKIP          | failed (18)
+  R1  strip_prefix_or_same       | nocompile/SKIP     | FAIL/SKIP          | failed (27)
+  R1  filter_gt                  | wrong/SKIP         | FAIL/SKIP          | failed (46)
+  R1  find_first_eq              | wrong/SKIP         | PASS/wrong         | neural:sample_T0.75 (11)
+  R1  parse_u64_or               | nocompile/SKIP     | FAIL/SKIP          | failed (22)
+  R1  fnv1a_byte                 | nocompile/SKIP     | FAIL/SKIP          | failed (29)
+  R1  hamming_u64                | nocompile/SKIP     | FAIL/SKIP          | failed (18)
+  R2  count_trailing_zeros_byte  | wrong/SKIP         | PASS/wrong         | mutate:op_0_==_to_< (36)
+  R2  after_colon_or_empty       | nocompile/SKIP     | FAIL/SKIP          | failed (12)
+  R2  dedup_sorted_u64           | wrong/SKIP         | FAIL/SKIP          | failed (39)
+  R2  find_last_lt               | wrong/SKIP         | PASS/wrong         | neural:sample_T0.35 (12)
+  R2  parse_i64_or               | nocompile/SKIP     | FAIL/SKIP          | failed (12)
+  R2  djb2_step                  | nocompile/SKIP     | FAIL/SKIP          | failed (16)
+  R2  map_add_scaled             | nocompile/SKIP     | FAIL/SKIP          | failed (28)
+  R2  sum_between_sentinels      | nocompile/SKIP     | FAIL/SKIP          | failed (35)
+
+  SUMMARY [Coder_v3] (103.6s):
+    Bare Greedy (TRUE PASS pub+hid)     : R1=0/8  R2=0/8  TOTAL=0/16
+    Spinor+Daughter (TRUE PASS pub+hid) : R1=0/8  R2=0/8  TOTAL=0/16  (pub_pass=3/16, hidden_overfit=3)
+
+==================== V12_bal_s17 ====================
+  sp  task                       | greedy(pub/hid)    | daughter(pub/hid)  | route (calls)
+  R1  max_run_byte               | wrong/SKIP         | FAIL/SKIP          | failed (18)
+  R1  count_leading_spaces       | wrong/SKIP         | FAIL/SKIP          | failed (30)
+  R1  strip_prefix_or_same       | nocompile/SKIP     | FAIL/SKIP          | failed (37)
+  R1  filter_gt                  | nocompile/SKIP     | FAIL/SKIP          | failed (19)
+  R1  find_first_eq              | PASS/PASS          | PASS/PASS          | neural:greedy (12)
+  R1  parse_u64_or               | wrong/SKIP         | FAIL/SKIP          | failed (21)
+  R1  fnv1a_byte                 | wrong/SKIP         | FAIL/SKIP          | failed (25)
+  R1  hamming_u64                | wrong/SKIP         | FAIL/SKIP          | failed (17)
+  R2  count_trailing_zeros_byte  | wrong/SKIP         | PASS/wrong         | mutate:op_0_>_to_< (15)
+  R2  after_colon_or_empty       | nocompile/SKIP     | FAIL/SKIP          | failed (32)
+  R2  dedup_sorted_u64           | nocompile/SKIP     | FAIL/SKIP          | failed (46)
+  R2  find_last_lt               | wrong/SKIP         | PASS/wrong         | neural:sample_T0.55 (11)
+  R2  parse_i64_or               | nocompile/SKIP     | FAIL/SKIP          | failed (12)
+  R2  djb2_step                  | nocompile/SKIP     | FAIL/SKIP          | failed (14)
+  R2  map_add_scaled             | nocompile/SKIP     | FAIL/SKIP          | failed (25)
+  R2  sum_between_sentinels      | trap/SKIP          | FAIL/SKIP          | failed (42)
+
+  SUMMARY [V12_bal_s17] (103.1s):
+    Bare Greedy (TRUE PASS pub+hid)     : R1=1/8  R2=0/8  TOTAL=1/16
+    Spinor+Daughter (TRUE PASS pub+hid) : R1=1/8  R2=0/8  TOTAL=1/16  (pub_pass=3/16, hidden_overfit=2)
+
+==================== V13_Grok_41M ====================
+  sp  task                       | greedy(pub/hid)    | daughter(pub/hid)  | route (calls)
+  R1  max_run_byte               | wrong/SKIP         | PASS/PASS          | neural:sample_T0.75 (5)
+  R1  count_leading_spaces       | wrong/SKIP         | PASS/PASS          | neural:sample_T0.55 (3)
+  R1  strip_prefix_or_same       | PASS/PASS          | PASS/PASS          | neural:greedy (6)
+  R1  filter_gt                  | PASS/PASS          | PASS/PASS          | neural:greedy (3)
+  R1  find_first_eq              | wrong/SKIP         | PASS/wrong         | neural:sample_T0.75 (2)
+  R1  parse_u64_or               | nocompile/SKIP     | PASS/PASS          | mutate:op_2_>_to_== (28)
+  R1  fnv1a_byte                 | PASS/PASS          | PASS/PASS          | neural:greedy (2)
+  R1  hamming_u64                | wrong/SKIP         | FAIL/SKIP          | failed (27)
+  R2  count_trailing_zeros_byte  | wrong/SKIP         | PASS/PASS          | neural:sample_T0.55 (5)
+  R2  after_colon_or_empty       | nocompile/SKIP     | PASS/wrong         | neural:sample_T0.55 (10)
+  R2  dedup_sorted_u64           | nocompile/SKIP     | FAIL/SKIP          | failed (50)
+  R2  find_last_lt               | wrong/SKIP         | PASS/PASS          | mutate:op_2_>=_to_< (28)
+  R2  parse_i64_or               | PASS/PASS          | PASS/PASS          | neural:greedy (3)
+  R2  djb2_step                  | PASS/PASS          | PASS/PASS          | neural:greedy (2)
+  R2  map_add_scaled             | wrong/SKIP         | FAIL/SKIP          | failed (33)
+  R2  sum_between_sentinels      | wrong/SKIP         | FAIL/SKIP          | failed (27)
+
+  SUMMARY [V13_Grok_41M] (79.1s):
+    Bare Greedy (TRUE PASS pub+hid)     : R1=3/8  R2=2/8  TOTAL=5/16
+    Spinor+Daughter (TRUE PASS pub+hid) : R1=6/8  R2=4/8  TOTAL=10/16  (pub_pass=12/16, hidden_overfit=2)
+
+Saved /home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/microllm/runs/v13_play/round2_16task_eval.json

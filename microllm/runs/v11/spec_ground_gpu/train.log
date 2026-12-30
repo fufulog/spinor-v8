@@ -1,0 +1,17 @@
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_coder_v3_gpu_iid.bin
+arm=v7_6l_base_8m seed=0 data=blood_coder_v3 B=8 T=1024 loc_w=1024 accumulation=2 steps=200 lr=0.0001 muon=0.001 wsd=1 GEMM=fp16 loss_scale=128
+[v7_6l_base_8m      s=0] step     0/200  prim_tr=2496 prim_va=256  val=0.8977 (q4=0.778)  prim_val=0.5067
+[v7_6l_base_8m      s=0] step     1/200  lr=5.00e-06  train=0.3997  val=0.8977 (q4=0.778)  prim_val=0.5067    3.1k tok/s     5.2s
+[v7_6l_base_8m      s=0] step    20/200  lr=1.00e-04  train=0.5771  val=0.8975 (q4=0.780)  prim_val=0.5063   14.6k tok/s    22.5s
+[v7_6l_base_8m      s=0] step   100/200  lr=1.00e-04  train=0.4256  val=0.8992 (q4=0.781)  prim_val=0.5114   19.7k tok/s    83.4s
+[v7_6l_base_8m      s=0] step   200/200  lr=5.00e-06  train=0.8509  val=0.9007 (q4=0.781)  prim_val=0.5180   20.6k tok/s   158.8s
+    [ckpt] saved 41225428 params -> ckpts/blood_v7_6l_spec_ground_gpu.bin
+==> v7_6l_base_8m      s=0 params=41225428 | val=0.9060 (q1=1.180->q4=0.765) | 2T_tail=0.8050 4T_tail=0.7558 | ood=2.168 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 163.6s (20k/s)
+    B1_Fn (greedy):     let n: u64 = 0u64
+    for i in 0u64..xs.len() {
+        if xs[i] > xs[0u64] { n += 1u64 }
+    }
+    n
+}
+
+/// Returns the first `std.mem.take(mut state: std.

@@ -1,0 +1,176 @@
+[
+  {
+    "round": 1,
+    "n_prompts": 120,
+    "pass1": 5,
+    "pass16": 8,
+    "mixed_zpd": 7,
+    "zero": 112,
+    "all": 1,
+    "d_all": 0.5146,
+    "d_correct": 0.178,
+    "uniq_asts_zpd": 1.286,
+    "families": {
+      "bits": {
+        "n": 15,
+        "p1": 0,
+        "p16": 0
+      },
+      "bytes": {
+        "n": 11,
+        "p1": 1,
+        "p16": 3
+      },
+      "compose": {
+        "n": 16,
+        "p1": 2,
+        "p16": 2
+      },
+      "enum": {
+        "n": 13,
+        "p1": 0,
+        "p16": 0
+      },
+      "map": {
+        "n": 17,
+        "p1": 1,
+        "p16": 1
+      },
+      "option": {
+        "n": 14,
+        "p1": 0,
+        "p16": 0
+      },
+      "set": {
+        "n": 14,
+        "p1": 1,
+        "p16": 2
+      },
+      "struct": {
+        "n": 20,
+        "p1": 0,
+        "p16": 0
+      }
+    },
+    "pos_eps": 29,
+    "neg_eps": 18,
+    "ckpt": "runs/v8/v8_rlvr_fresh_zpd/round_1/model.bin",
+    "val_line": "==> v8_12l_d256_f896_ng65k s=209 params=27504006 | val=0.8720 (q1=1.157->q4=0.725) | 2T_tail=0.7624 4T_tail=0.7117 | ood=2.109 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 84.2s (9k/s)"
+  },
+  {
+    "round": 2,
+    "n_prompts": 120,
+    "pass1": 20,
+    "pass16": 21,
+    "mixed_zpd": 4,
+    "zero": 99,
+    "all": 17,
+    "d_all": 0.3274,
+    "d_correct": 0.0085,
+    "uniq_asts_zpd": 1.5,
+    "families": {
+      "bits": {
+        "n": 14,
+        "p1": 0,
+        "p16": 0
+      },
+      "bytes": {
+        "n": 13,
+        "p1": 5,
+        "p16": 5
+      },
+      "compose": {
+        "n": 14,
+        "p1": 4,
+        "p16": 4
+      },
+      "enum": {
+        "n": 15,
+        "p1": 0,
+        "p16": 0
+      },
+      "map": {
+        "n": 16,
+        "p1": 3,
+        "p16": 4
+      },
+      "option": {
+        "n": 14,
+        "p1": 0,
+        "p16": 0
+      },
+      "set": {
+        "n": 19,
+        "p1": 8,
+        "p16": 8
+      },
+      "struct": {
+        "n": 15,
+        "p1": 0,
+        "p16": 0
+      }
+    },
+    "pos_eps": 29,
+    "neg_eps": 5,
+    "ckpt": "runs/v8/v8_rlvr_fresh_zpd/round_2/model.bin",
+    "val_line": "==> v8_12l_d256_f896_ng65k s=210 params=27504006 | val=0.8707 (q1=1.155->q4=0.724) | 2T_tail=0.7619 4T_tail=0.7106 | ood=2.107 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 84.1s (9k/s)"
+  },
+  {
+    "round": 3,
+    "n_prompts": 120,
+    "pass1": 20,
+    "pass16": 24,
+    "mixed_zpd": 4,
+    "zero": 96,
+    "all": 20,
+    "d_all": 0.3433,
+    "d_correct": 0.0097,
+    "uniq_asts_zpd": 1.25,
+    "families": {
+      "bits": {
+        "n": 12,
+        "p1": 0,
+        "p16": 0
+      },
+      "bytes": {
+        "n": 15,
+        "p1": 8,
+        "p16": 8
+      },
+      "compose": {
+        "n": 13,
+        "p1": 3,
+        "p16": 3
+      },
+      "enum": {
+        "n": 18,
+        "p1": 0,
+        "p16": 0
+      },
+      "map": {
+        "n": 15,
+        "p1": 1,
+        "p16": 4
+      },
+      "option": {
+        "n": 15,
+        "p1": 0,
+        "p16": 0
+      },
+      "set": {
+        "n": 17,
+        "p1": 8,
+        "p16": 9
+      },
+      "struct": {
+        "n": 15,
+        "p1": 0,
+        "p16": 0
+      }
+    },
+    "pos_eps": 32,
+    "neg_eps": 3,
+    "ckpt": "runs/v8/v8_rlvr_fresh_zpd/round_3/model.bin",
+    "val_line": "==> v8_12l_d256_f896_ng65k s=211 params=27504006 | val=0.8708 (q1=1.155->q4=0.724) | 2T_tail=0.7618 4T_tail=0.7110 | ood=2.108 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 96.9s (8k/s)"
+  }
+]

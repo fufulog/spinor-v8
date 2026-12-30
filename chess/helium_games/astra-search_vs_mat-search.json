@@ -1,0 +1,222 @@
+[
+  {
+    "pair": "astra-search:mat-search",
+    "ix": 1,
+    "white": true,
+    "score": 1.0,
+    "plies": 111,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 12.0,
+    "opp_d": 12
+  },
+  {
+    "pair": "astra-search:mat-search",
+    "ix": 1,
+    "white": false,
+    "score": 1.0,
+    "plies": 118,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 14,
+    "opp_d": 13
+  },
+  {
+    "pair": "astra-search:mat-search",
+    "ix": 2,
+    "white": true,
+    "score": 1.0,
+    "plies": 90,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 13,
+    "opp_d": 13
+  },
+  {
+    "pair": "astra-search:mat-search",
+    "ix": 2,
+    "white": false,
+    "score": 1.0,
+    "plies": 89,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 15,
+    "opp_d": 14.0
+  },
+  {
+    "pair": "astra-search:mat-search",
+    "ix": 3,
+    "white": true,
+    "score": 1.0,
+    "plies": 149,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 14,
+    "opp_d": 13.0
+  },
+  {
+    "pair": "astra-search:mat-search",
+    "ix": 3,
+    "white": false,
+    "score": 0.5,
+    "plies": 136,
+    "term": "THREEFOLD_REPETITION",
+    "cp": null,
+    "cand_d": 12.0,
+    "opp_d": 13.0
+  },
+  {
+    "pair": "astra-search:mat-search",
+    "ix": 4,
+    "white": true,
+    "score": 1.0,
+    "plies": 148,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 13.0,
+    "opp_d": 13.0
+  },
+  {
+    "pair": "astra-search:mat-search",
+    "ix": 4,
+    "white": false,
+    "score": 1.0,
+    "plies": 193,
+    "term": "ADJUDICATED",
+    "cp": -407,
+    "cand_d": 12,
+    "opp_d": 13.0
+  },
+  {
+    "pair": "astra-search:mat-search",
+    "ix": 5,
+    "white": true,
+    "score": 1.0,
+    "plies": 91,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 13.0,
+    "opp_d": 13
+  },
+  {
+    "pair": "astra-search:mat-search",
+    "ix": 5,
+    "white": false,
+    "score": 1.0,
+    "plies": 104,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 13.0,
+    "opp_d": 12.5
+  },
+  {
+    "pair": "astra-search:mat-search",
+    "ix": 6,
+    "white": true,
+    "score": 1.0,
+    "plies": 91,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 14.0,
+    "opp_d": 13
+  },
+  {
+    "pair": "astra-search:mat-search",
+    "ix": 6,
+    "white": false,
+    "score": 1.0,
+    "plies": 40,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 15.0,
+    "opp_d": 13.5
+  },
+  {
+    "pair": "astra-search:mat-search",
+    "ix": 7,
+    "white": true,
+    "score": 0.5,
+    "plies": 87,
+    "term": "THREEFOLD_REPETITION",
+    "cp": null,
+    "cand_d": 11,
+    "opp_d": 12.0
+  },
+  {
+    "pair": "astra-search:mat-search",
+    "ix": 7,
+    "white": false,
+    "score": 1.0,
+    "plies": 139,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 14.0,
+    "opp_d": 13
+  },
+  {
+    "pair": "astra-search:mat-search",
+    "ix": 8,
+    "white": true,
+    "score": 1.0,
+    "plies": 112,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 14.0,
+    "opp_d": 13.0
+  },
+  {
+    "pair": "astra-search:mat-search",
+    "ix": 8,
+    "white": false,
+    "score": 1.0,
+    "plies": 87,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 14.0,
+    "opp_d": 13
+  },
+  {
+    "pair": "astra-search:mat-search",
+    "ix": 9,
+    "white": true,
+    "score": 1.0,
+    "plies": 99,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 12.0,
+    "opp_d": 12
+  },
+  {
+    "pair": "astra-search:mat-search",
+    "ix": 9,
+    "white": false,
+    "score": 0.0,
+    "plies": 85,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 12.0,
+    "opp_d": 13
+  },
+  {
+    "pair": "astra-search:mat-search",
+    "ix": 10,
+    "white": true,
+    "score": 0.5,
+    "plies": 62,
+    "term": "THREEFOLD_REPETITION",
+    "cp": null,
+    "cand_d": 12,
+    "opp_d": 13
+  },
+  {
+    "pair": "astra-search:mat-search",
+    "ix": 10,
+    "white": false,
+    "score": 0.5,
+    "plies": 109,
+    "term": "THREEFOLD_REPETITION",
+    "cp": null,
+    "cand_d": 12.0,
+    "opp_d": 12
+  }
+]

@@ -1,0 +1,3 @@
+panel W=1024 test files=231 external=179 targets=946176
+result warmtest W1024 all n=179 original=0.7156902 fixed64=0.7156077 legacy=0.6951664 index=0.6948649 live=0.6931293 live_mix=0.6931300 dense_err=1.28e-13
+result warmtest W1024 ext n=179 original=0.7156902 fixed64=0.7156077 legacy=0.6951664 index=0.6948649 live=0.6931293 live_mix=0.6931300 external=0.6646331 external_mix=0.6644547 wrong=0.7214495 wrong_mix=0.7154396 pair=0.6548619 pair_mix=0.6547632 bad_pair=0.7001574 bad_pair_mix=0.6996073 over_live=0.6545092 bad_over_live=0.6929222 dense_err=1.28e-13

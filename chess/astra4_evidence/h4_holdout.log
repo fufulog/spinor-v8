@@ -1,0 +1,6 @@
+cf3_turn:h16-search         62- 16- 22 ( 70.0/100,  70.0% [63.0,77.0]) md=13.0/12.0 nps=964k/880k med=104.0
+cf3_turn:emean-search       48- 21- 31 ( 58.5/100,  58.5% [50.5,66.5]) md=13.0/12.2 nps=1193k/1249k med=123.0
+cf3_turn:astra-search       51- 23- 26 ( 62.5/100,  62.5% [54.0,71.0]) md=13.0/13.0 nps=1062k/1384k med=113.0
+cf3_turn:mat-search         82- 10-  8 ( 87.0/100,  87.0% [81.5,92.0]) md=13.2/13.0 nps=1063k/2326k med=87.5
+cf3_inloop_turn:cf3_turn    38- 32- 30 ( 54.0/100,  54.0% [46.5,61.5]) md=13.0/13.0 nps=640k/1108k med=138.5
+Done in 314.7s -> /home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/chess/astra4_evidence/h4_holdout

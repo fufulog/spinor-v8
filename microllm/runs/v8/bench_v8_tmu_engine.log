@@ -1,0 +1,10 @@
+[V8_TMU_KV] Hot VW=1024 VR=1056 VS=11 VS_TOT=15 (VTMU_SPLITS=4) | VState=28.57 MiB VWeights=53.12 MiB
+[1] 1K TMU-off parity: T1-vs-T16 max_abs=0.000000 (expect 0.000000)
+[2] LIVE HW-TMU 8K BPB (4x8KB blood_test.bin, T16): all=0.49833 | 0-1K=0.83479 | 1K-4K=0.62435 | 4K-8K=0.31969 | acc=89.63% (4K-8K=93.10%) | 6.32s (5183 B/s)
+[2b] LIVE HW-TMU Cold-Range (pos 2048..2112) T1-vs-T16 max_abs=0.000000
+
+Context | Total Engine VRAM (vs FP16) | Prefill T=16 (ms / B/s)   | Decode T=1 @ full ctx (B/s / ms/tok)
+--------------------------------------------------------------------------------------------------------
+    8 KB |   79.6 MiB (vs  220.6 MiB) |  1478.7 ms (    5367 B/s) |      636 B/s (1.572 ms/tok)
+   32 KB |  232.6 MiB (vs  796.6 MiB) | 24673.5 ms (    1318 B/s) |      196 B/s (5.114 ms/tok)
+   64 KB |  436.6 MiB (vs 1564.6 MiB) | 100290.5 ms (     651 B/s) |      101 B/s (9.875 ms/tok)

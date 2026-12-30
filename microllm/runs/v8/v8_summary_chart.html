@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spinor-V7/V8 Bounded Working Memory &amp; Equal-History Locked Test Results</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+    color: var(--foreground, #111827);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .stack { display: flex; flex-direction: column; gap: 14px; }
+  .card {
+    background: var(--card, #ffffff);
+    border: 1px solid var(--border, #e5e7eb);
+    border-radius: var(--radius, 10px);
+    padding: 16px;
+  }
+  .card-title {
+    font-size: 13.5px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    margin-bottom: 3px;
+  }
+  .card-sub {
+    font-size: 11.5px;
+    color: var(--muted-foreground, #6b7280);
+    margin-bottom: 10px;
+  }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .kpi {
+    background: var(--card, #ffffff);
+    border: 1px solid var(--border, #e5e7eb);
+    border-radius: var(--radius, 10px);
+    padding: 11px 13px;
+  }
+  .kpi-label {
+    font-size: 10.5px;
+    color: var(--muted-foreground, #6b7280);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .kpi-val {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 18px;
+    font-weight: 700;
+    margin-top: 2px;
+    color: var(--foreground, #111827);
+  }
+  .kpi-val.accent { color: var(--chart-1, #2563eb); }
+  .kpi-val.good { color: var(--success, #16a34a); }
+  .kpi-note {
+    font-size: 11px;
+    color: var(--muted-foreground, #6b7280);
+    margin-top: 2px;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 11px;
+    color: var(--muted-foreground, #6b7280);
+    margin-bottom: 8px;
+  }
+  .leg-item { display: inline-flex; align-items: center; gap: 5px; }
+  .dot { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+  .chart-wrap { width: 100%; overflow-x: auto; }
+  svg { display: block; width: 100%; }
+  .axis-lbl { fill: var(--muted-foreground, #6b7280); font-size: 10.5px; font-family: var(--font-mono, monospace); }
+  .bar-lbl { fill: var(--foreground, #111827); font-size: 10.5px; font-family: var(--font-mono, monospace); font-weight: 600; }
+  .cat-lbl { fill: var(--foreground, #111827); font-size: 11.5px; font-weight: 550; }
+  .sub-lbl { fill: var(--muted-foreground, #6b7280); font-size: 10px; }
+  .grid-line { stroke: var(--border, #e5e7eb); stroke-width: 1; stroke-dasharray: 3 3; }
+  .ref-line { stroke: var(--destructive, #dc2626); stroke-width: 1.25; stroke-dasharray: 4 3; }
+  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  th {
+    text-align: left;
+    font-weight: 600;
+    color: var(--muted-foreground, #6b7280);
+    border-bottom: 1px solid var(--border, #e5e7eb);
+    padding: 5px 5px;
+    white-space: nowrap;
+  }
+  td {
+    padding: 5px 5px;
+    border-bottom: 1px solid var(--border, #e5e7eb);
+    white-space: nowrap;
+  }
+  tr:last-child td { border-bottom: none; }
+  .mono { font-family: var(--font-mono, ui-monospace, monospace); }
+  .pos { color: var(--success, #16a34a); font-weight: 600; }
+  .neg { color: var(--destructive, #dc2626); font-weight: 600; }
+  @media (max-width: 560px) {
+    .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<div class="stack">
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="kpi-label">Locked Test (W=4096)</div>
+      <div class="kpi-val good">0.5910 BPB</div>
+      <div class="kpi-note">&minus;0.0446 vs warm V7 (176/179)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">&ge; 16 KiB Prefix (n=80)</div>
+      <div class="kpi-val good">0.5804 BPB</div>
+      <div class="kpi-note">&minus;0.0568 vs warm V7 (78/80)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">B64 Build (P-core 3)</div>
+      <div class="kpi-val accent">79.4 &micro;s</div>
+      <div class="kpi-note">256 KiB RAM (B4: 16.4 &micro;s)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">V8 r8bus + .read8</div>
+      <div class="kpi-val accent">49.4k B/s</div>
+      <div class="kpi-note">0% slowdown, 0 unplug cost</div>
+    </div>
+  </div>
+
+  <!-- Chart 1: Locked Test W=1024 vs W=4096 progression -->
+  <div class="card">
+    <div class="card-title">Spinor-V7-4K (41.2M) Locked Test BPB: Equal History &amp; Long-Prefix Bounded Memory (n = 179 files, 733,184 targets)</div>
+    <div class="card-sub">Lower BPB is better. B4 (16 KiB) shares the exact 4K history of warm prefill; B16/B64 (64/256 KiB) index earlier file body in 49–79 &micro;s with zero extra neural prefill.</div>
+    <div class="legend">
+      <span class="leg-item"><span class="dot" style="background:var(--chart-3,#f59e0b)"></span>W = 1024 local attention</span>
+      <span class="leg-item"><span class="dot" style="background:var(--chart-1,#2563eb)"></span>W = 4096 local attention</span>
+      <span class="leg-item"><span class="dot" style="background:var(--success,#16a34a)"></span>Sub-0.60 BPB frontier (W = 4096 + B16/B64)</span>
+    </div>
+    <div class="chart-wrap">
+      <svg viewBox="0 0 690 318" style="height:318px" role="img" aria-label="Locked test BPB across cold, warm, B4, FAR64, B16, and B64">
+        <!-- x(v) = 210 + (v - 0.54) / 0.24 * 425 -->
+        <line x1="210" y1="16" x2="210" y2="290" class="grid-line"/>
+        <line x1="316.25" y1="16" x2="316.25" y2="290" class="grid-line"/>
+        <line x1="422.5" y1="16" x2="422.5" y2="290" class="grid-line"/>
+        <line x1="528.75" y1="16" x2="528.75" y2="290" class="grid-line"/>
+        <line x1="635" y1="16" x2="635" y2="290" class="grid-line"/>
+        <!-- Ref line at Warm W4K = 0.63565 -> 210 + 0.09565/0.24*425 = 379.4 -->
+        <line x1="379.4" y1="12" x2="379.4" y2="292" class="ref-line"/>
+        <text x="383" y="12" class="sub-lbl" style="fill:var(--destructive,#dc2626)">Warm W4K (0.6356)</text>
+
+        <text x="210" y="308" text-anchor="middle" class="axis-lbl">0.54</text>
+        <text x="316.25" y="308" text-anchor="middle" class="axis-lbl">0.60</text>
+        <text x="422.5" y="308" text-anchor="middle" class="axis-lbl">0.66</text>
+        <text x="528.75" y="308" text-anchor="middle" class="axis-lbl">0.72</text>
+        <text x="635" y="308" text-anchor="middle" class="axis-lbl">0.78</text>
+
+        <!-- Row 1: Cold baseline: 0.74985 (371.6), 0.70392 (290.3) -->
+        <text x="200" y="34" text-anchor="end" class="cat-lbl">Cold baseline</text>
+        <text x="200" y="46" text-anchor="end" class="sub-lbl">unmodified V7-4K</text>
+        <rect x="210" y="23" width="371.6" height="11" rx="2" fill="var(--chart-3,#f59e0b)" opacity="0.82"/>
+        <text x="586" y="32" class="bar-lbl">0.7499</text>
+        <rect x="210" y="36" width="290.3" height="11" rx="2" fill="var(--chart-1,#2563eb)" opacity="0.82"/>
+        <text x="505" y="45" class="bar-lbl">0.7039</text>
+
+        <!-- Row 2: Warm prefill (4K): 0.71569 (311.1), 0.63565 (169.4) -->
+        <text x="200" y="72" text-anchor="end" class="cat-lbl">Warm prefill (4K)</text>
+        <text x="200" y="84" text-anchor="end" class="sub-lbl">10.4–16.3 s CPU prefill</text>
+        <rect x="210" y="61" width="311.1" height="11" rx="2" fill="var(--chart-3,#f59e0b)" opacity="0.82"/>
+        <text x="526" y="70" class="bar-lbl">0.7157</text>
+        <rect x="210" y="74" width="169.4" height="11" rx="2" fill="var(--chart-1,#2563eb)" opacity="0.82"/>
+        <text x="384" y="83" class="bar-lbl">0.6356</text>
+
+        <!-- Row 3: Cold + B4 pair: 0.66891 (228.3), 0.64635 (188.3) -->
+        <text x="200" y="110" text-anchor="end" class="cat-lbl">Cold + B4 pair</text>
+        <text x="200" y="122" text-anchor="end" class="sub-lbl">equal history, 0 prefill</text>
+        <rect x="210" y="99" width="228.3" height="11" rx="2" fill="var(--chart-3,#f59e0b)" opacity="0.82"/>
+        <text x="443" y="108" class="bar-lbl">0.6689</text>
+        <rect x="210" y="112" width="188.3" height="11" rx="2" fill="var(--chart-1,#2563eb)" opacity="0.82"/>
+        <text x="403" y="121" class="bar-lbl">0.6464</text>
+
+        <!-- Row 4: Warm + B4 over26: 0.65253 (199.3), 0.61528 (133.3) -->
+        <text x="200" y="148" text-anchor="end" class="cat-lbl">Warm + B4 (over26)</text>
+        <text x="200" y="160" text-anchor="end" class="sub-lbl">equal history, 16 KiB, 169/179</text>
+        <rect x="210" y="137" width="199.3" height="11" rx="2" fill="var(--chart-3,#f59e0b)" opacity="0.9"/>
+        <text x="414" y="146" class="bar-lbl">0.6525</text>
+        <rect x="210" y="150" width="133.3" height="11" rx="2" fill="var(--chart-1,#2563eb)"/>
+        <text x="348" y="159" class="bar-lbl">0.6153</text>
+
+        <!-- Row 5: Warm + FAR64: 0.64769 (190.7), 0.60068 (107.5) -->
+        <text x="200" y="186" text-anchor="end" class="cat-lbl">Warm + FAR64 only</text>
+        <text x="200" y="198" text-anchor="end" class="sub-lbl">[-68K,-4K) disjoint, 173/179</text>
+        <rect x="210" y="175" width="190.7" height="11" rx="2" fill="var(--chart-3,#f59e0b)" opacity="0.9"/>
+        <text x="405" y="184" class="bar-lbl">0.6477</text>
+        <rect x="210" y="188" width="107.5" height="11" rx="2" fill="var(--chart-1,#2563eb)"/>
+        <text x="322" y="197" class="bar-lbl">0.6007</text>
+
+        <!-- Row 6: Warm + B16: 0.62794 (155.7), 0.59480 (97.0) -->
+        <text x="200" y="224" text-anchor="end" class="cat-lbl">Warm + B16 (64 KiB)</text>
+        <text x="200" y="236" text-anchor="end" class="sub-lbl">[-16K,0), 49 &micro;s, 176/179</text>
+        <rect x="210" y="213" width="155.7" height="11" rx="2" fill="var(--chart-3,#f59e0b)"/>
+        <text x="370" y="222" class="bar-lbl">0.6279</text>
+        <rect x="210" y="226" width="97.0" height="11" rx="2" fill="var(--success,#16a34a)"/>
+        <text x="312" y="235" class="bar-lbl" style="fill:var(--success,#16a34a)">0.5948</text>
+
+        <!-- Row 7: Warm + B64: 0.62344 (147.8), 0.59101 (90.3) -->
+        <text x="200" y="262" text-anchor="end" class="cat-lbl">Warm + B64 (256 KiB)</text>
+        <text x="200" y="274" text-anchor="end" class="sub-lbl">[-64K,0), 79 &micro;s, 176/179</text>
+        <rect x="210" y="251" width="147.8" height="11" rx="2" fill="var(--chart-3,#f59e0b)"/>
+        <text x="362" y="260" class="bar-lbl">0.6234</text>
+        <rect x="210" y="264" width="90.3" height="11" rx="2" fill="var(--success,#16a34a)"/>
+        <text x="305" y="273" class="bar-lbl" style="fill:var(--success,#16a34a)">0.5910</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Chart 2: KV-Eviction Mechanism by Window Position Band (Locked Test W=4096, n=179) -->
+  <div class="card">
+    <div class="card-title">KV-Eviction Mechanism Across Scored Window Bands (Locked Test, W = 4096, n = 179)</div>
+    <div class="card-sub">Inside the KV window (0–1k), warm 4K attention dominates cold + lexical; once evicted (2–4k), cold + lexical beats warm 4K, and the KV-eviction router (over26) wins every band.</div>
+    <div class="legend">
+      <span class="leg-item"><span class="dot" style="background:var(--chart-3,#94a3b8)"></span>Cold W4K</span>
+      <span class="leg-item"><span class="dot" style="background:var(--chart-4,#f59e0b)"></span>Cold + B4 pair</span>
+      <span class="leg-item"><span class="dot" style="background:var(--chart-1,#2563eb)"></span>Warm W4K (unmodified)</span>
+      <span class="leg-item"><span class="dot" style="background:var(--chart-5,#8b5cf6)"></span>Warm + cold-transfer ext</span>
+      <span class="leg-item"><span class="dot" style="background:var(--success,#16a34a)"></span>Warm + B4 evict-router (over26)</span>
+    </div>
+    <div class="chart-wrap">
+      <svg viewBox="0 0 690 212" style="height:212px" role="img" aria-label="Grouped bar chart of locked test W=4096 BPB across 0-1k, 1-2k, and 2-4k bands">
+        <!-- Y scale: BPB 0.55 to 0.90 -> y=176 down to 20 (height 156); y(v) = 176 - (v - 0.55) / 0.35 * 156 -->
+        <line x1="56" y1="176" x2="670" y2="176" class="grid-line"/>
+        <line x1="56" y1="131.4" x2="670" y2="131.4" class="grid-line"/>
+        <line x1="56" y1="86.9" x2="670" y2="86.9" class="grid-line"/>
+        <line x1="56" y1="42.3" x2="670" y2="42.3" class="grid-line"/>
+        <text x="48" y="179" text-anchor="end" class="axis-lbl">0.55</text>
+        <text x="48" y="135" text-anchor="end" class="axis-lbl">0.65</text>
+        <text x="48" y="90" text-anchor="end" class="axis-lbl">0.75</text>
+        <text x="48" y="46" text-anchor="end" class="axis-lbl">0.85</text>
+
+        <!-- Band 0-1k (center x=158): Cold 0.8614 (y=37.2,h=138.8), Cold+B4 0.7277 (y=96.8,h=79.2), Warm 0.6378 (y=136.9,h=39.1), Warm+coldExt 0.6404 (y=135.7,h=40.3), Warm+over26 0.6265 (y=141.9,h=34.1) -->
+        <rect x="86" y="37.2" width="26" height="138.8" rx="2" fill="var(--chart-3,#94a3b8)"/>
+        <text x="99" y="33" text-anchor="middle" class="bar-lbl">.861</text>
+        <rect x="115" y="96.8" width="26" height="79.2" rx="2" fill="var(--chart-4,#f59e0b)"/>
+        <text x="128" y="93" text-anchor="middle" class="bar-lbl">.728</text>
+        <rect x="144" y="136.9" width="26" height="39.1" rx="2" fill="var(--chart-1,#2563eb)"/>
+        <text x="157" y="133" text-anchor="middle" class="bar-lbl">.638</text>
+        <rect x="173" y="135.7" width="26" height="40.3" rx="2" fill="var(--chart-5,#8b5cf6)"/>
+        <text x="186" y="132" text-anchor="middle" class="bar-lbl">.640</text>
+        <rect x="202" y="141.9" width="26" height="34.1" rx="2" fill="var(--success,#16a34a)"/>
+        <text x="215" y="138" text-anchor="middle" class="bar-lbl" style="fill:var(--success,#16a34a)">.626</text>
+        <text x="157" y="194" text-anchor="middle" class="cat-lbl">0–1k (inside 4K KV)</text>
+        <text x="157" y="206" text-anchor="middle" class="sub-lbl">over26 +0.0113 vs warm (132/179)</text>
+
+        <!-- Band 1-2k (center x=363): Cold 0.6611 (y=126.5,h=49.5), Cold+B4 0.6161 (y=146.5,h=29.5), Warm 0.6192 (y=145.2,h=30.8), Warm+coldExt 0.6072 (y=150.5,h=25.5), Warm+over26 0.6000 (y=153.7,h=22.3) -->
+        <rect x="291" y="126.5" width="26" height="49.5" rx="2" fill="var(--chart-3,#94a3b8)"/>
+        <text x="304" y="122" text-anchor="middle" class="bar-lbl">.661</text>
+        <rect x="320" y="146.5" width="26" height="29.5" rx="2" fill="var(--chart-4,#f59e0b)"/>
+        <text x="333" y="142" text-anchor="middle" class="bar-lbl">.616</text>
+        <rect x="349" y="145.2" width="26" height="30.8" rx="2" fill="var(--chart-1,#2563eb)"/>
+        <text x="362" y="141" text-anchor="middle" class="bar-lbl">.619</text>
+        <rect x="378" y="150.5" width="26" height="25.5" rx="2" fill="var(--chart-5,#8b5cf6)"/>
+        <text x="391" y="146" text-anchor="middle" class="bar-lbl">.607</text>
+        <rect x="407" y="153.7" width="26" height="22.3" rx="2" fill="var(--success,#16a34a)"/>
+        <text x="420" y="150" text-anchor="middle" class="bar-lbl" style="fill:var(--success,#16a34a)">.600</text>
+        <text x="362" y="194" text-anchor="middle" class="cat-lbl">1–2k (partial eviction)</text>
+        <text x="362" y="206" text-anchor="middle" class="sub-lbl">over26 +0.0192 vs warm (137/179)</text>
+
+        <!-- Band 2-4k (center x=568): Cold 0.6466 (y=132.9,h=43.1), Cold+B4 0.6208 (y=144.4,h=31.6), Warm 0.6428 (y=134.6,h=41.4), Warm+coldExt 0.6252 (y=142.5,h=33.5), Warm+over26 0.6173 (y=146.0,h=30.0) -->
+        <rect x="496" y="132.9" width="26" height="43.1" rx="2" fill="var(--chart-3,#94a3b8)"/>
+        <text x="509" y="129" text-anchor="middle" class="bar-lbl">.647</text>
+        <rect x="525" y="144.4" width="26" height="31.6" rx="2" fill="var(--chart-4,#f59e0b)"/>
+        <text x="538" y="140" text-anchor="middle" class="bar-lbl">.621</text>
+        <rect x="554" y="134.6" width="26" height="41.4" rx="2" fill="var(--chart-1,#2563eb)"/>
+        <text x="567" y="131" text-anchor="middle" class="bar-lbl">.643</text>
+        <rect x="583" y="142.5" width="26" height="33.5" rx="2" fill="var(--chart-5,#8b5cf6)"/>
+        <text x="596" y="138" text-anchor="middle" class="bar-lbl">.625</text>
+        <rect x="612" y="146.0" width="26" height="30.0" rx="2" fill="var(--success,#16a34a)"/>
+        <text x="625" y="142" text-anchor="middle" class="bar-lbl" style="fill:var(--success,#16a34a)">.617</text>
+        <text x="567" y="194" text-anchor="middle" class="cat-lbl">2–4k (KV evicted)</text>
+        <text x="567" y="206" text-anchor="middle" class="sub-lbl">over26 +0.0255 vs warm (165/179)</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Table: V8 interior-code & uncontended P-core decode -->
+  <div class="card">
+    <div class="card-title">Completed V8 Interior-Code Pretraining (264 files, 2 seeds) &amp; Uncontended P-Core Decode</div>
+    <div class="card-sub">All V8 variants verified 4096/4096 exact top-1 vs reference. Reversible .read8 dominates 50%-dropout joint training in both attached and detached states.</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Configuration</th>
+            <th>Core / Mem</th>
+            <th>Test BPB</th>
+            <th>Unplugged</th>
+            <th>Delta (Wins)</th>
+            <th>Greedy / Cat. B/s</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>V7 <span class="mono">full</span></td>
+            <td class="mono">200K / 0</td>
+            <td class="mono">2.4383</td>
+            <td class="mono">2.4383</td>
+            <td class="mono">&mdash;</td>
+            <td class="mono">&mdash;</td>
+          </tr>
+          <tr>
+            <td>V8 <span class="mono">r8</span> (LTI+Hyb+r8)</td>
+            <td class="mono">202K / 0</td>
+            <td class="mono">2.4226</td>
+            <td class="mono">2.4226</td>
+            <td class="mono pos">+0.0157 (181/264)</td>
+            <td class="mono">51.7k / 50.0k</td>
+          </tr>
+          <tr>
+            <td>V8 <span class="mono">r4bus</span></td>
+            <td class="mono">201K / 0</td>
+            <td class="mono">2.2460</td>
+            <td class="mono">2.2460</td>
+            <td class="mono pos">+0.1923 (251/264)</td>
+            <td class="mono">55.3k / 53.2k</td>
+          </tr>
+          <tr>
+            <td>V8 <span class="mono">r8bus</span></td>
+            <td class="mono">203K / 0</td>
+            <td class="mono">2.2357</td>
+            <td class="mono">2.2357</td>
+            <td class="mono pos">+0.2026 (254/264)</td>
+            <td class="mono">49.2k / 47.5k</td>
+          </tr>
+          <tr>
+            <td><strong>V8 <span class="mono">r8bus</span> + <span class="mono">.read8</span></strong></td>
+            <td class="mono">203K / 64K</td>
+            <td class="mono pos">2.2072</td>
+            <td class="mono pos">2.2357 (0)</td>
+            <td class="mono pos">+0.0285 vs r8bus</td>
+            <td class="mono pos">49.4k / 47.7k</td>
+          </tr>
+          <tr>
+            <td>V8 <span class="mono">r8bus</span> joint-50%</td>
+            <td class="mono">203K / 64K</td>
+            <td class="mono">2.2112</td>
+            <td class="mono neg">2.2567</td>
+            <td class="mono">worse than .read8</td>
+            <td class="mono">&mdash;</td>
+          </tr>
+          <tr>
+            <td>V8 <span class="mono">r8bus</span> joint-100%</td>
+            <td class="mono">203K / 64K</td>
+            <td class="mono">2.1959</td>
+            <td class="mono neg">2.8516</td>
+            <td class="mono neg">0/264 unplugged</td>
+            <td class="mono">49.2k / 47.4k</td>
+          </tr>
+          <tr>
+            <td><span class="mono">small_swap</span> vs <span class="mono">wide</span></td>
+            <td class="mono">13.4K+215K</td>
+            <td class="mono">2.2280 (6s)</td>
+            <td class="mono">wide 2.3907</td>
+            <td class="mono pos">+0.312 swap (6/6)</td>
+            <td class="mono pos">449.1k / 355.4k</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,5 @@
+[ckpt] loaded 9965511 params <- ckpts/blood_10m_m3.bin
+[M3 frozen | 48 x 3 = 36864 B | 288 exact] LSI=11891.2 B/s (sng=4611 sp=3765 meanA=8.57) -> TransDraft=11313.8 B/s (sng=3846 sp=4215 meanA=7.83 td_hits=759)  delta=-4.86%
+[M3 online | 48 x 3 = 36864 B | 288 exact] LSI=11571.1 B/s (sng=3936 sp=3924 meanA=8.39) -> TransDraft=11164.8 B/s (sng=3372 sp=4263 meanA=7.86 td_hits=606)  delta=-3.51%
+[ckpt] loaded 1455347 params <- ckpts/blood_1p5m_boltz256.bin
+GPU FATAL: G.cuLaunchKernel(fn, gx, gy, 1, bx, 1, 1, 0, s, args, NULL) (code=400)

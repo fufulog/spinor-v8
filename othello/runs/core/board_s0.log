@@ -1,0 +1,6 @@
+{"name": "board_s0", "outer": 2864, "bulk": 0, "games": 0, "minutes": 0.0, "loss": 0.0, "vs_giant_raw": 3.8, "vs_giant_mcts50": 1.0}
+{"name": "board_s0", "outer": 2864, "bulk": 0, "games": 40960, "minutes": 2.17, "loss": 0.5543, "vs_giant_raw": 61.6, "vs_giant_mcts50": 34.8}
+{"name": "board_s0", "outer": 2864, "bulk": 0, "games": 81920, "minutes": 3.18, "loss": 0.5393, "vs_giant_raw": 69.6, "vs_giant_mcts50": 47.4}
+{"name": "board_s0", "outer": 2864, "bulk": 0, "games": 120832, "minutes": 6.59, "loss": 0.5332, "vs_giant_raw": 76.0, "vs_giant_mcts50": 45.6}
+{"name": "board_s0", "outer": 2864, "bulk": 0, "games": 161792, "minutes": 12.02, "loss": 0.5263, "vs_giant_raw": 74.2, "vs_giant_mcts50": 44.6}
+{"name": "board_s0", "outer": 2864, "bulk": 0, "games": 200704, "minutes": 18.13, "loss": 0.5193, "vs_giant_raw": 79.8, "vs_giant_mcts50": 49.6}

@@ -1,0 +1,36 @@
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_coder_v2.bin
+code_v6: tasks=18 draws=8 policy=0 z4_guard=0 seed=42 total_bytes=18461 elapsed=2.758s (6692.6 B/s)
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_coder_v2.bin
+code_v6: tasks=18 draws=8 policy=1 z4_guard=0 seed=42 total_bytes=17706 elapsed=2.685s (6593.7 B/s)
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_coder_v2.bin
+code_v6: tasks=18 draws=8 policy=1 z4_guard=1 seed=42 total_bytes=17703 elapsed=2.680s (6606.3 B/s)
+arm                  checked   passed   chk_d0   any_chk  any_pass  solved_tasks
+v6_muted             42/144    8/144    7/18    15/18      3/18    ['clamp_u64', 'count_byte', 'sum_slice']
+v6_live_ridge        54/144    8/144    9/18    16/18      4/18    ['clamp_u64', 'count_byte', 'dot_f32', 'sum_slice']
+v6_live_z4guard      54/144    8/144    9/18    16/18      4/18    ['clamp_u64', 'count_byte', 'dot_f32', 'sum_slice']
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_coder_v2.bin
+code_v6: tasks=18 draws=8 policy=0 z4_guard=0 seed=43 total_bytes=18583 elapsed=2.772s (6703.2 B/s)
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_coder_v2.bin
+code_v6: tasks=18 draws=8 policy=1 z4_guard=0 seed=43 total_bytes=16964 elapsed=2.570s (6601.7 B/s)
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_coder_v2.bin
+code_v6: tasks=18 draws=8 policy=1 z4_guard=1 seed=43 total_bytes=16988 elapsed=2.569s (6612.5 B/s)
+arm                  checked   passed   chk_d0   any_chk  any_pass  solved_tasks
+v6_muted             38/144    9/144    7/18    13/18      3/18    ['clamp_u64', 'count_byte', 'sum_slice']
+v6_live_ridge        57/144    8/144    9/18    13/18      4/18    ['binary_search', 'clamp_u64', 'count_byte', 'sum_slice']
+v6_live_z4guard      57/144    8/144    9/18    13/18      4/18    ['binary_search', 'clamp_u64', 'count_byte', 'sum_slice']
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_coder_v2.bin
+code_v6: tasks=18 draws=8 policy=0 z4_guard=0 seed=44 total_bytes=18511 elapsed=2.760s (6708.0 B/s)
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_coder_v2.bin
+code_v6: tasks=18 draws=8 policy=1 z4_guard=0 seed=44 total_bytes=17970 elapsed=2.708s (6636.3 B/s)
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_coder_v2.bin
+code_v6: tasks=18 draws=8 policy=1 z4_guard=1 seed=44 total_bytes=17983 elapsed=2.710s (6634.7 B/s)
+arm                  checked   passed   chk_d0   any_chk  any_pass  solved_tasks
+v6_muted             41/144    4/144    7/18    15/18      2/18    ['clamp_u64', 'sum_slice']
+v6_live_ridge        61/144   10/144    9/18    16/18      5/18    ['binary_search', 'clamp_u64', 'count_byte', 'dot_f32', 'sum_slice']
+v6_live_z4guard      61/144   10/144    9/18    16/18      5/18    ['binary_search', 'clamp_u64', 'count_byte', 'dot_f32', 'sum_slice']
+
+=== 3-SEED AGGREGATE (runs/v6/v7_6l_coder_v2, seeds 42/43/44, 8 draws/task = 432 draws/arm) ===
+arm                  checked   passed   chk_d0  pass_d0  tasks_chk  tasks_pass  solved_tasks (passes)
+v6_muted            121/432   21/432   21/54     3/54     16/18        3/18      [('clamp_u64', 11), ('count_byte', 3), ('sum_slice', 7)]
+v6_live_ridge       172/432   26/432   27/54     3/54     16/18        5/18      [('binary_search', 3), ('clamp_u64', 8), ('count_byte', 4), ('dot_f32', 3), ('sum_slice', 8)]
+v6_live_z4guard     172/432   26/432   27/54     3/54     16/18        5/18      [('binary_search', 3), ('clamp_u64', 8), ('count_byte', 4), ('dot_f32', 3), ('sum_slice', 8)]

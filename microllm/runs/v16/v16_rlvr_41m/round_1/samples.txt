@@ -1,0 +1,94 @@
+
+========================================================================
+ARM=v7_6l_base_8m  seed=162  params=41225428  steps=80  K=6  ds=blood_coder_v3
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let acc: u64 = 0
+    for x in xs {
+        acc += x
+    }
+    acc
+}
+
+/// The sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum 
+  sample:
+    let acc: u64 = 0
+    for x in xs {
+        acc += x
+    }
+    acc
+}
+
+/// Returns the number of sum of `s` and `s` and `s` in `xs` in `ys` and `hi`.
+pub fn sum_of(s: str) -> u64 {
+    let n: u64 = 0
+    for i in 0..s.
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack
+  sample:
+    pub stack: Vec<T> = []
+    pub stack: Vec<T> = []
+    pub parts: Vec<Part> = []
+    pub rows: Vec<Row> = []
+    pub columns: Vec<Column> = []
+    pub part_cols: Vec<u64> = []
+    pub part_stack: Vec<u64> = []
+    pub
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    let b = s.trim()
+    if b == ' ' {
+        let want = if s.len() > 1 { s.trim() } else { 0 }
+        return .Some(if want == ' ' { 1 } else { 0 })
+    }
+    if s.ends_with(".") {
+        le
+  sample:
+        return .None
+    }
+    let buf = std.bytes.Bytes.new()
+    for i in 0..s.len() {
+        let b = s.byte(i)
+        if b != '/' {
+            return .Some(b)
+        }
+        buf.push_byte(b)
+    }
+    .None
+}
+
+/
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let s = Search.new()
+    let _ = s.search_tests.blood
+test "binary search finds element" {
+    let s = Search.new()
+    let _ = s.search_tests.blood
+test "binary search finds element" {
+    let s = Search.new()
+    l
+  sample:
+    let search = Search { search: "search", search: "search", search: "search", search: "search", search: "search", search: "search", search: "search", search: "search", search: "search", search: "search", search: "searc

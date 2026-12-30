@@ -1,0 +1,13 @@
+suite,arm,seeds,task_seed_instances,draws_total,tasks,balanced,checked,passed,check_first,pass_first,check_brace,check_balanced,pass_balanced,any_check,any_pass
+all,parent,3,54,432,54,246,120,0,9,0,18,18,0,39,0
+all,daughter,3,54,432,54,287,148,1,19,0,24,26,0,40,1
+all,written-local,3,54,432,54,271,147,1,17,0,20,20,0,39,1
+all,written-full,3,54,432,54,249,116,2,13,0,22,22,2,40,2
+core,parent,3,42,336,42,195,120,0,9,0,18,18,0,39,0
+core,daughter,3,42,336,42,210,121,1,16,0,21,23,0,33,1
+core,written-local,3,42,336,42,204,118,1,14,0,17,17,0,29,1
+core,written-full,3,42,336,42,184,88,2,10,0,19,19,2,31,2
+kernel,parent,3,12,96,12,51,0,0,0,0,0,0,0,0,0
+kernel,daughter,3,12,96,12,77,27,0,3,0,3,3,0,7,0
+kernel,written-local,3,12,96,12,67,29,0,3,0,3,3,0,10,0
+kernel,written-full,3,12,96,12,65,28,0,3,0,3,3,0,9,0

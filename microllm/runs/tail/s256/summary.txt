@@ -1,0 +1,45 @@
+flat-attention tail ablation (signed: DeepSeek)
+corpus=data/blood_val.bin docs=16 window_len=4096 beta=8.000 alpha=0.0100
+config: D=32 B=64 sub=8 sink=64 W_local=8 k_s=2 k_g=2 draws=16 samples=256
+queries=65456 queries_with_M>0=56240 queries_with_unselected_tail=52144
+exact_bpb=3.243256 (all queries) exact_mid_bpb=2.947511 (M>0) exact_tail_bpb=2.927919 (unselected tail exists)
+merge_bpb=3.107219 delta_vs_exact=0.159708 (over 56240 queries with M>0)
+merge: mean_l2=0.094731 max_l2=0.758597 mean_kl_nats=0.523299 max_kl_nats=2.120334
+merge_tail_only: bpb=3.100172 delta_vs_exact_tail=0.172253 mean_l2=0.102172 mean_kl_nats=0.564405
+merge_checks: jensen_violations=0 pinsker_violations=0
+groups: mean=5.990 mean_popcount(M)=2.833 max=15 popcount_violations=45705 of 56240 (81.27%)
+reads: mean_exact_rows=793.5 of mean_rows=2334.0 (34.00%); mean_read_entries_merge=799.46; mean_M=27.96; mean_H_rows=544.5; mean_selected_blocks=3.89
+merge_gate_all_M>0 eps=0.05: pass=4173/56240 (7.42%) actual_le=17072 (30.36%) miss=0
+merge_gate_all_M>0 eps=0.10: pass=4450/56240 (7.91%) actual_le=35695 (63.47%) miss=0
+merge_gate_all_M>0 eps=0.20: pass=5237/56240 (9.31%) actual_le=51251 (91.13%) miss=0
+merge_gate_tail_only eps=0.05: pass=77/52144 (0.15%) actual_le=12976 (24.88%) miss=0
+merge_gate_tail_only eps=0.10: pass=354/52144 (0.68%) actual_le=31599 (60.60%) miss=0
+merge_gate_tail_only eps=0.20: pass=1141/52144 (2.19%) actual_le=47155 (90.43%) miss=0
+block_sampling (90% block-centroid mass / 10% uniform rows):
+  queries=52144 draws=834304 mean_tail_mass_tau=0.5091 query_D2_mean=3.0104 mean_delta=0.000365 (SE 0.000269, z=1.36) mean_abs_delta=0.142082 bias_l2=0.001014
+  mean_delta2=0.060184 predicted_delta2=0.059816 (tau^2(exp(D2)-1)/S)
+  mean_l2=0.109489 rms_l2=0.142673 mean_deterministic_l2=0.001014 mean_jackknife_se=0.086972
+  mean_l2sq=0.020356 mean_corrected_se2=0.010752 ratio_corrected=0.528 mean_sheet_literal_se2=0.000026 ratio_sheet_literal=0.001
+  mean_bpb=3.224325 delta_vs_exact=0.296406
+  se_gate_eps=0.05: pass=219166/834304 (26.27%) miss=51255
+  se_gate_eps=0.10: pass=560946/834304 (67.24%) miss=134397
+  se_gate_eps=0.20: pass=792934/834304 (95.04%) miss=81524
+subblock_sampling (90% sub-block-centroid mass / 10% uniform rows):
+  queries=52144 draws=834304 mean_tail_mass_tau=0.5091 query_D2_mean=2.6813 mean_delta=-0.000035 (SE 0.000217, z=-0.16) mean_abs_delta=0.117691 bias_l2=0.001201
+  mean_delta2=0.039330 predicted_delta2=0.039428 (tau^2(exp(D2)-1)/S)
+  mean_l2=0.097065 rms_l2=0.127134 mean_deterministic_l2=0.001201 mean_jackknife_se=0.082134
+  mean_l2sq=0.016163 mean_corrected_se2=0.009753 ratio_corrected=0.603 mean_sheet_literal_se2=0.000024 ratio_sheet_literal=0.002
+  mean_bpb=3.182476 delta_vs_exact=0.254557
+  se_gate_eps=0.05: pass=244351/834304 (29.29%) miss=49144
+  se_gate_eps=0.10: pass=595802/834304 (71.41%) miss=115060
+  se_gate_eps=0.20: pass=797055/834304 (95.54%) miss=62377
+uniform_sampling:
+  queries=52144 draws=834304 mean_tail_mass_tau=0.5091 query_D2_mean=3.0656 mean_delta=-0.000255 (SE 0.000274, z=-0.93) mean_abs_delta=0.146019 bias_l2=0.001093
+  mean_delta2=0.062802 predicted_delta2=0.063012 (tau^2(exp(D2)-1)/S)
+  mean_l2=0.111598 rms_l2=0.145082 mean_deterministic_l2=0.001093 mean_jackknife_se=0.087825
+  mean_l2sq=0.021049 mean_corrected_se2=0.010927 ratio_corrected=0.519 mean_sheet_literal_se2=0.000027 ratio_sheet_literal=0.001
+  mean_bpb=3.232607 delta_vs_exact=0.304688
+  se_gate_eps=0.05: pass=215227/834304 (25.80%) miss=51809
+  se_gate_eps=0.10: pass=554276/834304 (66.44%) miss=138026
+  se_gate_eps=0.20: pass=792522/834304 (94.99%) miss=84982
+zero_tail_middle_queries=4096

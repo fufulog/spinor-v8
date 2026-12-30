@@ -1,0 +1,5 @@
+v11/../v7/spinor_cpu.h:147:5: warning: nobody looks at the result of `fclose`. If the disk is full, the end of the file is missing and nobody is told. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 147 │     fclose(f);
+     │     ^^^^^^
+
+1 warning

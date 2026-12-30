@@ -1,0 +1,13 @@
+run mean seed=42 threads=12 rows=16000
+train mean 42 100 4.8411295 3.522
+train mean 42 200 3.1406311 6.991
+train mean 42 300 2.7123015 10.465
+train mean 42 400 2.5083381 13.982
+train mean 42 500 2.3988702 17.457
+train mean 42 600 2.3212700 20.923
+train mean 42 700 2.2888690 24.391
+train mean 42 800 2.2399295 27.863
+train mean 42 900 2.1852300 31.409
+train mean 42 1000 2.0697311 34.950
+fit mean 42 rows=16000 active=237581 wall=34.95028 tps=58598
+validation mean 42 n=1078 bpb=2.254334011

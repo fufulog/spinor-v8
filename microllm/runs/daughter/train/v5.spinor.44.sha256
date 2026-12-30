@@ -1,0 +1,6 @@
+train v5 spinor 44 runs/daughter/models/v5.spinor.44.bin 0.002 train
+2978ad956cd4e9dff9972cb3a297922c37e2de39fd22358dbca8326c399d5472  runs/daughter/build/bench
+a08821a539345c81804f8cef4f0c40c48c309c59fe299ed5ea69fa9726097d94  runs/daughter/paths/v5.train.sha256
+a1ba04615aa298b585731c2f22b5ec70108516bf34434170fb62fc6514c81772  runs/daughter/inputs.sha256
+82fba88d9882e5eeff9730d84028dcbbf6e2f8a50af54067af683b33305c0a0d  runs/daughter/train/v5.spinor.44.csv
+93ba759c930e581114b4004fda314d1a26cd294f4fa9bf7a9d8f365dc58ac9c2  runs/daughter/models/v5.spinor.44.bin

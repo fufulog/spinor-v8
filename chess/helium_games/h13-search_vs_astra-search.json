@@ -1,0 +1,222 @@
+[
+  {
+    "pair": "h13-search:astra-search",
+    "ix": 1,
+    "white": true,
+    "score": 0.0,
+    "plies": 82,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 12,
+    "opp_d": 14
+  },
+  {
+    "pair": "h13-search:astra-search",
+    "ix": 1,
+    "white": false,
+    "score": 0.0,
+    "plies": 75,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 10,
+    "opp_d": 14.0
+  },
+  {
+    "pair": "h13-search:astra-search",
+    "ix": 2,
+    "white": true,
+    "score": 0.5,
+    "plies": 117,
+    "term": "THREEFOLD_REPETITION",
+    "cp": null,
+    "cand_d": 12.0,
+    "opp_d": 12
+  },
+  {
+    "pair": "h13-search:astra-search",
+    "ix": 2,
+    "white": false,
+    "score": 0.0,
+    "plies": 64,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 10.0,
+    "opp_d": 14.0
+  },
+  {
+    "pair": "h13-search:astra-search",
+    "ix": 3,
+    "white": true,
+    "score": 0.0,
+    "plies": 112,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 12.0,
+    "opp_d": 14.0
+  },
+  {
+    "pair": "h13-search:astra-search",
+    "ix": 3,
+    "white": false,
+    "score": 0.0,
+    "plies": 127,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 13,
+    "opp_d": 13.0
+  },
+  {
+    "pair": "h13-search:astra-search",
+    "ix": 4,
+    "white": true,
+    "score": 0.0,
+    "plies": 97,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 12.5,
+    "opp_d": 14
+  },
+  {
+    "pair": "h13-search:astra-search",
+    "ix": 4,
+    "white": false,
+    "score": 0.5,
+    "plies": 108,
+    "term": "INSUFFICIENT_MATERIAL",
+    "cp": null,
+    "cand_d": 10.0,
+    "opp_d": 12.0
+  },
+  {
+    "pair": "h13-search:astra-search",
+    "ix": 5,
+    "white": true,
+    "score": 1.0,
+    "plies": 147,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 12.0,
+    "opp_d": 14
+  },
+  {
+    "pair": "h13-search:astra-search",
+    "ix": 5,
+    "white": false,
+    "score": 0.0,
+    "plies": 91,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 11,
+    "opp_d": 14.5
+  },
+  {
+    "pair": "h13-search:astra-search",
+    "ix": 6,
+    "white": true,
+    "score": 1.0,
+    "plies": 59,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 11.0,
+    "opp_d": 13
+  },
+  {
+    "pair": "h13-search:astra-search",
+    "ix": 6,
+    "white": false,
+    "score": 0.0,
+    "plies": 117,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 11.0,
+    "opp_d": 13
+  },
+  {
+    "pair": "h13-search:astra-search",
+    "ix": 7,
+    "white": true,
+    "score": 0.0,
+    "plies": 83,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 11,
+    "opp_d": 14.0
+  },
+  {
+    "pair": "h13-search:astra-search",
+    "ix": 7,
+    "white": false,
+    "score": 0.0,
+    "plies": 130,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 13,
+    "opp_d": 14
+  },
+  {
+    "pair": "h13-search:astra-search",
+    "ix": 8,
+    "white": true,
+    "score": 0.0,
+    "plies": 95,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 11,
+    "opp_d": 14.0
+  },
+  {
+    "pair": "h13-search:astra-search",
+    "ix": 8,
+    "white": false,
+    "score": 0.5,
+    "plies": 77,
+    "term": "THREEFOLD_REPETITION",
+    "cp": null,
+    "cand_d": 13,
+    "opp_d": 14.0
+  },
+  {
+    "pair": "h13-search:astra-search",
+    "ix": 9,
+    "white": true,
+    "score": 0.0,
+    "plies": 134,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 13,
+    "opp_d": 14
+  },
+  {
+    "pair": "h13-search:astra-search",
+    "ix": 9,
+    "white": false,
+    "score": 1.0,
+    "plies": 48,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 10.5,
+    "opp_d": 12.0
+  },
+  {
+    "pair": "h13-search:astra-search",
+    "ix": 10,
+    "white": true,
+    "score": 0.0,
+    "plies": 90,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 11,
+    "opp_d": 14
+  },
+  {
+    "pair": "h13-search:astra-search",
+    "ix": 10,
+    "white": false,
+    "score": 0.0,
+    "plies": 89,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 13.0,
+    "opp_d": 15
+  }
+]

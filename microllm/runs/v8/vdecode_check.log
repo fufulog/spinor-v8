@@ -1,0 +1,16 @@
+verify r8           N=4096 ref 2.41134704 stream 2.41134703 max 9.53674e-06 top1 4096/4096 state 155800
+verify r8bus        N=4096 ref 2.21391788 stream 2.21391787 max 7.62939e-06 top1 4096/4096 state 180392
+RLS after 128 writes, 32-bit P relative Frobenius 2.31206e-07 A 2.68392e-07
+RLS after 4096 writes, 32-bit P relative Frobenius 3.43408e-06 A 1.17783e-06
+RLS after 32768 writes, 32-bit P relative Frobenius 2.65512e-05 A 3.51424e-06
+verify r8bus_joint  N=4096 ref 2.16689293 stream 2.16689294 max 6.67572e-06 top1 4096/4096 state 180392
+pending r8bus_read
+pending r4bus
+verify r8           N=4096 ref 2.41134704 stream 2.41134703 max 9.53674e-06 top1 4096/4096 state 155800
+verify r8bus        N=4096 ref 2.21391788 stream 2.21391787 max 7.62939e-06 top1 4096/4096 state 196776
+RLS after 128 writes, 64-bit P relative Frobenius 1.00937e-15 A 1.06972e-15
+RLS after 4096 writes, 64-bit P relative Frobenius 1.11997e-14 A 7.22762e-15
+RLS after 32768 writes, 64-bit P relative Frobenius 5.57614e-14 A 1.97904e-14
+verify r8bus_joint  N=4096 ref 2.16689293 stream 2.16689294 max 6.67572e-06 top1 4096/4096 state 196776
+pending r8bus_read
+pending r4bus

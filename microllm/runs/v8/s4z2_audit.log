@@ -1,0 +1,29 @@
+OK S4xZ2 verified: |G|=48, 110592 associative triples, noncomm_pairs=1824
+  gradcheck abelian_u1         np=  1216 active= 879 max_rel=4.695e-05 max_abs=1.153e-05 (idx=384 num=-0.16043 ana=-0.16043)
+  gradcheck ortho_beta1        np=  5056 active=1024 max_rel=6.168e-04 max_abs=1.054e-05 (idx=1560 num=-0.017084 ana=-0.017095)
+  gradcheck ortho_beta2        np=  5056 active=1024 max_rel=3.578e-04 max_abs=1.833e-05 (idx=48 num=0.036267 ana=0.036254)
+  gradcheck ortho_b2_nodamp    np=  5056 active=1024 max_rel=1.054e-03 max_abs=2.407e-05 (idx=680 num=0.0075999 ana=0.0076104)
+  gradcheck ortho_2house       np=  5056 active=1024 max_rel=5.473e-04 max_abs=3.242e-05 (idx=680 num=0.012124 ana=0.012117)
+  gradcheck spin4_biquat       np=  2368 active=1023 max_rel=8.676e-04 max_abs=7.225e-05 (idx=147 num=-0.029902 ana=-0.029876)
+RESULT abelian_u1           s=42  np=  2384 0.4s L6_loss=1.6585 | L6= 12.01% L16=  3.22% L32=  0.00% L64=  5.96% L128=  0.00% L256=  8.20%
+RESULT v8_ortho_beta1       s=42  np= 10064 1.2s L6_loss=2.7462 | L6=  1.76% L16=  2.25% L32=  2.54% L64=  3.12% L128=  1.66% L256=  2.05%
+RESULT v8_ortho_beta2       s=42  np= 10064 1.3s L6_loss=1.3358 | L6= 16.89% L16=  8.69% L32=  6.84% L64=  2.64% L128=  2.54% L256=  1.37%
+RESULT v8_ortho_b2_nodamp   s=42  np= 10064 1.2s L6_loss=1.5633 | L6= 13.77% L16=  8.89% L32=  6.74% L64=  4.79% L128=  3.12% L256=  1.86%
+RESULT v8_ortho_2house      s=42  np= 10064 1.3s L6_loss=0.0000 | L6=100.00% L16=100.00% L32=100.00% L64=100.00% L128= 96.00% L256=  4.98%
+RESULT spin4_h4             s=42  np=  2368 0.3s L6_loss=0.0000 | L6=100.00% L16=100.00% L32=100.00% L64=100.00% L128=100.00% L256=100.00%
+RESULT spin4_h8             s=42  np=  4688 0.5s L6_loss=0.0000 | L6=100.00% L16=100.00% L32=100.00% L64=100.00% L128=100.00% L256=100.00%
+  graft ob1 -> +spin4(2) zero_shock=0.000e+00
+RESULT graft_ob1_sp2        s=42  np= 11224 1.4s L6_loss=0.0000 | L6=100.00% L16=100.00% L32=100.00% L64=100.00% L128=100.00% L256=100.00%
+  graft ob1 -> +spin4(4) zero_shock=0.000e+00
+RESULT graft_ob1_sp4        s=42  np= 12384 1.4s L6_loss=0.0000 | L6=100.00% L16=100.00% L32=100.00% L64=100.00% L128=100.00% L256=100.00%
+RESULT abelian_u1           s=137 np=  2384 0.4s L6_loss=1.7183 | L6= 12.79% L16=  9.47% L32=  0.00% L64=  8.98% L128=  1.66% L256=  0.10%
+RESULT v8_ortho_beta1       s=137 np= 10064 1.2s L6_loss=2.8068 | L6=  1.95% L16=  2.15% L32=  1.76% L64=  2.73% L128=  2.44% L256=  0.98%
+RESULT v8_ortho_beta2       s=137 np= 10064 1.3s L6_loss=1.6707 | L6= 12.40% L16=  4.10% L32=  3.81% L64=  2.83% L128=  2.93% L256=  3.03%
+RESULT v8_ortho_b2_nodamp   s=137 np= 10064 1.3s L6_loss=1.5297 | L6= 14.16% L16=  8.30% L32=  8.30% L64=  4.49% L128=  2.05% L256=  1.76%
+RESULT v8_ortho_2house      s=137 np= 10064 1.2s L6_loss=0.0000 | L6=100.00% L16=100.00% L32=100.00% L64=100.00% L128=100.00% L256= 88.77%
+RESULT spin4_h4             s=137 np=  2368 0.3s L6_loss=0.0000 | L6=100.00% L16=100.00% L32=100.00% L64=100.00% L128=100.00% L256=100.00%
+RESULT spin4_h8             s=137 np=  4688 0.5s L6_loss=0.0000 | L6=100.00% L16=100.00% L32=100.00% L64=100.00% L128=100.00% L256=100.00%
+  graft ob1 -> +spin4(2) zero_shock=0.000e+00
+RESULT graft_ob1_sp2        s=137 np= 11224 1.4s L6_loss=0.0000 | L6=100.00% L16=100.00% L32=100.00% L64=100.00% L128=100.00% L256=100.00%
+  graft ob1 -> +spin4(4) zero_shock=0.000e+00
+RESULT graft_ob1_sp4        s=137 np= 12384 1.5s L6_loss=0.0000 | L6=100.00% L16=100.00% L32=100.00% L64=100.00% L128=100.00% L256=100.00%

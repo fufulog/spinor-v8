@@ -1,0 +1,21 @@
+111.43 dual4-search:Stockfish 5 True 0.0 44 CHECKMATE
+111.43 dual4-search:Stockfish 5 False 0.0 79 CHECKMATE
+138.17 dual4-search:Stockfish 4 True 0.0 73 CHECKMATE
+138.17 dual4-search:Stockfish 4 False 0.0 76 CHECKMATE
+147.2 dual4-search:Stockfish 1 True 0.0 62 CHECKMATE
+147.2 dual4-search:Stockfish 1 False 0.0 99 CHECKMATE
+181.41 dual4-search:Stockfish 2 True 0.0 59 CHECKMATE
+181.41 dual4-search:Stockfish 2 False 0.0 134 CHECKMATE
+198.03 dual4-search:Stockfish 7 True 0.0 131 CHECKMATE
+198.03 dual4-search:Stockfish 7 False 0.0 80 CHECKMATE
+207.31 dual4-search:Stockfish 6 True 0.0 120 CHECKMATE
+207.31 dual4-search:Stockfish 6 False 0.0 99 CHECKMATE
+224.36 dual4-search:Stockfish 3 True 0.0 100 CHECKMATE
+224.36 dual4-search:Stockfish 3 False 0.0 137 CHECKMATE
+272.66 dual4-search:Stockfish 8 True 0.0 75 CHECKMATE
+272.66 dual4-search:Stockfish 8 False 0.0 98 CHECKMATE
+272.69 dual4-search:Stockfish 9 True 0.0 68 CHECKMATE
+272.69 dual4-search:Stockfish 9 False 0.0 79 CHECKMATE
+343.31 dual4-search:Stockfish 10 True 0.0 84 CHECKMATE
+343.31 dual4-search:Stockfish 10 False 0.0 127 CHECKMATE
+dual_full dual4-search_vs_Stockfish [0, 0, 20] 0.0 82.0 137 {'CHECKMATE': 20} [0.0, 0.0] {'Stockfish': 17, 'dual4-search': 12}

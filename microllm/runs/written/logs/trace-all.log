@@ -1,0 +1,12 @@
+runs/written/trace/m3.train.42 verified
+m3 train seed 43 63 files, 0.55869063 BPB, max rounding 5.32e-07 nats
+m3 train seed 44 63 files, 0.55896131 BPB, max rounding 5.42e-07 nats
+runs/written/trace/v5.train.42 verified
+v5 train seed 43 63 files, 0.63594094 BPB, max rounding 5.11e-07 nats
+v5 train seed 44 63 files, 0.63556491 BPB, max rounding 4.91e-07 nats
+runs/written/trace/m3.val.42 verified
+m3 val seed 43 242 files, 0.62372987 BPB, max rounding 5.08e-07 nats
+m3 val seed 44 242 files, 0.62408056 BPB, max rounding 5.73e-07 nats
+runs/written/trace/v5.val.42 verified
+v5 val seed 43 242 files, 0.70626275 BPB, max rounding 7.73e-07 nats
+v5 val seed 44 242 files, 0.70630015 BPB, max rounding 6.23e-07 nats

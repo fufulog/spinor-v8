@@ -1,0 +1,94 @@
+
+========================================================================
+ARM=v7_6l_base_8m  seed=80  params=41225428  steps=800  K=6  ds=blood_v5
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let s = sum_u64(xs)
+    let s = sum_u64(xs)
+    let s = sum_u64(xs)
+    let s = sum_u64(xs)
+    let s = sum_u64(xs)
+    let s = sum_u64(xs)
+    let s = sum_u64(xs)
+    let s = sum_u64(xs)
+    let s = sum_u64(xs)
+    
+  sample:
+    let st = std.bytes.load_u64_le(st)
+    let st = st.status == 0
+    let st = st.status == 0
+    let st = st.status == 0
+    let st = st.status == 0
+    let st = st.status == 0
+    let st = st.status == 0
+    let st = 
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub sta
+  sample:
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub sta
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    if s.is_empty() {
+        return .None
+    }
+    .None
+}
+
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() { return .None }
+    .None
+}
+
+pub fn parse_opt(s: str) -> Option<u64>
+  sample:
+        return .None
+    }
+    .Some((s.set_text(s.set_text(s.set_text(s.set_text(s.set_text(s.set_text(s.set_text(s.set_text(s.set_text(s.set_text(s.set_text(s.set_text(s.set_text(s.set_text(s.set_text(s.set_text(s.set_
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let search = search_search_search(search, "search")?
+    let search = search_search_search(search, "search")?
+    let search = search_search_search(search, "search")?
+    let search = search_search_search(search, "se
+  sample:
+    let start = start + start.to_u64()
+    let start = start + start.to_u64()
+    let start = start + start.to_u64()
+    let start = start + start.to_u64()
+    let start = start + start.to_u64()
+    let start = start.to_

@@ -1,0 +1,4 @@
+rscf_cf4:emean-search      46-23-31 (57.5/100,  57.5%) d=19.8/20.0 nps=1399k/1426k med=116.5
+rscf_cf4:blend_he          40-25-35 (52.5/100,  52.5%) d=19.2/19.2 nps=1054k/743k med=117.0
+rscf_cf4:rscf_cfe          37-21-42 (47.5/100,  47.5%) d=18.9/19.1 nps=1099k/1085k med=117.0
+Done in 267.1s -> /home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/chess/astra4_evidence/h2_champ

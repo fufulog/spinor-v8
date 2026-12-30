@@ -1,0 +1,101 @@
+import re, subprocess, os, sys, json, concurrent.futures as cf
+M='/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/microllm'
+BLOOD='/home/joseph/.local/bin/blood'
+R='/tmp/eve_play_sb/sweep'
+def T(*a): return ''.join(f'test "t{i}" {{ assert({x}) }}\n' for i,x in enumerate(a))
+def P(doc,sig,pre=''):
+    return 'namespace sandbox\n\n'+pre+''.join(f'/// {l}\n' for l in doc.split('\n'))+f'pub fn {sig} {{\n'
+def slice_t(fn,ty,vals,exp):
+    push=''.join(f'    v.push({x}{ty})\n' for x in vals)
+    return f'test "s{len(vals)}" {{\n    let v: Vec<{ty}> = Vec.with_capacity(8u64)\n{push}    assert({fn}(v.view_of()) == {exp})\n}}\n'
+U='18446744073709551615u64'
+rot='/// Rotate the bits of x left by one.\npub fn rotl1(x: u64) -> u64 {\n    (x << 1u64) | (x >> 63u64)\n}\n\n/// Rotate the bits of x right by one.\npub fn rotr1(x: u64) -> u64 {\n    (x >> 1u64) | (x << 63u64)\n}\n\n'
+maxex='/// Largest element of a slice, or zero when empty.\npub fn largest(xs: [u64]) -> u64 {\n    let best: u64 = 0u64\n    for i in 0u64..xs.len() {\n        if xs[i] > best { best = xs[i] }\n    }\n    best\n}\n\n'
+xs=slice_t('sum','u64',[1,2,39],'42u64')+slice_t('sum','u64',[],'0u64')
+fnv=slice_t('fnv1a','u8',[],'14695981039346656037u64')+slice_t('fnv1a','u8',[97],'12638187200555641996u64')
+r30=T('rule30_step(2u64) == 7u64','rule30_step(1u64) == 9223372036854775811u64','rule30_step(0u64) == 0u64',f'rule30_step({U}) == 0u64')
+tasks={
+'max':(P('Return the larger of two integers.','max_u64(a: u64, b: u64) -> u64'),T('max_u64(3u64, 9u64) == 9u64','max_u64(9u64, 3u64) == 9u64')),
+'absdiff':(P('Absolute difference of two unsigned integers.','abs_diff(a: u64, b: u64) -> u64'),T('abs_diff(3u64, 9u64) == 6u64','abs_diff(9u64, 3u64) == 6u64','abs_diff(4u64, 4u64) == 0u64')),
+'clamp':(P('Clamp x to the inclusive range lo..hi.','clamp(x: u64, lo: u64, hi: u64) -> u64'),T('clamp(1u64, 3u64, 9u64) == 3u64','clamp(11u64, 3u64, 9u64) == 9u64','clamp(5u64, 3u64, 9u64) == 5u64')),
+'pow2':(P('True when x is a power of two.','is_power_of_two(x: u64) -> bool'),T('is_power_of_two(1u64)','is_power_of_two(64u64)','!is_power_of_two(0u64)','!is_power_of_two(12u64)')),
+'popcount':(P('Count the number of one bits in x.','popcount(x: u64) -> u64'),T('popcount(0u64) == 0u64','popcount(7u64) == 3u64',f'popcount({U}) == 64u64','popcount(1024u64) == 1u64')),
+'gcd':(P('Greatest common divisor of a and b using the Euclidean algorithm.','gcd(a: u64, b: u64) -> u64'),T('gcd(48u64, 18u64) == 6u64','gcd(17u64, 5u64) == 1u64','gcd(0u64, 7u64) == 7u64')),
+'fact':(P('Factorial of n.','factorial(n: u64) -> u64'),T('factorial(0u64) == 1u64','factorial(5u64) == 120u64')),
+'rotl':(P('Rotate the bits of x left by one.','rotl1(x: u64) -> u64'),T('rotl1(1u64) == 2u64','rotl1(9223372036854775808u64) == 1u64')),
+'sum':(P('Sum of all elements of a slice.','sum(xs: [u64]) -> u64'),xs),
+'sum_example':(P('Sum of all elements of a slice.','sum(xs: [u64]) -> u64',maxex),xs),
+'r30cell':(P('Rule 30 for one cell. l, c and r are each 0 or 1. Returns l xor (c or r).','rule30_cell(l: u64, c: u64, r: u64) -> u64'),T('rule30_cell(0u64,0u64,0u64) == 0u64','rule30_cell(1u64,0u64,0u64) == 1u64','rule30_cell(1u64,1u64,0u64) == 0u64','rule30_cell(0u64,0u64,1u64) == 1u64','rule30_cell(0u64,1u64,1u64) == 1u64')),
+'life_cell':(P('Conway Game of Life: a live cell survives with 2 or 3 neighbors, a dead cell is born with exactly 3.','life_next(alive: bool, neighbors: u64) -> bool'),T('life_next(true, 2u64)','life_next(true, 3u64)','life_next(false, 3u64)','!life_next(false, 2u64)','!life_next(true, 4u64)','!life_next(true, 1u64)')),
+'fnv':(P('FNV-1a 64-bit hash of a slice of bytes (offset basis 14695981039346656037, prime 1099511628211).','fnv1a(data: [u8]) -> u64'),fnv),
+'r30_cold':(P('One step of elementary cellular automaton Rule 30 on a 64-cell ring stored in a u64.\nnew = left ^ (center | right), where left and right are the cells rotated by one bit.','rule30_step(cells: u64) -> u64'),r30),
+'r30_helpers':(P('One step of Rule 30 on a 64-cell ring: rotl1(cells) xor (cells or rotr1(cells)).','rule30_step(cells: u64) -> u64',rot),r30),
+}
+
+NS='namespace sandbox\n\n'
+def pre(name,body): 
+    p,t=tasks[name]; return (p+body,t)
+def doc(name,line):
+    p,t=tasks[name]; i=p.rindex('pub fn'); return (p[:i]+''.join(f'/// {l}\n' for l in line.split('\n'))+p[i:],t)
+def fb(name,err,temp_seed=None):
+    # multi-turn: its own earlier broken output (from round 1) plus the real compiler/test message
+    d=json.load(open(f'{R}/{name}/res.json'))
+    r=next(r for r in d['rows'] if err in r['log'])
+    msg=[l for l in r['log'].splitlines() if 'rejected' in l or l.startswith('  hint')][:2]
+    p,t=tasks[name]; head=p[len(NS):]
+    return (NS+head+r['out'].rstrip()+'\n\n// blood check failed:\n'+''.join(f'// {m.strip()}\n' for m in msg)+'// Fixed version:\n\n'+head,t)
+absd,abst=tasks['absdiff']
+tasks.update({
+ 'fb_absdiff':fb('absdiff','.to_u64'),
+ 'fb_sum':fb('sum_example','unbound_name: x'),
+ 'fb_gcd':fb('gcd','.to_u64') ,
+ 'hint_absdiff':doc('absdiff','Both values are already u64: no casts, no .to_u64(), no .to_i64().'),
+ 'code_absdiff':doc('absdiff','Return if a > b { a - b } else { b - a }.'),
+ 'ex_absdiff':(NS+'/// Return the larger of two integers.\npub fn max_u64(a: u64, b: u64) -> u64 {\n    if a > b { a } else { b }\n}\n\n'+absd[len(NS):],abst),
+ 'code_gcd':doc('gcd','let x = a\nlet y = b\nwhile y != 0 { let t = x % y; x = y; y = t }\nreturn x'),
+ 'prefill_gcd':pre('gcd','    let x: u64 = a\n    let y: u64 = b\n    while y != 0u64 {\n'),
+ 'prefill_popc':pre('popcount','    let v: u64 = x\n    let n: u64 = 0u64\n    while v != 0u64 {\n'),
+ 'prefill_r30':pre('r30_cold','    let left = (cells << 1u64) | (cells >> 63u64)\n    let right = '),
+ 'prefill_r30b':pre('r30_cold','    let left = (cells << 1u64) | (cells >> 63u64)\n    let right = (cells >> 1u64) | (cells << 63u64)\n'),
+ 'prefill_fnv':pre('fnv','    let h: u64 = 14695981039346656037u64\n    for b in data {\n'),
+ 'xor_after_sum':(NS+'/// Sum of all elements of a slice.\npub fn sum(xs: [u64]) -> u64 {\n    let s: u64 = 0\n    for x in xs { s += x }\n    s\n}\n\n/// XOR of all elements of a slice.\npub fn xor_all(xs: [u64]) -> u64 {\n', slice_t('xor_all','u64',[5,6,9],'10u64')+slice_t('xor_all','u64',[],'0u64')),
+ 'prod_after_sum':(NS+'/// Sum of all elements of a slice.\npub fn sum(xs: [u64]) -> u64 {\n    let s: u64 = 0\n    for x in xs { s += x }\n    s\n}\n\n/// Product of all elements of a slice.\npub fn product(xs: [u64]) -> u64 {\n', slice_t('product','u64',[2,3,7],'42u64')+slice_t('product','u64',[],'1u64')),
+ 'count_big':(P('Count the elements of a slice that are greater than 128.','count_big(xs: [u64]) -> u64'), slice_t('count_big','u64',[5,200,129,128],'2u64')+slice_t('count_big','u64',[],'0u64')),
+})
+
+tasks['count_big2']=(tasks['count_big'][0], slice_t('count_big','u64',[5,200,129,128],'2u64')+slice_t('count_big','u64',[1,2,3],'0u64')+slice_t('count_big','u64',[],'0u64'))
+def gen(pf,t,s):
+    nb=pf.split('/')[-2].startswith(('fb_','prefill_'))
+    p=subprocess.run([M+'/v11/gen_cpu','--load',M+'/ckpts/blood_v7_6l_coder_v3_gpu_iid.bin','--prompt-file',pf,'--max-tokens','320','--temp',str(t),'--top-p','0.92','--rep-pen','1.18','--seed',str(s)]+([] if nb else ['--stop-brace']),capture_output=True,timeout=120)
+    if nb:
+        o=p.stdout.decode('utf8','replace'); m=re.search(r'(?m)^\}',o); p.stdout=(o[:m.end()] if m else o).encode()
+    return p
+def grade(d,prompt,out,tests):
+    open(d+'/lib.blood','w').write(prompt+out+'\n\n'+tests)
+    def run(c):
+        try: p=subprocess.run([BLOOD]+c,cwd=d,capture_output=True,text=True,timeout=int(os.environ.get("BT","90"))); return p.returncode,p.stdout+p.stderr
+        except subprocess.TimeoutExpired: return 124,'timeout'
+    rc,o=run(['check'])
+    if rc: return 'nocompile',o
+    rc,o=run(['test'])
+    if rc==0: return 'PASS',o
+    return ('timeout' if 'timed out' in o or rc==124 else 'trap' if 'blood trap' in o else 'wrong'),o
+def do(name):
+    prompt,tests=tasks[name]; d=f'{R}/{name}'; os.makedirs(d,exist_ok=True)
+    open(d+'/package.blood','w').write('Package {\n    name: "sandbox"\n    version: "0.1.0"\n}\n')
+    open(d+'/prompt.txt','w').write(prompt); open(d+'/tests.t','w').write(tests)
+    cache={}; rows=[]
+    gp=prompt
+    if name.startswith('fb_'): gp=NS+prompt.split('// Fixed version:\n\n')[1]
+    for t,s in [(0.0,42)]+[(t,s) for t in (0.25,0.55,0.85) for s in range(1,9)]:
+        p=gen(d+'/prompt.txt',t,s)
+        out=p.stdout.decode('utf8','replace')
+        if p.returncode: rows.append(dict(t=t,s=s,v='genfail',out=p.stderr.decode()[-200:],log='')); continue
+        if out not in cache: cache[out]=grade(d,gp,out,tests)
+        rows.append(dict(t=t,s=s,v=cache[out][0],out=out,log=cache[out][1][:1500]))
+    json.dump(dict(prompt=prompt,tests=tests,rows=rows),open(d+'/res.json','w'),indent=1)
+    n=sum(r['v']=='PASS' for r in rows)
+    by={t:sum(r['v']=='PASS' for r in rows if r['t']==t) for t in (0.25,0.55,0.85)}
+    from collections import Counter
+    print(f"{name:12s} pass {n:2d}/25 greedy={rows[0]['v']:9s} by_t={by} {dict(Counter(r['v'] for r in rows))} unique={len(cache)}",flush=True)
+with cf.ThreadPoolExecutor(3) as ex: list(ex.map(do,sys.argv[1:] or tasks))

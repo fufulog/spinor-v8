@@ -1,0 +1,10 @@
+[ckpt] loaded 9965511 params <- ckpts/blood_10m_m3.bin
+m3 future perturbation passed, 6144 identical query states
+m3 512/3820 windows, 32.1 kB/s
+m3 1024/3820 windows, 32.0 kB/s
+m3 1536/3820 windows, 31.9 kB/s
+m3 2048/3820 windows, 31.8 kB/s
+m3 2560/3820 windows, 31.8 kB/s
+m3 3072/3820 windows, 31.8 kB/s
+m3 3584/3820 windows, 31.9 kB/s
+m3 test 3820 windows, max archived logit change 0, 244.59s

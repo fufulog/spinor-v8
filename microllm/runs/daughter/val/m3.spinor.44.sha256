@@ -1,0 +1,6 @@
+eval m3 spinor 44 runs/daughter/models/m3.spinor.44.bin 0.004 val
+2978ad956cd4e9dff9972cb3a297922c37e2de39fd22358dbca8326c399d5472  runs/daughter/build/bench
+d73df7dc1225d0a5af17578ae267ad02de97ee9c33f27126c66d953e8f85327b  runs/daughter/paths/m3.val.sha256
+a1ba04615aa298b585731c2f22b5ec70108516bf34434170fb62fc6514c81772  runs/daughter/inputs.sha256
+15ec79de5954974bd35376f9315a79d3dfd0f228b3ae6ff70083bc30c222c593  runs/daughter/val/m3.spinor.44.csv
+136e96ffa379a7482ab0fa5c5f6567961bf62078be47d355820e643b3dca0a1d  runs/daughter/models/m3.spinor.44.bin

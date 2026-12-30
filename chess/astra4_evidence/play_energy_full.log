@@ -1,0 +1,21 @@
+95.2 energy-search:Stockfish 7 True 0.0 53 CHECKMATE
+95.2 energy-search:Stockfish 7 False 0.0 54 CHECKMATE
+105.56 energy-search:Stockfish 2 True 0.0 57 CHECKMATE
+105.56 energy-search:Stockfish 2 False 0.0 60 CHECKMATE
+122.16 energy-search:Stockfish 1 True 0.0 70 CHECKMATE
+122.16 energy-search:Stockfish 1 False 0.0 63 CHECKMATE
+140.59 energy-search:Stockfish 6 True 0.0 60 CHECKMATE
+140.59 energy-search:Stockfish 6 False 0.0 91 CHECKMATE
+146.36 energy-search:Stockfish 4 True 0.0 67 CHECKMATE
+146.36 energy-search:Stockfish 4 False 0.0 90 CHECKMATE
+158.55 energy-search:Stockfish 3 True 0.0 82 CHECKMATE
+158.55 energy-search:Stockfish 3 False 0.0 87 CHECKMATE
+160.57 energy-search:Stockfish 5 True 0.0 82 CHECKMATE
+160.57 energy-search:Stockfish 5 False 0.0 89 CHECKMATE
+194.14 energy-search:Stockfish 10 True 0.0 118 CHECKMATE
+194.14 energy-search:Stockfish 10 False 0.0 87 CHECKMATE
+199.4 energy-search:Stockfish 9 True 0.0 124 CHECKMATE
+199.4 energy-search:Stockfish 9 False 0.0 89 CHECKMATE
+203.43 energy-search:Stockfish 8 True 0.0 75 CHECKMATE
+203.43 energy-search:Stockfish 8 False 0.0 140 CHECKMATE
+energy_full energy-search_vs_Stockfish [0, 0, 20] 0.0 82.0 140 {'CHECKMATE': 20} [0.0, 0.0] {'Stockfish': 18, 'energy-search': 1}

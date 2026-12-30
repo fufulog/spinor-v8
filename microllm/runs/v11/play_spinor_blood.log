@@ -1,0 +1,457 @@
+========================================================================================
+PLAYGROUND: 41.2M Spinor-V7-6L (Coder-v3 GPU Champion) Writing Novel Spinor Kernels in Blood
+========================================================================================
+
+########################################################################################
+# CHALLENGE: 1_cayley_rotor_2d
+########################################################################################
+
+--- [greedy T=0.0 seed=42 | 4.8s] => test_fail ---
+    let out: Vec<f32> = Vec.with_capacity(s.len() * 2u64)
+    for i in 0u64..s.len() {
+        let r = s[i]
+        let g = r * r
+        let b = r * r
+        let t = if g < 0.0 { 0.0 } else if g < t { 0.0 } else { g * t }
+        out.push(t)
+    }
+    out
+}
+  [blood] 1.00000000e+00 >= 1.00000005e-03 | rerun: blood test sandbox.cayley_rotor_2d_exact --engine native | listed=0 picked=1 executed=1 passed=0 failed=1 skipped=0 refused=0
+
+--- [cool T=0.3 seed=101 | 6.6s] => check_fail ---
+    let out: Vec<f32> = Vec.with_capacity(s.len() * 2u64)
+    let i: u64 = 0u64
+    while i < s.len() {
+        let idx = i / 2u64
+        let r = s[i]
+        let t = if r < 0.0f32 { r } else { 0.0f32 }
+        let idx = i / 2u64
+        let s = if r > 0.0f32 { r } else { 0.0f32 }
+        let t = if t > s { t } else { t - s }
+        out.push(f32_add(s, idx
+  [blood] [load] rejected unclosed_delimiter: unclosed delimiter (missing `)` before `test`) (lib.blood) at lib.blood:18:25 | --> lib.blood:18:25 | |
+
+--- [dream T=0.65 seed=202 | 6.6s] => check_fail ---
+    let out: Vec<f32> = Vec.filled(r.to_u64(), 0.0f32)
+    let i = 0u64
+    while i < r.to_u64() {
+        let j = 0u64
+        while j < r.to_u64() {
+            let j = 0u64
+            while j < r.to_u64() {
+                let j = 0u64
+                while j < r.to_u64() {
+                    let j = j - 1u64
+                    if r[j] == r[j] {
+  [blood] [load] rejected unclosed_delimiter: unclosed delimiter (missing `}` before `test`) (lib.blood) at lib.blood:19:37 | --> lib.blood:19:37 | |
+
+--- [wild T=0.95 seed=303 | 5.1s] => check_fail ---
+    let out: Vec<f32> = Vec.with_capacity(s.len() * 2)
+    let i = 0u64
+    while i + 2 < s.len() {
+        let x = ((s[i] - f[0]) * t).to_f64()
+        let r = (s[i + 1] - f[1]) * t
+        let r = (s[i + 2] - f[2]) * t
+        out.push(r)
+        i += 1
+    }
+    out
+}
+  [blood] [load] rejected unbound_name: f (lib.blood) at lib.blood:12:26 | --> lib.blood:12:26 | |
+
+>>> COMPILER-FEEDBACK REPAIR LOOP on 1_cayley_rotor_2d (feeding real blood error back!) <<<
+
+--- [REPAIR round 1 T=0.0] => check_fail ---
+    let out: Vec<f32> = Vec.with_capacity(s.len() * 2u64)
+    for i in 0u64..s.len() {
+        let r = s[i]
+        let top = r * r
+        let sum: f32 = 0.0f32
+        for i in 0u64..s.len() {
+            if i > top { top = if sum < r { s[i] } else { r } }
+        }
+        out.push(top)
+    }
+    out
+}
+  [blood] [check] rejected type_mismatch: expected `u64`, found `f32`: convert the `u64` with `.to_f32()` to keep the fraction, or use `.to_u64()` to truncate (sandbox.cayley_rotor_2d) at lib.blood:15:16 (expr 27) | --> lib.blood:15:16 | |
+
+--- [REPAIR round 2 T=0.35] => check_fail ---
+    let out: Vec<f32> = Vec.with_capacity(s.len() * 2u64)
+    for i in 0u64..s.len() * 2u64 {
+        let sx = i.to_f32() / s.len().to_f32()
+        let sy = i.to_f32() / s.len().to_f32()
+        out.push(t[sx..t[sx + 1]])
+    }
+    out
+}
+  [blood] [check] rejected type_mismatch: found `f32` (sandbox.cayley_rotor_2d) at lib.blood:13:18 (expr 30) | --> lib.blood:13:18 | |
+
+########################################################################################
+# CHALLENGE: 2a_split_quat_blind
+########################################################################################
+
+--- [greedy T=0.0 seed=42 | 4.6s] => test_fail ---
+    let out: Vec<f32> = Vec.with_capacity(a.len() * 4u64)
+    let i = 0u64
+    while i < a.len() {
+        let idx = i / 8u64
+        if idx < a.len() && a[idx] == b[idx] {
+            out.push(a[idx])
+        } else {
+            out.push(a[idx])
+        }
+        i += 1u64
+    }
+    out
+}
+  [blood] 0.0 <= 9.99000013e-01 | rerun: blood test sandbox.split_quat_mul_exact --engine native | listed=0 picked=1 executed=1 passed=0 failed=1 skipped=0 refused=0
+
+--- [cool T=0.3 seed=101 | 4.5s] => test_fail ---
+    let out: Vec<f32> = Vec.with_capacity(a.len() * 4u64)
+    let i = 0u64
+    while i < a.len() {
+        let idx = i / 4u64
+        if idx < a.len() && a[idx] == b[idx] {
+            out.push(a[idx])
+        } else {
+            out.push(a[idx])
+        }
+        i += 1u64
+    }
+    out
+}
+  [blood] 0.0 <= 9.99000013e-01 | rerun: blood test sandbox.split_quat_mul_exact --engine native | listed=0 picked=1 executed=1 passed=0 failed=1 skipped=0 refused=0
+
+--- [dream T=0.65 seed=202 | 3.2s] => test_fail ---
+    let out: Vec<f32> = Vec.with_capacity(a.len() * 4u64)
+    let i: u64 = 0u64
+    while i < a.len() {
+        out.push(a[i])
+        out.push(b[i + 1u64])
+        i += 1u64
+    }
+    out
+}
+  [blood] #6 _start (0x556f484f2d64) | rerun: blood test sandbox.split_quat_mul_exact --engine native | listed=0 picked=1 executed=1 passed=0 failed=1 skipped=0 refused=0
+
+--- [wild T=0.95 seed=303 | 4.8s] => check_fail ---
+    let out: Vec<f32> = Vec.with_capacity(a.len() * 4u64)
+    for k in 0u64..a.len() {
+        let i = k * 4u64
+        let j = i + 1u64
+        while j > 0u64 {
+            out.push(a[j - 1u64] from { b[j] })
+        }
+        out.push(if b.len() == 0u64 { 0.0f32 } else { 0.0f32 })
+    }
+    out
+}
+  [blood] [load] rejected syntax_error: expected comma or closing parenthesis (lib.blood) at lib.blood:12:34 | --> lib.blood:12:34 | |
+
+>>> COMPILER-FEEDBACK REPAIR LOOP on 2a_split_quat_blind (feeding real blood error back!) <<<
+
+--- [REPAIR round 1 T=0.0] => test_fail ---
+    let out: Vec<f32> = Vec.with_capacity(a.len())
+    let idx = 0u64
+    while idx < a.len() {
+        let idx = idx + 1u64
+        if idx < a.len() && a[idx] == b[idx] {
+            out.push(a[idx])
+        } else {
+            out.push(a[idx])
+        }
+        idx += 1u64
+    }
+    out
+}
+  [blood] crash cases=1: signal 9: | rerun: blood test sandbox.split_quat_mul_exact --engine native | listed=0 picked=1 executed=1 passed=0 failed=1 skipped=0 refused=0
+
+--- [REPAIR round 2 T=0.35] => test_fail ---
+    let out: Vec<f32> = Vec.with_capacity(a.len())
+    let idx = 0u64
+    while idx < a.len() {
+        let idx = idx + 1u64
+        if idx < a.len() && a[idx] == b[idx] {
+            out.push(a[idx])
+        } else {
+            out.push(a[idx])
+        }
+        idx += 1u64
+    }
+    out
+}
+  [blood] crash cases=1: signal 9: | rerun: blood test sandbox.split_quat_mul_exact --engine native | listed=0 picked=1 executed=1 passed=0 failed=1 skipped=0 refused=0
+
+########################################################################################
+# CHALLENGE: 2b_split_quat_sibling
+########################################################################################
+
+--- [greedy T=0.0 seed=42 | 12.1s] => check_fail ---
+    let out: Vec<f32> = Vec.with_capacity(a.len() * 4u64)
+    for i in 0u64..a.len() {
+        let b0 = a[i]
+        let b1 = b[i]
+        let b2 = b[i]
+        let b3 = b[i]
+        let b4 = b[i]
+        let b5 = b[i]
+        let b6 = b[i]
+        let b7 = b[i]
+        let b7 = b[i]
+        let b7 = b[i]
+        let b7 = b[i]
+        let b7 = b[i]
+        l
+  [blood] [load] rejected unclosed_delimiter: unclosed delimiter (missing `}` before `test`) (lib.blood) at lib.blood:18:28 | --> lib.blood:18:28 | |
+
+--- [cool T=0.3 seed=101 | 11.3s] => check_fail ---
+    let out: Vec<f32> = Vec.with_capacity(a.len() * 4u64)
+    let i: u64 = 0u64
+    while i < a.len() {
+        let idx = i * 4u64
+        let j = i + 1u64
+        while j < b.len() {
+            let j = i + 1u64
+            let c = b[i].to_f32() * a0[i]
+            let d = b[i].to_f32() * a1[i]
+            out.push(d[i] + c * b0[i])
+            i += 1u64
+  [blood] [load] rejected unclosed_delimiter: unclosed delimiter (missing `}` before `test`) (lib.blood) at lib.blood:22:27 | --> lib.blood:22:27 | |
+
+--- [dream T=0.65 seed=202 | 9.2s] => test_fail ---
+    let out: Vec<f32> = Vec.with_capacity(a.len() * 4u64)
+    let i = 0u64
+    while i < a.len() {
+        out.push(a[i] + b[i])
+        out.push(a[i + 1u64] + b[i + 1u64])
+        out.push(a[i + 2u64] + b[i + 2u64])
+        out.push(a[i + 3u64] + b[i + 3u64])
+        i += 4u64
+    }
+    out
+}
+  [blood] 0.0 <= 9.99000013e-01 | rerun: blood test sandbox.split_quat_mul_exact --engine native | listed=0 picked=1 executed=1 passed=0 failed=1 skipped=0 refused=0
+
+--- [wild T=0.95 seed=303 | 11.3s] => check_fail ---
+    let out: Vec<f32> = Vec.with_capacity(a.len() * 4u64)
+    let x = 1u64
+    while x != 0u64 {
+        let a = 1u64 << (x * 4u64).to_f32() * (1.0f32 - x)
+        let b0 = a * a
+        let b1 = b * b
+        out.push((a * a + b0 * b1).to_f32())
+        x = x.to_f32()
+        out.push(if b > a { b0 - b0 } else { a })
+        out.push(if b < b { b1 - b0 } el
+  [blood] [load] rejected syntax_error: expected comma or closing parenthesis (lib.blood) at lib.blood:26:39 | --> lib.blood:26:39 | |
+
+>>> COMPILER-FEEDBACK REPAIR LOOP on 2b_split_quat_sibling (feeding real blood error back!) <<<
+
+--- [REPAIR round 1 T=0.0] => test_fail ---
+    let out: Vec<f32> = Vec.with_capacity(a.len() * 4u64)
+    for i in 0u64..a.len() {
+        out.push(a[i] * b[i])
+    }
+    out
+}
+  [blood] 0.0 <= 9.99000013e-01 | rerun: blood test sandbox.split_quat_mul_exact --engine native | listed=0 picked=1 executed=1 passed=0 failed=1 skipped=0 refused=0
+
+--- [REPAIR round 2 T=0.35] => test_fail ---
+    let out: Vec<f32> = Vec.with_capacity(a.len())
+    let i = 0u64
+    while i < a.len() {
+        let idx = i / 2u64
+        out.push(a[idx] * b[idx])
+        out.push(a[idx] * b[idx])
+        i += 1u64
+    }
+    out
+}
+  [blood] 8 != 4 | rerun: blood test sandbox.split_quat_mul_exact --engine native | listed=0 picked=1 executed=1 passed=0 failed=1 skipped=0 refused=0
+
+########################################################################################
+# CHALLENGE: 3_cayley_spin4_step
+########################################################################################
+
+--- [greedy T=0.0 seed=42 | 6.3s] => check_fail ---
+    let out: Vec<f32> = Vec.with_capacity(s.len() * 4u64)
+    for k in 0u64..s.len() {
+        let idx = k * 4u64
+        let r = if idx < s.len() { idx + 1u64 } else { s.len() }
+        for k in 0u64..4u64 { out[k] = out[k] + r * w0[k] }
+    }
+    out
+}
+  [blood] [load] rejected unbound_name: w0 (lib.blood) at lib.blood:13:53 | --> lib.blood:13:53 | |
+
+--- [cool T=0.3 seed=101 | 9.4s] => check_fail ---
+    let out: Vec<f32> = Vec.with_capacity(s.len() * 4u64)
+    for k in 0u64..s.len() {
+        let id = (s[k].to_u64() * w.to_u64()).to_f32()
+        let r = if id > 0.0f32 { id } else { 0.0f32 }
+        let g = if id < r { id } else { r }
+        let got = if w > out[k] { w * got } else { out[k] + got }
+        out.push(r)
+    }
+    out
+}
+  [blood] [load] rejected unbound_name: got (lib.blood) at lib.blood:14:39 | --> lib.blood:14:39 | |
+
+--- [dream T=0.65 seed=202 | 3.8s] => test_fail ---
+    let out: Vec<f32> = Vec.new()
+    for k in 0..4u64 { for k in 0..4u64 { out[k] = s[k] + w[k] } }
+    out
+}
+  [blood] #6 _start (0x563026712d24) | rerun: blood test sandbox.cayley_spin4_step_exact --engine native | listed=0 picked=1 executed=1 passed=0 failed=1 skipped=0 refused=0
+
+--- [wild T=0.95 seed=303 | 4.2s] => check_fail ---
+    let out: Vec<f32> = Vec.with_capacity(s.len() * 4)
+    for k in 0..s.len() {
+        let anchor = s[k]
+        for k in 0..4u64 { anchor = anchor.add(w[k * 4 + k]) }
+        out.push(r)
+    }
+    out
+}
+  [blood] [check] rejected dot_call: no method `.add` on `f32` (sandbox.cayley_spin4_step) at lib.blood:12:37 (expr 21) | --> lib.blood:12:37 | |
+
+>>> COMPILER-FEEDBACK REPAIR LOOP on 3_cayley_spin4_step (feeding real blood error back!) <<<
+
+--- [REPAIR round 1 T=0.0] => check_fail ---
+    let out: Vec<f32> = Vec.with_capacity(s.len() * 4)
+    for i in 0..s.len() * 4 {
+        let x = (i * 4).to_f32() * (r + 1)
+        let y = (i * 4).to_f32() * (r + 2)
+        out[i] = x
+        out[i + 1] = y
+        out[i + 2] = y
+        out[i + 3] = y
+        out[i + 4] = y
+        out[i + 5] = y
+        out[i + 6] = y
+        out[i + 7] = y
+        o
+  [blood] [load] rejected unclosed_delimiter: unclosed delimiter (missing `}` before `test`) (lib.blood) at lib.blood:10:29 | --> lib.blood:10:29 | |
+
+--- [REPAIR round 2 T=0.35] => check_fail ---
+
+  [blood] [load] rejected unclosed_delimiter: unclosed delimiter (missing `}` before `test`) (lib.blood) at lib.blood:8:76 | --> lib.blood:8:76 | |
+
+########################################################################################
+# CHALLENGE: 4_cayley_spinor_scan
+########################################################################################
+
+--- [greedy T=0.0 seed=42 | 0.1s] => check_fail ---
+
+  [blood] [load] rejected unclosed_delimiter: unclosed delimiter (missing `}` before `test`) (lib.blood) at lib.blood:9:64 | --> lib.blood:9:64 | |
+
+--- [cool T=0.3 seed=101 | 5.0s] => check_fail ---
+    let x = xs[0]
+    let t = xs[1]
+    let r = xs[2]
+    let i = 0u64
+    while i < r {
+        x.set(ts[i] + r)
+        i += 1u64
+    }
+    x
+}
+  [blood] [check] rejected type_mismatch: expected `u64`, found `f32`: convert the `u64` with `.to_f32()` to keep the fraction, or use `.to_u64()` to truncate (sandbox.cayley_spinor_scan) at lib.blood:14:11 (expr 17) | --> lib.blood:14:11 | |
+
+--- [dream T=0.65 seed=202 | 12.2s] => check_fail ---
+    let x = xs[0]
+    let rounded = (r * r).round() / (2.0f32 * r)
+    if ts.len() < 2u64 || ts.len() < 2u64 || ts.len() > 2u64 {
+        return 0.0f32
+    }
+    let si = (ts.len() - 1u64).to_f32()
+    let s = si
+    let i = 0u64
+    while i < rounded {
+        let x = x.wrapping_add(si[i])
+        let y = y.wrapping_add(si[i + 1u64])
+        if (y & (y - 1)
+  [blood] [load] rejected unclosed_delimiter: unclosed delimiter (missing `)` before `test`) (lib.blood) at lib.blood:21:12 | --> lib.blood:21:12 | |
+
+--- [wild T=0.95 seed=303 | 9.1s] => check_fail ---
+    let sx = xs[0]
+    let sy = ys[0]
+    let ts = ys[1]
+    let rx = sx * ts
+    let ts_x = 0.0f32
+    let ts_y = 0.0f32
+    let tse = 0.0f32
+    for i in 0..sx {
+        let sy = ys[i]
+        let st = ts
+        if st != ts {
+            let c = (1.0f32 - r.to_f32() * st) * ts
+            c = (1.0f32 - c) * st
+            sy = (sy * ts - sy) * ts
+  [blood] [load] rejected unclosed_delimiter: unclosed delimiter (missing `}` before `test`) (lib.blood) at lib.blood:20:21 | --> lib.blood:20:21 | |
+
+>>> COMPILER-FEEDBACK REPAIR LOOP on 4_cayley_spinor_scan (feeding real blood error back!) <<<
+
+--- [REPAIR round 1 T=0.0] => check_fail ---
+    let n = xs.len()
+    if n == 0u64 {
+        return 0.0f32
+    }
+    let sum = 0.0f32
+    let i: u64 = 0u64
+    while i < n {
+        let s = xs[i]
+        if s > r {
+            let m = xs[i]
+            let si = s - i
+            if si < m {
+                si += 1u64
+            }
+            si += 1u64
+        }
+        i += 1u64
+    }
+    xs
+}
+  [blood] [check] rejected type_mismatch: expected `f32`, found `u64`: convert it with `.to_f32()` (sandbox.cayley_spinor_scan) at lib.blood:20:22 (expr 35) | --> lib.blood:20:22 | |
+
+--- [REPAIR round 2 T=0.35] => check_fail ---
+    let n = xs.len()
+    if n == 0u64 {
+        return 0.0f32
+    }
+    let sum = 0.0f32
+    let i: u64 = 0u64
+    while i < n {
+        let sum = 0.0f32
+        let j = i + 1u64
+        while j < n {
+            sum += xs[i]
+            sum += xs[j]
+            i += 1u64
+        }
+        if sum < ts.len() {
+            let exp = ts[i] * sum
+            if
+  [blood] [load] rejected unclosed_delimiter: unclosed delimiter (missing `}` before `test`) (lib.blood) at lib.blood:24:27 | --> lib.blood:24:27 | |
+
+########################################################################################
+# BONUS: Pure Pretrained Base-10k (0 SFT) vs Coder-v3 on 2b_split_quat_sibling & 4_cayley_spinor_scan
+########################################################################################
+
+--- [Base-10k greedy on 2b_split_quat_sibling] => check_fail ---
+
+  [blood] [load] rejected unclosed_delimiter: unclosed delimiter (missing `}` before `test`) (lib.blood) at lib.blood:16:55 | --> lib.blood:16:55 | |
+
+--- [Base-10k greedy on 4_cayley_spinor_scan] => check_fail ---
+    let sr = std.f32.sqrt(r.x + r.w * 0.5f32)
+    let si = std.f32.sqrt(r.y + r.h * 0.5f32)
+    let si = std.f32.sqrt(r.z + r.h * 0.5f32)
+    let si = std.f32.sqrt(r.x + r.w * 0.5f32)
+    let si = std.f32.sqrt(r.z + r.h * 0.5f32)
+    let si = std.f32.sqrt(r.x + r.w * 0.5f32)
+    let si = std.f32.sqrt(r.z + r.h * 0.5f32)
+    let si = std.f32.sqrt(r.x + r.w *
+  [blood] [load] rejected unclosed_delimiter: unclosed delimiter (missing `)` before `test`) (lib.blood) at lib.blood:17:26 | --> lib.blood:17:26 | |

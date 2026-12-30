@@ -1,0 +1,3 @@
+block16 warmval.1024 files=61 W=1024 warm=1 threads=12
+  wrote 32 new in 47.82 s
+  warmval.1024 written 61 reused 0 time 83.975 s batch 5950.7 input B/s

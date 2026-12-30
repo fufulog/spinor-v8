@@ -1,0 +1,20 @@
+original 750 draws 548 unique jobs
+elapsed 34.15s
+original Coder-v3 {'PASS': 35, 'wrong': 157, 'nocompile': 152, 'trap': 20, 'timeout': 11} 44 bad casts
+passes {'max': 19, 'clamp': 1, 'pow2': 4, 'sum': 4, 'sum_example': 7}
+greedy ['max', 'pow2']
+changed {('trap', 'timeout'): 1}
+original SpecGnd-41M {'PASS': 33, 'wrong': 146, 'trap': 21, 'nocompile': 175} 53 bad casts
+passes {'max': 17, 'clamp': 1, 'pow2': 5, 'sum': 6, 'sum_example': 4}
+greedy ['max', 'pow2']
+changed {}
+followup 800 draws 451 unique jobs
+elapsed 36.45s
+followup Coder-v3 {'PASS': 29, 'nocompile': 142, 'wrong': 153, 'trap': 21, 'timeout': 55} 58 bad casts
+passes {'code_absdiff': 12, 'count_big': 7, 'count_big2': 6, 'fb_sum': 4}
+greedy ['code_absdiff', 'count_big', 'count_big2']
+changed {}
+followup SpecGnd-41M {'trap': 35, 'wrong': 192, 'PASS': 21, 'nocompile': 106, 'timeout': 46} 44 bad casts
+passes {'code_absdiff': 2, 'count_big': 5, 'count_big2': 5, 'fb_sum': 9}
+greedy ['count_big', 'count_big2', 'fb_sum']
+changed {}

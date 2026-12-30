@@ -1,0 +1,7 @@
+compiler: 2039 docs after offset 2333793, 85353287 symbols, 96023736 bytes, 4.48s
+pkg: 2167 docs after offset 2333793, 65718705 symbols, 73934712 bytes, 3.18s
+std: 599 docs after offset 2333793, 22894721 symbols, 25757784 bytes, 0.99s
+other: 751 docs after offset 2333793, 19414151 symbols, 21842136 bytes, 0.83s
+train routed, 1067008 predictions, 63 files, 0.82s
+val routed, 3892224 predictions, 242 files, 2.46s
+val wrong, 3892224 predictions, 242 files, 2.99s

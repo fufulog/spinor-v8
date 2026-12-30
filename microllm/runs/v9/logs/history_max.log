@@ -1,0 +1,11 @@
+history fit rows=125 avg=1.4146 peak=2 peak_origins=6299 sec=2.183
+history val rows=61 avg=1.4026 peak=2 peak_origins=9613 sec=1.184
+fit persistent=0 steps=120 bpb=0.591166595 delta=0.2063 sec=0.964
+fit persistent=1 steps=120 bpb=0.582266493 delta=2.8075 sec=1.004
+runs/v9/scores/history_max_raw val parent=0.66651779 restart=0.63758887 persist=0.62693521 guard=0.62703272 wrong=1.09459781 wrong_guard=0.66676193 cut=0.64382412
+fit persistent=0 steps=120 bpb=0.578005258 delta=0.6091 sec=0.996
+fit persistent=1 steps=120 bpb=0.576147567 delta=0.68667 sec=0.973
+runs/v9/scores/history_max_file val parent=0.62550424 restart=0.62377049 persist=0.62120666 guard=0.62104798 wrong=0.77273243 wrong_guard=0.62574839 cut=0.62364495
+fit persistent=0 steps=120 bpb=0.575120795 delta=1.1448 sec=1.046
+fit persistent=1 steps=120 bpb=0.574784283 delta=0.82241 sec=0.945
+runs/v9/scores/history_max_stack val parent=0.61960204 restart=0.62031050 persist=0.61977819 guard=0.61929451 wrong=0.68507881 wrong_guard=0.61984618 cut=0.62006291

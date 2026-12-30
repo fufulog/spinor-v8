@@ -1,0 +1,98 @@
+
+========================================================================
+ARM=v7_6l_base_8m  seed=14  params=41225428  steps=600  K=6  ds=blood_coder_v3
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let acc: u64 = 0
+    for x in xs {
+        acc += x
+    }
+    acc
+}
+
+/// The sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum 
+  sample:
+    let acc: u64 = 0
+    for x in xs {
+        acc += x
+    }
+    acc
+}
+
+/// The number of a part of a column that counts as `n` of `a`, as `n` of `b` of its own.
+priv fn column_number(a: u64, b: u64) -> u64 {
+    let n:
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub stack: Vec<T> = []
+    pub stack: Vec<T> = []
+    pub stack: Vec<T> = []
+    pub stack: Vec<T> = []
+    pub stack: Vec<T> = []
+    pub stack: Vec<T> = []
+    pub stack: Vec<T> = []
+    pub stack: Vec<T> = []
+    
+  sample:
+    pub stack: Vec<u64>
+    pub stack_ids: Vec<u64>
+    pub stack_stack: Vec<u64>
+    pub stack_stack: Vec<u64>
+    pub stack_stack: Vec<u64>
+    pub stack_stack: Vec<u64>
+    pub stack_stack: Vec<u64>
+    pub stack_stac
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    let bytes: [u8] = s
+    for i in 0..bytes.len() {
+        if bytes[i] == '\\' {
+            return .Some(i)
+        }
+    }
+    .None
+}
+
+/// The parser a parser can be asked for and asks fo
+  sample:
+        return .None
+    }
+    let i: u64 = 0
+    while i < s.len() {
+        let b = s.byte(i)
+        if b < 48u8 || b > 57u8 {
+            return .None
+        }
+        i += 1
+    }
+    .Some(s.clone())
+}
+
+/// Return
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let search = std.json.decode<std.json.Value>(r#"{"type":"search","status":"in_progress"}"#)?
+    assert search.status == 404
+    assert search.status == 429
+    assert search.status == 429
+    assert search.status ==
+  sample:
+    let s = Search.new()
+    s.add_search("a", "b", s.search)
+    s.add_search("b", "b", s.search)
+    s.add_search("a", "b", s.search)
+    s.add_search("a", "b", s.search)
+    s.add_search("a", "b", s.search)
+    s.add_

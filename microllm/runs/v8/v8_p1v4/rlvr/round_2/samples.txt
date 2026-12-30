@@ -1,0 +1,97 @@
+
+========================================================================
+ARM=v8_12l_d256_f896_ng65k  seed=412  params=27504006  steps=40  K=12  ds=blood_coder_v3
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let acc: u64 = 0
+    for x in xs {
+        if x >= 1 && x % 2 == 0 { acc += x }
+    }
+    acc
+}
+
+  sample:
+    let acc: u64 = 0
+    for x in xs {
+        if x >= 0 { acc += x }
+    }
+    acc
+}
+
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub stack: Vec<T> = []
+    pub stack_len: u64 = 0
+    pub stack_len: u64 = 0
+    pub stack_len: u64 = 0
+    pub stack_len: u64 = 0
+    pub stack_len: u64 = 0
+    pub stack_len: u64 = 0
+    pub stack_len: u64 = 0
+    
+  sample:
+    pub stack: Vec<T> = []
+    pub stack_len: u64 = 0
+    pub stack_len: u64 = 0
+    pub stack_len: u64 = 0
+    pub stack_len: u64 = 0
+    pub stack_len: u64 = 0
+    pub stack_len: u64 = 0
+    pub stack_len: u64 = 0
+    
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    let bytes: [u8] = s
+    for i in 0..bytes.len {
+        let c = bytes[i]
+        if c < '0' || c > '9' {
+            return .None
+        }
+        return .Some(i + 1)
+    }
+    .None
+}
+
+  sample:
+        return .None
+    }
+    for i in 0..s.len() {
+        let b = s.byte(i)
+        if b < 97u8 || b > 122u8 {
+            return .None
+        }
+    }
+    .Some(i)
+}
+
+/// Return updated TextArray1229 with field1 = he
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let s = binary_search()
+    assert s.len() == 2
+    assert s.byte(0) == '\n'
+    assert s.byte(1) == '\r'
+    assert s.byte(2) == '\n'
+    assert s.byte(3) == '\r'
+    assert s.byte(4) == '\n'
+    assert s.byte(5) ==
+  sample:
+    let s = binary_search()
+    let search = search_tests(s)
+    assert search.len() == 2
+    assert search[0].name == "algo"
+    assert search[1].name == "algo"
+    assert search[2].name == "algo"
+    assert search[3].n

@@ -1,0 +1,18 @@
+In file included from v8/equal.c:4:
+v8/bridge.c: In function ‘bridge_driver’:
+v8/bridge.c:112:1: warning: control reaches end of non-void function [-Wreturn-type]
+  112 | }
+      | ^
+fold=0 records=8000 rows=13692 bytes=220160
+fold=1 records=8000 rows=13692 bytes=220160
+fold=2 records=16000 rows=13692 bytes=220160
+start fit small_42_215_100
+done small 42 215 100 6705 0.842262983 3.01858279 16.633 123125.26
+start equal small_42_215_100
+result val joint32 2.635278 joint16 2.635275 off 4.678553 swap 2.633356 prior 2.790301 frozen 2.688591 safe 2.695989
+result test joint32 2.603095 joint16 2.603096 off 4.654188 swap 2.601540 prior 2.758447 frozen 2.657082 safe 2.663224
+start fit small_137_215_100
+done small 137 215 100 6705 0.833619595 2.98897117 16.668 122870.97
+start equal small_137_215_100
+result val joint32 2.605711 joint16 2.605690 off 4.604279 swap 2.606006 prior 2.790301 frozen 2.679152 safe 2.686294
+result test joint32 2.572893 joint16 2.572867 off 4.578464 swap 2.573582 prior 2.758447 frozen 2.648066 safe 2.653882

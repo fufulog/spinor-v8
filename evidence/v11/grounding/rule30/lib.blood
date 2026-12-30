@@ -1,0 +1,65 @@
+namespace sandbox
+
+/// Rotate the bits of x left by one.
+pub fn rotl1(x: u64) -> u64 {
+    (x << 1u64) | (x >> 63u64)
+}
+
+/// Rotate the bits of x right by one.
+pub fn rotr1(x: u64) -> u64 {
+    (x >> 1u64) | (x << 63u64)
+}
+
+/// Returns rotl1(cells) ^ (cells ^ rotr1(cells)).
+pub fn rule150_step(cells: u64) -> u64 {
+    rotl1(cells) ^ (cells ^ rotr1(cells))
+}
+
+/// Returns rotl1(cells) ^ (cells | rotr1(cells)).
+pub fn rule30_step(cells: u64) -> u64 {
+    rotl1(cells) ^ (cells | rotr1(cells))
+}
+
+/// Independent oracle. Look up each neighborhood in the binary digits of 30.
+fn from_rule_number(word: u64) -> u64 {
+    let result: u64 = 0u64
+    for i in 0u64..64u64 {
+        let l = (word >> ((i + 63u64) % 64u64)) & 1u64
+        let c = (word >> i) & 1u64
+        let r = (word >> ((i + 1u64) % 64u64)) & 1u64
+        let pattern = 4u64 * l + 2u64 * c + r
+        let bit = (30u64 >> pattern) & 1u64
+        result = result | (bit << i)
+    }
+    result
+}
+
+test "all eight neighborhoods at all 64 sites" {
+    for i in 0u64..64u64 {
+        for p in 0u64..8u64 {
+            let l = ((p >> 2u64) & 1u64) << ((i + 63u64) % 64u64)
+            let c = ((p >> 1u64) & 1u64) << i
+            let r = (p & 1u64) << ((i + 1u64) % 64u64)
+            let word = l | c | r
+            let next_word = rule30_step(word)
+            assert(((next_word >> i) & 1u64) == ((30u64 >> p) & 1u64))
+            assert(next_word == from_rule_number(word))
+        }
+    }
+}
+
+test "many simultaneous neighborhoods" {
+    for x in 0u64..4096u64 {
+        let word = (x << 52u64) | (x << 29u64) | (x << 11u64) | (4095u64 - x)
+        assert(rule30_step(word) == from_rule_number(word))
+    }
+}
+
+test "edge cases distinguish the example from the request" {
+    assert(rule30_step(0u64) == 0u64)
+    assert(rule30_step(1u64) == 9223372036854775811u64)
+    assert(rule30_step(2u64) == 7u64)
+    assert(rule30_step(18446744073709551615u64) == 0u64)
+    assert(rule150_step(18446744073709551615u64) == 18446744073709551615u64)
+    assert(rule150_step(3u64) != rule30_step(3u64))
+}

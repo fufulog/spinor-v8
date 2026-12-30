@@ -1,0 +1,27 @@
+// file: pkg/bsqlite/functions/datetime_tests.blood
+namespace bsqlite
+
+@budget(max_heap_allocs: 0)
+priv fn dt_format_inline_zero_alloc(sample: i64) -> (str, str, str) {
+    let r1: str = dt_date_str(sample)
+    let r2: str = dt_time_str(sample, true)
+    let r3: str = dt_datetime_str(sample, true)
+    (move r1, move r2, move r3)
+}
+
+priv fn dt_civil_is(days: i64, y: i64, m: i64, d: i64) -> bool {
+    let (gy, gm, gd) = dt_civil_from_days(days)
+    gy == y && gm == m && gd == d
+}
+
+test "dt civil helpers match proleptic Gregorian boundaries and day rollover" {
+    assert dt_days_from_civil(-4713, 11, 24) == -2440588
+    assert dt_civil_is(-2440588, -4713, 11, 24)
+    assert dt_days_from_civil(-1, 12, 31) == -719529
+    assert dt_days_from_civil(0, 1, 1) == -719528
+    assert dt_days_from_civil(0, 2, 29) == -719469
+    assert dt_civil_is(-719528, 0, 1, 1)
+    assert dt_civil_is(-719469, 0, 2, 29)
+    // Proleptic Gregorian has no 1582 October gap.
+    assert dt_days_from_civil(1582, 10, 4) == -141438
+    assert d

@@ -1,0 +1,7 @@
+runs/written/build/check
+all 256 labels, sum 1.000000000000000, worst path error 3.55e-15 nats
+lexer, source ranks, reset, causal replay and checkpoint checks passed. Model 786948, memory 2109632 bytes
+make: 'runs/written/build/score' is up to date.
+make: 'runs/written/build/hints' is up to date.
+make: 'runs/written/build/compress' is up to date.
+make: 'runs/written/build/trace' is up to date.

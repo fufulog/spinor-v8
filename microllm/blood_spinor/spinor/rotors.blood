@@ -1,0 +1,190 @@
+/// Non-commuting 2x2 damped `SL(2,C)` `Loxo-Rel` spinor rotors and split-head
+/// timeless/rotating transport policy.
+///
+/// Each 2-component spinor pair `(z0, z1)` evolves under a loxodromic rotor
+/// parameterized by phase velocity `omega`, damping rate `gamma >= 0`, and
+/// hyperbolic boost `eta`, preserving exact causality and preventing long-context
+/// RoPE phase collapse.
+namespace spinor
+
+/// Parameters for one 2x2 `SL(2,C)` damped loxodromic rotor on a spinor doublet.
+@derive(Copy, Eq)
+pub struct LoxoParams {
+    /// Angular phase velocity `omega` (radians per byte step).
+    pub omega: f32
+    /// Exponential damping rate `gamma >= 0` (`softplus(raw_gamma)`).
+    pub gamma: f32
+    /// Hyperbolic boost angle `eta` mixing doublet components `(z0, z1)`.
+    pub eta: f32
+}
+
+/// Evaluates the 2x2 complex damped `SL(2,C)` step matrix for step `dt`:
+/// `R(dt) = exp(-gamma * dt) * [[cos(w*dt)*cosh(eta) + i*sin(w*dt)*cosh(eta), sinh(eta)],
+///                              [sinh(eta), cos(w*dt)*cosh(eta) - i*sin(w*dt)*cosh(eta)]]`
+/// packed as `(r00, r01, r10, r11)`.
+@inline
+pub fn loxo_matrix_2x2(p: LoxoParams, dt: f32) -> (Cx, Cx, Cx, Cx) {
+    let decay = (-p.gamma * dt).exp()
+    let (s, c) = (p.omega * dt).sin_cos()
+    let ch = p.eta.cosh() * decay
+    let sh = p.eta.sinh() * decay
+    let r00 = Cx.new(c * ch, s * ch)
+    let r11 = Cx.new(c * ch, -s * ch)
+    let off = Cx.new(sh, 0.0f32)
+    (r00, off, off, r11)
+}
+
+/// Applies a single-step 2x2 `SL(2,C)` rotor bank (16 doublets = 32 complex dims)
+/// to a 32D spinor vector in place (`out = R * x`).
+///
+/// When `timeless == true` (slow heads `h < H/2`), acts as exact identity `R = I`
+/// so long-range associative keys never dephase across arbitrary context lengths.
+pub fn apply_loxo_32(
+    xr: [f32],
+    xi: [f32],
+    xo: u64,
+    rotors: [LoxoParams],
+    timeless: bool,
+    dt: f32,
+    mut yr: [f32],
+    mut yi: [f32],
+    yo: u64,
+)
+requires xo + 32u64 <= xr.len() && xo + 32u64 <= xi.len() && yo + 32u64 <= yr.len() && yo + 32u64 <= yi.len() && rotors.len() >= 16u64
+{
+    if timeless {
+        for d in 0u64..32u64 {
+            yr[yo + d] = xr[xo + d]
+            yi[yo + d] = xi[xo + d]
+        }
+        return
+    }
+    for p in 0u64..16u64 {
+        let i0 = 2u64 * p
+        let i1 = i0 + 1u64
+        let (r00, r01, r10, r11) = loxo_matrix_2x2(rotors[p], dt)
+        let z0 = Cx.new(xr[xo + i0], xi[xo + i0])
+        let z1 = Cx.new(xr[xo + i1], xi[xo + i1])
+        let o0 = r00.mul(z0).add(r01.mul(z1))
+        let o1 = r10.mul(z0).add(r11.mul(z1))
+        yr[yo + i0] = o0.re
+        yi[yo + i0] = o0.im
+        yr[yo + i1] = o1.re
+        yi[yo + i1] = o1.im
+    }
+}
+
+/// Right-multiplies a 32x32 complex memory matrix `M` by the block-diagonal
+/// 2x2 `SL(2,C)` rotor `R`: `A = M * R` (used in Compartment 1 transport).
+/// Matrix layout is row-major `[row * 32 + col]`.
+pub fn mat_right_loxo_32(
+    mr: [f32],
+    mi: [f32],
+    rotors: [LoxoParams],
+    timeless: bool,
+    mut ar: [f32],
+    mut ai: [f32],
+)
+requires 1024u64 <= mr.len() && 1024u64 <= mi.len() && 1024u64 <= ar.len() && 1024u64 <= ai.len() && rotors.len() >= 16u64
+{
+    if timeless {
+        for i in 0u64..1024u64 {
+            ar[i] = mr[i]
+            ai[i] = mi[i]
+        }
+        return
+    }
+    for p in 0u64..16u64 {
+        let c0 = 2u64 * p
+        let c1 = c0 + 1u64
+        let (r00, r01, r10, r11) = loxo_matrix_2x2(rotors[p], 1.0f32)
+        for row in 0u64..32u64 {
+            let base = row * 32u64
+            let m0 = Cx.new(mr[base + c0], mi[base + c0])
+            let m1 = Cx.new(mr[base + c1], mi[base + c1])
+            let a0 = m0.mul(r00).add(m1.mul(r10))
+            let a1 = m0.mul(r01).add(m1.mul(r11))
+            ar[base + c0] = a0.re
+            ai[base + c0] = a0.im
+            ar[base + c1] = a1.re
+            ai[base + c1] = a1.im
+        }
+    }
+}
+
+/// Adjoint of `mat_right_loxo_32`: computes `dM = dA * R^H` (Hermitian transpose of `R`).
+pub fn mat_right_loxo_32_bwd(
+    dar: [f32],
+    dai: [f32],
+    rotors: [LoxoParams],
+    timeless: bool,
+    mut dmr: [f32],
+    mut dmi: [f32],
+)
+requires 1024u64 <= dar.len() && 1024u64 <= dai.len() && 1024u64 <= dmr.len() && 1024u64 <= dmi.len() && rotors.len() >= 16u64
+{
+    if timeless {
+        for i in 0u64..1024u64 {
+            dmr[i] = dar[i]
+            dmi[i] = dai[i]
+        }
+        return
+    }
+    for p in 0u64..16u64 {
+        let c0 = 2u64 * p
+        let c1 = c0 + 1u64
+        let (r00, r01, r10, r11) = loxo_matrix_2x2(rotors[p], 1.0f32)
+        // `R^H` has entries: (0,0)=r00*, (0,1)=r10*, (1,0)=r01*, (1,1)=r11*
+        let h00 = r00.conj()
+        let h01 = r10.conj()
+        let h10 = r01.conj()
+        let h11 = r11.conj()
+        for row in 0u64..32u64 {
+            let base = row * 32u64
+            let a0 = Cx.new(dar[base + c0], dai[base + c0])
+            let a1 = Cx.new(dar[base + c1], dai[base + c1])
+            let m0 = a0.mul(h00).add(a1.mul(h10))
+            let m1 = a0.mul(h01).add(a1.mul(h11))
+            dmr[base + c0] = m0.re
+            dmi[base + c0] = m0.im
+            dmr[base + c1] = m1.re
+            dmi[base + c1] = m1.im
+        }
+    }
+}
+
+/// Applies relative U(1) phase rotation `exp(i * omega_d * t)` to a 32D spinor
+/// for Compartment 4 local Loxo-Rel Boltzmann spinor field (`cx_loc_rot32`).
+pub fn loc_phase_rot_32(
+    xr: [f32],
+    xi: [f32],
+    xo: u64,
+    omega: [f32],
+    pos: u64,
+    mut yr: [f32],
+    mut yi: [f32],
+    yo: u64,
+)
+requires xo + 32u64 <= xr.len() && xo + 32u64 <= xi.len() && yo + 32u64 <= yr.len() && yo + 32u64 <= yi.len() && 32u64 <= omega.len()
+{
+    let t = pos.to_f32()
+    for d in 0u64..32u64 {
+        let ph = Cx.phase(omega[d] * t)
+        let z = Cx.new(xr[xo + d], xi[xo + d]).mul(ph)
+        yr[yo + d] = z.re
+        yi[yo + d] = z.im
+    }
+}
+
+/// Generates a geometrically spaced default frequency schedule for 16 spinor doublets.
+pub fn default_loxo_bank(base_decay: f32) -> Vec<LoxoParams> {
+    let bank: Vec<LoxoParams> = Vec.with_capacity<LoxoParams>(16u64)
+    for p in 0u64..16u64 {
+        let frac = p.to_f32() / 16.0f32
+        let omega = (-(frac * 4.5f32)).exp() * 0.8f32
+        let gamma = base_decay * (-(frac * 3.0f32)).exp()
+        let eta = 0.04f32 * (0.5f32 - frac)
+        bank.push(LoxoParams { omega: omega, gamma: gamma, eta: eta })
+    }
+    bank
+}

@@ -1,0 +1,19 @@
+64MB net, raw policy                         loss  4.34 ±0.24  win% lost  6.05  best-move 42.3%  early  3.43 mid  4.87 late  4.83 
+64MB net, 1-ply value                        loss  6.28 ±0.27  win% lost  9.47  best-move 29.6%  early  5.80 mid  7.03 late  5.99 
+64MB net + 50-sim MCTS                       loss  4.05 ±0.22  win% lost  5.49  best-move 42.9%  early  3.37 mid  4.45 late  4.42 
+minimax d2 mobility                          loss  4.83 ±0.26  win% lost  8.07  best-move 42.1%  early  4.55 mid  5.62 late  4.24 
+minimax d4 mobility                          loss  4.08 ±0.23  win% lost  6.81  best-move 46.8%  early  3.77 mid  4.35 late  4.15 
+minimax d6 mobility                          loss  3.26 ±0.20  win% lost  5.79  best-move 51.7%  early  2.86 mid  3.51 late  3.46 
+X recursion d7                               loss  3.96 ±0.23  win% lost  6.63  best-move 47.5%  early  3.82 mid  4.82 late  3.14 
+kinetic action                               loss  3.80 ±0.23  win% lost  5.94  best-move 47.9%  early  3.18 mid  4.43 late  3.82 
+kinetic action + end                         loss  3.76 ±0.22  win% lost  5.91  best-move 47.7%  early  3.20 mid  4.23 late  3.87 
+true-game action x100, mean of log           loss  3.56 ±0.21  win% lost  5.85  best-move 48.1%  early  3.29 mid  4.19 late  3.13 
+true-game action x100, log of mean           loss  3.57 ±0.20  win% lost  5.89  best-move 47.7%  early  3.21 mid  4.22 late  3.24 
+true-game action x1000, mean of log          loss  3.11 ±0.21  win% lost  5.10  best-move 52.8%  early  2.56 mid  3.61 late  3.21 
+true-game action x1000, log of mean          loss  3.14 ±0.21  win% lost  5.18  best-move 52.6%  early  2.57 mid  3.68 late  3.22 
+true-game action x4000, mean of log          loss  2.99 ±0.19  win% lost  4.84  best-move 53.4%  early  2.28 mid  3.61 late  3.14 
+true-game action x4000, log of mean          loss  3.06 ±0.20  win% lost  4.95  best-move 53.2%  early  2.39 mid  3.68 late  3.15 
+true-game action x4000 + true-game log-odds  loss  2.70 ±0.18  win% lost  4.23  best-move 54.7%  early  2.32 mid  3.25 late  2.52 
+closure correlation 0.9649583092479855
+X d2 on top of the free energy               loss  3.08 ±0.19  win% lost  4.90  best-move 51.5%  early  2.51 mid  3.55 late  3.22 
+X d3 on top of the free energy               loss  2.74 ±0.17  win% lost  4.47  best-move 53.8%  early  2.38 mid  3.23 late  2.59 

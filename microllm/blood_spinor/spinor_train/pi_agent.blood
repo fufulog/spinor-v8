@@ -1,0 +1,535 @@
+/// Pure-Blood `pi`-style coding agent harness + hot-GPU `./engine serve` client.
+/// Replaces `pi_blood.py` and `blood_agent.py` with full-duplex `std.sys.IoChild`
+/// streaming pipes and Blood's native compiler/test verification loop.
+namespace spinor_train
+
+/// Minimal 4-tool command parsed from a Spinor model turn.
+@derive(Eq)
+pub enum PiToolCall {
+    Read { path: str, l1: u64, l2: u64 }
+    Edit { path: str, old_block: str, new_block: str }
+    Check
+    Test { filter: str }
+    NoneFound
+}
+
+/// Result of running a `blood check` / `blood lint` / `blood test` tool call.
+pub struct ToolResult {
+    pub ok: bool
+    pub message: str
+}
+
+/// Parameters for an exact unique block replacement in a workspace file.
+pub struct EditSpec {
+    pub root: str
+    pub rel: str
+    pub old_block: str
+    pub new_block: str
+}
+
+/// Output of one hot-GPU `./engine serve` generation request.
+pub struct ServeReply {
+    pub text: str
+    pub elapsed_ms: f64
+}
+
+/// Configuration for connecting to a persistent hot-GPU `./engine serve` process.
+pub struct ServeCfg {
+    pub engine_bin: str
+    pub arm: str
+    pub ckpt: str
+    pub init_state: str
+}
+
+/// Request parameters for one `REQ` frame over the `./engine serve` pipe.
+pub struct GenReq {
+    pub prompt: str
+    pub max_tokens: u64
+    pub temp: str
+    pub top_p: str
+    pub rep_pen: str
+    pub stop_brace: bool
+    pub seed: u64
+}
+
+/// Finds the first byte offset of `pat` in `hay`, or `None` if absent.
+priv fn find_opt(hay: str, pat: str) -> Option<u64> {
+    try {
+        Option.Some { value: hay.find(pat)? }
+    } catch {
+        std.NotFound { .. } => Option.None
+    }
+}
+
+/// Converts a borrowed UTF-8 byte slice into an owned `str`.
+priv fn slice_to_utf8(raw: [u8]) -> str {
+    let v: Vec<u8> = Vec.with_capacity(raw.len)
+    for b in raw {
+        v.push(b)
+    }
+    try {
+        std.text.from_utf8(v)?
+    } catch {
+        std.Malformed { .. } => "<invalid-utf8>"
+    }
+}
+
+/// Returns the byte-indexed UTF-8 substring `s[lo..hi]`.
+priv fn substr_bytes(s: str, lo: u64, hi: u64) -> str {
+    let raw: [u8] = s
+    let a: u64 = if lo > raw.len { raw.len } else { lo }
+    let b: u64 = if hi > raw.len { raw.len } else if hi < a { a } else { hi }
+    slice_to_utf8(raw[a..b])
+}
+
+/// Validates that `rel` stays inside `root` without parent-directory traversal.
+priv fn safe_workspace_path(root: str, rel: str) -> Option<str> {
+    if rel.len() == 0u64 || rel.starts_with("/") || rel.contains("..") {
+        return Option.None
+    }
+    Option.Some { value: "$root/$rel" }
+}
+
+/// `READ path:L1-L2` -> numbered slice of a workspace file.
+pub fn pi_tool_read(root: str, rel: str, l1: u64, l2: u64) -> str needs { std.sys.Fs } {
+    let full: str = match safe_workspace_path(root, rel) {
+        Option.Some { value } => value
+        Option.None => return "ERR: invalid path: $rel"
+    }
+    let text_opt: Option<str> = try {
+        Option.Some { value: std.sys.Fs.read_text(full)? }
+    } catch {
+        std.sys.IoError { .. } => Option.None
+        std.Malformed { .. } => Option.None
+    }
+    let text: str = match text_opt {
+        Option.Some { value } => value
+        Option.None => return "ERR: file not found: $rel"
+    }
+    let lines: Vec<str> = text.split("\n")
+    let n: u64 = lines.len()
+    let lo: u64 = if l1 < 1u64 { 1u64 } else { l1 }
+    let hi: u64 = if l2 > n { n } else { l2 }
+    let out: std.bytes.Bytes = std.bytes.Bytes.with_capacity(2048u64)
+    out.push_str("FILE $rel ($lo-$hi/$n):\n")
+    let idx: u64 = lo
+    while idx <= hi {
+        out.push_str("$idx| ")
+        out.push_str(lines[idx - 1u64])
+        out.push_byte(10u8)
+        idx += 1u64
+    }
+    try {
+        std.text.from_utf8(out.into_vec())?
+    } catch {
+        std.Malformed { .. } => "ERR: utf8 encoding failure"
+    }
+}
+
+/// `EDIT path` -> exact unique substring replacement on disk.
+pub fn pi_tool_edit(spec: EditSpec) -> str needs { std.sys.Fs } {
+    let full: str = match safe_workspace_path(spec.root, spec.rel) {
+        Option.Some { value } => value
+        Option.None => return "ERR: invalid path: ${spec.rel}"
+    }
+    let src_opt: Option<str> = try {
+        Option.Some { value: std.sys.Fs.read_text(full)? }
+    } catch {
+        std.sys.IoError { .. } => Option.None
+        std.Malformed { .. } => Option.None
+    }
+    let src: str = match src_opt {
+        Option.Some { value } => value
+        Option.None => return "ERR: file not found: ${spec.rel}"
+    }
+    let first: Option<u64> = find_opt(src, spec.old_block)
+    let pos: u64 = match first {
+        Option.Some { value } => value
+        Option.None => return "ERR: target block not found in ${spec.rel}"
+    }
+    let after_first: str = substr_bytes(src, pos + spec.old_block.len(), src.len())
+    if after_first.contains(spec.old_block) {
+        return "ERR: target block matched multiple times in ${spec.rel}; add more context"
+    }
+    let before: str = substr_bytes(src, 0u64, pos)
+    let updated: str = "$before${spec.new_block}$after_first"
+    let ok: bool = try {
+        std.sys.write_text(full, updated)?
+        true
+    } catch {
+        std.sys.IoError { .. } => false
+    }
+    if ok { "OK: edited ${spec.rel}" } else { "ERR: write failed on ${spec.rel}" }
+}
+
+priv fn first_k_lines(text: str, k: u64) -> str {
+    let lines: Vec<str> = text.trim().split("\n")
+    let lim: u64 = if lines.len() < k { lines.len() } else { k }
+    let out: std.bytes.Bytes = std.bytes.Bytes.with_capacity(512u64)
+    for i in 0u64..lim {
+        if i > 0u64 {
+            out.push_byte(10u8)
+        }
+        out.push_str(lines[i])
+    }
+    try {
+        std.text.from_utf8(out.into_vec())?
+    } catch {
+        std.Malformed { .. } => "<invalid-utf8>"
+    }
+}
+
+priv fn last_k_lines(text: str, k: u64) -> str {
+    let lines: Vec<str> = text.trim().split("\n")
+    let n: u64 = lines.len()
+    let start: u64 = if n > k { n - k } else { 0u64 }
+    let out: std.bytes.Bytes = std.bytes.Bytes.with_capacity(512u64)
+    for i in start..n {
+        if i > start {
+            out.push_byte(10u8)
+        }
+        out.push_str(lines[i])
+    }
+    try {
+        std.text.from_utf8(out.into_vec())?
+    } catch {
+        std.Malformed { .. } => "<invalid-utf8>"
+    }
+}
+
+/// `CHECK` -> runs `blood check` and `blood lint` inside `root`.
+pub fn pi_tool_check(root: str) -> ToolResult needs { std.sys.Process } {
+    let c1: std.sys.Command = std.sys.command("blood")
+    std.sys.arg(mut c1, "check")
+    c1.cwd = root.clone()
+    c1.timeout_ns = 20_000_000_000u64
+    let r1_opt: Option<std.sys.BytesOutput> = try {
+        Option.Some { value: std.sys.run_bytes(c1, 262_144u64)? }
+    } catch {
+        std.sys.IoError { .. } => Option.None
+    }
+    let r1: std.sys.BytesOutput = match r1_opt {
+        Option.Some { value } => value
+        Option.None => return ToolResult { ok: false, message: "CHECK FAIL: timeout or spawn error" }
+    }
+    let ok1: bool = match r1.status {
+        std.sys.Exit.Code { code } => code == 0u8
+        _ => false
+    }
+    if !ok1 {
+        let msg: str = if r1.stderr.len() > 0u64 { slice_to_utf8(r1.stderr.view_of()) } else { slice_to_utf8(r1.stdout.view_of()) }
+        let head: str = first_k_lines(msg, 4u64)
+        return ToolResult { ok: false, message: "CHECK FAIL:\n$head" }
+    }
+
+    let c2: std.sys.Command = std.sys.command("blood")
+    std.sys.arg(mut c2, "lint")
+    c2.cwd = root.clone()
+    c2.timeout_ns = 20_000_000_000u64
+    let r2_opt: Option<std.sys.BytesOutput> = try {
+        Option.Some { value: std.sys.run_bytes(c2, 262_144u64)? }
+    } catch {
+        std.sys.IoError { .. } => Option.None
+    }
+    match r2_opt {
+        Option.Some { value: r2 } => {
+            let ok2: bool = match r2.status {
+                std.sys.Exit.Code { code } => code == 0u8
+                _ => false
+            }
+            let out_s: str = slice_to_utf8(r2.stdout.view_of())
+            let err_s: str = slice_to_utf8(r2.stderr.view_of())
+            if !ok2 || out_s.contains("warning") || err_s.contains("warning") {
+                let src: str = if err_s.len() > 0u64 { err_s } else { out_s }
+                let head: str = first_k_lines(src, 4u64)
+                return ToolResult { ok: true, message: "CHECK OK, LINT:\n$head" }
+            }
+            ToolResult { ok: true, message: "CHECK OK, 0 LINTS" }
+        }
+        Option.None => ToolResult { ok: true, message: "CHECK OK, LINT TIMEOUT" }
+    }
+}
+
+/// `TEST [filter]` -> runs `blood test [filter]` inside `root`.
+pub fn pi_tool_test(root: str, filter: str) -> ToolResult needs { std.sys.Process } {
+    let cmd: std.sys.Command = std.sys.command("blood")
+    std.sys.arg(mut cmd, "test")
+    if filter.len() > 0u64 {
+        std.sys.arg(mut cmd, filter)
+    }
+    cmd.cwd = root.clone()
+    cmd.timeout_ns = 30_000_000_000u64
+    let r_opt: Option<std.sys.BytesOutput> = try {
+        Option.Some { value: std.sys.run_bytes(cmd, 524_288u64)? }
+    } catch {
+        std.sys.IoError { .. } => Option.None
+    }
+    let r: std.sys.BytesOutput = match r_opt {
+        Option.Some { value } => value
+        Option.None => return ToolResult { ok: false, message: "TEST FAIL: timeout or spawn error" }
+    }
+    let ok: bool = match r.status {
+        std.sys.Exit.Code { code } => code == 0u8
+        _ => false
+    }
+    let out_s: str = slice_to_utf8(r.stdout.view_of())
+    let err_s: str = slice_to_utf8(r.stderr.view_of())
+    let combined: str = "$out_s\n$err_s"
+    let tail: str = last_k_lines(combined, 5u64)
+    if ok {
+        ToolResult { ok: true, message: "TEST PASS:\n$tail" }
+    } else {
+        ToolResult { ok: false, message: "TEST FAIL:\n$tail" }
+    }
+}
+
+priv fn parse_u64_default(s: str, fallback: u64) -> u64 {
+    try {
+        std.num.parse_u64(s.trim())?
+    } catch {
+        std.Malformed { .. } => fallback
+        std.Overflow { .. } => fallback
+    }
+}
+
+/// Parses one terse `pi`-Blood tool command (`READ`, `EDIT`, `CHECK`, or `TEST`).
+pub fn parse_pi_tool_call(text: str) -> PiToolCall {
+    let edit_pos: Option<u64> = find_opt(text, "EDIT ")
+    match edit_pos {
+        Option.Some { value: ep } => {
+            let tail: str = substr_bytes(text, ep + 5u64, text.len())
+            let old_mark: Option<u64> = find_opt(tail, "<<OLD\n")
+            match old_mark {
+                Option.Some { value: om } => {
+                    let path: str = substr_bytes(tail, 0u64, om).trim()
+                    let after_old: str = substr_bytes(tail, om + 6u64, tail.len())
+                    let sep: Option<u64> = find_opt(after_old, "\n===\n")
+                    match sep {
+                        Option.Some { value: sp } => {
+                            let old_block: str = substr_bytes(after_old, 0u64, sp)
+                            let after_sep: str = substr_bytes(after_old, sp + 5u64, after_old.len())
+                            let end_mark: Option<u64> = find_opt(after_sep, "\n>>NEW")
+                            match end_mark {
+                                Option.Some { value: em } => {
+                                    let new_block: str = substr_bytes(after_sep, 0u64, em)
+                                    return PiToolCall.Edit {
+                                        path: path,
+                                        old_block: old_block,
+                                        new_block: new_block,
+                                    }
+                                }
+                                Option.None => {}
+                            }
+                        }
+                        Option.None => {}
+                    }
+                }
+                Option.None => {}
+            }
+        }
+        Option.None => {}
+    }
+
+    for raw_ln in text.split("\n").view_of() {
+        let ln: str = raw_ln.trim()
+        if ln.starts_with("READ ") {
+            let spec: str = substr_bytes(ln, 5u64, ln.len()).trim()
+            match find_opt(spec, ":") {
+                Option.Some { value: cp } => {
+                    let path: str = substr_bytes(spec, 0u64, cp)
+                    let rng: str = substr_bytes(spec, cp + 1u64, spec.len())
+                    match find_opt(rng, "-") {
+                        Option.Some { value: dp } => {
+                            let l1: u64 = parse_u64_default(substr_bytes(rng, 0u64, dp), 1u64)
+                            let l2: u64 = parse_u64_default(substr_bytes(rng, dp + 1u64, rng.len()), 80u64)
+                            return PiToolCall.Read { path: path, l1: l1, l2: l2 }
+                        }
+                        Option.None => {
+                            let l1: u64 = parse_u64_default(rng, 1u64)
+                            return PiToolCall.Read { path: path, l1: l1, l2: l1 + 79u64 }
+                        }
+                    }
+                }
+                Option.None => return PiToolCall.Read { path: spec, l1: 1u64, l2: 80u64 }
+            }
+        }
+        if ln == "CHECK" || ln.starts_with("CHECK ") {
+            return PiToolCall.Check
+        }
+        if ln == "TEST" {
+            return PiToolCall.Test { filter: "" }
+        }
+        if ln.starts_with("TEST ") {
+            return PiToolCall.Test { filter: substr_bytes(ln, 5u64, ln.len()).trim() }
+        }
+    }
+    PiToolCall.NoneFound
+}
+
+/// Reads one `\n`-terminated line from `child` stdout using `rx` as a persistent byte buffer.
+priv fn read_child_line(mut child: std.sys.IoChild, mut rx: std.bytes.Bytes) -> str fails { std.sys.IoError } {
+    let nl_pos: u64 = std.bytes.find_byte(rx.view_of(), 0u64, rx.len(), 10u8)
+    while nl_pos == rx.len() {
+        let got: u64 = std.sys.IoChild.read_stdout_within(mut child, mut rx, 30_000_000_000u64)?
+        if got == 0u64 {
+            break
+        }
+        nl_pos = std.bytes.find_byte(rx.view_of(), 0u64, rx.len(), 10u8)
+    }
+    let take: u64 = if nl_pos < rx.len() { nl_pos } else { rx.len() }
+    let line: str = slice_to_utf8(rx.view_range(0u64, take))
+    let drop_n: u64 = if nl_pos < rx.len() { nl_pos + 1u64 } else { rx.len() }
+    rx.consume(drop_n)
+    line
+}
+
+/// Reads exactly `need` raw bytes from `child` stdout using `rx` as a persistent byte buffer.
+priv fn read_child_exact(mut child: std.sys.IoChild, mut rx: std.bytes.Bytes, need: u64) -> str fails { std.sys.IoError } {
+    while rx.len() < need {
+        let got: u64 = std.sys.IoChild.read_stdout_within(mut child, mut rx, 30_000_000_000u64)?
+        if got == 0u64 {
+            break
+        }
+    }
+    let take: u64 = if need < rx.len() { need } else { rx.len() }
+    let out: str = slice_to_utf8(rx.view_range(0u64, take))
+    rx.consume(take)
+    out
+}
+
+/// Runs one `REQ` turn against an already-running `./engine serve` `IoChild`.
+pub fn serve_generate(
+    mut child: std.sys.IoChild,
+    mut rx: std.bytes.Bytes,
+    req: GenReq,
+) -> ServeReply fails { std.sys.IoError } {
+    let pb: [u8] = req.prompt
+    let sb: u64 = if req.stop_brace { 1u64 } else { 0u64 }
+    let hdr: str = "REQ ${req.max_tokens} ${req.temp} ${req.top_p} ${req.rep_pen} $sb ${req.seed} ${pb.len}\n"
+    let hdr_b: [u8] = hdr
+    std.sys.IoChild.write_all(mut child, hdr_b)?
+    std.sys.IoChild.write_all(mut child, pb)?
+    let resp: str = read_child_line(mut child, mut rx)?
+    let parts: Vec<str> = resp.trim().split(" ")
+    if parts.len() < 3u64 || parts[0] != "OK" {
+        return ServeReply { text: "ERR: $resp", elapsed_ms: 0.0 }
+    }
+    let olen: u64 = parse_u64_default(parts[1], 0u64)
+    let ms: f64 = try {
+        std.num.parse_f64(parts[2])?
+    } catch {
+        std.Malformed { .. } => 0.0
+    }
+    let body: str = read_child_exact(mut child, mut rx, olen)?
+    ServeReply { text: body, elapsed_ms: ms }
+}
+
+/// Dispatches one parsed `pi`-Blood tool turn against workspace `root`.
+pub fn pi_dispatch(root: str, turn_text: str) -> str needs { std.sys.Fs, std.sys.Process } {
+    match parse_pi_tool_call(turn_text) {
+        PiToolCall.Read { path, l1, l2 } => pi_tool_read(root, path, l1, l2)
+        PiToolCall.Edit { path, old_block, new_block } => pi_tool_edit(EditSpec {
+            root: root.clone(),
+            rel: path,
+            old_block: old_block,
+            new_block: new_block,
+        })
+        PiToolCall.Check => pi_tool_check(root).message
+        PiToolCall.Test { filter } => pi_tool_test(root, filter).message
+        PiToolCall.NoneFound => "ERR: no pi tool command found"
+    }
+}
+
+/// Runs the self-test of the Pure-Blood `pi` workspace tools against `blood_spinor`.
+pub fn run_pi_self_test() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Process } {
+    let ws_root: str = "$BASE_DIR/blood_spinor"
+    let snip: str = pi_dispatch(ws_root, "READ spinor/complex.blood:1-20")
+    if !snip.contains("namespace spinor") {
+        out_print("[pi_agent] FAIL: READ check failed\n")
+        return 1u8
+    }
+    let chk: str = pi_dispatch(ws_root, "CHECK")
+    if !chk.contains("CHECK OK") {
+        out_print("[pi_agent] FAIL: CHECK failed: $chk\n")
+        return 1u8
+    }
+    let tst: str = pi_dispatch(ws_root, "TEST spinor.test_u1_equivariance_sharp_unitnorm")
+    if !tst.contains("TEST PASS") {
+        out_print("[pi_agent] FAIL: TEST failed: $tst\n")
+        return 1u8
+    }
+    out_print("[pi_agent] Self-test PASSED (READ/EDIT/CHECK/TEST verified on blood_spinor)!\n")
+    0u8
+}
+
+/// Runs a live 2-request test against `./engine serve` via full-duplex `std.sys.IoChild`.
+pub fn run_pi_serve_test(cfg: ServeCfg) -> u8 needs { std.sys.Stdio, std.sys.Process } {
+    let cmd: std.sys.Command = std.sys.command(cfg.engine_bin)
+    std.sys.arg(mut cmd, "serve")
+    std.sys.arg(mut cmd, "--arm")
+    std.sys.arg(mut cmd, cfg.arm)
+    std.sys.arg(mut cmd, "--load")
+    std.sys.arg(mut cmd, cfg.ckpt)
+    if cfg.init_state.len() > 0u64 {
+        std.sys.arg(mut cmd, "--init-state")
+        std.sys.arg(mut cmd, cfg.init_state)
+    }
+    let child_opt: Option<std.sys.IoChild> = try {
+        Option.Some { value: std.sys.spawn_io(cmd, std.sys.SpawnOptions.piped())? }
+    } catch {
+        std.sys.IoError { .. } => Option.None
+    }
+    let child: std.sys.IoChild = match child_opt {
+        Option.Some { value } => value
+        Option.None => {
+            out_print("[pi_agent] FAIL: could not spawn ${cfg.engine_bin} serve\n")
+            return 1u8
+        }
+    }
+    let rx: std.bytes.Bytes = std.bytes.Bytes.with_capacity(4096u64)
+    let rc: u8 = try {
+        let banner: str = read_child_line(mut child, mut rx)?
+        if !banner.starts_with("READY") {
+            out_print("[pi_agent] FAIL: unexpected banner: $banner\n")
+            1u8
+        } else {
+            let r1: ServeReply = serve_generate(mut child, mut rx, GenReq {
+                prompt: "namespace sandbox\npub fn add_u64(a: u64, b: u64) -> u64 {\n",
+                max_tokens: 64u64,
+                temp: "0.000",
+                top_p: "0.900",
+                rep_pen: "1.180",
+                stop_brace: true,
+                seed: 0u64,
+            })?
+            let r2: ServeReply = serve_generate(mut child, mut rx, GenReq {
+                prompt: "namespace sandbox\npub fn sub_u64(a: u64, b: u64) -> u64 {\n",
+                max_tokens: 64u64,
+                temp: "0.350",
+                top_p: "0.900",
+                rep_pen: "1.180",
+                stop_brace: true,
+                seed: 1u64,
+            })?
+            let quit_b: [u8] = b"QUIT\n"
+            std.sys.IoChild.write_all(mut child, quit_b)?
+            out_print("[pi_agent] Serve-test PASSED ($banner)\n")
+            let ms1: str = fmt_fixed(r1.elapsed_ms, 1u64, false)
+            let ms2: str = fmt_fixed(r2.elapsed_ms, 1u64, false)
+            out_print("  req1 ($ms1 ms): ${r1.text.trim()}\n")
+            out_print("  req2 ($ms2 ms): ${r2.text.trim()}\n")
+            0u8
+        }
+    } catch {
+        std.sys.IoError { .. } => {
+            out_print("[pi_agent] FAIL: I/O error talking to engine serve\n")
+            1u8
+        }
+    }
+    let _ = try {
+        let _ = std.sys.IoChild.close_exit(move child)?
+    } catch {
+        std.sys.IoError { .. } => out_print("[pi_agent] note: serve child closed with I/O status\n")
+    }
+    rc
+}

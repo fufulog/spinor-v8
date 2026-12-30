@@ -1,0 +1,14 @@
+=== TMU-AS-HARDWARE-FOVEATED-SUBWORD-TOKENIZER (12L Spinor-V8, 2x8KB blood_test.bin) ===
+TMU Subword Mode                     | ColdPatched | all BPB  | 1K-4K    | 4K-8K    | 4K-8K Acc | Time
+----------------------------------------------------------------------------------------------------
+Mip0: 1B exact BC5_SNORM (4x)        |     0.0%    | 0.54064 | 0.64921 | 0.41344 |   90.70%  | 13.5s
+Mip1: 2B HW-Linear bigram (8x eq)    |   100.0%    | 0.58148 | 0.67742 | 0.47398 |   89.82%  | 12.2s
+Mip2: 4B HW subword patch (16x eq)   |   100.0%    | 0.60211 | 0.68821 | 0.50714 |   89.23%  | 11.8s
+Foveated BLT-Mip1 (tau=0.5b)         |    53.0%    | 0.54012 | 0.64940 | 0.41227 |   90.66%  | 12.9s
+Foveated BLT-Mip2 (tau=0.5b)         |    53.0%    | 0.54081 | 0.65045 | 0.41286 |   90.70%  | 12.7s
+Foveated BLT-Mip2 (tau=1.5b)         |    66.6%    | 0.54942 | 0.65501 | 0.42667 |   90.49%  | 12.5s
+
+=== 64 KB STREAMING DECODE SPEEDUP (12L Spinor-V8 @ pos=65,280..65,536) ===
+  Mip0 (1B)           :    297 B/s (3.372 ms/tok)
+  Mip1 (2B HW-Linear) :    377 B/s (2.652 ms/tok)
+  Mip2 (4B subword)   :    451 B/s (2.219 ms/tok)

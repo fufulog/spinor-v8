@@ -1,0 +1,5 @@
+c13638c575f508ed032f752431ff6a1fb7e6c7bb768f7205067df6ac97d24a85  runs/written/build/score
+822645243bb4b83c1f727673615474db3db1fe7ca425f02060b8c24f85191279  runs/loop/experts/routed.test.sha256
+50545eaf68bbb1665dc066971d90e87953c370503a988754631f7e8cd99d84a8  runs/written/trace/m3.test.42.sha256
+943498adab9d586d0b6da3aba294773c6be0aa34190f3a0cdf4264dadbc39f1d  runs/loop/experts/routed.m3.42.bin
+f81ecc1379989fa3672f4c79813057eeec1d8659d964d1f47fe64be8d19fbafc  runs/loop/experts/fitted.routed.test.csv

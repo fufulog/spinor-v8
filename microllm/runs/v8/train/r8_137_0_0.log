@@ -1,0 +1,13 @@
+verify r8: zero gain identical, 19 prefix tests, grad rel 3.73049e-05, gain gradient -4.41959
+fit r8 seed=137 labels=2048000 active=202592 physical=205070 gate=205069 KiB=0 attached=0 threads=8
+step 100 bpb 4.9460275 gate 0.00000000 wall 9.456
+step 200 bpb 3.2200857 gate 0.00000000 wall 20.125
+step 300 bpb 2.8563902 gate 0.00000000 wall 30.258
+step 400 bpb 2.6790658 gate 0.00000000 wall 39.053
+step 500 bpb 2.5881377 gate 0.00000000 wall 48.527
+step 600 bpb 2.5197559 gate 0.00000000 wall 57.379
+step 700 bpb 2.5050174 gate 0.00000000 wall 66.218
+step 800 bpb 2.4539542 gate 0.00000000 wall 75.112
+step 900 bpb 2.3851669 gate 0.00000000 wall 85.865
+step 1000 bpb 2.2585008 gate 0.00000000 wall 98.168
+done r8 137 0 0 202592 0.000000000 2.84121021 98.168 20862.14

@@ -1,0 +1,1574 @@
+{
+  "confirm": {
+    "fourth3_vs_third3": {
+      "n": 512,
+      "wdl": [
+        116,
+        300,
+        96
+      ],
+      "points": 266.0,
+      "score": 0.51953125,
+      "bootstrap": [
+        0.4931640625,
+        0.546875
+      ],
+      "pair_se": 0.013643944684822641,
+      "pair_signflip": 0.17483249095771894,
+      "net_pairs": [
+        8,
+        53,
+        117,
+        67,
+        11
+      ],
+      "same_game": 2,
+      "seeds": {},
+      "seed_sd": null,
+      "adjudicated": {
+        "n": 1,
+        "as_draws": 0.51953125,
+        "worst": 0.5185546875,
+        "best": 0.5205078125
+      },
+      "ending": {
+        "CHECKMATE": 212,
+        "THREEFOLD_REPETITION": 296,
+        "INSUFFICIENT_MATERIAL": 3,
+        "ADJUDICATED": 1
+      },
+      "clock": {},
+      "median": 96.0
+    },
+    "tied4_vs_tied3": {
+      "n": 512,
+      "wdl": [
+        138,
+        238,
+        136
+      ],
+      "points": 257.0,
+      "score": 0.501953125,
+      "bootstrap": [
+        0.474609375,
+        0.5302734375
+      ],
+      "pair_se": 0.014111243647022221,
+      "pair_signflip": 0.9448359607828969,
+      "net_pairs": [
+        13,
+        53,
+        120,
+        59,
+        11
+      ],
+      "same_game": 15,
+      "seeds": {
+        "11": [
+          29.0,
+          64
+        ],
+        "23": [
+          34.5,
+          64
+        ],
+        "37": [
+          32.5,
+          64
+        ],
+        "43": [
+          37.5,
+          64
+        ],
+        "59": [
+          28.0,
+          64
+        ],
+        "67": [
+          32.5,
+          64
+        ],
+        "79": [
+          34.5,
+          64
+        ],
+        "97": [
+          28.5,
+          64
+        ]
+      },
+      "seed_sd": 0.0529457980720108,
+      "adjudicated": {
+        "n": 7,
+        "as_draws": 0.4990234375,
+        "worst": 0.4921875,
+        "best": 0.505859375
+      },
+      "ending": {
+        "CHECKMATE": 269,
+        "THREEFOLD_REPETITION": 235,
+        "ADJUDICATED": 7,
+        "INSUFFICIENT_MATERIAL": 1
+      },
+      "clock": {},
+      "median": 95.0
+    },
+    "tied3_vs_dual3": {
+      "n": 512,
+      "wdl": [
+        125,
+        250,
+        137
+      ],
+      "points": 250.0,
+      "score": 0.48828125,
+      "bootstrap": [
+        0.4580078125,
+        0.517578125
+      ],
+      "pair_se": 0.01532923192995983,
+      "pair_signflip": 0.4837391708342652,
+      "net_pairs": [
+        15,
+        68,
+        103,
+        54,
+        16
+      ],
+      "same_game": 0,
+      "seeds": {
+        "11": [
+          30.0,
+          64
+        ],
+        "23": [
+          35.0,
+          64
+        ],
+        "37": [
+          26.5,
+          64
+        ],
+        "43": [
+          28.5,
+          64
+        ],
+        "59": [
+          36.5,
+          64
+        ],
+        "67": [
+          33.5,
+          64
+        ],
+        "79": [
+          28.5,
+          64
+        ],
+        "97": [
+          31.5,
+          64
+        ]
+      },
+      "seed_sd": 0.05476716136779151,
+      "adjudicated": {
+        "n": 5,
+        "as_draws": 0.4853515625,
+        "worst": 0.48046875,
+        "best": 0.490234375
+      },
+      "ending": {
+        "CHECKMATE": 259,
+        "THREEFOLD_REPETITION": 243,
+        "ADJUDICATED": 5,
+        "INSUFFICIENT_MATERIAL": 5
+      },
+      "clock": {},
+      "median": 93.5
+    },
+    "dual4_vs_dual3": {
+      "n": 512,
+      "wdl": [
+        154,
+        238,
+        120
+      ],
+      "points": 273.0,
+      "score": 0.533203125,
+      "bootstrap": [
+        0.50390625,
+        0.5625
+      ],
+      "pair_se": 0.015268117170184664,
+      "pair_signflip": 0.0357668366975328,
+      "net_pairs": [
+        11,
+        51,
+        110,
+        61,
+        23
+      ],
+      "same_game": 15,
+      "seeds": {
+        "11": [
+          37.0,
+          64
+        ],
+        "23": [
+          33.0,
+          64
+        ],
+        "37": [
+          30.0,
+          64
+        ],
+        "43": [
+          31.5,
+          64
+        ],
+        "59": [
+          37.5,
+          64
+        ],
+        "67": [
+          33.0,
+          64
+        ],
+        "79": [
+          37.0,
+          64
+        ],
+        "97": [
+          34.0,
+          64
+        ]
+      },
+      "seed_sd": 0.04354824333733632,
+      "adjudicated": {
+        "n": 9,
+        "as_draws": 0.5302734375,
+        "worst": 0.521484375,
+        "best": 0.5390625
+      },
+      "ending": {
+        "CHECKMATE": 267,
+        "THREEFOLD_REPETITION": 232,
+        "ADJUDICATED": 9,
+        "INSUFFICIENT_MATERIAL": 4
+      },
+      "clock": {},
+      "median": 94.0
+    }
+  },
+  "depth": {
+    "resp3_vs_astra3": {
+      "n": 20,
+      "wdl": [
+        0,
+        13,
+        7
+      ],
+      "points": 6.5,
+      "score": 0.325,
+      "bootstrap": [
+        0.225,
+        0.425
+      ],
+      "pair_se": 0.053359368645273735,
+      "pair_signflip": 0.03125,
+      "net_pairs": [
+        1,
+        5,
+        4,
+        0,
+        0
+      ],
+      "same_game": 0,
+      "seeds": {},
+      "seed_sd": null,
+      "adjudicated": {
+        "n": 0,
+        "as_draws": 0.325,
+        "worst": 0.325,
+        "best": 0.325
+      },
+      "ending": {
+        "THREEFOLD_REPETITION": 13,
+        "CHECKMATE": 7
+      },
+      "clock": {},
+      "median": 82.5
+    },
+    "resp3_vs_mat3": {
+      "n": 20,
+      "wdl": [
+        17,
+        2,
+        1
+      ],
+      "points": 18.0,
+      "score": 0.9,
+      "bootstrap": [
+        0.775,
+        1.0
+      ],
+      "pair_se": 0.05527707983925666,
+      "pair_signflip": 0.00390625,
+      "net_pairs": [
+        0,
+        0,
+        1,
+        2,
+        7
+      ],
+      "same_game": 0,
+      "seeds": {},
+      "seed_sd": null,
+      "adjudicated": {
+        "n": 0,
+        "as_draws": 0.9,
+        "worst": 0.9,
+        "best": 0.9
+      },
+      "ending": {
+        "CHECKMATE": 18,
+        "THREEFOLD_REPETITION": 2
+      },
+      "clock": {},
+      "median": 62.5
+    }
+  },
+  "depth50": {
+    "resp3_vs_one3": {
+      "n": 100,
+      "wdl": [
+        50,
+        45,
+        5
+      ],
+      "points": 72.5,
+      "score": 0.725,
+      "bootstrap": [
+        0.665,
+        0.78
+      ],
+      "pair_se": 0.02966651379613598,
+      "pair_signflip": 8.440110832452774e-09,
+      "net_pairs": [
+        0,
+        2,
+        14,
+        21,
+        13
+      ],
+      "same_game": 0,
+      "seeds": {},
+      "seed_sd": null,
+      "adjudicated": {
+        "n": 0,
+        "as_draws": 0.725,
+        "worst": 0.725,
+        "best": 0.725
+      },
+      "ending": {
+        "THREEFOLD_REPETITION": 45,
+        "CHECKMATE": 55
+      },
+      "clock": {},
+      "median": 85.5
+    },
+    "resp3_vs_astra3": {
+      "n": 100,
+      "wdl": [
+        10,
+        65,
+        25
+      ],
+      "points": 42.5,
+      "score": 0.425,
+      "bootstrap": [
+        0.375,
+        0.48
+      ],
+      "pair_se": 0.026963694411681248,
+      "pair_signflip": 0.0132176224142313,
+      "net_pairs": [
+        1,
+        21,
+        20,
+        8,
+        0
+      ],
+      "same_game": 0,
+      "seeds": {},
+      "seed_sd": null,
+      "adjudicated": {
+        "n": 1,
+        "as_draws": 0.43,
+        "worst": 0.425,
+        "best": 0.435
+      },
+      "ending": {
+        "CHECKMATE": 34,
+        "THREEFOLD_REPETITION": 63,
+        "INSUFFICIENT_MATERIAL": 2,
+        "ADJUDICATED": 1
+      },
+      "clock": {},
+      "median": 92.5
+    },
+    "resp3_vs_mat3": {
+      "n": 100,
+      "wdl": [
+        84,
+        16,
+        0
+      ],
+      "points": 92.0,
+      "score": 0.92,
+      "bootstrap": [
+        0.89,
+        0.95
+      ],
+      "pair_se": 0.01665986255670086,
+      "pair_signflip": 1.7763568394002505e-15,
+      "net_pairs": [
+        0,
+        0,
+        0,
+        16,
+        34
+      ],
+      "same_game": 0,
+      "seeds": {},
+      "seed_sd": null,
+      "adjudicated": {
+        "n": 1,
+        "as_draws": 0.92,
+        "worst": 0.915,
+        "best": 0.925
+      },
+      "ending": {
+        "CHECKMATE": 84,
+        "THREEFOLD_REPETITION": 15,
+        "ADJUDICATED": 1
+      },
+      "clock": {},
+      "median": 70.0
+    },
+    "fourth3_vs_third3": {
+      "n": 100,
+      "wdl": [
+        29,
+        51,
+        20
+      ],
+      "points": 54.5,
+      "score": 0.545,
+      "bootstrap": [
+        0.485,
+        0.605
+      ],
+      "pair_se": 0.030879951887453266,
+      "pair_signflip": 0.20088941231369972,
+      "net_pairs": [
+        1,
+        10,
+        20,
+        17,
+        2
+      ],
+      "same_game": 1,
+      "seeds": {},
+      "seed_sd": null,
+      "adjudicated": {
+        "n": 1,
+        "as_draws": 0.55,
+        "worst": 0.545,
+        "best": 0.555
+      },
+      "ending": {
+        "THREEFOLD_REPETITION": 51,
+        "CHECKMATE": 48,
+        "ADJUDICATED": 1
+      },
+      "clock": {},
+      "median": 107.0
+    }
+  },
+  "dual_depth": {
+    "dual4_vs_mat3": {
+      "n": 100,
+      "wdl": [
+        87,
+        13,
+        0
+      ],
+      "points": 93.5,
+      "score": 0.935,
+      "bootstrap": [
+        0.905,
+        0.965
+      ],
+      "pair_se": 0.015665508713900933,
+      "pair_signflip": 1.7763568394002505e-15,
+      "net_pairs": [
+        0,
+        0,
+        0,
+        13,
+        37
+      ],
+      "same_game": 0,
+      "seeds": {
+        "11": [
+          13.5,
+          14
+        ],
+        "23": [
+          13.5,
+          14
+        ],
+        "37": [
+          10.5,
+          12
+        ],
+        "43": [
+          11.0,
+          12
+        ],
+        "59": [
+          11.5,
+          12
+        ],
+        "67": [
+          11.5,
+          12
+        ],
+        "79": [
+          11.5,
+          12
+        ],
+        "97": [
+          10.5,
+          12
+        ]
+      },
+      "seed_sd": 0.03941145359051436,
+      "adjudicated": {
+        "n": 1,
+        "as_draws": 0.93,
+        "worst": 0.925,
+        "best": 0.935
+      },
+      "ending": {
+        "CHECKMATE": 86,
+        "THREEFOLD_REPETITION": 13,
+        "ADJUDICATED": 1
+      },
+      "clock": {},
+      "median": 62.0
+    },
+    "dual4_vs_astra3": {
+      "n": 100,
+      "wdl": [
+        19,
+        55,
+        26
+      ],
+      "points": 46.5,
+      "score": 0.465,
+      "bootstrap": [
+        0.395,
+        0.535
+      ],
+      "pair_se": 0.03572142785728568,
+      "pair_signflip": 0.4037093478254974,
+      "net_pairs": [
+        3,
+        17,
+        17,
+        10,
+        3
+      ],
+      "same_game": 0,
+      "seeds": {
+        "11": [
+          6.0,
+          14
+        ],
+        "23": [
+          7.0,
+          14
+        ],
+        "37": [
+          6.0,
+          12
+        ],
+        "43": [
+          5.5,
+          12
+        ],
+        "59": [
+          4.5,
+          12
+        ],
+        "67": [
+          5.0,
+          12
+        ],
+        "79": [
+          6.0,
+          12
+        ],
+        "97": [
+          6.5,
+          12
+        ]
+      },
+      "seed_sd": 0.05524021188473388,
+      "adjudicated": {
+        "n": 4,
+        "as_draws": 0.47,
+        "worst": 0.45,
+        "best": 0.49
+      },
+      "ending": {
+        "THREEFOLD_REPETITION": 53,
+        "CHECKMATE": 42,
+        "ADJUDICATED": 4,
+        "STALEMATE": 1
+      },
+      "clock": {},
+      "median": 102.5
+    },
+    "dual4_vs_resp3": {
+      "n": 100,
+      "wdl": [
+        34,
+        49,
+        17
+      ],
+      "points": 58.5,
+      "score": 0.585,
+      "bootstrap": [
+        0.515,
+        0.655
+      ],
+      "pair_se": 0.0368463439329398,
+      "pair_signflip": 0.03568856045603752,
+      "net_pairs": [
+        3,
+        7,
+        15,
+        20,
+        5
+      ],
+      "same_game": 0,
+      "seeds": {
+        "11": [
+          6.0,
+          14
+        ],
+        "23": [
+          7.0,
+          14
+        ],
+        "37": [
+          7.5,
+          12
+        ],
+        "43": [
+          6.5,
+          12
+        ],
+        "59": [
+          6.5,
+          12
+        ],
+        "67": [
+          8.0,
+          12
+        ],
+        "79": [
+          9.0,
+          12
+        ],
+        "97": [
+          8.0,
+          12
+        ]
+      },
+      "seed_sd": 0.10516106990508782,
+      "adjudicated": {
+        "n": 0,
+        "as_draws": 0.585,
+        "worst": 0.585,
+        "best": 0.585
+      },
+      "ending": {
+        "CHECKMATE": 51,
+        "THREEFOLD_REPETITION": 47,
+        "INSUFFICIENT_MATERIAL": 2
+      },
+      "clock": {},
+      "median": 98.0
+    }
+  },
+  "dual_full": {
+    "dual4-search_vs_Stockfish": {
+      "n": 20,
+      "wdl": [
+        0,
+        0,
+        20
+      ],
+      "points": 0.0,
+      "score": 0.0,
+      "bootstrap": [
+        0.0,
+        0.0
+      ],
+      "pair_se": 0.0,
+      "pair_signflip": 0.001953125,
+      "net_pairs": [
+        10,
+        0,
+        0,
+        0,
+        0
+      ],
+      "same_game": 0,
+      "seeds": {
+        "11": [
+          0.0,
+          4
+        ],
+        "23": [
+          0.0,
+          4
+        ],
+        "37": [
+          0.0,
+          2
+        ],
+        "43": [
+          0.0,
+          2
+        ],
+        "59": [
+          0.0,
+          2
+        ],
+        "67": [
+          0.0,
+          2
+        ],
+        "79": [
+          0.0,
+          2
+        ],
+        "97": [
+          0.0,
+          2
+        ]
+      },
+      "seed_sd": 0.0,
+      "adjudicated": {
+        "n": 0,
+        "as_draws": 0.0,
+        "worst": 0.0,
+        "best": 0.0
+      },
+      "ending": {
+        "CHECKMATE": 20
+      },
+      "clock": {
+        "dual4-search": {
+          "time": 1.0,
+          "depth": 19,
+          "nps": 660954,
+          "elapsed": 1.0014132059950498
+        },
+        "Stockfish": {
+          "time": 1.0,
+          "depth": 24,
+          "nps": 887987,
+          "elapsed": 1.0014847359998384
+        }
+      },
+      "median": 82.0
+    }
+  },
+  "energy_depth": {
+    "energy3_vs_mat3": {
+      "n": 100,
+      "wdl": [
+        88,
+        11,
+        1
+      ],
+      "points": 93.5,
+      "score": 0.935,
+      "bootstrap": [
+        0.9,
+        0.965
+      ],
+      "pair_se": 0.017217101133134214,
+      "pair_signflip": 3.552713678800501e-15,
+      "net_pairs": [
+        0,
+        0,
+        1,
+        11,
+        38
+      ],
+      "same_game": 0,
+      "seeds": {},
+      "seed_sd": null,
+      "adjudicated": {
+        "n": 1,
+        "as_draws": 0.935,
+        "worst": 0.93,
+        "best": 0.94
+      },
+      "ending": {
+        "THREEFOLD_REPETITION": 10,
+        "CHECKMATE": 89,
+        "ADJUDICATED": 1
+      },
+      "clock": {},
+      "median": 64.0
+    },
+    "octant3_vs_astra3": {
+      "n": 100,
+      "wdl": [
+        12,
+        58,
+        30
+      ],
+      "points": 41.0,
+      "score": 0.41,
+      "bootstrap": [
+        0.36,
+        0.465
+      ],
+      "pair_se": 0.02744196101756935,
+      "pair_signflip": 0.0035982150584459305,
+      "net_pairs": [
+        2,
+        21,
+        20,
+        7,
+        0
+      ],
+      "same_game": 0,
+      "seeds": {},
+      "seed_sd": null,
+      "adjudicated": {
+        "n": 3,
+        "as_draws": 0.405,
+        "worst": 0.39,
+        "best": 0.42
+      },
+      "ending": {
+        "THREEFOLD_REPETITION": 57,
+        "CHECKMATE": 39,
+        "ADJUDICATED": 3,
+        "INSUFFICIENT_MATERIAL": 1
+      },
+      "clock": {},
+      "median": 91.5
+    },
+    "energy3_vs_astra3": {
+      "n": 100,
+      "wdl": [
+        8,
+        68,
+        24
+      ],
+      "points": 42.0,
+      "score": 0.42,
+      "bootstrap": [
+        0.375,
+        0.465
+      ],
+      "pair_se": 0.024159335036125374,
+      "pair_signflip": 0.0034439563751220703,
+      "net_pairs": [
+        1,
+        19,
+        25,
+        5,
+        0
+      ],
+      "same_game": 0,
+      "seeds": {},
+      "seed_sd": null,
+      "adjudicated": {
+        "n": 0,
+        "as_draws": 0.42,
+        "worst": 0.42,
+        "best": 0.42
+      },
+      "ending": {
+        "THREEFOLD_REPETITION": 68,
+        "CHECKMATE": 32
+      },
+      "clock": {},
+      "median": 90.5
+    }
+  },
+  "energy_full": {
+    "energy-search_vs_Stockfish": {
+      "n": 20,
+      "wdl": [
+        0,
+        0,
+        20
+      ],
+      "points": 0.0,
+      "score": 0.0,
+      "bootstrap": [
+        0.0,
+        0.0
+      ],
+      "pair_se": 0.0,
+      "pair_signflip": 0.001953125,
+      "net_pairs": [
+        10,
+        0,
+        0,
+        0,
+        0
+      ],
+      "same_game": 0,
+      "seeds": {},
+      "seed_sd": null,
+      "adjudicated": {
+        "n": 0,
+        "as_draws": 0.0,
+        "worst": 0.0,
+        "best": 0.0
+      },
+      "ending": {
+        "CHECKMATE": 20
+      },
+      "clock": {
+        "Stockfish": {
+          "time": 1.0,
+          "depth": 22.0,
+          "nps": 780480.5,
+          "elapsed": 1.001870529998996
+        },
+        "energy-search": {
+          "time": 1.0,
+          "depth": 18.0,
+          "nps": 671389.5,
+          "elapsed": 1.0018070445003104
+        }
+      },
+      "median": 82.0
+    }
+  },
+  "energy_nodes": {
+    "energy-search_vs_h16-search": {
+      "n": 100,
+      "wdl": [
+        25,
+        23,
+        52
+      ],
+      "points": 36.5,
+      "score": 0.365,
+      "bootstrap": [
+        0.295,
+        0.435
+      ],
+      "pair_se": 0.03725943244498564,
+      "pair_signflip": 0.0011997316032648087,
+      "net_pairs": [
+        12,
+        11,
+        20,
+        6,
+        1
+      ],
+      "same_game": 0,
+      "seeds": {},
+      "seed_sd": null,
+      "adjudicated": {
+        "n": 2,
+        "as_draws": 0.365,
+        "worst": 0.355,
+        "best": 0.375
+      },
+      "ending": {
+        "CHECKMATE": 77,
+        "THREEFOLD_REPETITION": 21,
+        "ADJUDICATED": 2
+      },
+      "clock": {
+        "h16-search": {
+          "time": 0.024,
+          "depth": 12,
+          "nps": 833375,
+          "elapsed": 0.027655876998323947
+        },
+        "energy-search": {
+          "time": 0.021,
+          "depth": 13.0,
+          "nps": 952904.0,
+          "elapsed": 0.024403400500887074
+        }
+      },
+      "median": 113.5
+    },
+    "emean-search_vs_h16-search": {
+      "n": 100,
+      "wdl": [
+        47,
+        20,
+        33
+      ],
+      "points": 57.0,
+      "score": 0.57,
+      "bootstrap": [
+        0.49,
+        0.65
+      ],
+      "pair_se": 0.041674148988042344,
+      "pair_signflip": 0.12557058269158006,
+      "net_pairs": [
+        2,
+        12,
+        17,
+        8,
+        11
+      ],
+      "same_game": 0,
+      "seeds": {},
+      "seed_sd": null,
+      "adjudicated": {
+        "n": 2,
+        "as_draws": 0.575,
+        "worst": 0.565,
+        "best": 0.585
+      },
+      "ending": {
+        "THREEFOLD_REPETITION": 17,
+        "CHECKMATE": 79,
+        "ADJUDICATED": 2,
+        "INSUFFICIENT_MATERIAL": 2
+      },
+      "clock": {
+        "emean-search": {
+          "time": 0.021,
+          "depth": 13.0,
+          "nps": 952714.0,
+          "elapsed": 0.0249611229992297
+        },
+        "h16-search": {
+          "time": 0.025,
+          "depth": 12,
+          "nps": 800680,
+          "elapsed": 0.028091183994547464
+        }
+      },
+      "median": 111.5
+    }
+  },
+  "full": {
+    "resp-search_vs_Stockfish": {
+      "n": 20,
+      "wdl": [
+        0,
+        0,
+        20
+      ],
+      "points": 0.0,
+      "score": 0.0,
+      "bootstrap": [
+        0.0,
+        0.0
+      ],
+      "pair_se": 0.0,
+      "pair_signflip": 0.001953125,
+      "net_pairs": [
+        10,
+        0,
+        0,
+        0,
+        0
+      ],
+      "same_game": 0,
+      "seeds": {},
+      "seed_sd": null,
+      "adjudicated": {
+        "n": 0,
+        "as_draws": 0.0,
+        "worst": 0.0,
+        "best": 0.0
+      },
+      "ending": {
+        "CHECKMATE": 20
+      },
+      "clock": {
+        "resp-search": {
+          "time": 1.0,
+          "depth": 19.0,
+          "nps": 807479.5,
+          "elapsed": 1.0012646364957618
+        },
+        "Stockfish": {
+          "time": 1.0,
+          "depth": 23.0,
+          "nps": 898377.0,
+          "elapsed": 1.0014068579985178
+        }
+      },
+      "median": 96.5
+    }
+  },
+  "nodes": {
+    "mid-search_vs_h16-search": {
+      "n": 20,
+      "wdl": [
+        6,
+        6,
+        8
+      ],
+      "points": 9.0,
+      "score": 0.45,
+      "bootstrap": [
+        0.3,
+        0.6
+      ],
+      "pair_se": 0.08164965809277261,
+      "pair_signflip": 0.75,
+      "net_pairs": [
+        1,
+        2,
+        6,
+        0,
+        1
+      ],
+      "same_game": 0,
+      "seeds": {},
+      "seed_sd": null,
+      "adjudicated": {
+        "n": 0,
+        "as_draws": 0.45,
+        "worst": 0.45,
+        "best": 0.45
+      },
+      "ending": {
+        "INSUFFICIENT_MATERIAL": 2,
+        "THREEFOLD_REPETITION": 4,
+        "CHECKMATE": 14
+      },
+      "clock": {
+        "h16-search": {
+          "time": 0.034,
+          "depth": 12.0,
+          "nps": 588779.0,
+          "elapsed": 0.04060106800170615
+        },
+        "mid-search": {
+          "time": 0.028,
+          "depth": 13.0,
+          "nps": 715196.0,
+          "elapsed": 0.03484206000211998
+        }
+      },
+      "median": 100.5
+    },
+    "resp-search_vs_h16-search": {
+      "n": 20,
+      "wdl": [
+        5,
+        2,
+        13
+      ],
+      "points": 6.0,
+      "score": 0.3,
+      "bootstrap": [
+        0.15,
+        0.425
+      ],
+      "pair_se": 0.07264831572567788,
+      "pair_signflip": 0.0625,
+      "net_pairs": [
+        3,
+        2,
+        5,
+        0,
+        0
+      ],
+      "same_game": 0,
+      "seeds": {},
+      "seed_sd": null,
+      "adjudicated": {
+        "n": 2,
+        "as_draws": 0.35,
+        "worst": 0.3,
+        "best": 0.4
+      },
+      "ending": {
+        "CHECKMATE": 16,
+        "ADJUDICATED": 2,
+        "INSUFFICIENT_MATERIAL": 1,
+        "THREEFOLD_REPETITION": 1
+      },
+      "clock": {
+        "h16-search": {
+          "time": 0.033,
+          "depth": 13.0,
+          "nps": 606666.0,
+          "elapsed": 0.0391448849986773
+        },
+        "resp-search": {
+          "time": 0.025,
+          "depth": 13,
+          "nps": 800000,
+          "elapsed": 0.03322966799896676
+        }
+      },
+      "median": 105.5
+    }
+  },
+  "nodes50": {
+    "mid-search_vs_h16-search": {
+      "n": 100,
+      "wdl": [
+        38,
+        26,
+        36
+      ],
+      "points": 51.0,
+      "score": 0.51,
+      "bootstrap": [
+        0.43,
+        0.59
+      ],
+      "pair_se": 0.04038084007172162,
+      "pair_signflip": 0.9014658853411674,
+      "net_pairs": [
+        5,
+        10,
+        19,
+        10,
+        6
+      ],
+      "same_game": 0,
+      "seeds": {},
+      "seed_sd": null,
+      "adjudicated": {
+        "n": 8,
+        "as_draws": 0.515,
+        "worst": 0.475,
+        "best": 0.555
+      },
+      "ending": {
+        "CHECKMATE": 71,
+        "ADJUDICATED": 8,
+        "THREEFOLD_REPETITION": 18,
+        "INSUFFICIENT_MATERIAL": 3
+      },
+      "clock": {
+        "mid-search": {
+          "time": 0.018,
+          "depth": 13.0,
+          "nps": 1112000.0,
+          "elapsed": 0.02706736449545133
+        },
+        "h16-search": {
+          "time": 0.021,
+          "depth": 12,
+          "nps": 952714,
+          "elapsed": 0.02986112800135743
+        }
+      },
+      "median": 100.0
+    },
+    "resp-search_vs_h16-search": {
+      "n": 100,
+      "wdl": [
+        23,
+        13,
+        64
+      ],
+      "points": 29.5,
+      "score": 0.295,
+      "bootstrap": [
+        0.22,
+        0.375
+      ],
+      "pair_se": 0.04083940673977945,
+      "pair_signflip": 2.2448599338531494e-05,
+      "net_pairs": [
+        20,
+        8,
+        17,
+        3,
+        2
+      ],
+      "same_game": 0,
+      "seeds": {},
+      "seed_sd": null,
+      "adjudicated": {
+        "n": 4,
+        "as_draws": 0.305,
+        "worst": 0.285,
+        "best": 0.325
+      },
+      "ending": {
+        "CHECKMATE": 85,
+        "THREEFOLD_REPETITION": 10,
+        "ADJUDICATED": 4,
+        "INSUFFICIENT_MATERIAL": 1
+      },
+      "clock": {
+        "resp-search": {
+          "time": 0.016,
+          "depth": 13,
+          "nps": 1250062,
+          "elapsed": 0.025631695993070025
+        },
+        "h16-search": {
+          "time": 0.02,
+          "depth": 13,
+          "nps": 1000350,
+          "elapsed": 0.028930787004355807
+        }
+      },
+      "median": 111.0
+    }
+  },
+  "replication": {
+    "dual4_vs_dual3": {
+      "n": 2048,
+      "wdl": [
+        599,
+        939,
+        510
+      ],
+      "points": 1068.5,
+      "score": 0.521728515625,
+      "bootstrap": [
+        0.50732421875,
+        0.5361328125
+      ],
+      "pair_se": 0.00750186064912627,
+      "pair_signflip": 0.004270978146211551,
+      "net_pairs": [
+        55,
+        197,
+        445,
+        258,
+        69
+      ],
+      "same_game": 52,
+      "seeds": {
+        "101": [
+          142.0,
+          256
+        ],
+        "113": [
+          130.5,
+          256
+        ],
+        "127": [
+          126.0,
+          256
+        ],
+        "137": [
+          140.0,
+          256
+        ],
+        "149": [
+          138.5,
+          256
+        ],
+        "163": [
+          131.0,
+          256
+        ],
+        "173": [
+          126.0,
+          256
+        ],
+        "193": [
+          134.5,
+          256
+        ]
+      },
+      "seed_sd": 0.024179960205737733,
+      "adjudicated": {
+        "n": 29,
+        "as_draws": 0.522705078125,
+        "worst": 0.515625,
+        "best": 0.52978515625
+      },
+      "ending": {
+        "CHECKMATE": 1091,
+        "THREEFOLD_REPETITION": 910,
+        "ADJUDICATED": 29,
+        "INSUFFICIENT_MATERIAL": 16,
+        "STALEMATE": 1,
+        "FIFTY_MOVES": 1
+      },
+      "clock": {},
+      "median": 95.0
+    }
+  },
+  "second_full": {
+    "resp3_vs_Stockfish": {
+      "n": 20,
+      "wdl": [
+        0,
+        0,
+        20
+      ],
+      "points": 0.0,
+      "score": 0.0,
+      "bootstrap": [
+        0.0,
+        0.0
+      ],
+      "pair_se": 0.0,
+      "pair_signflip": 0.001953125,
+      "net_pairs": [
+        10,
+        0,
+        0,
+        0,
+        0
+      ],
+      "same_game": 0,
+      "seeds": {},
+      "seed_sd": null,
+      "adjudicated": {
+        "n": 0,
+        "as_draws": 0.0,
+        "worst": 0.0,
+        "best": 0.0
+      },
+      "ending": {
+        "CHECKMATE": 20
+      },
+      "clock": {
+        "Stockfish": {
+          "time": 1.0,
+          "depth": 23.0,
+          "nps": 842932.0,
+          "elapsed": 1.0013494650011125
+        }
+      },
+      "median": 48.5
+    },
+    "mid-search_vs_Stockfish": {
+      "n": 20,
+      "wdl": [
+        0,
+        0,
+        20
+      ],
+      "points": 0.0,
+      "score": 0.0,
+      "bootstrap": [
+        0.0,
+        0.0
+      ],
+      "pair_se": 0.0,
+      "pair_signflip": 0.001953125,
+      "net_pairs": [
+        10,
+        0,
+        0,
+        0,
+        0
+      ],
+      "same_game": 0,
+      "seeds": {},
+      "seed_sd": null,
+      "adjudicated": {
+        "n": 0,
+        "as_draws": 0.0,
+        "worst": 0.0,
+        "best": 0.0
+      },
+      "ending": {
+        "CHECKMATE": 20
+      },
+      "clock": {
+        "Stockfish": {
+          "time": 1.0,
+          "depth": 24.0,
+          "nps": 972128.0,
+          "elapsed": 1.0014681619977637
+        },
+        "mid-search": {
+          "time": 1.0,
+          "depth": 19.0,
+          "nps": 811511.5,
+          "elapsed": 1.0014661029963463
+        }
+      },
+      "median": 101.5
+    },
+    "mid-search_vs_h16-search": {
+      "n": 20,
+      "wdl": [
+        5,
+        6,
+        9
+      ],
+      "points": 8.0,
+      "score": 0.4,
+      "bootstrap": [
+        0.25,
+        0.55
+      ],
+      "pair_se": 0.08498365855987974,
+      "pair_signflip": 0.40625,
+      "net_pairs": [
+        2,
+        2,
+        4,
+        2,
+        0
+      ],
+      "same_game": 0,
+      "seeds": {},
+      "seed_sd": null,
+      "adjudicated": {
+        "n": 1,
+        "as_draws": 0.425,
+        "worst": 0.4,
+        "best": 0.45
+      },
+      "ending": {
+        "CHECKMATE": 13,
+        "THREEFOLD_REPETITION": 4,
+        "ADJUDICATED": 1,
+        "INSUFFICIENT_MATERIAL": 2
+      },
+      "clock": {
+        "mid-search": {
+          "time": 1.0,
+          "depth": 20.0,
+          "nps": 1045831.5,
+          "elapsed": 1.0016335634973075
+        },
+        "h16-search": {
+          "time": 1.0,
+          "depth": 20.0,
+          "nps": 829874.5,
+          "elapsed": 1.0016767630004324
+        }
+      },
+      "median": 141.5
+    }
+  }
+}

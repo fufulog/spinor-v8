@@ -1,0 +1,77 @@
+{
+  "rscf_cf4:h16-search": {
+    "n": 100,
+    "wdl": [
+      60,
+      17,
+      23
+    ],
+    "pts": 68.5,
+    "rate": 0.685,
+    "med_plies": 108.0,
+    "depth_a": 20.83,
+    "depth_b": 20.63,
+    "nps_a": 937604,
+    "nps_b": 863315
+  },
+  "rscf_cf4_p:h16-search": {
+    "n": 100,
+    "wdl": [
+      42,
+      16,
+      42
+    ],
+    "pts": 50.0,
+    "rate": 0.5,
+    "med_plies": 116.0,
+    "depth_a": 20.3,
+    "depth_b": 20.23,
+    "nps_a": 1250976,
+    "nps_b": 1179327
+  },
+  "rscf_cf4_p:rscf_cf4": {
+    "n": 100,
+    "wdl": [
+      26,
+      26,
+      48
+    ],
+    "pts": 39.0,
+    "rate": 0.39,
+    "med_plies": 109.5,
+    "depth_a": 19.02,
+    "depth_b": 19.42,
+    "nps_a": 1216183,
+    "nps_b": 1261681
+  },
+  "rscf_cf4_p:emean-search": {
+    "n": 100,
+    "wdl": [
+      44,
+      13,
+      43
+    ],
+    "pts": 50.5,
+    "rate": 0.505,
+    "med_plies": 109.5,
+    "depth_a": 20.69,
+    "depth_b": 20.86,
+    "nps_a": 1256657,
+    "nps_b": 1303648
+  },
+  "blend_he:rscf_cf4_p": {
+    "n": 100,
+    "wdl": [
+      53,
+      14,
+      33
+    ],
+    "pts": 60.0,
+    "rate": 0.6,
+    "med_plies": 117.0,
+    "depth_a": 20.3,
+    "depth_b": 20.07,
+    "nps_a": 934696,
+    "nps_b": 1267790
+  }
+}

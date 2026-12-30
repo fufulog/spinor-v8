@@ -1,0 +1,155 @@
+{
+  "resp3_vs_Stockfish": {
+    "n": 20,
+    "wdl": [
+      0,
+      0,
+      20
+    ],
+    "points": 0.0,
+    "median": 48.5,
+    "max": 73,
+    "endings": {
+      "CHECKMATE": 20
+    },
+    "castles": {
+      "Stockfish": 7,
+      "resp3": 1
+    },
+    "king_early": {
+      "Stockfish": 3,
+      "resp3": 5
+    },
+    "pair_points": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "clock": {
+      "Stockfish": {
+        "time": 1.0,
+        "depth": 23.0,
+        "nps": 842932.0,
+        "elapsed": 1.0013494650011125
+      }
+    },
+    "pair_interval": [
+      0.0,
+      0.0
+    ]
+  },
+  "mid-search_vs_Stockfish": {
+    "n": 20,
+    "wdl": [
+      0,
+      0,
+      20
+    ],
+    "points": 0.0,
+    "median": 101.5,
+    "max": 155,
+    "endings": {
+      "CHECKMATE": 20
+    },
+    "castles": {
+      "Stockfish": 14,
+      "mid-search": 3
+    },
+    "king_early": {
+      "mid-search": 7,
+      "Stockfish": 2
+    },
+    "pair_points": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "clock": {
+      "Stockfish": {
+        "time": 1.0,
+        "depth": 24.0,
+        "nps": 972128.0,
+        "elapsed": 1.0014681619977637
+      },
+      "mid-search": {
+        "time": 1.0,
+        "depth": 19.0,
+        "nps": 811511.5,
+        "elapsed": 1.0014661029963463
+      }
+    },
+    "pair_interval": [
+      0.0,
+      0.0
+    ]
+  },
+  "mid-search_vs_h16-search": {
+    "n": 20,
+    "wdl": [
+      5,
+      6,
+      9
+    ],
+    "points": 8.0,
+    "median": 141.5,
+    "max": 193,
+    "endings": {
+      "CHECKMATE": 13,
+      "THREEFOLD_REPETITION": 4,
+      "ADJUDICATED": 1,
+      "INSUFFICIENT_MATERIAL": 2
+    },
+    "castles": {
+      "mid-search": 5,
+      "h16-search": 9
+    },
+    "king_early": {
+      "mid-search": 9,
+      "h16-search": 2
+    },
+    "pair_points": [
+      1.0,
+      0.0,
+      0.5,
+      1.5,
+      1.0,
+      0.5,
+      1.0,
+      1.5,
+      0.0,
+      1.0
+    ],
+    "clock": {
+      "mid-search": {
+        "time": 1.0,
+        "depth": 20.0,
+        "nps": 1045831.5,
+        "elapsed": 1.0016335634973075
+      },
+      "h16-search": {
+        "time": 1.0,
+        "depth": 20.0,
+        "nps": 829874.5,
+        "elapsed": 1.0016767630004324
+      }
+    },
+    "pair_interval": [
+      0.25,
+      0.55
+    ]
+  }
+}

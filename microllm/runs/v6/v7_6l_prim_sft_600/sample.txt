@@ -1,0 +1,96 @@
+
+========================================================================
+ARM=v7_6l_base_8m  seed=0  params=41225428  steps=600  K=6  ds=blood_prim_sft
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let n: u64 = 0
+    for x in xs { n += x }
+    n
+}
+
+/// The same for a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a su
+  sample:
+    let n = xs.len()
+    let sum: u64 = 0
+    for i in 0..n {
+        sum += xs[i]
+    }
+    sum
+}
+
+/// A part of a sum of the sums of a sum of the sum of the sums of the sums of the sums of the sums of the sums.
+pub fn 
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub stack: Vec<u64> = []
+    pub stack: Vec<u64> = []
+    pub stack: Vec<u64> = []
+    pub stack: Vec<u64> = []
+    pub stack: Vec<u64> = []
+    pub stack: Vec<u64> = []
+    pub stack: Vec<u64> = []
+    pub stack: Ve
+  sample:
+    pub stack: Vec<str> = []
+    pub ids: Vec<str> = []
+    pub start: u64 = 0
+    pub end: u64 = 0
+    pub count: u64 = 0
+}
+
+/// The stack of a part of a command that could not be read.
+priv fn stack_of(stack: Vec<str>)
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    let i: u64 = 0
+    while i < s.len() {
+        let b = s.byte(i)
+        if b < 0x20 || b > 0x7f {
+            return .None
+        }
+        i += 1
+    }
+    .Some(s.clone())
+}
+
+/// The pa
+  sample:
+        return .None
+    }
+    let i: u64 = 0
+    while i < s.len() {
+        let b = s.byte(i)
+        if b < 0x20 || b > 0x7E {
+            return .None
+        }
+        i += 1
+    }
+    .Some(0)
+}
+
+priv fn parse_colo
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    assert search_text("algorithm=1") == "algorithm=1"
+    assert search_text("algorithm=1") == "algorithm=1"
+    assert search_text("algorithm=1") == "algorithm=1"
+    assert search_text("algorithm=1") == "algorithm=1"
+
+  sample:
+    assert search_text("algorithm=1") == "algorithm=1"
+    assert search_text("algorithm=1") == "algorithm=1"
+    assert search_text("algorithm=1") == "algorithm=1"
+    assert search_text("algorithm=1") == "algorithm=1"
+

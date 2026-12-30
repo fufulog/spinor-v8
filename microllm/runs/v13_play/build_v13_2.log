@@ -1,0 +1,11 @@
+  ex_1arg_str       :  28 episodes
+  ex_1arg_vec       :  20 episodes
+  ex_comp_maps      :  20 episodes
+  ex_2state_auto    :  12 episodes
+  ex_24_helpers     :  56 episodes
+  ex_eq_option      :   6 episodes
+
+Verifying 142 new episodes with native `blood test`...
+ALL 142/142 new episodes compiled cleanly under Blood 0.0.25!
+Wrote data/blood_v13_2_grok_pure.bin: 632 eps, 178,212 bytes, sha=54981ece1bf5
+Wrote data/blood_v13_2_grok_mix.bin: 6388 eps (4629 unique), 2,334,564 bytes, sha=ab0a6f5108dc

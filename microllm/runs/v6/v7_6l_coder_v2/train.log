@@ -1,0 +1,33 @@
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_10k.bin
+arm=v7_6l_base_8m seed=0 data=blood_coder_v2 B=8 T=1024 accumulation=2 steps=1200 lr=0.0002 muon=0.002 wsd=1 GEMM=fp16 loss_scale=128
+[v7_6l_base_8m      s=0] step     0/1200  prim_tr=15000 prim_va=256  val=0.8750 (q4=0.750)  prim_val=0.5658
+[v7_6l_base_8m      s=0] step     1/1200  lr=2.50e-06  train=0.5145  val=0.8750 (q4=0.750)  prim_val=0.5658    3.6k tok/s     4.6s
+[v7_6l_base_8m      s=0] step    20/1200  lr=5.00e-05  train=0.7596  val=0.8756 (q4=0.751)  prim_val=0.5633   15.9k tok/s    20.6s
+[v7_6l_base_8m      s=0] step   100/1200  lr=2.00e-04  train=0.6437  val=0.8799 (q4=0.757)  prim_val=0.5433   21.4k tok/s    76.5s
+[v7_6l_base_8m      s=0] step   200/1200  lr=2.00e-04  train=0.4675  val=0.8827 (q4=0.760)  prim_val=0.5311   22.5k tok/s   145.6s
+    [ckpt] saved 41225428 params -> ckpts/blood_v7_6l_coder_v2.bin
+[v7_6l_base_8m      s=0] step   300/1200  lr=2.00e-04  train=0.4986  val=0.8840 (q4=0.761)  prim_val=0.5233   22.9k tok/s   214.7s
+[v7_6l_base_8m      s=0] step   400/1200  lr=2.00e-04  train=0.4690  val=0.8855 (q4=0.763)  prim_val=0.5169   23.1k tok/s   284.0s
+    [ckpt] saved 41225428 params -> ckpts/blood_v7_6l_coder_v2.bin
+[v7_6l_base_8m      s=0] step   500/1200  lr=2.00e-04  train=0.5465  val=0.8896 (q4=0.769)  prim_val=0.5129   23.2k tok/s   353.4s
+[v7_6l_base_8m      s=0] step   600/1200  lr=2.00e-04  train=0.5610  val=0.8911 (q4=0.768)  prim_val=0.5084   23.2k tok/s   423.0s
+    [ckpt] saved 41225428 params -> ckpts/blood_v7_6l_coder_v2.bin
+[v7_6l_base_8m      s=0] step   700/1200  lr=2.00e-04  train=0.5890  val=0.8939 (q4=0.774)  prim_val=0.5080   23.3k tok/s   492.2s
+[v7_6l_base_8m      s=0] step   800/1200  lr=2.00e-04  train=0.5281  val=0.8941 (q4=0.774)  prim_val=0.5045   23.4k tok/s   561.3s
+    [ckpt] saved 41225428 params -> ckpts/blood_v7_6l_coder_v2.bin
+[v7_6l_base_8m      s=0] step   900/1200  lr=2.00e-04  train=0.4230  val=0.8933 (q4=0.772)  prim_val=0.5041   23.4k tok/s   630.4s
+[v7_6l_base_8m      s=0] step  1000/1200  lr=1.22e-04  train=0.3155  val=0.8974 (q4=0.777)  prim_val=0.5064   23.4k tok/s   699.8s
+    [ckpt] saved 41225428 params -> ckpts/blood_v7_6l_coder_v2.bin
+[v7_6l_base_8m      s=0] step  1100/1200  lr=5.49e-05  train=0.5153  val=0.8978 (q4=0.777)  prim_val=0.5048   23.4k tok/s   769.0s
+[v7_6l_base_8m      s=0] step  1200/1200  lr=1.00e-05  train=0.5487  val=0.8974 (q4=0.776)  prim_val=0.5046   23.5k tok/s   838.0s
+    [ckpt] saved 41225428 params -> ckpts/blood_v7_6l_coder_v2.bin
+==> v7_6l_base_8m      s=0 params=41225428 | val=0.9020 (q1=1.176->q4=0.760) | 2T_tail=0.7997 4T_tail=0.7502 | ood=2.167 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 841.7s (23k/s)
+    B1_Fn (greedy):     let n = xs.len()
+    if n == 0 { return 0 }
+    let sum: u64 = 0
+    for i in 0..n { sum += xs[i] }
+    sum
+}
+
+/// The sum of a sum of a sum of a sum of a s
+Sun Dec 27 01:42:07 PM UTC 2026

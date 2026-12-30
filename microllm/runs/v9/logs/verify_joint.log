@@ -1,0 +1,13 @@
+positions=1800 max_path_error=2.887e-15 max_gradient_error=1.065e-09 max_detached_gap=0.66852
+verify r8bus_spin4_kr    active=237581 zero_shock=0 causal=19/19 max_rel=7.348e-04
+weight block=0 analytic=-0.27590406 fd=-0.27687597 error=0.001758
+weight block=1 analytic=-0.0047777956 fd=-0.0048234505 error=0.004755
+weight block=2 analytic=-0.044327289 fd=-0.044345934 error=0.0002103
+weight block=3 analytic=-0.025871044 fd=-0.025847284 error=0.0004594
+weight block=4 analytic=0.024987333 fd=0.0249609 error=0.0005292
+verify r8bus_spin4_kr    active=237581 zero_shock=0 causal=19/19 max_rel=3.606e-03
+weight block=0 analytic=-0.26342684 fd=-0.26425646 error=0.001572
+weight block=1 analytic=-0.0045884433 fd=-0.0046275665 error=0.004245
+weight block=2 analytic=-0.040443227 fd=-0.040437576 error=6.986e-05
+weight block=3 analytic=-0.023644587 fd=-0.023621675 error=0.0004847
+weight block=4 analytic=0.022335866 fd=0.022324614 error=0.000252

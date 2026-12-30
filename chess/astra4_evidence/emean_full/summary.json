@@ -1,0 +1,108 @@
+{
+  "emean-search_vs_Stockfish": {
+    "n": 20,
+    "wdl": [
+      0,
+      0,
+      20
+    ],
+    "points": 0.0,
+    "median": 76.0,
+    "max": 119,
+    "endings": {
+      "CHECKMATE": 20
+    },
+    "castles": {
+      "Stockfish": 15,
+      "emean-search": 3
+    },
+    "king_early": {
+      "Stockfish": 3,
+      "emean-search": 7
+    },
+    "pair_points": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "clock": {
+      "Stockfish": {
+        "time": 1.0,
+        "depth": 24,
+        "nps": 978403,
+        "elapsed": 1.0012806410086341
+      },
+      "emean-search": {
+        "time": 1.0,
+        "depth": 18,
+        "nps": 718028,
+        "elapsed": 1.0013008410023758
+      }
+    },
+    "pair_interval": [
+      0.0,
+      0.0
+    ]
+  },
+  "emean-search_vs_h16-search": {
+    "n": 20,
+    "wdl": [
+      4,
+      7,
+      9
+    ],
+    "points": 7.5,
+    "median": 111.5,
+    "max": 194,
+    "endings": {
+      "THREEFOLD_REPETITION": 6,
+      "CHECKMATE": 12,
+      "ADJUDICATED": 2
+    },
+    "castles": {
+      "h16-search": 9,
+      "emean-search": 7
+    },
+    "king_early": {
+      "emean-search": 4,
+      "h16-search": 5
+    },
+    "pair_points": [
+      0.5,
+      1.0,
+      0.5,
+      0.5,
+      0.0,
+      1.5,
+      0.0,
+      1.5,
+      1.0,
+      1.0
+    ],
+    "clock": {
+      "emean-search": {
+        "time": 1.0,
+        "depth": 21,
+        "nps": 1013659,
+        "elapsed": 1.0012030880025122
+      },
+      "h16-search": {
+        "time": 1.0,
+        "depth": 20.0,
+        "nps": 820266.0,
+        "elapsed": 1.0012037275082548
+      }
+    },
+    "pair_interval": [
+      0.225,
+      0.525
+    ]
+  }
+}

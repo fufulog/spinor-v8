@@ -1,0 +1,24 @@
+[ckpt] loaded 27504006 params <- runs/v8/pretrain_12l_27m/v8_midtrain_10500.bin
+[midtrain] mixing data/blood_v8_long8k.bin (38.40 MB) at ratio=0.55
+arm=v8_12l_d256_f896_ng65k seed=401 data=blood_v5 B=2 T=8192 loc_w=8192 accumulation=1 steps=250 lr=0.0004 muon=0.004 wsd=1 grad_ckpt=1 GEMM=fp16 loss_scale=128
+[v8_12l_d256_f896_ng65k s=401] step     0/250  val=0.7721 (q4=0.720)  [init=runs/v8/pretrain_12l_27m/v8_midtrain_10500.bin]
+[v8_12l_d256_f896_ng65k s=401] step     1/250  lr=2.00e-05  train=0.7653  val=0.7699 (q4=0.717)    1.6k tok/s    10.4s
+[v8_12l_d256_f896_ng65k s=401] step    20/250  lr=4.00e-04  train=0.7516  val=0.7503 (q4=0.688)    4.1k tok/s    80.8s
+[v8_12l_d256_f896_ng65k s=401] step    50/250  lr=4.00e-04  train=0.5599  val=0.7444 (q4=0.681)    4.4k tok/s   188.2s
+    [ckpt] saved 27504006 params -> runs/v8/v8_p1v4/v8_midtrain_8k.bin
+[v8_12l_d256_f896_ng65k s=401] step   100/250  lr=4.00e-04  train=0.5480  val=0.7423 (q4=0.677)    4.5k tok/s   363.0s
+    [ckpt] saved 27504006 params -> runs/v8/v8_p1v4/v8_midtrain_8k.bin
+[v8_12l_d256_f896_ng65k s=401] step   150/250  lr=4.00e-04  train=0.7545  val=0.7416 (q4=0.676)    4.6k tok/s   537.9s
+    [ckpt] saved 27504006 params -> runs/v8/v8_p1v4/v8_midtrain_8k.bin
+[v8_12l_d256_f896_ng65k s=401] step   200/250  lr=4.00e-04  train=1.2689  val=0.7459 (q4=0.677)    4.6k tok/s   712.9s
+    [ckpt] saved 27504006 params -> runs/v8/v8_p1v4/v8_midtrain_8k.bin
+[v8_12l_d256_f896_ng65k s=401] step   250/250  lr=2.00e-05  train=0.6747  val=0.7310 (q4=0.659)    4.6k tok/s   887.5s
+    [ckpt] saved 27504006 params -> runs/v8/v8_p1v4/v8_midtrain_8k.bin
+  [LOCKED TEST] T=1024: 0.85549 | 2T(4096)_tail: 0.60150 | 4T(8192)_tail: 0.59186
+==> v8_12l_d256_f896_ng65k s=401 params=27504006 | val=0.8738 (q1=1.163->q4=0.721) | 2T_tail=0.6586 4T_tail=0.5753 | ood=2.105 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 894.2s (5k/s)
+    B1_Fn (greedy):     let acc: u64 = 0
+    for item in xs {
+        if item.to_u64() >= max_u64 {
+            acc += std.u64.saturating_sub(item.to_u64(), max_u64)
+        }
+    

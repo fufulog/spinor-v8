@@ -1,0 +1,14 @@
+kind,name,value_us_or_bps,metric2,exact_match
+ceiling,T4_full,493.34,8108.1,1
+ceiling,T4_spec,487.01,8213.3,1
+ceiling,T8_full,515.57,15516.9,1
+ceiling,T8_spec,521.89,15329.0,1
+ceiling,T16_full,688.35,23243.9,1
+ceiling,T16_spec,699.03,22888.9,1
+ceiling,T32_full,1100.05,29089.5,1
+ceiling,T32_spec,1119.23,28591.0,1
+ceiling,T64_full,1767.02,36219.2,1
+ceiling,T64_spec,1815.63,35249.4,1
+decode,t1_noholo_fp16,5049.6,198.04,1.0000
+decode,spec_noholo_pol0,9632.4,103.82,0.9682
+decode,spec_noholo_pol1,9495.1,105.32,0.9682

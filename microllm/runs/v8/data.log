@@ -1,0 +1,9 @@
+val files=272 rows=1078 labels=137984
+test files=264 rows=1025 labels=131200
+train=16000 (2 x 8000), spare=2000, repeated records or spans skipped=224, matches against scored windows skipped=0
+0_base 7538
+0_pr 462
+1_base 7543
+1_pr 457
+2_base 1885
+2_pr 115

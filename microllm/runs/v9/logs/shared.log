@@ -1,0 +1,3 @@
+shared_index fit verify threads=12 n=512000 sum=6918672323 sec=0.30029 us_per_byte=0.586503 file=262176 live=16388 scratch=4120 posterior=16 rates=720
+shared_index val verify threads=12 n=249856 sum=3426261712 sec=0.18108 us_per_byte=0.724735 file=262176 live=16388 scratch=4120 posterior=16 rates=720
+shared_index test verify threads=12 n=733184 sum=9764848830 sec=0.47629 us_per_byte=0.649615 file=262176 live=16388 scratch=4120 posterior=16 rates=720

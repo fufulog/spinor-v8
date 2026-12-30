@@ -1,0 +1,86 @@
+
+========================================================================
+ARM=v8_12l_d256_f896_ng65k  seed=102  params=27504006  steps=3000  K=12  ds=blood_v5
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let out: Vec<u8> = []
+    for i in 0..xs.len() {
+        let x: u64 = xs[i]
+        let y: u64 = ys[i]
+        let x: u64 = ys[i]
+        let y: u64 = ys[i]
+        let z: u64 = ys[i]
+        let x: u64 = ys[i]
+     
+  sample:
+    let out: Vec<u64> = []
+    for x in xs {
+        let x = x.to_u64()
+        if x.to_u64() < x.to_u64() { out.push(x.to_u64()) }
+    }
+    out
+}
+
+pub fn sum_u64(xs: [u64]) -> u64 {
+    let out: Vec<u64> = []
+    for x
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub stack: Vec<T>
+    pub stack: Vec<T>
+    pub stack: Vec<T>
+    pub stack: Vec<T>
+    pub stack: Vec<T>
+    pub stack: Vec<T>
+    pub stack: Vec<T>
+    pub stack: Vec<T>
+    pub stack: Vec<T>
+    pub stack: Vec<T>
+
+  sample:
+    pub stack: Vec<Stack>
+    pub stack: Vec<Stack>
+}
+
+/// The stack of the stack that the stack stands for.
+pub fn Stack.stack(stack: Vec<Stack>, stack: Vec<Stack>) -> Stack<T> {
+    let out: Vec<Stack> = []
+    for sta
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .Some(s.clone())
+    }
+    let out: Vec<u8> = []
+    for i in 0..s.len() {
+        let b = s.byte(i)
+        if b == '"' {
+            out.push(s.byte(i))
+        } else {
+            out.push(s.byte(i))
+ 
+  sample:
+        return .Some(s.clone())
+    }
+    if s.is_empty() {
+        return .Some(s.clone())
+    }
+    .None
+}
+
+/// The state of `s` the server is a server or server who is a server or server who is a server or
+/// `serve
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let s = std.sync.Shared.new_mutex<SearchSearchSearchSearchSearchSearchSearchSearchSearchSearchSearchSearchSearchSearchSearchSearchSearchSearchSearchSearchSearchSearchSearchSearchSearchSearchSearchSearchSearchSearchSe
+  sample:
+    let start: u64 = 1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000

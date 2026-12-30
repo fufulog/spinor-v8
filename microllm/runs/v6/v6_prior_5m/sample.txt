@@ -1,0 +1,93 @@
+
+========================================================================
+ARM=v6_prior_5m  seed=0  params=38750446  steps=1500  K=4  ds=blood_v3
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let out: u64 = 0u64
+    while xs < 1u64 {
+        out.push(xs[xs.len() - 1u64])
+        out.push(xs[xs.len() - 1u64])
+        out.push(xs[xs.len() - 1u64])
+        out.push(xs[xs.len() - 1u64])
+        out.push(xs[xs
+  sample:
+    let n = std.mem.take(mut xs)
+    if n > 0 { n -= 1 }
+    n
+}
+
+pub fn sum_u64(xs: [u64]) -> u64 {
+    let n = std.mem.take(mut xs)
+    n
+}
+
+pub fn sum_u64(xs: [u64]) -> u64 {
+    let n = std.mem.take(mut xs)
+    n
+}
+
+
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub total: u64
+    pub stack: Vec<u64>
+    pub stack: Vec<u64>
+    pub stack: Vec<u64>
+    pub stack: Vec<u64>
+    pub stack: Vec<u64>
+    pub stack: Vec<u64>
+    pub stack: Vec<u64>
+    pub stack: Vec<u64>
+    pub s
+  sample:
+    pub tag: str = ""
+    pub stack: Vec<str> = []
+    pub stack: Vec<str> = []
+    pub stack: Vec<str> = []
+    pub stack: Vec<str> = []
+    pub stack: Vec<str> = []
+    pub stack: Vec<str> = []
+    pub stack: Vec<str> 
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    let out: Vec<u64> = []
+    for i in 0..s.items.len() {
+        let s = s.state.settings[i]
+        if s.is_empty() {
+            out.push(s.items[i].clone())
+        }
+        out.push(s.it
+  sample:
+        return .None
+    }
+    if s.is_empty() {
+        return .None
+    }
+    let text = s.is_empty()
+    let at = s.is_empty()
+    if s.is_empty() {
+        return .None
+    }
+    let at = s.is_empty()
+    let id = s.
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let search = std.sys.Fs.read_text("/proc/search")?
+    let search = std.sys.Fs.read_text("/proc/search")?
+    let search = std.sys.Fs.read_text("/proc/search")?
+    let search = std.sys.Fs.read_text("/proc/search")?
+
+  sample:
+    let s = std.test.assert_eq("algo/search", "algo/search", "algo/search", "algo/search", "algo/search", "algo/search", "algo/search", "algo/search", "algo/search", "algo/search", "algo/search", "algo/search", "algo/sea

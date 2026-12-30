@@ -1,0 +1,5 @@
+train offset 2333793, 193380864 symbols, 217554840 bytes on disk, 10.40s
+
+real	0m10.403s
+user	0m31.395s
+sys	0m0.541s

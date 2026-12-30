@@ -1,0 +1,5 @@
+Loaded gold testbank: 2087 functions, counts={'float': 504, 'slice': 342, 'int': 609, 'str': 632}
+Generating 2 on-policy drafts/prompt for 2087 verified specs using ckpts/blood_v7_6l_coder_v2.bin...
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_coder_v2.bin
+code_v6: tasks=2087 draws=2 policy=1 z4_guard=0 seed=2027 total_bytes=431890 elapsed=73.585s (5869.3 B/s)
+Generated 4174 drafts in 76.1s.

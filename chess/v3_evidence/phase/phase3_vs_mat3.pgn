@@ -1,0 +1,260 @@
+[Event "Astra v3 paired games"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "1"]
+[White "phase3"]
+[Black "mat3"]
+[Result "0-1"]
+[FEN "rnbqkbnr/pp1p1pp1/2p1p2p/8/2P5/5P1N/PP1PP1PP/RNBQKB1R w KQkq - 0 4"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+4. Qa4 Qh4+ 5. g3 Qh5 6. d4 Qf5 7. g4 Qg6 8. Nf4 Qg5 9. h4 Qf6 10. Be3 b5 11. Nh5 bxa4 12. Nc3 Qg6 13. Bf4 e5 14. Nxg7+ Qxg7 15. Bxe5 f6 16. Bf4 a6 17. Kd2 c5 18. Nxa4 cxd4 19. Kc2 Nc6 20. Nb6 Qg6+ 21. e4 dxe3+ 22. Bd3 Nb4+ 23. Kb3 Qxd3+ 24. Ka4 Qc2+ 25. Ka3 Nd5+ 26. c5 Bxc5+ 27. b4 Qc3+ 28. Ka4 Qc2+ 29. Ka5 Bxb6# 0-1
+
+[Event "Astra v3 paired games"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "1"]
+[White "mat3"]
+[Black "phase3"]
+[Result "1-0"]
+[FEN "rnbqkbnr/pp1p1pp1/2p1p2p/8/2P5/5P1N/PP1PP1PP/RNBQKB1R w KQkq - 0 4"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+4. a3 Qh4+ 5. Nf2 Bd6 6. Qb3 b5 7. Qd3 Bc5 8. g3 Qxc4 9. Qxc4 bxc4 10. e3 d5 11. Kd1 e5 12. g4 Na6 13. b3 Nf6 14. bxc4 Rb8 15. cxd5 Nxd5 16. d4 Ke7 17. Bxa6 Bxa6 18. dxc5 h5 19. e4 hxg4 20. exd5 Rh5 21. fxg4 cxd5 22. gxh5 Kd7 23. Rg1 Rb3 24. Rxg7 Rf3 25. Ra2 Kc7 26. Bg5 Bb5 27. Ke1 a5 28. Rd2 d4 29. h3 Bc6 30. Rg8 Rb3 31. Rd1 Rg3 32. Bd8+ Kd7 33. Rxg3 Kxd8 34. Re3 Kc7 35. Rxe5 f6 36. Re6 Bd7 37. Re7 Kd8 38. Rg7 d3 39. Rxd3 Kc7 40. h6 Kc6 41. h7 Bf5 42. Rd6+ Kxc5 43. Ne4+ Bxe4 44. Rg6 Bxg6 45. h8=Q Kxd6 46. Qxf6+ Kc7 47. Qxg6 a4 48. Qg4 Kb6 49. Kf2 Kc6 50. Qxa4+ Kd5 51. Ke3 Kc5 52. Qd4+ Kc6 53. Qe4+ Kd7 54. Qh1 Kd6 55. Qg1 Kc7 56. Qg3+ Kc6 57. Qg2+ Kd6 58. Qf3 Kc5 59. Qg2 Kd6 60. Qg3+ Ke6 61. Qg6+ Ke5 62. Qf7 Kd6 63. Qg8 Kc6 64. Kd4 Kc7 65. Qa2 Kd6 66. Nc3 Ke7 67. Nb1 Kf6 68. Kc4 Kg6 69. h4 Kf6 70. Qa1+ Kf5 71. Qa2 Ke6 72. Kb3 Kf6 73. Qc2 Ke5 74. Kc3 Kf4 75. Qh2+ Ke4 76. Qa2 Ke5 77. Kc4 Ke6 78. Kc5+ Ke7 79. Qf2 Ke8 80. Kd6 Kd8 81. Qa7 Kc8 82. Qa8# 1-0
+
+[Event "Astra v3 paired games"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "2"]
+[White "mat3"]
+[Black "phase3"]
+[Result "1-0"]
+[FEN "rnbqkbnr/ppppp3/5p2/2P3pp/4P3/7N/PP1P1PPP/RNBQKB1R b KQkq - 1 4"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+4... e5 5. Bc4 d5 6. Bb5+ Qd7 7. Bxd7+ Bxd7 8. exd5 Bxc5 9. a4 Bf5 10. d4 Bb4+ 11. Ke2 Nc6 12. dxc6 Rd8 13. cxb7 Ne7 14. f3 Nc6 15. Bxg5 fxg5 16. g4 Nxd4+ 17. Ke3 Ne2 18. Qxd8+ Kxd8 19. b8=Q+ Ke7 20. Qxb4+ c5 21. Qxc5+ Kf7 22. gxf5 Rd8 23. Qc7+ Ke8 24. f6 Rd7 25. Qc6 Nd4 26. Qc8+ Rd8 27. f7+ Ke7 28. Qc7+ Rd7 29. f8=B+ Ke8 30. Qc8+ Rd8 31. Qc7 Nf5+ 32. Ke4 Rd7 33. Qc8+ Rd8 34. Qxf5 Rd4+ 35. Kxe5 Rd7 36. Qe6+ Kd8 37. Rc1 Rc7 38. Rd1+ Rd7 39. Qxd7# 1-0
+
+[Event "Astra v3 paired games"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "2"]
+[White "phase3"]
+[Black "mat3"]
+[Result "1-0"]
+[FEN "rnbqkbnr/ppppp3/5p2/2P3pp/4P3/7N/PP1P1PPP/RNBQKB1R b KQkq - 1 4"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+4... e5 5. Bb5 g4 6. d4 gxh3 7. Qf3 hxg2 8. Qxg2 exd4 9. Qg6+ Ke7 10. Rg1 Ke6 11. Qf5+ Kf7 12. Qd5+ Ke8 13. Qxd4 c6 14. Ke2 cxb5 15. Bd2 Qc7 16. Na3 Bxc5 17. Qd5 Qxh2 18. Qxc5 Na6 19. Qxb5 Nc7 20. Qc5 Ne6 21. Qd5 Ne7 22. Qc4 b5 23. Nxb5 Rb8 24. Rac1 d5 25. Nc7+ Kf7 26. exd5 Nxd5 27. Qxd5 Rd8 28. Qe4 Nd4+ 29. Kd3 Nb5+ 30. Nd5 Qh3+ 31. Rg3 Qe6 32. Qg6+ Kf8 33. Bh6# 1-0
+
+[Event "Astra v3 paired games"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "3"]
+[White "phase3"]
+[Black "mat3"]
+[Result "0-1"]
+[FEN "rnbqkbnr/p2pp1pp/1p6/2p2p2/4NP2/8/PPPPP1PP/R1BQKBNR w KQkq - 0 4"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+4. e3 fxe4 5. Qh5+ g6 6. Be2 Ba6 7. b4 Bg7 8. Qd5 Bxa1 9. Bxa6 Nxa6 10. Nf3 exf3 11. Kf2 Nxb4 12. Qc4 fxg2 13. Kxg2 a6 14. Re1 h5 15. e4 a5 16. h4 e6 17. Bb2 Bxb2 18. Kg3 Nh6 19. a3 Bxa3 20. Qc3 Bb2 21. Qxb2 Kf7 22. Qe5 Nxc2 23. Rb1 Na3 24. Kg2 Nxb1 25. Qd6 c4 26. Qd4 Qc7 27. Qe3 Qa7 28. Qd4 Rhc8 29. d3 g5 30. dxc4 gxf4 31. c5 Rxc5 32. Kf3 Nc3 33. Qd3 Qc7 34. Qc2 Ke7 35. Qb3 a4 36. Qb4 Ke8 37. Qd4 Ng8 38. Kf2 Raa5 39. Qd3 Qd8 40. Kg1 Qxh4 41. e5 Kd8 42. Kg2 Qg5+ 43. Kf2 a3 44. Kf1 a2 45. Kf2 a1=Q 46. Qh3 Qag1+ 47. Kf3 Kc8 48. Qh4 d6 49. Qf2 Q5g3+ 50. Qxg3 Qxg3# 0-1
+
+[Event "Astra v3 paired games"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "3"]
+[White "mat3"]
+[Black "phase3"]
+[Result "1-0"]
+[FEN "rnbqkbnr/p2pp1pp/1p6/2p2p2/4NP2/8/PPPPP1PP/R1BQKBNR w KQkq - 0 4"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+4. Ng3 Qc7 5. d3 d5 6. b3 Nc6 7. Nf3 b5 8. Qd2 Nf6 9. Nh4 e6 10. e3 a5 11. Qe2 h5 12. Ng6 Be7 13. Nxh8 a4 14. bxa4 Rxa4 15. c3 h4 16. Qc2 hxg3 17. Ng6 Kf7 18. Nh8+ Kg8 19. Ng6 Ra7 20. Bd2 Nh5 21. hxg3 Bh4 22. gxh4 Nxf4 23. Nxf4 Kf7 24. a3 Qe5 25. Qb3 Qd6 26. Qxb5 g5 27. hxg5 Kg7 28. Nh5+ Kg6 29. Qb6 Kxg5 30. e4+ f4 31. Bxf4+ Qxf4 32. Nxf4 Kxf4 33. Qxc6 Rg7 34. Qxc8 Kg5 35. Qxc5 e5 36. Qf8 dxe4 37. Qxg7+ Kf5 38. Qd7+ Kf4 39. Rh4+ Kg5 40. Rxe4 Kf6 41. g3 Kg5 42. Qg7+ Kh5 43. Rb4 e4 44. Rb3 exd3 45. Rb5# 1-0
+
+[Event "Astra v3 paired games"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "4"]
+[White "phase3"]
+[Black "mat3"]
+[Result "0-1"]
+[FEN "rnbqkbnr/ppp1pppp/3p4/8/6P1/1PP4P/P2PPP2/RNBQKBNR b KQkq - 0 4"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+4... e5 5. d4 exd4 6. Qxd4 Bd7 7. Nf3 Qe7 8. e4 Bc6 9. Bc4 d5 10. a4 dxc4 11. bxc4 Bxe4 12. Ke2 Bg6+ 13. Ne5 Qf6 14. h4 c5 15. Qd5 Qe7 16. Ra2 Bxb1 17. Bh6 Bxa2 18. Rd1 Nxh6 19. a5 Nxg4 20. Qe4 Nxe5 21. f3 Bxc4+ 22. Ke3 Ng4+ 23. fxg4 Be6 24. Qa4+ Bd7+ 25. Qe4 Bxg4 26. Rd8+ Kxd8 27. Kd3 Be2+ 28. Qxe2 c4+ 29. Kd2 Qc5 30. Qf3 Qxa5 31. Qxf7 Nd7 32. Qe6 Rc8 33. Kc2 Nf6 34. Kd2 Be7 35. Ke2 g6 36. h5 gxh5 37. Kf2 Qa3 38. Qf5 h6 39. Kg2 Qxc3 40. Kf2 Rc5 41. Qf4 Qa5 42. Qd4+ Kc8 43. Qf4 Rf5 44. Qf3 Ng4+ 45. Kg3 Qe1+ 46. Kg2 Qd2+ 47. Qe2 Qxe2+ 48. Kg1 h4 49. Kh1 Rf4 50. Kg1 Nf6 51. Kh1 Kb8 52. Kg1 b6 53. Kh1 Kb7 54. Kg1 h3 55. Kh1 Rf8 56. Kg1 Kc7 57. Kh1 Qc2 58. Kg1 c3 59. Kh1 Rb8 60. Kg1 Kd8 61. Kh1 Ba3 62. Kg1 b5 63. Kh1 Rc8 64. Kg1 h2+ 65. Kh1 Rf1# 0-1
+
+[Event "Astra v3 paired games"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "4"]
+[White "mat3"]
+[Black "phase3"]
+[Result "1-0"]
+[FEN "rnbqkbnr/ppp1pppp/3p4/8/6P1/1PP4P/P2PPP2/RNBQKBNR b KQkq - 0 4"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+4... Qd7 5. Bg2 Qb5 6. Be4 Nf6 7. Bf3 Nc6 8. a4 Qg5 9. d4 h6 10. Bxg5 hxg5 11. Kd2 d5 12. Qe1 e5 13. dxe5 Bc5 14. exf6 a5 15. Bxd5 gxf6 16. b4 axb4 17. Kc2 b3+ 18. Bxb3 Be6 19. a5 Kd7 20. Qd2+ Nd4+ 21. cxd4 Bxb3+ 22. Kxb3 Bd6 23. Qe3 Rae8 24. Qd2 Bf4 25. Qc2 c5 26. Qf5+ Re6 27. dxc5 Be5 28. Ra4 Kc7 29. Nf3 Rd8 30. Nxe5 Rxe5 31. Qxf6 Rxe2 32. Qb6+ Kc8 33. Nc3 Rxf2 34. c6 Rdd2 35. cxb7+ Kb8 36. a6 Rb2+ 37. Ka3 Rxb6 38. a7+ Kc7 39. a8=Q Rxb7 40. Rc4+ Kb6 41. Na4+ Kb5 42. Rc5# 1-0
+
+[Event "Astra v3 paired games"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "5"]
+[White "phase3"]
+[Black "mat3"]
+[Result "0-1"]
+[FEN "rnb1kbnr/1pqpp1pp/p1p2p2/8/PP6/2P3P1/3PPP1P/RNBQKBNR w KQkq - 1 5"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+5. e4 h5 6. d4 Qd6 7. Bc4 e6 8. Ra2 g5 9. Bf4 gxf4 10. Nh3 fxg3 11. hxg3 Rh6 12. Nf4 b5 13. axb5 cxb5 14. Qxh5+ Rxh5 15. Rxh5 bxc4 16. Nd2 Bh6 17. Nxc4 Qc6 18. Nd6+ Qxd6 19. Kd2 Bg5 20. Ra1 e5 21. Rh7 Kf8 22. f3 Ke8 23. Kc2 exf4 24. e5 fxe5 25. gxf4 Qg6+ 26. f5 Qxf5+ 27. Kb3 Qxh7 28. Rg1 Be3 29. dxe5 Qf7+ 30. c4 Bxg1 31. f4 Qxf4 32. Kc2 Qxc4+ 33. Kb2 Ra7 34. Kb1 Qb3+ 35. Kc1 Be3# 0-1
+
+[Event "Astra v3 paired games"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "5"]
+[White "mat3"]
+[Black "phase3"]
+[Result "1-0"]
+[FEN "rnb1kbnr/1pqpp1pp/p1p2p2/8/PP6/2P3P1/3PPP1P/RNBQKBNR w KQkq - 1 5"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+5. Bg2 d5 6. h3 b6 7. e3 h5 8. Qb3 Bf5 9. e4 e6 10. exf5 Qe5+ 11. Ne2 Nd7 12. fxe6 Bd6 13. exd7+ Kxd7 14. Rg1 Re8 15. Bf3 Qf5 16. Bg2 Qd3 17. Bf1 Nh6 18. Bb2 Nf5 19. Ba3 g5 20. Bb2 Re4 21. Rg2 Qf3 22. Qc2 Rxe2+ 23. Bxe2 Re8 24. d4 Rxe2+ 25. Qxe2 g4 26. Rg1 Bf4 27. gxf4 Qxf4 28. Qxa6 Qe4+ 29. Kd1 Qf3+ 30. Kc1 Qxf2 31. Qa7+ Kc8 32. Qa8+ Kc7 33. Qa7+ Kc8 34. Qa8+ Kc7 35. Rd1 Qe2 36. Qa7+ Kd6 37. hxg4 hxg4 38. Qxb6 Qe3+ 39. Nd2 Kd7 40. Ra3 Nd6 41. Qa6 c5 42. c4 Qf4 43. Rf1 Qh2 44. bxc5 dxc4 45. cxd6 Qg2 46. Re1 Qd5 47. Qb6 Qxd6 48. Qa7+ Kc6 49. Qa6+ Kc7 50. Qa5+ Kb7 51. Rf1 f5 52. Qxf5 Qe7 53. Nxc4 Kc6 54. Na5+ Kc7 55. Rd3 Qe8 56. Qf4+ Kb6 57. Nc4+ Kb7 58. Nd6+ Kb6 59. Nxe8 g3 60. Qc7+ Ka6 61. Kd2 g2 62. Rc1 g1=N 63. Ke3 Nh3 64. Rdc3 Nf4 65. Rc6# 1-0
+
+[Event "Astra v3 paired games"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "6"]
+[White "phase3"]
+[Black "mat3"]
+[Result "0-1"]
+[FEN "rnbqkbnr/p1ppppp1/8/1p5p/6P1/1P3P2/P1PPP2P/RNBQKBNR w KQkq - 0 4"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+4. e4 hxg4 5. f4 Rh7 6. Bxb5 Rh5 7. Qxg4 Rxb5 8. a4 Rb6 9. a5 Rg6 10. h3 Rxg4 11. hxg4 c5 12. Nc3 e6 13. Kf2 Qc7 14. d4 cxd4 15. Nge2 dxc3 16. Be3 Na6 17. Rh3 Bb7 18. Bb6 axb6 19. axb6 Qxb6+ 20. Kf3 Qc6 21. Kf2 Qc5+ 22. Kf3 Rc8 23. Rh2 Bd6 24. Rd1 Be7 25. Nd4 Qd6 26. b4 Nxb4 27. g5 g6 28. Kg4 Bxe4 29. Rd3 Bxd3 30. Nc6 Bf5+ 31. Kg3 dxc6 32. Rh1 Bxg5 33. Kg2 Qd5+ 34. Kg3 Qxh1 35. fxg5 Kd8 36. Kf4 Qd1 37. Kg3 Qd6+ 38. Kf3 Kc7 39. Ke3 Qd8 40. Kf3 Qxg5 41. Ke2 Be4 42. Kf1 Qd2 43. Kg1 Qg2# 0-1
+
+[Event "Astra v3 paired games"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "6"]
+[White "mat3"]
+[Black "phase3"]
+[Result "1/2-1/2"]
+[FEN "rnbqkbnr/p1ppppp1/8/1p5p/6P1/1P3P2/P1PPP2P/RNBQKBNR w KQkq - 0 4"]
+[SetUp "1"]
+[Termination "FIFTY_MOVES"]
+
+4. a3 e5 5. d3 Qh4+ 6. Kd2 d5 7. f4 Bc5 8. e3 Qf2+ 9. Kc3 hxg4 10. fxe5 Nc6 11. b4 d4+ 12. Kb2 Nf6 13. exf6 Bd6 14. fxg7 Rg8 15. Ra2 Rxg7 16. e4 f6 17. Bh6 Be6 18. Bxg7 Kf7 19. Qe2 Qh4 20. Bxf6 Qxf6 21. e5 Qf4 22. exd6 a5 23. dxc7 axb4 24. Qxe6+ Kxe6 25. axb4 Rxa2+ 26. Kxa2 Nxb4+ 27. Kb3 Qf8 28. c3 dxc3 29. Nxc3 Nd5 30. Nxd5 Kxd5 31. Bg2+ Kc5 32. d4+ Kd6 33. Bc6 Qf7+ 34. d5 Kxc7 35. Kb4 Qe7+ 36. Kxb5 Qe4 37. d6+ Kxd6 38. Bxe4 Ke5 39. Bc6 Kf6 40. Bd7 Ke7 41. Bf5 Kf6 42. Bc8 Kf7 43. Kc5 Kg8 44. Bf5 Kf8 45. Kd4 Kf7 46. Bxg4 Kg8 47. Kc4 Kf7 48. Kb3 Kf8 49. Bf5 Kg8 50. Kb2 Kf7 51. Bg4 Kf8 52. Bh5 Ke7 53. Bd1 Kd6 54. Kb3 Kc6 55. Be2 Kb7 56. Ka4 Ka7 57. Bc4 Kb8 58. Bd5 Kc8 59. Kb5 Kd8 60. Be6 Ke7 61. Bc8 Kd8 62. Bh3 Kc7 63. Bg2 Kd6 64. Ba8 Ke6 65. Ne2 Kf5 66. Ka5 Ke5 67. Rf1 Kd6 68. Kb4 Ke5 69. Nc1 Kd4 70. Rf7 Ke5 71. Kc3 Ke6 72. Rf8 Ke7 73. Rb8 Kf6 74. Bc6 Kg6 75. Bg2 Kf5 76. Bb7 Ke5 77. Nd3+ Ke6 78. Bf3 Kf5 79. Nb4 Kf4 80. Bg2 Ke5 81. Nd5 Kf5 82. Rb2 Ke5 83. Bh1 Kf5 84. Kb4 Ke5 85. Ne3 Kf4 86. Nc2 Ke5 87. Ka4 Ke6 88. Ka3 Ke5 89. Bb7 Kf4 90. Bc8 Kf3 91. Bb7+ Kf4 92. Rb3 Ke5 93. Ne3 Kf4 94. Nd1 Ke5 95. Rb1 Kd6 1/2-1/2
+
+[Event "Astra v3 paired games"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "7"]
+[White "phase3"]
+[Black "mat3"]
+[Result "0-1"]
+[FEN "rnq1kbnr/pppbp1pp/3p4/3P1p2/P7/6PN/1PP1PP1P/RNBQKB1R b KQkq - 0 5"]
+[SetUp "1"]
+[Termination "ADJUDICATED"]
+
+5... b6 6. Qd4 a5 7. Bg2 Na6 8. Ng5 Rb8 9. Bh3 Nh6 10. b4 axb4 11. Ra3 bxa3 12. Rg1 a2 13. Na3 Nf7 14. Nc4 Nxg5 15. Bxg5 h6 16. Bc1 b5 17. axb5 Bxb5 18. Na3 Bc4 19. Nxc4 Rb4 20. f3 Rxc4 21. Qxc4 a1=Q 22. Qb5+ Kf7 23. Qb2 Qa5+ 24. Bd2 Qxd5 25. e4 Qde6 26. Qb5 Rh7 27. Bxf5 Qe5 28. Bg6+ Kxg6 29. Qc4 Qa1+ 30. Kf2 Qe5 31. Bc3 Qh5 32. h3 Qhxh3 33. Qb5 Qh2+ 34. Rg2 Qh1 35. Rg1 Qh2+ 36. Rg2 Qh1 37. g4 c6 38. Qc4 d5 39. exd5 Nc5 40. Qxc5 e5 41. d6 Qd7 42. Bxe5 Qe6 43. Rg1 Qh4+ 44. Ke3 Bxd6 45. Qxd6 Qg5+ 46. f4 Qxe5+ 47. fxe5 Qxd6 48. exd6 Rh8 49. d7 Rd8 50. Rd1 Kg5 51. Rd6 c5 52. Kf3 Kh4 53. c4 Kh3 54. Re6 Rf8+ 55. Ke2 Kxg4 56. Rg6+ Kh5 57. Rxg7 Rd8 58. Kd2 Kh4 59. Ke2 Kh5 60. Kd2 Kh4 61. Kc2 Kh3 62. Kd3 Kh2 63. Kc2 Kh3 64. Kd3 Kh2 65. Kd2 h5 66. Kc2 Kh3 67. Kd2 h4 68. Kc2 Kh2 69. Kd2 Kh1 70. Kc2 h3 71. Kd2 Kh2 72. Ke2 Kh1 73. Kd2 h2 74. Kc2 Re8 75. Rg2 Rd8 76. Rg7 Ra8 77. d8=B Rxd8 78. Rg6 Rd4 79. Kb2 Rxc4 80. Rg5 Rb4+ 81. Kc2 c4 82. Kc3 Ra4 83. Rg6 Ra5 84. Kxc4 Re5 85. Kb3 Re4 86. Kb2 Re8 87. Rg5 Re3 88. Rg4 Rd3 89. Rg5 Rd6 90. Rg4 Rc6 91. Rg5 Rh6 92. Kb3 Rd6 93. Kb2 Rd4 94. Rg6 Rd5 95. Rg4 Rd7 96. Rg5 Rd3 97. Rg4 Rd1 98. Rg5 Rd6 99. Rg4 Rd8 100. Kc2 Rb8 0-1
+
+[Event "Astra v3 paired games"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "7"]
+[White "mat3"]
+[Black "phase3"]
+[Result "1/2-1/2"]
+[FEN "rnq1kbnr/pppbp1pp/3p4/3P1p2/P7/6PN/1PP1PP1P/RNBQKB1R b KQkq - 0 5"]
+[SetUp "1"]
+[Termination "THREEFOLD_REPETITION"]
+
+5... e5 6. Qd3 Qd8 7. Qc4 Na6 8. Bg5 b5 9. axb5 Nc5 10. Bxd8 Be7 11. Bxe7 Nxe7 12. Ng5 h6 13. Nh3 Kf7 14. Nd2 a5 15. bxa6 Rhb8 16. e3 Rxb2 17. O-O-O Rab8 18. a7 R8b4 19. Ng5+ hxg5 20. Qxb4 Nd3+ 21. cxd3 Rxb4 22. a8=Q Ra4 23. Qb8 Nc6 24. dxc6 Bxc6 25. Qb3+ d5 26. Qc3 Ra6 27. d4 exd4 28. exd4 Ra1+ 29. Qxa1 Be8 30. Qa2 Bc6 31. Kb1 g4 32. Ba6 g5 33. Ka1 Kg7 34. Qa5 f4 35. Qxc7+ Kg8 36. Qc8+ Kg7 37. Qc7+ Kh6 38. Qxc6+ Kg7 39. gxf4 gxf4 40. Rdg1 g3 41. Qxd5 Kg6 42. Qf3 Kf7 43. Rxg3 Kf8 44. Re1 Kf7 45. Rgg1 Kf8 46. Qg2 Kf7 47. Nc4 Kf6 48. Qe4 Kf7 49. Qd5+ Kf8 50. Nb2 f3 51. Re6 Kf7 52. Nd3 Kf8 53. Kb1 Kf7 54. Nb2 Kf8 55. Ka1 Kf7 56. Bf1 Kf8 1/2-1/2
+
+[Event "Astra v3 paired games"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "8"]
+[White "phase3"]
+[Black "mat3"]
+[Result "1/2-1/2"]
+[FEN "rnbqkbnr/1pppp1p1/p4p2/7p/1PP5/6PP/P2PPP2/RNBQKBNR b KQkq - 0 4"]
+[SetUp "1"]
+[Termination "THREEFOLD_REPETITION"]
+
+4... e6 5. e4 Bxb4 6. Qa4 a5 7. Nf3 Bc5 8. Qb5 Qe7 9. d4 Bb6 10. Nc3 g5 11. Bd3 Qh7 12. Bxg5 fxg5 13. Qxg5 Ra7 14. Rb1 Ra6 15. Kd2 Ra8 16. Rb5 Qf7 17. Be2 Rh7 18. Kc2 Rg7 19. Qxh5 Rxg3 20. fxg3 Qxh5 21. Rxh5 Nc6 22. c5 Nb4+ 23. Kb2 Ba7 24. Bc4 Kf8 25. a3 Nc6 26. Rh7 Nd8 27. e5 c6 28. Re1 Ke8 29. Kc2 Nf7 30. Rd1 Rb8 31. Re1 Nfh6 32. Rg7 Ra8 33. Bd3 Kd8 34. Kb2 Rb8 35. a4 Kc7 36. Rxg8 Nxg8 37. Bg6 Kd8 38. Bd3 Ke7 39. Ng5 Ra8 40. Rf1 Nh6 41. Be4 Rb8 42. Bg6 Ra8 43. Be4 Bb8 44. Bd3 Ba7 1/2-1/2
+
+[Event "Astra v3 paired games"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "8"]
+[White "mat3"]
+[Black "phase3"]
+[Result "0-1"]
+[FEN "rnbqkbnr/1pppp1p1/p4p2/7p/1PP5/6PP/P2PPP2/RNBQKBNR b KQkq - 0 4"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+4... e5 5. Qa4 Qe7 6. Bg2 Qxb4 7. Qxb4 Bxb4 8. e3 d5 9. Bxd5 Bf5 10. e4 Ne7 11. exf5 Nxd5 12. cxd5 Nc6 13. dxc6 Kf7 14. a3 Bc5 15. cxb7 Rad8 16. d4 Rxd4 17. Ne2 Rc4 18. Be3 Bxe3 19. fxe3 Rd8 20. Nd2 Rc2 21. Nd4 exd4 22. Kd1 d3 23. Ra2 Rxa2 24. e4 Ra1+ 25. Nb1 Rxb1+ 26. Kd2 Rxh1 27. Kc3 Rc1+ 28. Kb3 d2 29. Ka2 d1=Q 30. b8=Q Rd2+ 31. Qb2 Rxb2+ 32. Kxb2 Qc2# 0-1
+
+[Event "Astra v3 paired games"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "9"]
+[White "phase3"]
+[Black "mat3"]
+[Result "0-1"]
+[FEN "r1bqkb1r/ppppppp1/n4n1p/1N6/8/8/PPPPPPPP/1RBQKBNR w Kkq - 0 4"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+4. e3 Nb4 5. Bc4 a5 6. d4 e6 7. e4 Nxe4 8. h4 Rb8 9. Bf4 a4 10. Rh3 h5 11. Nd6+ cxd6 12. Qe2 f5 13. g4 b5 14. Bxb5 hxg4 15. h5 gxh3 16. Nxh3 e5 17. Bc4 exf4 18. Nxf4 Qc7 19. Kf1 Rb7 20. Kg2 Rb6 21. Rd1 Be7 22. Ne6 dxe6 23. h6 Rxh6 24. f4 Rg6+ 25. Kh2 Ng3 26. Bb5+ Kd8 27. Qf3 Qxc2+ 28. Be2 Bb7 29. d5 Nxe2 30. Kh3 Nxf4+ 31. Qxf4 Qg2# 0-1
+
+[Event "Astra v3 paired games"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "9"]
+[White "mat3"]
+[Black "phase3"]
+[Result "0-1"]
+[FEN "r1bqkb1r/ppppppp1/n4n1p/1N6/8/8/PPPPPPPP/1RBQKBNR w Kkq - 0 4"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+4. h4 e5 5. Nh3 Ne4 6. h5 Bb4 7. b3 Qh4 8. a3 d5 9. axb4 Bxh3 10. g3 Qf6 11. Nxc7+ Nxc7 12. Rh2 Bg2 13. Rxg2 Kd7 14. d3 Nc3 15. Bg5 hxg5 16. Qc1 a5 17. Rb2 axb4 18. g4 Ra6 19. Rg3 N7b5 20. Bh3 Nd4 21. Bf1 e4 22. e3 Qd6 23. exd4 e3 24. Qxe3 Ra1+ 25. Rb1 Rxb1+ 26. Qc1 Rxc1+ 27. Kd2 Rd1+ 28. Ke3 Qf4# 0-1
+
+[Event "Astra v3 paired games"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "10"]
+[White "phase3"]
+[Black "mat3"]
+[Result "0-1"]
+[FEN "rnbqk1nr/1ppp1ppp/p3p3/8/1b1P4/4B2P/PPP1PPP1/RN1QKBNR w KQkq - 1 4"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+4. Qd2 Bxd2+ 5. Nxd2 Qh4 6. Ngf3 Qf6 7. Ne4 Qf5 8. g4 Qxe4 9. Kd2 g6 10. Bg2 a5 11. Nh4 g5 12. Bxe4 gxh4 13. Bf4 Nf6 14. Ke3 e5 15. Bxe5 Ra6 16. Bxc7 a4 17. Rad1 Re6 18. Be5 Rxe5 19. dxe5 Ng8 20. Rd6 Ke7 21. Rhd1 h5 22. c4 b6 23. gxh5 Rxh5 24. Kf4 Ke8 25. Rg1 Nh6 26. Rxb6 Na6 27. Rd6 Kd8 28. Rb6 Ke7 29. Rd6 Kf8 30. Rb6 Ng8 31. Rd6 Nc7 32. c5 Na6 33. Rd5 Nf6 34. exf6 Rh6 35. Rd6 Nxc5 36. Rc1 Ne6+ 37. Rxe6 fxe6 38. Rxc8+ Kf7 39. Kg5 Rxf6 40. Kxh4 Rf4+ 41. Kg5 Rxe4 42. Rc1 Rxe2 43. Rd1 Ke7 44. Rd3 Rxb2 45. Kg6 Rxa2 46. Rf3 Ke8 47. Rf4 e5 48. Rf5 Kd8 49. Kg7 e4 50. Rf4 Kc7 51. Kg6 Re2 52. Kg7 a3 53. Kg6 a2 54. Rh4 a1=Q 55. Rg4 Qf1 56. Rg3 Rxf2 57. Rc3+ Kd6 58. Kg7 Qa1 59. Kh7 Qxc3 60. Kg6 Qxh3 61. Kg5 Ke7 62. Kg6 Qh4 63. Kg7 Rh2 64. Kg6 Qh5+ 65. Kg7 Qh7# 0-1
+
+[Event "Astra v3 paired games"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "10"]
+[White "mat3"]
+[Black "phase3"]
+[Result "1/2-1/2"]
+[FEN "rnbqk1nr/1ppp1ppp/p3p3/8/1b1P4/4B2P/PPP1PPP1/RN1QKBNR w KQkq - 1 4"]
+[SetUp "1"]
+[Termination "THREEFOLD_REPETITION"]
+
+4. Bd2 Qg5 5. Bxb4 a5 6. Bd2 Qb5 7. b3 Nf6 8. h4 Ne4 9. c4 Qf5 10. Nf3 Nc6 11. Qc2 b5 12. cxb5 Ba6 13. bxa6 Ke7 14. Bg5+ Nxg5 15. Qxf5 exf5 16. Nxg5 h6 17. d5 hxg5 18. dxc6 dxc6 19. Kd2 Rad8+ 20. Kc3 Rd1 21. Kc2 Rd4 22. e3 Rdxh4 23. a7 Rxh1 24. g4 Rxf1 25. Nd2 Rxa1 26. Kb2 Re1 27. gxf5 Reh1 28. f6+ gxf6 29. Nc4 f5 30. Nb6 cxb6 31. b4 axb4 32. e4 fxe4 33. f4 R8h2+ 34. Kb3 Rb1+ 35. Kc4 Rc1+ 36. Kxb4 Rb2+ 37. Ka3 Rg2 38. a8=Q gxf4 39. Qb7+ Kf6 40. Qxb6 Rd2 41. Qb3 Rd3 42. Kb4 c5+ 43. Ka5 Rxb3 44. axb3 c4 45. Ka4 Ra1+ 46. Kb4 cxb3 47. Kxb3 Rc1 48. Ka2 Ke7 49. Kb2 Rc5 50. Kb1 Rb5+ 51. Ka2 Kd8 52. Ka1 Kc7 53. Ka2 Kb7 54. Ka1 f6 55. Ka2 Kc7 56. Ka3 Kb7 57. Ka2 Kc7 58. Ka3 Kc6 59. Ka4 Kc5 60. Ka3 Kc6 61. Ka4 Kc5 62. Ka3 1/2-1/2
+

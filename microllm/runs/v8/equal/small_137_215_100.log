@@ -1,0 +1,6 @@
+  gradient abs 6.11e-11 hessian abs 7.58e-11
+  fit calibration steps=3 regularized_nats=2.507767776 maxgrad=2.5e-12
+  fit order steps=4 regularized_nats=1.771054114 maxgrad=7.71e-09
+  fit complete steps=5 regularized_nats=1.680341479 maxgrad=6.73e-11
+result val joint32 2.605711 joint16 2.605690 off 4.604279 swap 2.606006 prior 2.790301 frozen 2.679152 safe 2.686294
+result test joint32 2.572893 joint16 2.572867 off 4.578464 swap 2.573582 prior 2.758447 frozen 2.648066 safe 2.653882

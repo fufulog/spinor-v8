@@ -1,0 +1,5 @@
+Sun Dec 27 09:01:42 AM UTC 2026
+v65_sft_1k: load=ckpts/blood_v65_full_6k.bin data=blood_sft_clean steps=1000 lr=4e-4 muon_lr=4e-3
+2372db80bd7060d9e19b4b13199a524f449433d01000d97f3bbb55504a4526a3  ckpts/blood_v65_full_6k.bin
+ad51b3a0fa83f2c73eba89d39d506dfefb885e8032a6d57ff2827c5e2f8ab589  data/blood_sft_clean.bin
+94df5e6502eae97ddfafbdd6913573cfd7267e494c4b2aab3897de26d822c835  src/engine_v2

@@ -1,0 +1,98 @@
+existing runs/v9/panel/norm_31337.cal.prob
+existing runs/v9/panel/norm_31337.val.prob
+neural norm_44321 cal 0.690 s
+  gradient abs 1.71e-11 hessian abs 1.28e-10
+  fit calibration steps=3 regularized_nats=1.199256953 maxgrad=8.18e-13
+  fit order steps=3 regularized_nats=1.196073342 maxgrad=1.33e-09
+  fit complete steps=3 regularized_nats=1.195837681 maxgrad=7.38e-14
+panel norm_44321 cal labels=256000 core=1.730531832 pack=1.725206323 elapsed=1.459
+neural norm_44321 val 0.405 s
+panel norm_44321 val labels=137984 core=1.953709794 pack=1.952170256 elapsed=0.406
+existing runs/v9/panel/mean_31337.cal.prob
+existing runs/v9/panel/mean_31337.val.prob
+existing runs/v9/panel/mean_44321.cal.prob
+existing runs/v9/panel/mean_44321.val.prob
+classes rows=2000 avg=11.6846 peak=178 sec=0.395
+classes rows=1078 avg=10.1878 peak=157 sec=0.195
+fit persistent=0 steps=120 bpb=1.504228203 delta=0.0038256 sec=0.598
+fit persistent=1 steps=120 bpb=1.479687237 delta=0.31797 sec=0.572
+runs/v9/scores/graph_all_128000_bare_norm_31337 val parent=1.96288666 restart=1.78104075 persist=1.75488890 guard=1.75962655 wrong=3.23745839 wrong_guard=1.97069916 cut=1.80209951
+fit persistent=0 steps=120 bpb=1.499786792 delta=0.003846 sec=0.616
+fit persistent=1 steps=120 bpb=1.475136235 delta=0.32699 sec=0.630
+runs/v9/scores/graph_all_128000_bare_norm_44321 val parent=1.95370979 restart=1.77650131 persist=1.75040369 guard=1.75477989 wrong=3.21049171 wrong_guard=1.96152229 cut=1.79673124
+fit persistent=0 steps=120 bpb=1.502275542 delta=0.0048216 sec=0.643
+fit persistent=1 steps=120 bpb=1.477481538 delta=0.32721 sec=0.577
+runs/v9/scores/graph_all_128000_bare_mean_31337 val parent=1.95811785 restart=1.77977128 persist=1.75360438 guard=1.75833651 wrong=3.22125874 wrong_guard=1.96593035 cut=1.80095957
+fit persistent=0 steps=120 bpb=1.500418615 delta=0.0034632 sec=0.598
+fit persistent=1 steps=120 bpb=1.475519869 delta=0.3408 sec=0.602
+runs/v9/scores/graph_all_128000_bare_mean_44321 val parent=1.95544886 restart=1.77696900 persist=1.75071498 guard=1.75500194 wrong=3.20861723 wrong_guard=1.96326136 cut=1.79780811
+classes rows=2000 avg=1.7391 peak=2 sec=0.027
+classes rows=1078 avg=1.7396 peak=2 sec=0.013
+fit persistent=0 steps=120 bpb=1.547665277 delta=0.0038386 sec=0.182
+fit persistent=1 steps=120 bpb=1.515925970 delta=0.22198 sec=0.183
+runs/v9/scores/graph_joint_128000_bare_norm_31337 val parent=1.96288666 restart=1.82311655 persist=1.79324694 guard=1.79758962 wrong=2.61700690 wrong_guard=1.97069916 cut=1.84329870
+fit persistent=0 steps=120 bpb=1.542971007 delta=0.0017043 sec=0.184
+fit persistent=1 steps=120 bpb=1.511256325 delta=0.22037 sec=0.173
+runs/v9/scores/graph_joint_128000_bare_norm_44321 val parent=1.95370979 restart=1.81673688 persist=1.78670090 guard=1.79096177 wrong=2.60264467 wrong_guard=1.96152229 cut=1.83594802
+fit persistent=0 steps=120 bpb=1.544923679 delta=0.0019245 sec=0.173
+fit persistent=1 steps=120 bpb=1.512918367 delta=0.2316 sec=0.176
+runs/v9/scores/graph_joint_128000_bare_mean_31337 val parent=1.95811785 restart=1.82064427 persist=1.79077865 guard=1.79507472 wrong=2.60791587 wrong_guard=1.96593035 cut=1.84109682
+fit persistent=0 steps=120 bpb=1.543715508 delta=0.002148 sec=0.175
+fit persistent=1 steps=120 bpb=1.511817417 delta=0.24128 sec=0.179
+runs/v9/scores/graph_joint_128000_bare_mean_44321 val parent=1.95544886 restart=1.81749880 persist=1.78780796 guard=1.79208418 wrong=2.60336062 wrong_guard=1.96326136 cut=1.83756869
+classes rows=2000 avg=11.6846 peak=178 sec=0.401
+classes rows=1078 avg=10.1878 peak=157 sec=0.196
+fit persistent=0 steps=120 bpb=1.504455729 delta=0.0045272 sec=0.623
+fit persistent=1 steps=120 bpb=1.479805020 delta=0.32893 sec=0.639
+runs/v9/scores/graph_all_128000_pack_norm_31337 val parent=1.96106497 restart=1.78234402 persist=1.75604381 guard=1.76080898 wrong=3.21008071 wrong_guard=1.96887747 cut=1.80358514
+fit persistent=0 steps=120 bpb=1.500029338 delta=0.0043464 sec=0.608
+fit persistent=1 steps=120 bpb=1.475249790 delta=0.33497 sec=0.617
+runs/v9/scores/graph_all_128000_pack_norm_44321 val parent=1.95217026 restart=1.77786381 persist=1.75160344 guard=1.75597939 wrong=3.18425799 wrong_guard=1.95998276 cut=1.79842267
+fit persistent=0 steps=120 bpb=1.502459387 delta=0.0051607 sec=0.593
+fit persistent=1 steps=120 bpb=1.477558804 delta=0.33832 sec=0.606
+runs/v9/scores/graph_all_128000_pack_mean_31337 val parent=1.95648187 restart=1.78105883 persist=1.75472436 guard=1.75950448 wrong=3.19263880 wrong_guard=1.96429437 cut=1.80254750
+fit persistent=0 steps=120 bpb=1.500659005 delta=0.0039476 sec=0.628
+fit persistent=1 steps=120 bpb=1.475637974 delta=0.34837 sec=0.611
+runs/v9/scores/graph_all_128000_pack_mean_44321 val parent=1.95363255 restart=1.77819685 persist=1.75180492 guard=1.75612671 wrong=3.18189114 wrong_guard=1.96144505 cut=1.79919591
+classes rows=2000 avg=1.7391 peak=2 sec=0.026
+classes rows=1078 avg=1.7396 peak=2 sec=0.013
+fit persistent=0 steps=120 bpb=1.546727640 delta=0.0046428 sec=0.179
+fit persistent=1 steps=120 bpb=1.515417629 delta=0.23138 sec=0.185
+runs/v9/scores/graph_joint_128000_pack_norm_31337 val parent=1.96106497 restart=1.82339129 persist=1.79370293 guard=1.79809383 wrong=2.60528741 wrong_guard=1.96887747 cut=1.84329945
+fit persistent=0 steps=120 bpb=1.542036460 delta=0.0016516 sec=0.148
+fit persistent=1 steps=120 bpb=1.510772333 delta=0.22739 sec=0.149
+runs/v9/scores/graph_joint_128000_pack_norm_44321 val parent=1.95217026 restart=1.81717030 persist=1.78740477 guard=1.79163713 wrong=2.59130381 wrong_guard=1.95998276 cut=1.83613078
+fit persistent=0 steps=120 bpb=1.543913712 delta=0.0019006 sec=0.152
+fit persistent=1 steps=120 bpb=1.512440790 delta=0.23897 sec=0.153
+runs/v9/scores/graph_joint_128000_pack_mean_31337 val parent=1.95648187 restart=1.82105085 persist=1.79140909 guard=1.79574047 wrong=2.59502993 wrong_guard=1.96429437 cut=1.84117287
+fit persistent=0 steps=120 bpb=1.542774140 delta=0.0021327 sec=0.150
+fit persistent=1 steps=120 bpb=1.511340991 delta=0.24961 sec=0.145
+runs/v9/scores/graph_joint_128000_pack_mean_44321 val parent=1.95363255 restart=1.81773335 persist=1.78828043 guard=1.79255620 wrong=2.59114116 wrong_guard=1.96144505 cut=1.83741942
+classes rows=2000 avg=10.1913 peak=112 sec=0.393
+classes rows=1078 avg=8.6743 peak=79 sec=0.194
+fit persistent=0 steps=120 bpb=1.515437086 delta=0.0038731 sec=0.512
+fit persistent=1 steps=120 bpb=1.491152423 delta=0.42113 sec=0.523
+runs/v9/scores/graph_external_128000_bare_norm_31337 val parent=1.96288666 restart=1.79509376 persist=1.76821046 guard=1.77144412 wrong=2.98090006 wrong_guard=1.97069916 cut=1.82174005
+fit persistent=0 steps=120 bpb=1.510807457 delta=0.0041945 sec=0.579
+fit persistent=1 steps=120 bpb=1.486428569 delta=0.42783 sec=0.492
+runs/v9/scores/graph_external_128000_bare_norm_44321 val parent=1.95370979 restart=1.79000345 persist=1.76353260 guard=1.76642618 wrong=2.95813578 wrong_guard=1.96152229 cut=1.81585332
+fit persistent=0 steps=120 bpb=1.513318670 delta=0.0044807 sec=0.486
+fit persistent=1 steps=120 bpb=1.488807628 delta=0.43459 sec=0.478
+runs/v9/scores/graph_external_128000_bare_mean_31337 val parent=1.95811785 restart=1.79362681 persist=1.76704931 guard=1.77025999 wrong=2.96780740 wrong_guard=1.96593035 cut=1.82041511
+fit persistent=0 steps=120 bpb=1.511506959 delta=0.0038492 sec=0.489
+fit persistent=1 steps=120 bpb=1.486855280 delta=0.44515 sec=0.497
+runs/v9/scores/graph_external_128000_bare_mean_44321 val parent=1.95544886 restart=1.79071899 persist=1.76410717 guard=1.76688277 wrong=2.95974881 wrong_guard=1.96326136 cut=1.81694929
+classes rows=2000 avg=1.4934 peak=87 sec=0.006
+classes rows=1078 avg=1.5135 peak=78 sec=0.003
+fit persistent=0 steps=120 bpb=1.730186960 delta=0.00042131 sec=0.171
+fit persistent=1 steps=120 bpb=1.729623496 delta=0.0050027 sec=0.128
+runs/v9/scores/graph_live_0_bare_norm_31337 val parent=1.96288666 restart=1.95628380 persist=1.95540462 guard=1.95547539 wrong=2.02543135 wrong_guard=1.96904336 cut=1.95649388
+fit persistent=0 steps=120 bpb=1.725698209 delta=0.00041645 sec=0.131
+fit persistent=1 steps=120 bpb=1.725127534 delta=0.004111 sec=0.154
+runs/v9/scores/graph_live_0_bare_norm_44321 val parent=1.95370979 restart=1.94764506 persist=1.94680180 guard=1.94688125 wrong=2.01745730 wrong_guard=1.95990420 cut=1.94780847
+fit persistent=0 steps=120 bpb=1.728051202 delta=0.00054479 sec=0.156
+fit persistent=1 steps=120 bpb=1.727527046 delta=0.007563 sec=0.157
+runs/v9/scores/graph_live_0_bare_mean_31337 val parent=1.95811785 restart=1.95184445 persist=1.95091633 guard=1.95106095 wrong=2.02129190 wrong_guard=1.96426440 cut=1.95204008
+fit persistent=0 steps=120 bpb=1.725113526 delta=0.00050072 sec=0.163
+fit persistent=1 steps=120 bpb=1.724550009 delta=0.0043672 sec=0.158
+runs/v9/scores/graph_live_0_bare_mean_44321 val parent=1.95544886 restart=1.94905669 persist=1.94805548 guard=1.94822460 wrong=2.01788490 wrong_guard=1.96162176 cut=1.94921133

@@ -1,0 +1,17 @@
+FP16 and BF16 sentinel bits pass
+14 future perturbations bit-exact before cut and sensitive after
+serial-v-parallel n=262144 max_abs=0.00581359863 index=123376 rel_l2=0.000178512959
+Cholesky-v-RLS32 n=7680 max_abs=1.1920929e-07 index=1361 rel_l2=3.12253732e-08
+Cholesky-v-RLS16 n=7680 max_abs=4.00543213e-05 index=1504 rel_l2=2.35709947e-05
+Cholesky-v-RLS32 n=8192 max_abs=1.1920929e-07 index=1361 rel_l2=3.17223967e-08
+Cholesky-v-RLS16 n=8192 max_abs=4.00543213e-05 index=1504 rel_l2=2.39107415e-05
+Cholesky-v-RLS32 n=8704 max_abs=2.38418579e-07 index=7976 rel_l2=3.57453622e-08
+Cholesky-v-RLS16 n=8704 max_abs=4.00543213e-05 index=1504 rel_l2=2.43620706e-05
+Cholesky-v-RLS32 n=19968 max_abs=2.38418579e-07 index=13608 rel_l2=4.31901811e-08
+Cholesky-v-RLS16 n=19968 max_abs=5.01871109e-05 index=19658 rel_l2=2.79395047e-05
+Cholesky-v-RLS32 n=524288 max_abs=5.96046448e-07 index=212811 rel_l2=1.22347363e-07
+Cholesky-v-RLS16 n=524288 max_abs=0.000208735466 index=254557 rel_l2=5.97273528e-05
+strict-grad-two-microbatches n=38750446 max_abs=4.414469e-07 index=38026932 rel_l2=1.50090723e-06
+strict-ridge-grads n=16 max_abs=3.7252903e-09 index=13 rel_l2=4.77103736e-07
+fp16-grad-two-microbatches n=38750446 max_abs=0.151473999 index=38036475 rel_l2=0.00146637733
+fp16-ridge-grads n=16 max_abs=0.00030875206 index=8 rel_l2=0.000459733245

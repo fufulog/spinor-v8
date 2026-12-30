@@ -1,0 +1,18 @@
+panel W=1024 fit files=160 external=125 targets=655360
+  gradient abs 1.61e-12 hessian abs 1.11e-12
+  fit live12 steps=6 regularized_nats=-0.018623565 maxgrad=6.71e-09
+  gradient abs 6.5e-13 hessian abs 1.7e-12
+  fit ext12 steps=6 regularized_nats=-0.036510594 maxgrad=2.39e-09
+  gradient abs 1.62e-12 hessian abs 1.77e-12
+  fit ext14 steps=6 regularized_nats=-0.037347302 maxgrad=5.35e-09
+  gradient abs 1.25e-12 hessian abs 1.08e-12
+  fit joint24 steps=7 regularized_nats=-0.045275196 maxgrad=1.49e-13
+  gradient abs 1.78e-12 hessian abs 1.4e-12
+  fit joint26 steps=7 regularized_nats=-0.046035004 maxgrad=5.6e-13
+elapsed 0.39 s
+panel W=1024 val files=80 external=61 targets=327680
+result warmcal_val W1024 n=61 original=0.7494901 live=0.7252939 live_mix=0.7252308 ext12=0.7004142 ext12_mix=0.7004396 wrong12=0.7544083 wrong12_mix=0.7496989 pair24=0.6890048 pair24_mix=0.6891147 bad24=0.7310466 bad24_mix=0.7307863 over24=0.6888712 bad_over24=0.7254042 ext14=0.6992268 ext14_mix=0.6992829 wrong14=0.7542913 wrong14_mix=0.7496954 pair26=0.6878551 pair26_mix=0.6879901 bad26=0.7309334 bad26_mix=0.7306838 over26=0.6877846 bad_over26=0.7254004 dense_err=3.95e-13
+elapsed 0.16 s
+panel W=1024 test files=231 external=179 targets=946176
+result warmcal_test W1024 n=179 original=0.7156902 live=0.6930977 live_mix=0.6930520 ext12=0.6635141 ext12_mix=0.6635125 wrong12=0.7204318 wrong12_mix=0.7154145 pair24=0.6535291 pair24_mix=0.6535626 bad24=0.6984187 bad24_mix=0.6980524 over24=0.6535104 bad_over24=0.6927980 ext14=0.6625030 ext14_mix=0.6624938 wrong14=0.7203076 wrong14_mix=0.7154112 pair26=0.6525376 pair26_mix=0.6525326 bad26=0.6983014 bad26_mix=0.6979565 over26=0.6525266 bad_over26=0.6927913 dense_err=1.69e-13
+elapsed 0.40 s

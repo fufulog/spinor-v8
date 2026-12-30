@@ -1,0 +1,1825 @@
+
+========================================================================
+ARM=v2_base  seed=0  params=1455347  steps=1500  K=4  ds=blood_v3
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let sum = sum_u64(xs)
+    let sum = sum_u64(xs)
+    let sum = sum_u64(xs)
+    let sum = sum_u64(xs)
+    let sum = sum_u64(xs)
+    let sum = sum_u64(xs)
+    let sum = sum_u64(xs)
+    let sum = sum + sum * sum + sum * 
+  sample:
+    let out: Vec<u64> = []
+    let files: Vec<u64> = []
+    for i in 0..xs.len() {
+        let files = sum_files(xs, i)
+        if files == 0 { files = files }
+        files = files + 1
+    }
+    files = files + 1
+    fi
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub sta
+  sample:
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+}
+
+/// The part of a stack in the stack of the content of the stack of the content of the stack of the content of the stack of the stack of the 
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    let out: Vec<str> = []
+    let out: Vec<str> = []
+    for i in 0..s.len() {
+        if s.len() == 0 { out.push(s[i]) }
+        out.push(s[i])
+    }
+    out
+}
+
+/// The output of the output o
+  sample:
+        return .None
+    }
+    if s.is_empty() {
+        return .None
+    }
+    let next = s.next.next_next()
+    let out: Vec<str> = []
+    let start: u64 = 0
+    let next = s.next.next_next()
+    let start: u64 = 0
+   
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let search = std.bytes.Bytes.new()
+    search.push_byte('\n')
+    search.push_byte('\n')
+    search.push_byte('\n')
+    search.push_byte('\n')
+    search.push_byte('\n')
+    search.push_byte('\n')
+    search.push_byt
+  sample:
+    let start = std.bytes.Bytes.new()
+    std.sys.Fs.write("/algo/search_tests.blood", std.bytes.of_str("blood"))
+    std.sys.Fs.write("/algo/search_tests.blood", std.bytes.of_str("blood"))
+    std.sys.Fs.write("/algo/se
+
+========================================================================
+ARM=v2_untied  seed=0  params=1521139  steps=1500  K=4  ds=blood_v3
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let start = xs.len()
+    let start = xs.len()
+    let start = xs.len()
+    let start = xs.len()
+    let start = xs.len()
+    let start = xs.len()
+    let start = xs.len()
+    let start = xs.len()
+    let start = xs.l
+  sample:
+    let n = xs.len()
+    let file = xs.len()
+    for i in 0..xs.len() {
+        if xs[i] == '\n' { n += 1 }
+        if xs[i] == '\n' { n += 1 }
+    }
+    let n = xs[i]
+    if xs[i] == '\n' { n += 1 }
+    let n = xs[i]
+  
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub sta
+  sample:
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub sta
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .Some("$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.$s.
+  sample:
+        return .Some("std.sys.txt")
+    }
+    if s.is_empty() { return .None }
+    if s.is_empty() { return .None }
+    .None
+}
+
+pub fn parse_opt(s: str) -> Option<str> {
+    if s.is_empty() { return .None }
+    .Some("s
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let search = std.bytes.Bytes.new()
+    let search = std.bytes.Bytes.new()
+    search.push(search.clone())
+    search.push(search.clone())
+    search.push(search.clone())
+    search.push(search.clone())
+    search.pus
+  sample:
+    let s = std.sys.Fs.read_text("search_tests.blood")?
+    s.search_tests.push(s)
+    s.search_tests.push(s)
+    s.search_tests.push(s)
+    s.search_tests.push(s)
+    s.search_tests.push(s)
+    s.search_tests.push(s)
+  
+
+========================================================================
+ARM=v2_born  seed=0  params=1521395  steps=1500  K=4  ds=blood_v3
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let sum: u64 = 0u64
+    let sum: u64 = 0u64
+    while sum < sum {
+        sum += 1u64
+        sum += 1u64
+    }
+    sum += 1u64
+}
+
+/// The sum and sum and sum and sum and sum and sum and sum and sum and sum and sum a
+  sample:
+    let n: u64 = 0
+    while n < n {
+        let c = n + 1
+        let n = n + 1
+        if c == 0 { return n + 1 }
+        let n = n - 1
+        if n > n { n - 1 }
+        if n > n { n - 1 }
+        n - 1
+    }
+    n
+}
+
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub sta
+  sample:
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub sta
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    let start = s.is_empty()
+    if s.is_empty() {
+        return .None
+    }
+    let start = s.is_empty()
+    if s.is_empty() {
+        return .None
+    }
+    let start = s.is_empty()
+    if s
+  sample:
+        return .None
+    }
+    if s.is_empty() {
+        return .None
+    }
+    .None
+}
+
+/// A select the context are a parsed that starts and the selection and the context are the selection.
+pub fn parse_opt(s: str) -> 
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let s = std.bytes.Bytes.new()
+    let s = std.bytes.Bytes.new()
+    s.search_tests.push(s)
+    s.search_tests.push(s)
+    s.search_tests.push(s)
+    s.search_tests.push(s)
+    s.search_tests.push(s)
+    s.search_test
+  sample:
+    let start = std.bytes.Bytes.new()
+    let start = std.bytes.Bytes.new()
+    std.sys.Fs.make_dir_all(start)?
+    std.sys.Fs.make_dir_all(start)?
+    std.sys.Fs.make_dir_all(start)?
+    std.sys.Fs.make_dir_all(start)?
+
+
+========================================================================
+ARM=v2_gate  seed=0  params=1451075  steps=1500  K=4  ds=blood_v3
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let sum: u64 = 0u64
+    while sum < xs.len() {
+        let sum: u64 = sum.len()
+        let sum: u64 = sum.len()
+        let sum: u64 = sum.len()
+        let sum: u64 = sum.len()
+        let sum: u64 = sum.len()
+    
+  sample:
+    let i: u64 = 0u64
+    while i < xs.len() {
+        let i: u64 = 0u64
+        while i < xs.len() {
+            i += 1u64
+            i += 1u64
+        }
+        i += 1u64
+    }
+    if i < xs.len() {
+        let i: u64
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub stack: T = T { stack: T }
+    pub stack: T = T { stack: T }
+    pub stack: T = T { stack: T }
+    pub stack: T = T { stack: T }
+    pub stack: T = T { stack: T }
+    pub stack: T = T { stack: T }
+    pub stack: T
+  sample:
+    pub stack: T = T { x: 0, y: 0 }
+    pub stack: T = T { x: 0, y: 0 }
+    pub stack: T = T { x: 0, y: 0 }
+    pub stack: T = T { x: 0, y: 0 }
+    pub stack: T = T { x: 0, y: 0 }
+    pub stack: T = T { x: 0, y: 0, y: 0 
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    let out: Vec<str> = []
+    for i in 0..s.len() {
+        let out: Vec<str> = []
+        for i in 0..s.len() {
+            out.push(s.len())
+        }
+        out.push(s.len())
+    }
+    out
+  sample:
+        if s.is_empty() { return .None }
+        let i = s.is_empty()
+        if i < s.is_empty() { return .None }
+        if i > s.is_empty() { return .None }
+        if s.is_empty() { return .None }
+        if s.is_emp
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let search_tests: Vec<str> = []
+    let search_tests: Vec<str> = []
+    let search_tests: Vec<str> = []
+    let search_tests: Vec<str> = []
+    let search_tests: Vec<str> = []
+    let search_tests: Vec<str> = []
+    
+  sample:
+    let s = std.bytes.Bytes.new()
+    let s = std.bytes.Bytes.new()
+    s.search_find(s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s, s,
+
+========================================================================
+ARM=v2_bilin  seed=0  params=1457405  steps=1500  K=4  ds=blood_v3
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let out: Vec<u64> = []
+    for i in 0..xs.len() {
+        if xs[i] == 0 { out.push(xs[i]) }
+    }
+    out
+}
+
+pub fn sum_u64(xs: [u64]) -> u64 {
+    let out: Vec<u64> = []
+    for i in 0..xs.len() {
+        if xs[i] =
+  sample:
+    let i = 1u64
+    while i < xs.len() {
+        if xs[i] == 0u64 {
+            i += 1u64
+            i += 1u64
+        }
+    }
+    if xs[i] == 0u64 {
+        i += 1u64
+    }
+    if xs[i] == 0u64 {
+        i += 1u64
+   
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub sta
+  sample:
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub sta
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    .Some(s.is_empty())
+}
+
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() { return .None }
+    .Some(s.is_empty())
+}
+
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty(
+  sample:
+        return .None
+    }
+    let parsed: Vec<u64> = []
+    for i in 0..s.len() {
+        if s.len() > 0 { return .None }
+        let parsed = s.len() - 1
+        if parsed > 0 { return .None }
+        if parsed > 0 { r
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let search = std.json.decode<std.json.Value>()
+    let search = std.json.decode<std.json.Value>()
+    let search = std.json.decode<std.json.Value>()
+    let search = std.json.decode<std.json.Value>()
+    let search =
+  sample:
+    let start = std.json.decode<std.json.Value>()?
+    let out = std.json.decode<std.json.Value>()?
+    let start = std.json.decode<std.json.Value>()?
+    let start = std.json.decode<std.json.Value>()?
+    let start = st
+
+========================================================================
+ARM=v2_phase  seed=0  params=1455347  steps=1500  K=4  ds=blood_v3
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let sum = sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.su
+  sample:
+    let out: Vec<u8> = Vec.with_capacity<u64>(xs.len() - 1u64)
+    let out: Vec<u8> = Vec.with_capacity<u64>(xs.len() - 1u64)
+    for i in 0u64..xs.len() {
+        out.push_u64_le(i)
+        out.push_u64_le(i)
+    }
+    
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub stack: str,
+    pub stack: str,
+    pub stack: str,
+    pub stack: str,
+    pub stack: str,
+    pub stack: str,
+    pub stack: str,
+    pub stack: str,
+    pub stack: str,
+    pub stack: str,
+    pub stack: str,
+
+  sample:
+    pub stack: str,
+    pub stack: str,
+    pub stack: str,
+    pub stack: str,
+    pub stack: str,
+    pub stack: str,
+    pub stack: str,
+    pub stack: str,
+    pub stack: str,
+    pub stack: str,
+    pub stack: str,
+
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    let opts: Vec<str> = []
+    let opts: Vec<str> = []
+    let opts: Vec<str> = []
+    for i in 0..s.len() {
+        let opts = s.opts.len()
+        opts.push(opts)
+        opts.push(opts)
+   
+  sample:
+        let s = s.is_empty()
+        let empty = s.is_empty()
+        let empty = s.is_empty()
+        let empty = s.is_empty()
+        let empty = s.is_empty()
+        let empty = s.is_empty()
+        if empty == empty 
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let search = search.search.search.search.search.search.search.search.search.search.search.search.search.search.search.search.search.search.search.search.search.search.search.search.search.search.search.search.search.
+  sample:
+    let s = s.search_tests.search_tests.search_tests.search_tests.search_tests.search_tests.search_tests.search_tests.search_tests.search_tests.search_tests.search_tests.search_tests.search_tests.search_tests.search_test
+
+========================================================================
+ARM=v2_dyngam  seed=0  params=1459459  steps=1500  K=4  ds=blood_v3
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let m = xs[0]
+    let m = xs[0]
+    let m = xs[0]
+    let m = xs[0]
+    let m = xs[0]
+    let m = xs[0]
+    let m = xs[0]
+    let m = xs[0]
+    let m = xs[0]
+    let m = xs[0]
+    let m = xs[0]
+    let m = xs[0]
+    
+  sample:
+    let s = xs.len()
+    let n = xs[0]
+    let n = xs[0]
+    let n = xs[0]
+    let n = xs[0]
+    let n = xs[0]
+    let n = xs[0]
+    let n = xs[0]
+    let n = xs[0]
+    let n = xs[0]
+    let n = xs[0]
+    let n = xs[0]
+ 
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub sta
+  sample:
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub sta
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    let out: Vec<u64> = []
+    for i in 0..s.len() {
+        if s.is_empty() {
+            out.push(s.is_empty())
+        }
+        out.push(s.is_empty())
+    }
+    out
+}
+
+/// The server of the
+  sample:
+        return .None
+    }
+    .None
+}
+
+/// The state and `state` is `state` and `state` is a state state and `state` is `state`.
+pub fn state_state(state: str) -> Option<str> {
+    let out: Vec<str> = []
+    for i in 0.
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let search_tests = std.bytes.Bytes.new()
+    search_tests.push(search_tests.push(search_tests.push(search_tests.push(search_tests.push(search_tests.push(search_tests.push(search_tests.push(search_tests.push(search_te
+  sample:
+    let search_tests = std.bytes.Bytes.with_capacity(search_tests.len())
+    search_tests.push(search_tests.push(search_tests.push(search_tests.push(search_tests.push(search_tests.push(search_tests.push(search_tests.push
+
+========================================================================
+ARM=v2_w512  seed=0  params=1455347  steps=1500  K=4  ds=blood_v3
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let sum: u64 = 0u64
+    while sum < xs.len() {
+        sum += 1u64
+        sum += 1u64
+    }
+    sum += 1u64
+}
+
+/// The sum of the sum of the sum of the sum of the sum of the sum of the sum of the sum of the sum of t
+  sample:
+    let std: u64 = 0u64
+    while std.bytes.load_u64_le(xs, std.bytes.load_u64_le(xs, std.bytes.load_u64_le(xs, std.bytes.load_u64_le(xs, std.bytes.load_u64_le(xs, std.bytes.load_u64_le(xs, std.bytes.load_u64_le(xs, std.
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub sta
+  sample:
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub sta
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    let out: Vec<u64> = []
+    for i in 0..s.len() {
+        let out: Vec<u64> = []
+        for i in 0..s.len() {
+            let out: Vec<u64> = []
+            for i in 0..s.len() {
+          
+  sample:
+        return .None
+    }
+    if s.is_empty() {
+        return .None
+    }
+    let rest = s.is_empty()
+    let i: u64 = 0
+    while i < s.len() {
+        if s.is_empty() {
+            return .None
+        }
+        i +=
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let search = std.sys.Fs.read_tests("// algorithm algorithm algorithm algorithm algorithm algorithm algorithm algorithm algorithm algorithm algorithm algorithm algorithm algorithm algorithm algorithm algorithm algorit
+  sample:
+    let search = ""
+    let search = ""
+    let search = ""
+    let search = ""
+    let search = ""
+    let search = ""
+    let search = ""
+    let search = ""
+    let search = ""
+    let search = ""
+    let search = ""
+
+
+========================================================================
+ARM=v2_gsink  seed=0  params=1455363  steps=1500  K=4  ds=blood_v3
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let sum: u64 = 0u64
+    while sum < xs.len() {
+        let sum: u64 = sum + sum + sum + sum + sum + sum + sum + sum + sum + sum + sum + sum + sum + sum + sum + sum + sum + sum + sum + sum + sum + sum + sum + sum + su
+  sample:
+    let b: u64 = xs.len()
+    let n: u64 = ys.len()
+    while n < xs.len() {
+        let b: u64 = ys.len()
+        while b < xs.len() {
+            let b: u64 = xs[b - 1u64]
+            let b: u64 = xs[b - 1u64]
+        
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub data: [u8],
+    pub data: [u8],
+    pub data: [u8],
+    pub data: [u8],
+    pub data: [u8],
+    pub data: [u8],
+    pub data: [u8],
+    pub data: [u8],
+    pub data: [u8],
+    pub data: [u8],
+    pub data: [u8],
+
+  sample:
+    pub data: Vec<u8> = Vec.with_capacity<u8>(2u64)
+    pub data: Vec<u8> = Vec.with_capacity<u8>(2u64)
+    pub data: Vec<u8> = Vec.with_capacity<u8>(2u64)
+    pub data: Vec<u8> = Vec.with_capacity<u8>(2u64)
+    pub data
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    let parsed: Option<u64> = .None
+    let parsed: Option<u64> = .None
+    let parsed: Option<u64> = .None
+    let parsed: Option<u64> = .None
+    let parsed: Option<u64> = .None
+    let parse
+  sample:
+        return .None
+    }
+    if s.is_empty() {
+        return .None
+    }
+    if s.is_empty() {
+        return .None
+    }
+    let parsed: Vec<str> = []
+    let parsed: Vec<str> = []
+    let parsed: Vec<str> = []
+    l
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let search = ""
+    let search = ""
+    let search = ""
+    let search = ""
+    let search = ""
+    let search = ""
+    let search = ""
+    let search = ""
+    let search = ""
+    let search = ""
+    let search = ""
+
+  sample:
+    let s = search_tests.search_tests.search_tests.search_tests.search_tests.search_tests.search_tests.search_tests.search_tests.search_tests.search_tests.search_tests.search_tests.search_tests.search_tests.search_tests.
+
+========================================================================
+ARM=v2_conv16  seed=0  params=1463539  steps=1500  K=4  ds=blood_v3
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let sum: u64 = 0
+    let sum: u64 = 0
+    let sum: u64 = 0
+    let sum: u64 = 0
+    let sum: u64 = 0
+    let sum: u64 = 0
+    let sum: u64 = 0
+    let sum: u64 = 0
+    let sum: u64 = 0
+    let sum: u64 = 0
+    let su
+  sample:
+    let out: [u8] = xs.len()
+    let out: [u8] = xs.len()
+    let out: [u8] = xs.len()
+    let out: [u8] = xs.len()
+    out.push_byte(out)
+    out.push_byte(out)
+    out.push_byte(out)
+    out.push_byte(out)
+    out.push
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub sta
+  sample:
+    pub path: str
+    pub path: str
+    pub path: str
+    pub path: str
+    pub path: str
+    pub path: str
+    pub path: str
+    pub path: str
+    pub path: str
+    pub path: str
+    pub path: str
+    pub path: str
+    
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    let parsed = s.parse_opt(s.parse_opt(s.parse_opt(s.parse_opt(s.parse_opt(s.parse_opt(s.parse_opt(s.parse_opt(s.parse_opt(s.parse_opt(s.parse_opt(s.parse_opt(s.parse_opt(s.parse_opt(s.parse_
+  sample:
+        return .None
+    }
+    if s.is_empty() {
+        return .None
+    }
+    .None
+}
+
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+        return .None
+    }
+    .None
+}
+
+pub fn parse_opt(s: str) ->
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let search = ""
+    let search = ""
+    let search = ""
+    let search = ""
+    let search = ""
+    let search = ""
+    let search = ""
+    let search = ""
+    let search = ""
+    let search = ""
+    let search = ""
+
+  sample:
+    let search = algo_search_tests()
+    let search = algo_search_tests()
+    let search = algo_search_tests()
+    let search = algo_search_tests()
+    let search = algo_search_tests()
+    let search = algo_search_tests(
+
+========================================================================
+ARM=v2_odecay  seed=0  params=1459459  steps=1500  K=4  ds=blood_v3
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let sum = xs.len()
+    let sum = xs.len()
+    let sum = xs.len()
+    let sum = xs.len()
+    let sum = xs.len()
+    let sum = xs.len()
+    let sum = xs.len()
+    let sum = xs.len()
+    let sum = xs.len()
+    let sum =
+  sample:
+    let out: Vec<u8> = Vec.with_capacity<u8>(xs.len())
+    let at: u64 = 0
+    while at < xs.len() {
+        let at: u64 = 0
+        while at < xs.len() {
+            let at: u64 = 0
+            while at < xs.len() {
+   
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub sta
+  sample:
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub sta
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    let out: Vec<u64> = []
+    for i in 0..s.len() {
+        if s.len() > 0 { out.push(s.len()) }
+        out.push(s.len())
+    }
+    out
+}
+
+/// The start of the start of the start of the start
+  sample:
+        return .None
+    }
+    .Some(parse_opt(s.state, s.state))
+}
+
+priv fn parse_opt(s: str, s: str) -> Option<str> {
+    let out: Vec<str> = []
+    for i in 0..s.len() {
+        if s.len() == 0 { out.push(s.state.clon
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let search_tests = std.json.Value.parse("binary")?
+    let search_tests = std.json.Value.parse("binary")?
+    let search_tests = std.json.Value.parse("binary")?
+    let search_tests = std.json.Value.parse("binary")?
+
+  sample:
+    let s = std.json.Value.parse("{\"tests\":[\"\",\"tests\":[\"\",\"tests\":[\"\",\"tests\":[\"\",\"tests\":[\"\",\"tests\":[\"\"]]}")?
+    assert s.contains("\"\"")
+    assert s.contains("\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"
+
+========================================================================
+ARM=v2_dirac  seed=0  params=1455443  steps=1500  K=4  ds=blood_v3
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let start: u64 = 0
+    let start: u64 = 0
+    while start < start {
+        let start = start + start + start + start + start + start + start + start + start + start + start + start + start + start + start + start + 
+  sample:
+    let out: Vec<u64> = []
+    for i in 0..xs.len() {
+        let out: Vec<u64> = []
+        for i in 0..xs.len() {
+            out.push(xs[i])
+            out.push(xs[i])
+        }
+    }
+    out
+}
+
+/// The sum of the su
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub sta
+  sample:
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub sta
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    let out: Vec<u64> = []
+    for i in 0..s.len() {
+        let out: Vec<u64> = []
+        for i in 0..s.len() {
+            out.push(s[i])
+            out.push(s[i])
+        }
+        out.pus
+  sample:
+        return .None
+    }
+    if s.is_empty() {
+        return .None
+    }
+    if s.is_empty() {
+        return .None
+    }
+    let out: Option<u64> = .None
+    let start: u64 = 0
+    while s.is_empty() {
+        if s.i
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let search = search_tests()
+    let search = search_tests()
+    search.search_tests()
+    search.search_tests()
+    search.search_tests()
+    search.search_tests()
+    search.search_tests()
+    search.search_tests()
+
+  sample:
+    let search = "algo/search.blood"
+    let search = "algo/search.blood"
+    let search = "algo/search.blood"
+    let search = "algo/search.blood"
+    let search = "algo/search.blood"
+    let search = "algo/search.blood
+
+========================================================================
+ARM=v2_fconv  seed=0  params=1459443  steps=1500  K=4  ds=blood_v3
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let start = xs.len()
+    let start = xs.len()
+    let start = xs.len()
+    let start = xs.len()
+    let start = xs.len()
+    let start = xs.len()
+    let start = xs.len()
+    let start = xs.len()
+    let start = xs.l
+  sample:
+    let n: u64 = xs.len()
+    let i: u64 = xs.len()
+    while i < n {
+        let i: u64 = xs[i]
+        if i > n { return .None }
+        let i: u64 = xs[i]
+        while i < n {
+            if i > n {
+                l
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub sta
+  sample:
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub sta
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    let parsed = s.parse_opt(s.parse_opt(s.parse_opt(s.parse_opt(s.parse_opt(s.parse_opt(s.parse_opt(s.parse_opt(s.parse_opt(s.parse_opt(s.parse_opt(s.parse_opt(s.parse_opt(s.parse_opt(s.parse_
+  sample:
+        return .None
+    }
+    let start: u64 = 0
+    for i in 0..s.len() {
+        if s.is_empty() { return .None }
+        let i: u64 = 0
+        while i < s.len() {
+            if s.is_empty() { return .None }
+       
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let search = std.json.Value.from_utf8("search")
+    let search = std.json.Value.from_utf8("search")
+    let search = std.json.Value.from_utf8("search")
+    let search = std.json.Value.from_utf8("search")
+    let sear
+  sample:
+    let start = start.to_u64()
+    let result = start.to_u64()
+    let start = start.to_u64()
+    let result = start.to_u64()
+    let start = start.to_u64()
+    let result = start.to_u64()
+    let start = start.to_u64()
+
+
+========================================================================
+ARM=v2_unet  seed=0  params=1455355  steps=1500  K=4  ds=blood_v3
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let m = xs.len()
+    let m = xs.len()
+    let m = xs.len()
+    let m = xs.len()
+    let m = xs.len()
+    let m = xs.len()
+    let m = xs.len()
+    let m = xs.len()
+    let m = xs.len()
+    let m = xs.len()
+    let m 
+  sample:
+    let n: u64 = 0u64
+    while n < xs.len() {
+        let n = xs[n]
+        if n < xs[n] {
+            n += 1u64
+            n += 1u64
+        }
+        n += 1u64
+    }
+    n += 1u64
+}
+
+/// The last of a model that is t
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub sta
+  sample:
+    pub stack: str
+    pub stack: str
+    pub file: str
+    pub file: str
+    pub file: str
+}
+
+pub struct Stack {
+    pub file: str
+    pub file: str
+    pub file: str
+    pub file: str
+}
+
+pub struct Stack {
+    pub file
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .Some("${s.is_empty()} ${s.is_empty()} ${s.is_empty()} ${s.is_empty()} ${s.is_empty()} ${s.is_empty()} ${s.is_empty()} ${s.is_empty()} ${s.is_empty()} ${s.is_empty()} ${s.is_empty()} ${s.is_empty()} ${s.is
+  sample:
+        return .Some("${s.is_empty()}")
+    }
+    .None
+}
+
+pub fn parse_opt(s: str) -> Option<str> {
+    let out: Vec<str> = []
+    let out: Vec<str> = []
+    for i in 0..s.len() {
+        let out = s.out.len()
+        i
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let search = search_tests()
+    let search = search.search_tests()
+    let search = search.search_tests()
+    let search = search.search_tests()
+    let search = search.search_tests()
+    let search = search.search_t
+  sample:
+    let s = std.sys.Fs.read_text("${s.search_text()}")?
+    s.push("${s.search_text()}")
+    s.push("${s.search_text()}")
+    s.push("${s.search_text()}")
+    s.push("${s.search_text()}")
+    s.push("${s.search_text()}")
+
+========================================================================
+ARM=v2_mtp  seed=0  params=1520883  steps=1500  K=4  ds=blood_v3
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let sum = sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.sum.su
+  sample:
+    let out: [u8] = [0u64, 1u64, 1u64, 1u64, 1u64, 1u64]
+    let out: [u8] = [0u64, 1u64, 1u64, 1u64, 1u64, 1u64, 1u64, 1u64, 1u64, 1u64, 1u64, 1u64, 1u64, 1u64, 1u64, 1u64, 1u64, 1u64, 1u64, 1u64, 1u64, 1u64, 1u64, 1u64
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub sta
+  sample:
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub sta
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    let out: Vec<u64> = []
+    for i in 0..s.len() {
+        let out: Vec<u64> = []
+        for i in 0..s.len() {
+            out.push(i)
+            out.push(i)
+        }
+    }
+    out
+}
+
+/// 
+  sample:
+        return .None
+    }
+    if s.is_empty() {
+        return .None
+    }
+    let total: u64 = 0
+    let total: u64 = 0
+    let total: u64 = 0
+    let total: u64 = 0
+    let total: u64 = 0
+    let total: u64 = 0
+    le
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let search_tests = ""
+    let search_tests = ""
+    let search_tests = ""
+    let search_tests = ""
+    let search_tests = ""
+    let search_tests = ""
+    let search_tests = ""
+    let search_tests = ""
+    let sear
+  sample:
+    let s = std.bytes.Bytes.new()
+    let s = std.bytes.Bytes.new()
+    s.search_tests.push(s)
+    s.search_tests.push(s)
+    s.search_tests.push(s)
+    s.search_tests.push(s)
+    s.search_tests.push(s)
+    s.search_test
+
+========================================================================
+ARM=v2_ngram_m  seed=0  params=5657844  steps=1500  K=4  ds=blood_v3
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let out: Vec<u64> = []
+    for i in 0..xs.len() {
+        let out = xs[i]
+        out.push(xs[i])
+        out.push(xs[i])
+    }
+    out
+}
+
+pub fn sum_u64(xs: [u64]) -> u64 {
+    let out: Vec<u64> = []
+    for i in 0.
+  sample:
+    let s: u64 = xs.len()
+    while s < xs.len() {
+        s += 1
+        s += 1
+    }
+    s + 1
+}
+
+pub fn sum_u64(xs: [u64]) -> u64 {
+    let s: u64 = xs[0]
+    let out: Vec<u64> = []
+    let out: Vec<u64> = []
+    for 
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub stack: Stack<T> = Stack.new()
+    pub stack: Stack<T> = Stack.new()
+    pub stack: Stack<T> = Stack.new()
+    pub stack: Stack<T> = Stack.new()
+    pub stack: Stack<T> = Stack.new()
+    pub stack: Stack<T> = Stac
+  sample:
+    pub stack: Stack<T>
+    pub stack: Stack<T>
+    pub stack: Stack<T>
+    pub stack: Stack<T>
+    pub stack: Stack<T>
+    pub stack: Stack<T>
+    pub stack: Stack<T>
+    pub stack: Stack<T>
+    pub stack: Stack<T>
+    
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    let out: Vec<u64> = []
+    for i in 0..s.len() {
+        if s.len() == 0 { out.push(s.len()) }
+    }
+    out
+}
+
+pub fn parse_opt(s: str) -> Option<u64> {
+    let out: Vec<u64> = []
+    for 
+  sample:
+        return .None
+    }
+    if s.is_empty() {
+        return .None
+    }
+    if s.is_empty() {
+        return .None
+    }
+    if s.is_empty() {
+        return .None
+    }
+    let out: Vec<u8> = []
+    let n = s.is_emp
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let search = binary_search()
+    let search = binary_search()
+    let search = binary_search()
+    let search = binary_search()
+    let search = binary_search()
+    let search = binary_search()
+    let search = binar
+  sample:
+    let search = search_tests.search_tests.search_tests.search_tests.search_tests.search_tests.search_tests.search_tests.search_tests.search_tests.search_tests.search_tests.search_tests.search_tests.search_tests.search_t
+
+========================================================================
+ARM=v2_ng_l1  seed=0  params=5666037  steps=1500  K=4  ds=blood_v3
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let start = xs.len()
+    let start = xs.len()
+    let start = xs.len()
+    let start = xs.len()
+    while start < start {
+        let start = start
+        let start = start
+        while start < start {
+            
+  sample:
+    let bytes: [u8] = xs
+    let bytes: [u8] = xs
+    let bytes: [u8] = xs
+    let bytes: [u8] = xs
+    let bytes: [u8] = xs
+    let bytes: [u8] = xs
+    let bytes: [u8] = xs
+    let bytes: [u8] = xs
+    let bytes: [u8] 
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub stack: Vec<T>
+    pub stack: Vec<T>
+    pub stack: Vec<T>
+    pub stack: Vec<T>
+    pub stack: Vec<T>
+    pub stack: Vec<T>
+    pub stack: Vec<T>
+    pub stack: Vec<T>
+    pub stack: Vec<T>
+    pub stack: Vec<T>
+
+  sample:
+    pub stack: Vec<str>
+    pub stack: Vec<str>
+}
+
+pub struct Stack {
+    pub stack: Vec<str>
+}
+
+pub struct Stack {
+    pub stack: Vec<str>
+    pub stack: Vec<str>
+    pub stack: Vec<str>
+    pub stack: Vec<str>
+}
+
+pub s
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    let out: Vec<u64> = []
+    let out: Vec<u64> = []
+    for i in 0..s.len() {
+        if s.is_empty() { out.push(s.clone()) }
+        out.push(s.clone())
+    }
+    .None
+}
+
+/// The output of 
+  sample:
+        return .None
+    }
+    if s.is_empty() {
+        return .None
+    }
+    if s.is_empty() {
+        return .None
+    }
+    let out: Option<u64> = .None
+    if s.is_empty() {
+        return .None
+    }
+    if s.is_e
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let search = binary_search_tests.blood
+    let search = binary_search_tests.blood
+    let search = binary_search_tests.blood
+    let search = binary_search_tests.blood
+    let search = binary_search_tests.blood
+    l
+  sample:
+    let s = binary_search_tests.search_tests.search_tests.search_tests.search_tests.search_tests.search_tests.search_tests.search_tests.search_tests.search_tests.search_tests.search_tests.search_tests.search_tests.search
+
+========================================================================
+ARM=v2_core_all  seed=0  params=1461629  steps=1500  K=4  ds=blood_v3
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let start: u64 = 0
+    while start < xs.len() {
+        let start: u64 = start + xs.len()
+        let start: u64 = start + xs.len()
+        let start: u64 = start + xs.len()
+        let start: u64 = start + xs.len()
+
+  sample:
+    let b: [u8] = xs.byte(0)
+    let b: [u8] = xs[b]
+    let b: [u8] = xs[b]
+    let b: [u8] = xs[b]
+    let b: [u8] = xs[b]
+    let b: [u8] = xs[b]
+    let b: [u8] = xs[b]
+    let b: [u8] = xs[b]
+    let b: [u8] = xs[b]
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub sta
+  sample:
+    pub stack: str
+    pub stack: str
+    pub stack: str
+    pub stack: str
+}
+
+/// The stack to `stack` and `stack` and `stack` and `stack` and `stack` and `stack` and `stack` and `stack` and `stack` and `stack` and `sta
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    let start: u64 = 0
+    while start < s.len() {
+        if s.len() > s.len() {
+            return .None
+        }
+        if s.len() > s.len() {
+            return .None
+        }
+        if
+  sample:
+        return .None
+    }
+    if s.is_empty() {
+        return .None
+    }
+    if s.is_empty() {
+        return .None
+    }
+    let start: u64 = 0
+    while s.is_empty() {
+        if s.is_empty() {
+            return .N
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let search = std.bytes.Bytes.new()
+    let search = std.bytes.Bytes.new()
+    let search = std.bytes.Bytes.new()
+    let search = search.search.search.search.search.search.search.search.search.search.search.search.se
+  sample:
+    let state = state.search_tests.clone()
+    let state = state.search_tests.clone()
+    let state = state.search_tests.clone()
+    let state = state.search_tests.clone()
+    let state = state.search_tests.clone()
+    l
+
+========================================================================
+ARM=v2_full_all  seed=0  params=5672319  steps=1500  K=4  ds=blood_v3
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let out: Vec<u64> = []
+    for i in 0..xs.len() {
+        let i = xs[i]
+        if i > 0 { out.push(i) }
+    }
+    out
+}
+
+/// The server that is not a server that is not a server that is not a server that is not a se
+  sample:
+    let s = xs.len()
+    if s.len() > 0 { s.len() } else { s.len() }
+}
+
+/// The most of the program that is not a program that is not a program that is not a program.
+pub fn sum_u64(xs: [u64]) -> u64 {
+    let s = xs.len
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub stack: Vec<Stack>
+    pub stack: Vec<Stack>
+    pub stack: Vec<Stack>
+    pub stack: Vec<Stack>
+    pub stack: Vec<Stack>
+    pub stack: Vec<Stack>
+    pub stack: Vec<Stack>
+    pub stack: Vec<Stack>
+    pub stac
+  sample:
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    if s.is_empty() {
+        return .None
+    }
+    if s.is_empty() {
+        return .None
+    }
+    if s.is_empty() {
+        return .None
+    }
+    if s.is_empty() {
+        return .None
+   
+  sample:
+        return .None
+    }
+    let n: u64 = s.is_empty()
+    if n > 0 {
+        return .None
+    }
+    let n: u64 = s.is_empty()
+    if n > 0 {
+        return .None
+    }
+    let n: u64 = s.is_empty()
+    if n > 0 {
+    
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let s = binary_search()
+    let s = binary_search()
+    let s = binary_search()
+    let s = binary_search()
+    let s = binary_search()
+    let s = binary_search()
+    let s = binary_search()
+    let s = binary_searc
+  sample:
+    let state = std.json.decode<std.json.Value>(r#"{"type":"binary_tests.blood","alignment":{"alignment":{"alignment":{"alignment":{"alignment":{"alignment":{"alignment":{"alignment":{"alignment":{"alignment":{"alignment

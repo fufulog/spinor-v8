@@ -1,0 +1,9 @@
+
+================ SPINOR-V8 FULL EVAL: v8_base_pure ================
+  [Rich-12] chk1=3/12  g1=0/12  16x1=0/12  8x2=0/12 | D_all=0.914  D_c=0.000 (n=0)  uAST=1.00 | solved=[]
+  [Suite16] chk1=6/16  g1=2/16  16x1=2/16  8x2=2/16 | D_all=0.884  D_c=0.209 (n=2)  uAST=1.33
+  [Eve-31 ] chk1=15/31  g1=0/31  16x1=1/31  8x2=2/31 (resc=1) | D_all=0.800  D_c=0.686 (n=1)  uAST=3.00
+  [old88    n=88] chk1=39  g1=4/4  16x1=11/11  8x2=11/11 (resc=2) | D_all=0.762  D_c=0.098 (n=7)  uAST=1.18
+  [hard32   n=32] chk1=4  g1=0/0  16x1=0/0  8x2=0/0 (resc=0) | D_all=0.887  D_c=0.000 (n=0)  uAST=0.00
+    hard32 solved 8x2 strong: []
+  Saved runs/v8/eval_v8_base_pure.json in 1064.4s

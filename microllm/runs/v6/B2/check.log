@@ -1,0 +1,14 @@
+[ckpt] loaded 38734062 params <- ckpts/blood_v6_ridge_5m.bin
+ ng_proj=0.00041
+layer0 n1=0.000284 q=0.000394 k=0.000397 v=0.000399 p=0.000388 n2=0.000528
+layer1 n1=0.000492 q=0.000474 k=0.000494 v=0.000525 p=0.000467 n2=0.000485
+layer2 n1=0.000456 q=0.000477 k=0.000476 v=0.000518 p=0.000468 n2=0.000455
+layer3 n1=0.000444 q=0.000536 k=0.000555 v=0.000441 p=0.000522 n2=0.000576 psi=0.000522
+train-v-T16 n=1152 max_abs=0.00588131 at t=677 byte=63 relative=0.0001863327 greedy_mismatches=1 BPB=1.06648571 vs 1.06649274 diff=+0.00000702
+T1-v-T16 n=1152 max_abs=0 at t=0 byte=0 relative=0 greedy_mismatches=0 BPB=1.06649274 vs 1.06649274 diff=+0.00000000
+warm block T=1 90.70 us/call, 11025.8 B/s
+warm block T=2 106.15 us/call, 18841.6 B/s
+warm block T=4 127.61 us/call, 31345.9 B/s
+warm block T=8 181.68 us/call, 44032.5 B/s
+warm block T=16 264.04 us/call, 60597.2 B/s
+All 16 forced accept lengths agree through 16 subsequent positions.

@@ -1,0 +1,13 @@
+ ng_proj=0.000412
+layer0 n1=0.000307 q=0.000419 k=0.000423 v=0.000434 p=0.000393 n2=0.000478
+layer1 n1=0.000443 q=0.000462 k=0.000486 v=0.000504 p=0.000417 n2=0.000484
+layer2 n1=0.000478 q=0.000503 k=0.000459 v=0.000543 p=0.000456 n2=0.00049
+layer3 n1=0.000474 q=0.000571 k=0.000555 v=0.000462 p=0.000549 n2=0.000576 psi=0.000495
+train-v-T16 n=1152 max_abs=0.00759268 at t=482 byte=13 relative=0.000240686 greedy_mismatches=0 BPB=0.96039460 vs 0.96039498 diff=+0.00000038
+T1-v-T16 n=1152 max_abs=0 at t=0 byte=0 relative=0 greedy_mismatches=0 BPB=0.96039498 vs 0.96039498 diff=+0.00000000
+warm block T=1 87.23 us/call, 11464.3 B/s
+warm block T=2 104.59 us/call, 19122.9 B/s
+warm block T=4 121.52 us/call, 32917.5 B/s
+warm block T=8 168.10 us/call, 47591.7 B/s
+warm block T=16 233.47 us/call, 68531.8 B/s
+All 16 forced accept lengths agree through 16 subsequent positions.

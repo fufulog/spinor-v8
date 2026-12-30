@@ -1,0 +1,24 @@
+25762 children
+uniform flow, first version                  loss  3.76 ±0.22  win% lost  5.91  best-move 47.7%  early  3.20 mid  4.23 late  3.87 
+self-consistent, damping 1.0, sweep 0        loss  3.75 ±0.22  win% lost  5.91  best-move 47.7%  early  3.20 mid  4.23 late  3.86 
+self-consistent, damping 1.0, sweep 1        loss  3.64 ±0.22  win% lost  5.60  best-move 48.8%  early  2.85 mid  4.28 late  3.85 
+self-consistent, damping 1.0, sweep 2        loss  3.69 ±0.23  win% lost  5.67  best-move 48.1%  early  2.93 mid  4.15 late  4.09 
+self-consistent, damping 1.0, sweep 3        loss  3.90 ±0.23  win% lost  5.97  best-move 46.6%  early  3.17 mid  4.17 late  4.48 
+self-consistent, damping 1.0, sweep 4        loss  4.54 ±0.24  win% lost  6.78  best-move 42.2%  early  3.80 mid  4.93 late  4.98 
+self-consistent, damping 1.0, sweep 5        loss  5.17 ±0.27  win% lost  7.70  best-move 40.1%  early  3.94 mid  5.84 late  5.86 
+self-consistent, damping 1.0, sweep 6        loss  5.91 ±0.30  win% lost  9.07  best-move 35.4%  early  4.82 mid  6.52 late  6.51 
+2s, all 7 sweeps
+self-consistent, damping 0.5, sweep 1        loss  3.65 ±0.23  win% lost  5.82  best-move 48.6%  early  2.93 mid  4.28 late  3.81 
+self-consistent, damping 0.5, sweep 2        loss  3.67 ±0.23  win% lost  5.78  best-move 48.4%  early  2.93 mid  4.21 late  3.95 
+self-consistent, damping 0.5, sweep 3        loss  3.64 ±0.22  win% lost  5.62  best-move 48.5%  early  2.89 mid  4.21 late  3.90 
+self-consistent, damping 0.5, sweep 4        loss  3.66 ±0.22  win% lost  5.61  best-move 48.4%  early  2.86 mid  4.13 late  4.08 
+self-consistent, damping 0.5, sweep 5        loss  3.67 ±0.23  win% lost  5.71  best-move 48.3%  early  2.94 mid  4.09 late  4.06 
+self-consistent, damping 0.5, sweep 6        loss  3.80 ±0.23  win% lost  5.67  best-move 47.1%  early  2.93 mid  4.20 late  4.40 
+2s, all 7 sweeps
+self-consistent, damping 0.25, sweep 1       loss  3.68 ±0.23  win% lost  5.80  best-move 48.3%  early  3.06 mid  4.21 late  3.80 
+self-consistent, damping 0.25, sweep 2       loss  3.62 ±0.22  win% lost  5.77  best-move 48.5%  early  2.94 mid  4.16 late  3.80 
+self-consistent, damping 0.25, sweep 3       loss  3.60 ±0.22  win% lost  5.75  best-move 48.8%  early  2.91 mid  4.13 late  3.82 
+self-consistent, damping 0.25, sweep 4       loss  3.63 ±0.23  win% lost  5.69  best-move 49.0%  early  2.89 mid  4.21 late  3.86 
+self-consistent, damping 0.25, sweep 5       loss  3.62 ±0.22  win% lost  5.63  best-move 48.9%  early  2.85 mid  4.25 late  3.84 
+self-consistent, damping 0.25, sweep 6       loss  3.66 ±0.23  win% lost  5.54  best-move 48.4%  early  2.88 mid  4.20 late  4.00 
+2s, all 7 sweeps

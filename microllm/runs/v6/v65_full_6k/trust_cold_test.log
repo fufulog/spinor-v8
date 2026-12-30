@@ -1,0 +1,19 @@
+Parity check file 0 (live): CPU-RLS+GPU-head=0.9170517 vs VEngine=0.9170464 (diff=+5.365e-06 BPB) [34.88s]
+
+=== COLD SAME-FILE SHARD (64 files; avg w: pool=0.800 head=0.806 bma=0.849) ===
+  prior_only    bpb=0.8709512  first256=1.1252614  vs_live=-0.0064177 [-0.0081533, -0.0049656] wins=4/64
+  live          bpb=0.8645336  first256=1.1209632  (ref live)
+  shd_live      bpb=0.8617797  first256=1.1097859  vs_live=+0.0027539 [+0.0021450, +0.0033510] wins=58/64
+  stein_pool    bpb=0.8619841  first256=1.1111491  vs_live=+0.0025495 [+0.0020329, +0.0030643] wins=59/64
+  stein_head    bpb=0.8619875  first256=1.1111732  vs_live=+0.0025460 [+0.0020292, +0.0030604] wins=59/64
+  stein_wb      bpb=0.8618997  first256=1.1108893  vs_live=+0.0026338 [+0.0020639, +0.0031927] wins=59/64
+  nll_bma       bpb=0.8620246  first256=1.1119208  vs_live=+0.0025089 [+0.0020150, +0.0030174] wins=58/64
+
+=== COLD FOREIGN SHARD (64 files; avg w: pool=0.626 head=0.635 bma=0.326) ===
+  prior_only    bpb=0.8709512  first256=1.1252614  vs_live=-0.0064177 [-0.0081533, -0.0049656] wins=4/64
+  live          bpb=0.8645336  first256=1.1209632  (ref live)
+  shd_live      bpb=0.8666685  first256=1.1244465  vs_live=-0.0021350 [-0.0028213, -0.0015032] wins=11/64
+  stein_pool    bpb=0.8653978  first256=1.1226285  vs_live=-0.0008642 [-0.0012521, -0.0004920] wins=19/64
+  stein_head    bpb=0.8653996  first256=1.1226202  vs_live=-0.0008661 [-0.0012534, -0.0004936] wins=18/64
+  stein_wb      bpb=0.8660253  first256=1.1238073  vs_live=-0.0014918 [-0.0020147, -0.0009998] wins=13/64
+  nll_bma       bpb=0.8647476  first256=1.1207896  vs_live=-0.0002140 [-0.0003289, -0.0000743] wins=11/64

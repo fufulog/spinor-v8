@@ -1,0 +1,213 @@
+runs/daughter/build/check
+263224 learned scalars, 1052912 model bytes, 1182032 file-state bytes
+Pauli phase and gradient checks, max error 0.00014478
+decoder vs replay, arch 0 copy 1, max nats 9.8018035e-07
+decoder vs replay, arch 0 copy 0, max nats 9.8018035e-07
+decoder vs replay, arch 2 copy 1, max nats 9.8018035e-07
+decoder vs replay, arch 1 copy 1, max nats 9.8018035e-07
+Daughter checks passed
+runs/daughter/build/cases --check
+Fixed map agrees with stack on 335923 strings. Depth 90 and margin checks passed.
+bash daughter/experiment.sh both
+runs/daughter/paths/m3.train.bin: OK
+runs/daughter/paths/v5.train.bin: OK
+runs/daughter/paths/m3.val.bin: OK
+runs/daughter/paths/v5.val.bin: OK
+runs/daughter/paths/m3.test.bin: OK
+runs/daughter/paths/v5.test.bin: OK
+data/blood_train.bin: OK
+data/blood_val.bin: OK
+data/blood_test.bin: OK
+ckpts/blood_10m_m3.bin: OK
+ckpts/blood_v5_w1024_memory.bin: OK
+runs/daughter/train/m3.spinor.42 (verified cache)
+runs/daughter/val/m3.spinor.42 (verified cache)
+runs/daughter/test/m3.spinor.42 (verified cache)
+runs/daughter/train/m3.spinor.43 (verified cache)
+runs/daughter/val/m3.spinor.43 (verified cache)
+runs/daughter/test/m3.spinor.43 (verified cache)
+runs/daughter/train/m3.spinor.44 (verified cache)
+runs/daughter/val/m3.spinor.44 (verified cache)
+runs/daughter/test/m3.spinor.44 (verified cache)
+runs/daughter/train/m3.real.42 (verified cache)
+runs/daughter/val/m3.real.42 (verified cache)
+runs/daughter/test/m3.real.42 (verified cache)
+runs/daughter/train/m3.real.43 (verified cache)
+runs/daughter/val/m3.real.43 (verified cache)
+runs/daughter/test/m3.real.43 (verified cache)
+runs/daughter/train/m3.real.44 (verified cache)
+runs/daughter/val/m3.real.44 (verified cache)
+runs/daughter/test/m3.real.44 (verified cache)
+runs/daughter/train/m3.linear.42 (verified cache)
+runs/daughter/val/m3.linear.42 (verified cache)
+runs/daughter/test/m3.linear.42 (verified cache)
+runs/daughter/train/m3.nocopy.42 (verified cache)
+runs/daughter/val/m3.nocopy.42 (verified cache)
+runs/daughter/test/m3.nocopy.42 (verified cache)
+runs/daughter/val/m3.frozen.42 (verified cache)
+runs/daughter/val/m3.cold.42 (verified cache)
+runs/daughter/test/m3.frozen.42 (verified cache)
+runs/daughter/test/m3.cold.42 (verified cache)
+runs/daughter/train/v5.spinor.42 (verified cache)
+runs/daughter/val/v5.spinor.42 (verified cache)
+runs/daughter/test/v5.spinor.42 (verified cache)
+runs/daughter/train/v5.spinor.43 (verified cache)
+runs/daughter/val/v5.spinor.43 (verified cache)
+runs/daughter/test/v5.spinor.43 (verified cache)
+runs/daughter/train/v5.spinor.44 (verified cache)
+runs/daughter/val/v5.spinor.44 (verified cache)
+runs/daughter/test/v5.spinor.44 (verified cache)
+runs/daughter/train/v5.real.42 (verified cache)
+runs/daughter/val/v5.real.42 (verified cache)
+runs/daughter/test/v5.real.42 (verified cache)
+runs/daughter/train/v5.real.43 (verified cache)
+runs/daughter/val/v5.real.43 (verified cache)
+runs/daughter/test/v5.real.43 (verified cache)
+runs/daughter/train/v5.real.44 (verified cache)
+runs/daughter/val/v5.real.44 (verified cache)
+runs/daughter/test/v5.real.44 (verified cache)
+runs/daughter/train/v5.linear.42 (verified cache)
+runs/daughter/val/v5.linear.42 (verified cache)
+runs/daughter/test/v5.linear.42 (verified cache)
+runs/daughter/train/v5.nocopy.42 (verified cache)
+runs/daughter/val/v5.nocopy.42 (verified cache)
+runs/daughter/test/v5.nocopy.42 (verified cache)
+runs/daughter/val/v5.frozen.42 (verified cache)
+runs/daughter/val/v5.cold.42 (verified cache)
+runs/daughter/test/v5.frozen.42 (verified cache)
+runs/daughter/test/v5.cold.42 (verified cache)
+bash daughter/analyze.sh paper
+runs/daughter/test/completions.csv: OK
+runs/daughter/test/prompts.bin: OK
+runs/daughter/test/responses.bin: OK
+runs/daughter/test/compiled.csv: OK
+runs/daughter/models/m3.spinor.42.bin: OK
+runs/daughter/models/v5.spinor.42.bin: OK
+split,parent,metric,control,candidate,files,units,control_mean,candidate_mean,gain,ci_low,ci_high,gain_percent,wins,losses,ties
+val,m3,bpb,base,spinor,242,3892224,0.82077006,0.62396817,0.19680189,0.18393742,0.20983327,23.97771,241,1,0
+val,m3,bpb,copy,spinor,242,3892224,0.72264080,0.62396817,0.09867263,0.09330750,0.10370317,13.65445,241,1,0
+val,m3,bpb,mix,spinor,242,3892224,0.67876747,0.62396817,0.05479930,0.05276502,0.05678315,8.07335,241,1,0
+val,m3,bpb,real,spinor,242,3892224,0.62747231,0.62396817,0.00350414,0.00320838,0.00380240,0.55845,226,16,0
+val,m3,bpb,frozen,spinor42,242,3892224,0.64807191,0.62409407,0.02397784,0.02062421,0.02817337,3.69987,237,5,0
+val,m3,bpb,cold,spinor42,242,3892224,0.64737263,0.62409407,0.02327856,0.02175298,0.02492282,3.59585,241,1,0
+val,m3,bpb,linear,spinor42,242,3892224,0.64314070,0.62409407,0.01904663,0.01813480,0.01990507,2.96150,238,4,0
+val,m3,bpb,nocopy,spinor42,242,3892224,0.62659567,0.62409407,0.00250160,0.00227698,0.00271570,0.39924,218,24,0
+val,v5,bpb,base,spinor,242,3892224,0.88017265,0.70652932,0.17364333,0.16164393,0.18505841,19.72833,241,1,0
+val,v5,bpb,copy,spinor,242,3892224,0.80612187,0.70652932,0.09959255,0.09342444,0.10529785,12.35453,241,1,0
+val,v5,bpb,mix,spinor,242,3892224,0.75366041,0.70652932,0.04713110,0.04510103,0.04914247,6.25363,242,0,0
+val,v5,bpb,real,spinor,242,3892224,0.71074054,0.70652932,0.00421122,0.00390388,0.00449884,0.59251,221,21,0
+val,v5,bpb,frozen,spinor42,242,3892224,0.72457373,0.70702505,0.01754868,0.01448106,0.02148198,2.42193,238,4,0
+val,v5,bpb,cold,spinor42,242,3892224,0.73313364,0.70702505,0.02610859,0.02470175,0.02756596,3.56123,241,1,0
+val,v5,bpb,linear,spinor42,242,3892224,0.73129261,0.70702505,0.02426755,0.02297105,0.02553066,3.31845,239,3,0
+val,v5,bpb,nocopy,spinor42,242,3892224,0.70936474,0.70702505,0.00233968,0.00207916,0.00258072,0.32983,212,30,0
+test,m3,bpb,base,spinor,231,3911680,0.80811680,0.59824653,0.20987028,0.18949932,0.23260533,25.97029,231,0,0
+test,m3,bpb,copy,spinor,231,3911680,0.69913493,0.59824653,0.10088841,0.09422751,0.10778354,14.43046,231,0,0
+test,m3,bpb,mix,spinor,231,3911680,0.65574804,0.59824653,0.05750152,0.05496100,0.06000114,8.76884,231,0,0
+test,m3,bpb,real,spinor,231,3911680,0.60194045,0.59824653,0.00369393,0.00335356,0.00405575,0.61367,217,14,0
+test,m3,bpb,frozen,spinor42,231,3911680,0.62264475,0.59837878,0.02426597,0.02125402,0.02738718,3.89724,225,6,0
+test,m3,bpb,cold,spinor42,231,3911680,0.62142922,0.59837878,0.02305043,0.02182891,0.02440385,3.70926,231,0,0
+test,m3,bpb,linear,spinor42,231,3911680,0.61792309,0.59837878,0.01954431,0.01837302,0.02078677,3.16290,228,3,0
+test,m3,bpb,nocopy,spinor42,231,3911680,0.60096847,0.59837878,0.00258968,0.00236912,0.00280825,0.43092,209,22,0
+test,m3,prefix_bytes,base,spinor42,231,231,8.22943723,10.38961039,2.16017316,0.93073593,3.49783550,26.24934,50,21,160
+test,m3,prefix_bytes,copy,spinor42,231,231,8.80086580,10.38961039,1.58874459,0.26406926,3.02164502,18.05214,38,16,177
+test,v5,bpb,base,spinor,231,3911680,0.84861376,0.67600572,0.17260804,0.15793332,0.18820390,20.34000,230,1,0
+test,v5,bpb,copy,spinor,231,3911680,0.77431339,0.67600572,0.09830766,0.09158919,0.10526904,12.69611,230,1,0
+test,v5,bpb,mix,spinor,231,3911680,0.72476979,0.67600572,0.04876406,0.04659388,0.05086583,6.72821,231,0,0
+test,v5,bpb,real,spinor,231,3911680,0.68027065,0.67600572,0.00426493,0.00387146,0.00465839,0.62695,222,9,0
+test,v5,bpb,frozen,spinor42,231,3911680,0.69363872,0.67642325,0.01721547,0.01475410,0.01980337,2.48191,225,6,0
+test,v5,bpb,cold,spinor42,231,3911680,0.70197975,0.67642325,0.02555649,0.02445812,0.02676033,3.64063,230,1,0
+test,v5,bpb,linear,spinor42,231,3911680,0.70034686,0.67642325,0.02392360,0.02263442,0.02520913,3.41597,231,0,0
+test,v5,bpb,nocopy,spinor42,231,3911680,0.67877296,0.67642325,0.00234971,0.00203906,0.00268430,0.34617,212,19,0
+arm,prompts,mean_prefix,exact_first_16,exact_64,repeated_16,reference_repeated_16
+base,231,8.2294372,42,2,77,17
+copy,231,8.8008658,39,4,66,17
+daughter,231,10.3896104,50,4,53,17
+arm,tasks,draws_each,balanced,checked,passed,check_first,pass_first,check_brace,check_balanced,pass_balanced,any_check,any_pass
+base,18,8,82,40,0,3,0,6,6,0,13,0
+copy,18,8,85,45,0,4,0,6,6,0,13,0
+daughter,18,8,98,49,0,6,0,7,8,0,14,0
+parent,arch,files,groups,control,candidate,control_bpb,candidate_bpb,gain,low,high,files_won
+m3,spinor,165,55,original,weights,0.6711629,0.6750612,-0.0038984,-0.0069355,-0.0010582,69
+m3,spinor,165,55,other_weights,weights,0.6785580,0.6750612,0.0034968,0.0009121,0.0062603,99
+m3,spinor,165,55,original,table,0.6711629,0.6382736,0.0328893,0.0266027,0.0394222,125
+m3,spinor,165,55,other_table,table,0.6776082,0.6382736,0.0393346,0.0330919,0.0458739,149
+m3,spinor,165,55,original,both,0.6711629,0.6383409,0.0328220,0.0250164,0.0406357,124
+m3,spinor,165,55,both,table,0.6383409,0.6382736,0.0000673,-0.0028623,0.0030979,80
+m3,real,165,55,original,weights,0.6724111,0.6769312,-0.0045202,-0.0079150,-0.0013730,72
+m3,real,165,55,other_weights,weights,0.6798397,0.6769312,0.0029084,0.0002700,0.0056911,100
+m3,real,165,55,original,table,0.6724111,0.6436679,0.0287432,0.0228414,0.0348902,127
+m3,real,165,55,other_table,table,0.6791694,0.6436679,0.0355015,0.0296702,0.0416277,145
+m3,real,165,55,original,both,0.6724111,0.6404303,0.0319808,0.0242119,0.0397922,126
+m3,real,165,55,both,table,0.6404303,0.6436679,-0.0032376,-0.0065341,0.0001944,68
+v5,spinor,165,55,original,weights,0.7687971,0.7760465,-0.0072494,-0.0107962,-0.0038902,72
+v5,spinor,165,55,other_weights,weights,0.7800358,0.7760465,0.0039893,0.0019679,0.0061731,101
+v5,spinor,165,55,original,table,0.7687971,0.7109719,0.0578252,0.0490744,0.0669181,145
+v5,spinor,165,55,other_table,table,0.7729567,0.7109719,0.0619848,0.0531308,0.0711469,155
+v5,spinor,165,55,original,both,0.7687971,0.7157842,0.0530129,0.0429846,0.0632232,126
+v5,spinor,165,55,both,table,0.7157842,0.7109719,0.0048123,0.0018603,0.0078476,93
+v5,real,165,55,original,weights,0.7648362,0.7777162,-0.0128801,-0.0166317,-0.0093988,50
+v5,real,165,55,other_weights,weights,0.7807398,0.7777162,0.0030236,0.0009999,0.0051441,101
+v5,real,165,55,original,table,0.7648362,0.7117455,0.0530907,0.0448734,0.0616183,146
+v5,real,165,55,other_table,table,0.7691441,0.7117455,0.0573986,0.0491136,0.0660483,152
+v5,real,165,55,original,both,0.7648362,0.7177265,0.0471097,0.0372677,0.0571178,121
+v5,real,165,55,both,table,0.7177265,0.7117455,0.0059810,0.0028629,0.0092434,99
+eligible val/test files,242,231
+val/test bodies duplicated in train,0,0
+test bodies duplicated in val,0
+parent,non_test_files,non_test_bytes,base,copy,daughter,hit_gain,miss_gain,first_window_gain,later_gain
+m3,141,1809408,0.8112083,0.7293260,0.6389772,0.1002296,0.1018742,0.0520087,0.1040345
+v5,141,1809408,0.8742722,0.8125648,0.7240303,0.0916087,0.1083317,0.0420519,0.1019285
+Dyck sweep (verified cache)
+format,loops,correct,total,eos_correct,eos_total
+bare,1,225,992,87,87
+bare,2,302,992,87,87
+bare,3,465,992,87,87
+bare,4,898,992,87,87
+bare,5,992,992,87,87
+bare,6,992,992,87,87
+bare,7,992,992,87,87
+bare,8,992,992,87,87
+bare,9,992,992,87,87
+bare,10,992,992,87,87
+bare,11,992,992,87,87
+bare,12,992,992,87,87
+bare,13,992,992,87,87
+bare,14,992,992,87,87
+bare,15,992,992,87,87
+bare,16,992,992,87,87
+bbh,1,518,992,87,87
+bbh,2,212,992,87,87
+bbh,3,280,992,87,87
+bbh,4,460,992,87,87
+bbh,5,919,992,87,87
+bbh,6,992,992,87,87
+bbh,7,992,992,87,87
+bbh,8,992,992,87,87
+bbh,9,992,992,87,87
+bbh,10,992,992,87,87
+bbh,11,992,992,87,87
+bbh,12,992,992,87,87
+bbh,13,992,992,87,87
+bbh,14,992,992,87,87
+bbh,15,992,992,87,87
+bbh,16,992,992,87,87
+peak_depth,positions,stable_from,correct_at_12,correct_at_16,total
+1,1,1,3,3,3
+2,3,3,3,3,3
+3,5,4,3,3,3
+4,7,4,3,3,3
+5,9,5,3,3,3
+6,11,5,3,3,3
+8,15,5,3,3,3
+12,23,6,3,3,3
+16,31,6,3,3,3
+24,47,7,3,3,3
+32,63,7,3,3,3
+48,95,8,3,3,3
+64,127,8,3,3,3
+96,191,9,3,3,3
+128,255,9,3,3,3
+192,383,10,3,3,3
+256,511,10,3,3,3
+384,767,11,3,3,3
+480,959,11,3,3,3

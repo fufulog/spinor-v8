@@ -1,0 +1,3 @@
+b99ffd88f920219fa9c1ad3f353d0cf2de794f4859b3579f0cdf8635cc432bdd  runs/v9/train/cross50_norm_44321.f16
+24fb33d02fcc8a7f6595f7978e0f8cad44fd26d766df3c7cd1664e103b30632b  runs/v9/train/cross50_norm_44321.f32
+37b1b60792c0dba7bace91c78f1b126d641b15c4d10ff029dbaa02f01dcd76a2  runs/v9/train/cross50_norm_44321.val.csv

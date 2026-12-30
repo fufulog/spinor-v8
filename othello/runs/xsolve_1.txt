@@ -1,0 +1,6 @@
+equation solved, 300 games, unguided         loss  3.56 ±0.19  win% lost  6.21  best-move 46.6%  early  4.02 mid  3.90 late  2.60 0s
+equation solved, 300 games                   loss  3.37 ±0.19  win% lost  5.56  best-move 49.6%  early  3.90 mid  3.76 late  2.28 1s
+equation solved, 3000 games, unguided        loss  2.33 ±0.15  win% lost  3.71  best-move 56.9%  early  2.43 mid  2.23 late  2.34 5s
+equation solved, 3000 games                  loss  2.22 ±0.14  win% lost  3.70  best-move 59.2%  early  2.15 mid  2.25 late  2.28 7s
+equation solved, 12000 games, unguided       loss  2.08 ±0.15  win% lost  3.06  best-move 60.9%  early  1.92 mid  1.76 late  2.65 20s
+equation solved, 12000 games                 loss  1.86 ±0.13  win% lost  2.81  best-move 62.3%  early  1.53 mid  1.65 late  2.50 25s

@@ -1,0 +1,13 @@
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/bench_bc5_kv.c:175:5: warning: nobody looks at the result of `fseek`. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 175 │     fseek(f, 0, SEEK_END);
+     │     ^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/bench_bc5_kv.c:177:5: warning: nobody looks at the result of `fseek`. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 177 │     fseek(f, 0, SEEK_SET);
+     │     ^^^^^
+
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/paper/tmu_spinor_kv/../../microllm/v8/bench_bc5_kv.c:181:5: warning: nobody looks at the result of `fclose`. If the disk is full, the end of the file is missing and nobody is told. Fix: check it, or write (void) before it if that is on purpose. [-Wplugin-safe]
+ 181 │     fclose(f);
+     │     ^^^^^^
+
+3 warnings

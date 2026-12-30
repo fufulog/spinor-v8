@@ -1,0 +1,27 @@
+[ckpt] loaded 27504006 params <- runs/v8/pretrain_12l_27m/seg3b_9000.bin
+[opt] loaded m+v (27504006 params) <- runs/v8/pretrain_12l_27m/seg3b_9000.opt
+[midtrain] mixing data/blood_v8_midtrain_algo.bin (7.10 MB) at ratio=0.28
+arm=v8_12l_d256_f896_ng65k seed=106 data=blood_v5 B=4 T=1024 loc_w=1024 accumulation=4 steps=1500 lr=0.0015 muon=0.015 wsd=1 GEMM=fp16 loss_scale=128
+[v8_12l_d256_f896_ng65k s=106] step     0/1500  val=0.9007 (q4=0.771)  [init=runs/v8/pretrain_12l_27m/seg3b_9000.bin]
+[v8_12l_d256_f896_ng65k s=106] step     1/1500  lr=1.50e-03  train=0.7218  val=0.9003 (q4=0.769)    6.8k tok/s     2.4s
+[v8_12l_d256_f896_ng65k s=106] step    20/1500  lr=1.34e-03  train=0.7938  val=0.9087 (q4=0.785)   12.5k tok/s    26.2s
+[v8_12l_d256_f896_ng65k s=106] step   100/1500  lr=1.13e-03  train=0.7894  val=0.9016 (q4=0.772)   13.2k tok/s   124.0s
+[v8_12l_d256_f896_ng65k s=106] step   250/1500  lr=9.19e-04  train=0.7779  val=0.8891 (q4=0.756)   13.3k tok/s   306.8s
+[v8_12l_d256_f896_ng65k s=106] step   500/1500  lr=6.78e-04  train=0.5522  val=0.8771 (q4=0.752)   13.4k tok/s   610.9s
+    [ckpt] saved 27504006 params -> runs/v8/pretrain_12l_27m/v8_midtrain_10500.bin
+[v8_12l_d256_f896_ng65k s=106] step   750/1500  lr=4.93e-04  train=0.7240  val=0.8720 (q4=0.742)   13.4k tok/s   915.1s
+[v8_12l_d256_f896_ng65k s=106] step  1000/1500  lr=3.37e-04  train=0.6145  val=0.8691 (q4=0.744)   13.4k tok/s  1219.2s
+    [ckpt] saved 27504006 params -> runs/v8/pretrain_12l_27m/v8_midtrain_10500.bin
+[v8_12l_d256_f896_ng65k s=106] step  1250/1500  lr=1.99e-04  train=0.6693  val=0.8607 (q4=0.735)   13.4k tok/s  1523.3s
+[v8_12l_d256_f896_ng65k s=106] step  1500/1500  lr=7.50e-05  train=0.6663  val=0.8571 (q4=0.730)   13.4k tok/s  1827.5s
+    [ckpt] saved 27504006 params -> runs/v8/pretrain_12l_27m/v8_midtrain_10500.bin
+    [opt] saved m+v (27504006 params) -> runs/v8/pretrain_12l_27m/v8_midtrain_10500.opt
+  [LOCKED TEST] T=1024: 0.84684 | 2T(2048)_tail: 0.69816 | 4T(4096)_tail: 0.77799
+==> v8_12l_d256_f896_ng65k s=106 params=27504006 | val=0.8642 (q1=1.149->q4=0.717) | 2T_tail=0.7552 4T_tail=0.7018 | ood=2.101 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 1828.5s (13k/s)
+    B1_Fn (greedy):     let s: u64 = 0
+    let out: u64 = 0
+    for x in xs {
+        if x % 2 == 0 { s += 1 }
+        if x % 2 == 0 { s += 1 }
+        if x % 2 == 0 { s += 1 }
+   

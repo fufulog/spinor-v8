@@ -1,0 +1,2 @@
+[ckpt] loaded 38750446 params <- ckpts/blood_v65_sft_1k.bin
+code_v6: tasks=18 draws=8 policy=1 z4_guard=0 seed=44 total_bytes=21384 elapsed=2.226s (9606.5 B/s)

@@ -1,0 +1,6 @@
+clang -std=c11 -O3 -march=native -fno-math-errno -Wall -Wextra -Werror -O1 -g -Wno-unknown-pragmas -fsanitize=address,undefined \
+	-fno-sanitize-recover=all -fno-omit-frame-pointer loop/check.c loop/decode.c loop/program.c loop/mix.c loop/phase.c loop/field.c -lm -o runs/loop/build/check
+256 transitions including all 16 noise corners and 8192 unrolled steps passed
+name transport, generated isolation, rollover and deterministic replay passed
+phase quadrants, direct complex product and four-power weights passed
+768 greedy/exhaustive pairs, 8.58 nodes, max fused-vs-separate error 4.63e-08, paths and corrupt model passed

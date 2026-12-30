@@ -1,0 +1,9 @@
+Blood 192 distinct jobs, 192 new
+copy binding and description stay/change 96 0 96 0 {'PASS': 192, 'wrong': 192}
+edit binding and description stay/change 0 96 0 96 {'wrong': 192, 'PASS': 192}
+rule binding and description stay/change 96 96 96 0 {'PASS': 288, 'wrong': 96}
+relations binding and description stay/change 96 96 96 0 {'PASS': 288, 'wrong': 96}
+lexical binding and description stay/change 96 0 90 56 {'PASS': 242, 'wrong': 142}
+learned binding and description stay/change 96 96 90 56 {'PASS': 338, 'wrong': 46}
+lookup_rule binding and description stay/change 96 96 92 56 {'PASS': 340, 'wrong': 44}
+confident 312 passed 304

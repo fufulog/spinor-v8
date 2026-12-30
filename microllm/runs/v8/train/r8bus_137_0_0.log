@@ -1,0 +1,13 @@
+verify r8bus: zero gain identical, 19 prefix tests, grad rel 6.42884e-06, gain gradient -4.40441
+fit r8bus seed=137 labels=2048000 active=202733 physical=205070 gate=205069 KiB=0 attached=0 threads=8
+step 100 bpb 4.9185795 gate 0.00000000 wall 13.164
+step 200 bpb 3.1276480 gate 0.00000000 wall 26.397
+step 300 bpb 2.7125045 gate 0.00000000 wall 40.084
+step 400 bpb 2.5058438 gate 0.00000000 wall 54.517
+step 500 bpb 2.3964282 gate 0.00000000 wall 65.553
+step 600 bpb 2.3164627 gate 0.00000000 wall 76.379
+step 700 bpb 2.2853878 gate 0.00000000 wall 86.731
+step 800 bpb 2.2405346 gate 0.00000000 wall 98.097
+step 900 bpb 2.1873059 gate 0.00000000 wall 109.231
+step 1000 bpb 2.0777487 gate 0.00000000 wall 119.442
+done r8bus 137 0 0 202733 0.000000000 2.67684438 119.442 17146.40

@@ -1,0 +1,13 @@
+verify full: zero gain identical, 19 prefix tests, grad rel 6.61934e-06, gain gradient -4.46066
+fit full seed=137 labels=2048000 active=200640 physical=205070 gate=205069 KiB=0 attached=0 threads=8
+step 100 bpb 5.0615525 gate 0.00000000 wall 13.738
+step 200 bpb 3.3266751 gate 0.00000000 wall 27.556
+step 300 bpb 2.9152603 gate 0.00000000 wall 41.108
+step 400 bpb 2.7179938 gate 0.00000000 wall 55.651
+step 500 bpb 2.6253253 gate 0.00000000 wall 71.039
+step 600 bpb 2.5547711 gate 0.00000000 wall 83.652
+step 700 bpb 2.5319315 gate 0.00000000 wall 99.803
+step 800 bpb 2.4792492 gate 0.00000000 wall 113.223
+step 900 bpb 2.4096860 gate 0.00000000 wall 128.103
+step 1000 bpb 2.2789958 gate 0.00000000 wall 142.597
+done full 137 0 0 200640 0.000000000 2.89014406 142.597 14362.19

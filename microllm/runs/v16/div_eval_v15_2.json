@@ -1,0 +1,93 @@
+{
+  "tag": "v15_2",
+  "ckpt": "runs/v15_2/v15_2_grokrich_41m/model.bin",
+  "rich12": {
+    "pub_1": 5,
+    "pub_16": 6,
+    "true_1": 5,
+    "true_16": 6,
+    "n": 12,
+    "D_all": 0.2151,
+    "D_correct": 0.0134,
+    "n_dc": 5,
+    "uniq_ast_solved": 1.0,
+    "solved_16": [
+      "ledger_net_balance",
+      "set_disjoint_check",
+      "map_weighted_lookup",
+      "bytes_to_base4",
+      "bytes_invert_case",
+      "stack_max_depth"
+    ],
+    "kv8x2_pub": 5,
+    "kv8x2_true": 5,
+    "kv8x2_solved": [
+      "ledger_net_balance",
+      "set_disjoint_check",
+      "map_weighted_lookup",
+      "bytes_to_base4",
+      "stack_max_depth"
+    ]
+  },
+  "suite16": {
+    "pub_1": 9,
+    "pub_16": 12,
+    "true_1": 8,
+    "true_16": 11,
+    "n": 16,
+    "D_all": 0.4372,
+    "D_correct": 0.0837,
+    "n_dc": 11,
+    "uniq_ast_solved": 1.42,
+    "solved_16": [
+      "max_run_byte",
+      "strip_prefix_or_same",
+      "filter_gt",
+      "parse_u64_or",
+      "fnv1a_byte",
+      "hamming_u64",
+      "after_colon_or_empty",
+      "dedup_sorted_u64",
+      "parse_i64_or",
+      "djb2_step",
+      "map_add_scaled"
+    ],
+    "kv8x2_pub": 11,
+    "kv8x2_true": 10
+  },
+  "eve31": {
+    "pub_1": 9,
+    "pub_16": 19,
+    "true_1": 9,
+    "true_16": 19,
+    "n": 31,
+    "D_all": 0.5495,
+    "D_correct": 0.0,
+    "n_dc": 18,
+    "uniq_ast_solved": 1.0,
+    "solved_16": [
+      "sum_even",
+      "is_palindrome",
+      "gcd",
+      "max_of",
+      "index_of",
+      "is_pow2",
+      "next_pow2",
+      "dedup",
+      "evens",
+      "parse_digits",
+      "balanced",
+      "count_byte",
+      "count_odd_h",
+      "min_of_h",
+      "product_h",
+      "sub_h",
+      "safe_div",
+      "unwrap_sum",
+      "sum_squares"
+    ],
+    "kv8x2_pass": 20,
+    "kv8x2_rescues": 3
+  },
+  "elapsed_s": 170.6
+}

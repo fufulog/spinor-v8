@@ -1,0 +1,10 @@
+arm=v8_12l_d256_ng65k seed=80 data=blood_v5 B=4 T=1024 loc_w=1024 accumulation=4 steps=400 lr=0.003 muon=0.03 wsd=1 GEMM=fp16 loss_scale=128
+[v8_12l_d256_ng65k  s=80] step     1/400  lr=1.15e-04  train=8.3891  val=7.9470 (q4=7.915)    9.4k tok/s     1.7s
+[v8_12l_d256_ng65k  s=80] step    20/400  lr=2.31e-03  train=3.8107  val=4.0283 (q4=4.020)   11.0k tok/s    29.7s
+[v8_12l_d256_ng65k  s=80] step   100/400  lr=3.00e-03  train=1.5800  val=2.4921 (q4=2.452)   11.6k tok/s   140.8s
+[v8_12l_d256_ng65k  s=80] step   200/400  lr=3.00e-03  train=1.7051  val=2.1964 (q4=2.147)   11.6k tok/s   282.1s
+[v8_12l_d256_ng65k  s=80] step   300/400  lr=3.00e-03  train=1.3648  val=2.0258 (q4=1.976)   11.6k tok/s   425.5s
+[v8_12l_d256_ng65k  s=80] step   400/400  lr=1.50e-04  train=1.3523  val=1.6281 (q4=1.560)   11.7k tok/s   560.5s
+    [ckpt] saved 19241094 params -> runs/v8/shootout/v8_12l_d256_ng65k/model.bin
+==> v8_12l_d256_ng65k  s=80 params=19241094 | val=1.6120 (q1=1.739->q4=1.560) | 2T_tail=1.5890 4T_tail=1.5378 | ood=2.778 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 561.4s (12k/s)
+    B1_Fn (greedy):     let s = s.state.state.state.state.state.state.state.state.state.state.state.state.state.state.state.state.state.state.state.state.state.state.state.state.st

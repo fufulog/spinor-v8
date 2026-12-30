@@ -1,0 +1,13 @@
+{
+  "time": 1.0,
+  "nodes": 0,
+  "pairs": [
+    "resp3:mat3",
+    "resp3:astra3"
+  ],
+  "openings": "legacy",
+  "threads": 1,
+  "hash": 64,
+  "skill": 20,
+  "limit": false
+}

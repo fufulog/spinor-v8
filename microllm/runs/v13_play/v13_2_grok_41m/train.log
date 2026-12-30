@@ -1,0 +1,24 @@
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_coder_v3_gpu_iid.bin
+arm=v7_6l_base_8m seed=13 data=blood_coder_v3 B=8 T=1024 loc_w=1024 accumulation=2 steps=400 lr=0.0001 muon=0.001 wsd=1 GEMM=fp16 loss_scale=128
+[v7_6l_base_8m      s=13] step     0/400  prim_tr=6388 prim_va=256  val=0.8977 (q4=0.778)  prim_val=0.5067
+[v7_6l_base_8m      s=13] step     1/400  lr=3.85e-06  train=0.2590  val=0.8977 (q4=0.778)  prim_val=0.5068    3.3k tok/s     5.0s
+[v7_6l_base_8m      s=13] step    20/400  lr=7.69e-05  train=0.5059  val=0.8971 (q4=0.778)  prim_val=0.5056   14.8k tok/s    22.1s
+[v7_6l_base_8m      s=13] step   100/400  lr=1.00e-04  train=0.4947  val=0.8988 (q4=0.780)  prim_val=0.5110   19.8k tok/s    82.6s
+[v7_6l_base_8m      s=13] step   200/400  lr=1.00e-04  train=0.4019  val=0.8991 (q4=0.779)  prim_val=0.5179   20.8k tok/s   157.8s
+    [ckpt] saved 41225428 params -> runs/v13_play/v13_2_grok_41m/model.bin
+[v7_6l_base_8m      s=13] step   300/400  lr=1.00e-04  train=0.5006  val=0.9006 (q4=0.781)  prim_val=0.5202   21.1k tok/s   233.4s
+[v7_6l_base_8m      s=13] step   400/400  lr=5.00e-06  train=0.5584  val=0.9011 (q4=0.782)  prim_val=0.5207   21.2k tok/s   309.5s
+    [ckpt] saved 41225428 params -> runs/v13_play/v13_2_grok_41m/model.bin
+==> v7_6l_base_8m      s=13 params=41225428 | val=0.9057 (q1=1.178->q4=0.765) | 2T_tail=0.8055 4T_tail=0.7564 | ood=2.162 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 313.6s (21k/s)
+    B1_Fn (greedy):     let n = xs.len()
+    if n == 0 {
+        return 0
+    }
+    let sum: u64 = 0
+    for i in 0..n {
+        sum += xs[i]
+    }
+    sum
+}
+
+/// The sum of a file

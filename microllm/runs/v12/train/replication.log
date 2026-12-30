@@ -1,0 +1,43 @@
+2026-12-29T01:32:44.320651+00:00 src/engine_v2 bench --arm v7_6l_base_8m --batch 8 --seq 1024 --loc-w 1024 --K-train 6 --grad-accum 2 --steps 200 --dataset blood_coder_v3 --train-bin runs/v12/sets/balanced.bin --seed 29 --lr 0.0001 --opt muon --muon-lr 0.001 --sched wsd --fp16 --load ckpts/blood_v7_6l_spec_ground_gpu.bin --save runs/v12/train/balanced_s29/model.bin --samples runs/v12/train/balanced_s29/sample.txt --out runs/v12/train/balanced_s29/metrics.jsonl
+arm=v7_6l_base_8m seed=29 data=blood_coder_v3 B=8 T=1024 loc_w=1024 accumulation=2 steps=200 lr=0.0001 muon=0.001 wsd=1 GEMM=fp16 loss_scale=128
+[v7_6l_base_8m      s=29] step     0/200  prim_tr=2304 prim_va=256  val=0.9007 (q4=0.781)  prim_val=0.5180
+[v7_6l_base_8m      s=29] step     1/200  lr=5.00e-06  train=0.1984  val=0.9006 (q4=0.781)  prim_val=0.5179    3.3k tok/s     5.0s
+[v7_6l_base_8m      s=29] step    20/200  lr=1.00e-04  train=0.5490  val=0.8992 (q4=0.780)  prim_val=0.5183   15.0k tok/s    21.9s
+[v7_6l_base_8m      s=29] step   100/200  lr=1.00e-04  train=0.3212  val=0.8986 (q4=0.780)  prim_val=0.5234   22.0k tok/s    74.5s
+[v7_6l_base_8m      s=29] step   200/200  lr=5.00e-06  train=0.4243  val=0.8989 (q4=0.781)  prim_val=0.5292   23.0k tok/s   142.5s
+==> v7_6l_base_8m      s=29 params=41225428 | val=0.9054 (q1=1.179->q4=0.764) | 2T_tail=0.8028 4T_tail=0.7529 | ood=2.159 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 146.6s (22k/s)
+balanced seed 29 val=0.9054 t=146.63s
+2026-12-29T01:35:51.909638+00:00 src/engine_v2 bench --arm v7_6l_base_8m --batch 8 --seq 1024 --loc-w 1024 --K-train 6 --grad-accum 2 --steps 200 --dataset blood_coder_v3 --train-bin runs/v12/sets/copy.bin --seed 29 --lr 0.0001 --opt muon --muon-lr 0.001 --sched wsd --fp16 --load ckpts/blood_v7_6l_spec_ground_gpu.bin --save runs/v12/train/copy_s29/model.bin --samples runs/v12/train/copy_s29/sample.txt --out runs/v12/train/copy_s29/metrics.jsonl
+arm=v7_6l_base_8m seed=29 data=blood_coder_v3 B=8 T=1024 loc_w=1024 accumulation=2 steps=200 lr=0.0001 muon=0.001 wsd=1 GEMM=fp16 loss_scale=128
+[v7_6l_base_8m      s=29] step     0/200  prim_tr=2304 prim_va=256  val=0.9007 (q4=0.781)  prim_val=0.5180
+[v7_6l_base_8m      s=29] step     1/200  lr=5.00e-06  train=0.1609  val=0.9006 (q4=0.781)  prim_val=0.5179    3.2k tok/s     5.2s
+[v7_6l_base_8m      s=29] step    20/200  lr=1.00e-04  train=0.4786  val=0.8999 (q4=0.782)  prim_val=0.5193   14.4k tok/s    22.8s
+[v7_6l_base_8m      s=29] step   100/200  lr=1.00e-04  train=0.2897  val=0.8988 (q4=0.781)  prim_val=0.5250   19.5k tok/s    84.1s
+[v7_6l_base_8m      s=29] step   200/200  lr=5.00e-06  train=0.4100  val=0.8990 (q4=0.781)  prim_val=0.5315   20.5k tok/s   159.9s
+==> v7_6l_base_8m      s=29 params=41225428 | val=0.9056 (q1=1.179->q4=0.764) | 2T_tail=0.8030 4T_tail=0.7531 | ood=2.158 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 164.0s (20k/s)
+copy seed 29 val=0.90565 t=164.05s
+2026-12-29T01:39:17.108321+00:00 src/engine_v2 bench --arm v7_6l_base_8m --batch 8 --seq 1024 --loc-w 1024 --K-train 6 --grad-accum 2 --steps 200 --dataset blood_coder_v3 --train-bin runs/v12/sets/copy.bin --seed 41 --lr 0.0001 --opt muon --muon-lr 0.001 --sched wsd --fp16 --load ckpts/blood_v7_6l_spec_ground_gpu.bin --save runs/v12/train/copy_s41/model.bin --samples runs/v12/train/copy_s41/sample.txt --out runs/v12/train/copy_s41/metrics.jsonl
+arm=v7_6l_base_8m seed=41 data=blood_coder_v3 B=8 T=1024 loc_w=1024 accumulation=2 steps=200 lr=0.0001 muon=0.001 wsd=1 GEMM=fp16 loss_scale=128
+[v7_6l_base_8m      s=41] step     0/200  prim_tr=2304 prim_va=256  val=0.9007 (q4=0.781)  prim_val=0.5180
+[v7_6l_base_8m      s=41] step     1/200  lr=5.00e-06  train=0.3644  val=0.9006 (q4=0.781)  prim_val=0.5179    3.2k tok/s     5.2s
+[v7_6l_base_8m      s=41] step    20/200  lr=1.00e-04  train=0.4335  val=0.8992 (q4=0.781)  prim_val=0.5188   14.3k tok/s    22.8s
+[v7_6l_base_8m      s=41] step   100/200  lr=1.00e-04  train=0.4505  val=0.9007 (q4=0.783)  prim_val=0.5273   19.4k tok/s    84.3s
+[v7_6l_base_8m      s=41] step   200/200  lr=5.00e-06  train=0.3738  val=0.8984 (q4=0.780)  prim_val=0.5283   20.6k tok/s   159.4s
+==> v7_6l_base_8m      s=41 params=41225428 | val=0.9053 (q1=1.178->q4=0.764) | 2T_tail=0.8049 4T_tail=0.7556 | ood=2.157 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 162.9s (20k/s)
+copy seed 41 val=0.90526 t=162.9s
+2026-12-29T01:42:39.271600+00:00 src/engine_v2 bench --arm v7_6l_base_8m --batch 8 --seq 1024 --loc-w 1024 --K-train 6 --grad-accum 2 --steps 200 --dataset blood_coder_v3 --train-bin runs/v12/sets/balanced.bin --seed 41 --lr 0.0001 --opt muon --muon-lr 0.001 --sched wsd --fp16 --load ckpts/blood_v7_6l_spec_ground_gpu.bin --save runs/v12/train/balanced_s41/model.bin --samples runs/v12/train/balanced_s41/sample.txt --out runs/v12/train/balanced_s41/metrics.jsonl
+arm=v7_6l_base_8m seed=41 data=blood_coder_v3 B=8 T=1024 loc_w=1024 accumulation=2 steps=200 lr=0.0001 muon=0.001 wsd=1 GEMM=fp16 loss_scale=128
+[v7_6l_base_8m      s=41] step     0/200  prim_tr=2304 prim_va=256  val=0.9007 (q4=0.781)  prim_val=0.5180
+[v7_6l_base_8m      s=41] step     1/200  lr=5.00e-06  train=0.4501  val=0.9006 (q4=0.781)  prim_val=0.5179    3.8k tok/s     4.3s
+[v7_6l_base_8m      s=41] step    20/200  lr=1.00e-04  train=0.5848  val=0.8989 (q4=0.779)  prim_val=0.5185   16.9k tok/s    19.4s
+[v7_6l_base_8m      s=41] step   100/200  lr=1.00e-04  train=0.4847  val=0.9003 (q4=0.782)  prim_val=0.5249   22.9k tok/s    71.7s
+[v7_6l_base_8m      s=41] step   200/200  lr=5.00e-06  train=0.4139  val=0.8983 (q4=0.780)  prim_val=0.5266   24.0k tok/s   136.3s
+2026-12-29T02:22:03.149576+00:00 src/engine_v2 bench --arm v7_6l_base_8m --batch 8 --seq 1024 --loc-w 1024 --K-train 6 --grad-accum 2 --steps 200 --dataset blood_coder_v3 --train-bin runs/v12/sets/balanced.bin --seed 41 --lr 0.0001 --opt muon --muon-lr 0.001 --sched wsd --fp16 --load ckpts/blood_v7_6l_spec_ground_gpu.bin --save runs/v12/train/balanced_s41/model.bin --samples runs/v12/train/balanced_s41/sample.txt --out runs/v12/train/balanced_s41/metrics.jsonl
+arm=v7_6l_base_8m seed=41 data=blood_coder_v3 B=8 T=1024 loc_w=1024 accumulation=2 steps=200 lr=0.0001 muon=0.001 wsd=1 GEMM=fp16 loss_scale=128
+[v7_6l_base_8m      s=41] step     0/200  prim_tr=2304 prim_va=256  val=0.9007 (q4=0.781)  prim_val=0.5180
+[v7_6l_base_8m      s=41] step     1/200  lr=5.00e-06  train=0.4501  val=0.9006 (q4=0.781)  prim_val=0.5179    3.8k tok/s     4.4s
+[v7_6l_base_8m      s=41] step    20/200  lr=1.00e-04  train=0.5849  val=0.8989 (q4=0.779)  prim_val=0.5185   15.9k tok/s    20.5s
+[v7_6l_base_8m      s=41] step   100/200  lr=1.00e-04  train=0.4847  val=0.9003 (q4=0.782)  prim_val=0.5249   20.4k tok/s    80.3s
+[v7_6l_base_8m      s=41] step   200/200  lr=5.00e-06  train=0.4139  val=0.8983 (q4=0.780)  prim_val=0.5266   21.7k tok/s   151.1s
+==> v7_6l_base_8m      s=41 params=41225428 | val=0.9053 (q1=1.178->q4=0.764) | 2T_tail=0.8053 4T_tail=0.7559 | ood=2.158 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 154.8s (21k/s)
+balanced seed 41 val=0.9053 t=154.77s

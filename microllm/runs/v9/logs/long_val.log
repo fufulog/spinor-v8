@@ -1,0 +1,5 @@
+long sample warmval width=4096 rows=61 seconds=0.222
+runs/v9/scores/long_4096_live val parent=0.6665178 fixed=0.6806962 restart=0.6636619 persist=0.6632851 guard=0.6629796 wrong=0.8070665 wrong_guard=0.6667619 cut=0.6635433
+runs/v9/scores/long_4096_warm val parent=0.6665178 fixed=0.6603691 restart=0.6514874 persist=0.6483624 guard=0.6482063 wrong=0.9732250 wrong_guard=0.6667619 cut=0.6527304
+runs/v9/scores/long_4096_file val parent=0.6665178 fixed=0.6347975 restart=0.6321853 persist=0.6255459 guard=0.6256468 wrong=1.1056384 wrong_guard=0.6667619 cut=0.6372394
+runs/v9/scores/long_4096_stack val parent=0.6255042 fixed=0.6346533 restart=0.6217765 persist=0.6196916 guard=0.6196020 wrong=0.7803649 wrong_guard=0.6257484 cut=0.6221619

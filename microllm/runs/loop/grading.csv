@@ -1,0 +1,9 @@
+arm,seed,draws,checked,passed,tasks_with_pass,greedy_checked,greedy_passed
+written,42,144,36,1,1,4,0
+written,43,144,44,1,1,5,0
+written,44,144,36,0,0,4,0
+written,all,432,116,2,1,13,0
+joint,42,144,28,0,0,3,0
+joint,43,144,32,1,1,3,0
+joint,44,144,34,0,0,3,0
+joint,all,432,94,1,1,9,0

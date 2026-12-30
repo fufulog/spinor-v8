@@ -1,0 +1,18 @@
+
+This GDB supports auto-downloading debuginfo from the following URLs:
+  <https://debuginfod.archlinux.org>
+Enable debuginfod for this session? (y or [n]) [answered N; input not from terminal]
+Debuginfod has been disabled.
+To make this setting permanent, add 'set debuginfod enabled off' to .gdbinit.
+Breakpoint 1 at 0xf190
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/libthread_db.so.1".
+verify r8bus_spin4_kr    active=237581 zero_shock=0 causal=19/19 max_rel=2.951e-04
+
+Breakpoint 1, 0x0000562c0ed71190 in init_smodel ()
+Breakpoint 2 at 0x7f11570b290c
+[New Thread 0x7f1156bc86c0 (LWP 2107170) (id 2)]
+[New Thread 0x7f11563c76c0 (LWP 2107171) (id 3)]
+[New Thread 0x7f1155bc66c0 (LWP 2107172) (id 4)]
+[New Thread 0x7f11553c56c0 (LWP 2107173) (id 5)]
+[New Thread 0x7f1154bc46c0 (LWP 2107174) (id 6)]

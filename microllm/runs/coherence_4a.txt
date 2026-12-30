@@ -1,0 +1,96 @@
+
+========================================================================
+ARM=ref_rope  seed=0  params=787840  steps=800  K=4
+========================================================================
+[P1_Story] PROMPT: Once upon a time, a little girl named Lily found a shiny red ball in the garden. 
+  greedy : She was very happy and said,  Thank you, Lily! I will help you find your toys and show you the bird.  The bird
+  t=0.55 : She was very happy. He had a lot of fun and he stopped up all the big stick. One day, Spot saw a big tree with
+[P2_Cause] PROMPT: Tom was very hungry because he forgot his lunch at home. When he got to the kitchen, 
+  greedy : he saw a big box of the store. He was so happy to have a big box of the store. He was so happy that he was so 
+  t=0.55 : Mom said,  You are very sorry. I will find your things will have a special home. It is the cotter than you hel
+[P3_Dialog] PROMPT: "Can I play with your dog?" asked Sam. "Yes," said Anna, "
+  greedy : Yes, you can have the ball to me.  The bird said,  You are a good friend. I will help you.  The bird said,  Yo
+  t=0.55 : Yes, you can play with the story?  Tom says,  Yes, let's go and made them feel sorry.  The bird smiled and sai
+[P4_Long389B] PROMPT: One sunny morning, a boy named Ben took his bright blue kite to the green hill. The sky was clear and the grass was soft under his shoes. Birds sang in the tall oak trees while fluffy white clouds drifted slowly across the sky. He walked past a little wooden fence and waved at a brown cow near the stream. Soon the breeze grew stronger and rustled the leaves. Holding the string tightly, 
+  greedy : saw a big bird with a big bite of and watched and started to be and shared high in the tree. He was so happy t
+  t=0.55 : and saw a big, red ball. The man said,  I have and share you.  The bird said,  I want to have one should to ge
+
+========================================================================
+ARM=loxo_sl2c  seed=0  params=789792  steps=800  K=4
+========================================================================
+[P1_Story] PROMPT: Once upon a time, a little girl named Lily found a shiny red ball in the garden. 
+  greedy : She was very happy and said,  Thank you, Mom. I will help you find my friend.  The bird was sad because he was
+  t=0.55 : She wanted to share her home with her kids. She was happy and smaller to her mom. She said she loved the doll 
+[P2_Cause] PROMPT: Tom was very hungry because he forgot his lunch at home. When he got to the kitchen, 
+  greedy : he saw a big box of colorful box. He was very happy and said,  Thank you, Tom. I will help you find my friend.
+  t=0.55 : and he was very happy and played with his friends all day long.|
+[P3_Dialog] PROMPT: "Can I play with your dog?" asked Sam. "Yes," said Anna, "
+  greedy : Yes, I will help you.  The bird said,  Yes, I will help you find my friend.  The bird said,  Yes, I will help 
+  t=0.55 : Yes, please. The bird said to the strong together. They both covered the big string. The bird thought the spoo
+[P4_Long389B] PROMPT: One sunny morning, a boy named Ben took his bright blue kite to the green hill. The sky was clear and the grass was soft under his shoes. Birds sang in the tall oak trees while fluffy white clouds drifted slowly across the sky. He walked past a little wooden fence and waved at a brown cow near the stream. Soon the breeze grew stronger and rustled the leaves. Holding the string tightly, 
+  greedy : and the bird was so happy to have his friends. They played together all day long.|
+  t=0.55 :  Let's talk from the tree!  Tom said,  Yes, I want to take this pocket.  The man was very happy. He was so hap
+
+========================================================================
+ARM=loxo_sl2c_dyn  seed=0  params=806088  steps=800  K=4
+========================================================================
+[P1_Story] PROMPT: Once upon a time, a little girl named Lily found a shiny red ball in the garden. 
+  greedy : She was so happy to see her friend, Sam. She said,  I will help you find my best friend.  The bird said,  Yes,
+  t=0.55 : The little boy was very happy. He was sad because he could not take it home. He wanted to be safe with his fri
+[P2_Cause] PROMPT: Tom was very hungry because he forgot his lunch at home. When he got to the kitchen, 
+  greedy : something unexpected happened. The bird was so happy and said,  Thank you, Tim! You are a good friend. You are
+  t=0.55 : Tom saw a big smile. He was very sad. He loved to play with his ball. He saw a big bag of person on the ground
+[P3_Dialog] PROMPT: "Can I play with your dog?" asked Sam. "Yes," said Anna, "
+  greedy : I will help you.  The bird said,  Yes, I will help you.  The bird said,  Yes, I will help you.  The bird said,
+  t=0.55 : I will help you and find my friendog?  The bird and the bird began to stir for the window and said,  Thank you
+[P4_Long389B] PROMPT: One sunny morning, a boy named Ben took his bright blue kite to the green hill. The sky was clear and the grass was soft under his shoes. Birds sang in the tall oak trees while fluffy white clouds drifted slowly across the sky. He walked past a little wooden fence and waved at a brown cow near the stream. Soon the breeze grew stronger and rustled the leaves. Holding the string tightly, 
+  greedy : and the bird was so happy to see the big box. The bird was so happy and said,  Thank you, Tim! You are a good 
+  t=0.55 : and they were all clapped and liked them. They did not know what to do. Mom and dad were sad and clapped the c
+
+========================================================================
+ARM=loxo_sl2c_r32  seed=0  params=789792  steps=800  K=4
+========================================================================
+[P1_Story] PROMPT: Once upon a time, a little girl named Lily found a shiny red ball in the garden. 
+  greedy : She was very happy and said,  Thank you, Tom! You are a good friend.  The bird said,  Yes, I want to play with
+  t=0.55 : She wanted to share and shiny and took her toys to the top of the big snack. One day, a little boy named Tim w
+[P2_Cause] PROMPT: Tom was very hungry because he forgot his lunch at home. When he got to the kitchen, 
+  greedy : he saw a big box of strong to the store. He was so happy and thanked his friend, a little bird named Tim. Tim 
+  t=0.55 : and said,  Yes, I am happy and play with me.  Tim and Sue looked at the toy car and played with the ball all d
+[P3_Dialog] PROMPT: "Can I play with your dog?" asked Sam. "Yes," said Anna, "
+  greedy : Yes, you can have to share the best of friends.  They played and played with the ball all day. They were happy
+  t=0.55 : Yes, you can have to be careful.  They smile and said,  Okay, you are very hard. We see a girl named Mia. You 
+[P4_Long389B] PROMPT: One sunny morning, a boy named Ben took his bright blue kite to the green hill. The sky was clear and the grass was soft under his shoes. Birds sang in the tall oak trees while fluffy white clouds drifted slowly across the sky. He walked past a little wooden fence and waved at a brown cow near the stream. Soon the breeze grew stronger and rustled the leaves. Holding the string tightly, 
+  greedy : and the bird was so happy to have a new friend.|
+  t=0.55 : and they were all happy.|
+
+========================================================================
+ARM=loxo_sl2c_conv  seed=0  params=792864  steps=800  K=4
+========================================================================
+[P1_Story] PROMPT: Once upon a time, a little girl named Lily found a shiny red ball in the garden. 
+  greedy : She was very happy and wanted to play with her friends. She was so happy to have a great time. She was so happ
+  t=0.55 : She wanted to travel and showed it to her mom. She said,  I will be a good friend. But her friends came to the
+[P2_Cause] PROMPT: Tom was very hungry because he forgot his lunch at home. When he got to the kitchen, 
+  greedy : so he saw a big tree with a big box. The bird was so happy to have a great time. The bird was so happy to have
+  t=0.55 : Lucy made a big bird flew all day long. The dog was very beautiful to her parent and behaved the log and could
+[P3_Dialog] PROMPT: "Can I play with your dog?" asked Sam. "Yes," said Anna, "
+  greedy : Yes, I will help you.  They played together and had lots of fun. They looked at the box and said,  Thank you, 
+  t=0.55 : Yes, that is not a new friend.  They went to the shop and played with the cat. They were all very happy and wa
+[P4_Long389B] PROMPT: One sunny morning, a boy named Ben took his bright blue kite to the green hill. The sky was clear and the grass was soft under his shoes. Birds sang in the tall oak trees while fluffy white clouds drifted slowly across the sky. He walked past a little wooden fence and waved at a brown cow near the stream. Soon the breeze grew stronger and rustled the leaves. Holding the string tightly, 
+  greedy : and the bird was so happy to have a great time.|
+  t=0.55 : and they were all happy.|
+
+========================================================================
+ARM=loxo_sl2c_r32_conv  seed=0  params=792864  steps=800  K=4
+========================================================================
+[P1_Story] PROMPT: Once upon a time, a little girl named Lily found a shiny red ball in the garden. 
+  greedy : She was very happy and wanted to play with her friends. She was so happy to see her friends and played togethe
+  t=0.55 : She wanted to share her mom and dad. She saw something warm and a big pile of the ball. She wanted to make som
+[P2_Cause] PROMPT: Tom was very hungry because he forgot his lunch at home. When he got to the kitchen, 
+  greedy : he saw a big box of colorful toys. The bird was so happy to have a big tree. The bird was so happy to have a b
+  t=0.55 : Tom saw a big silly box. The bird was so happy to have the cloud and had a big family in the world.|
+[P3_Dialog] PROMPT: "Can I play with your dog?" asked Sam. "Yes," said Anna, "
+  greedy : Yes, you can have some toy and make you for your toys.  The bird said,  Yes, I will help you find my ball.  Th
+  t=0.55 : Yes, you can have the people is wet.  They both became good friends. They played together all day. They learne
+[P4_Long389B] PROMPT: One sunny morning, a boy named Ben took his bright blue kite to the green hill. The sky was clear and the grass was soft under his shoes. Birds sang in the tall oak trees while fluffy white clouds drifted slowly across the sky. He walked past a little wooden fence and waved at a brown cow near the stream. Soon the breeze grew stronger and rustled the leaves. Holding the string tightly, 
+  greedy : and the bird was so happy that he could help his friends were so happy to see the big tree.|
+  t=0.55 : and they were all happy and had lots of fun.|

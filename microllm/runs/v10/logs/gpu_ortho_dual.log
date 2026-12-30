@@ -1,0 +1,19 @@
+[ckpt] loaded 9965511 params <- ckpts/blood_10m_m3.bin
+M3 FP16 val prefill (32 docs x 2047 B) done in 1.67s
+  fit m3_val_g24 steps=6 regularized_nats=0.622705411 maxgrad=4.6e-14
+  fit m3_val_tc40 steps=8 regularized_nats=0.618032400 maxgrad=4.88e-12
+
+Running Pass A (base_fp16 + v9_g24 + transcopy_g40) on 48 locked test files...
+Pass A done in 15.71s
+Running Pass B (gpu_ridge + naive_dual) on 48 locked test files...
+Pass B done in 16.30s
+Running Pass C (ortho_dual: Post-Copy Residual GPU Ridge + TransCopy-40) on 48 locked test files...
+Pass C done in 16.95s  (post-copy surprise energy ratio: 0.962)
+
+=== M3 10M LIVE GPU LOCKED TEST SUMMARY (48 files x 2,047 B = 98,256 B) ===
+  base_fp16       : 0.929778 BPB  (vs base +0.000000,  0/48 | vs tc40 -0.034680,  4/48 | vs naive -0.034524,  4/48)
+  gpu_ridge_64k   : 0.925225 BPB  (vs base +0.004553, 41/48 | vs tc40 -0.030127,  2/48 | vs naive -0.029970,  6/48)
+  v9_g24          : 0.898955 BPB  (vs base +0.030823, 45/48 | vs tc40 -0.003858, 13/48 | vs naive -0.003701, 14/48)
+  transcopy_g40   : 0.895098 BPB  (vs base +0.034680, 44/48 | vs tc40 +0.000000,  0/48 | vs naive +0.000157, 27/48)
+  naive_dual      : 0.895255 BPB  (vs base +0.034524, 44/48 | vs tc40 -0.000157, 21/48 | vs naive +0.000000,  0/48)
+  ortho_dual      : 0.895181 BPB  (vs base +0.034598, 44/48 | vs tc40 -0.000083, 23/48 | vs naive +0.000074, 29/48)

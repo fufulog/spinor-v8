@@ -1,0 +1,112 @@
+// file: pkg/bsqlite/query/fast_scan/agg.blood
+/// `bsqlite` register-based fast aggregate scan planning and execution.
+namespace bsqlite
+
+// ---- aggregate scans -----------------------------------------------------------
+
+/// An aggregate whose integer inputs step in registers.
+@derive(Copy, Eq)
+priv enum FastAggOp { CountStar, CountCol, Sum, Total, Avg, Min, Max }
+
+/// Unary scalar wrapped directly around a local column in `fast_agg`.
+@derive(Copy, Eq)
+priv enum FastUnaryOp { None, Length, Octets, Abs }
+
+priv const NO_ARITH: u32 = std.u32.MAX
+priv const ASCII_SWAR_LO: u64 = 0x0101_0101_0101_0101u64
+priv const ASCII_SWAR_HI: u64 = 0x8080_8080_8080_8080u64
+
+@derive(Copy)
+priv struct FastAggTerm { priv op: FastAggOp, priv col: LocalCol, priv affinity: Affinity, priv coll: Collation, priv unary: FastUnaryOp = .None }
+
+@derive(Copy)
+priv enum FastAggMode { Ungrouped, Grouped(LocalCol) }
+
+/// One table, at most one integer-or-NULL group key, bare-column, unary scalar
+/// (`length`, `octet_length`, `abs`) or simple arithmetic aggregates, and a
+/// local aggregate filter.
+priv struct FastAggPlan {
+    priv mode: FastAggMode,
+    priv terms: Vec<FastAggTerm>,
+    priv ariths: Vec<LocalArith> = [],
+    priv term_arith: Vec<u32> = [],
+    priv filter: AggFilter,
+    priv need: u64,
+    priv has_unary: bool = false,
+    priv sample_minmax: i32 = -1i32,
+}
+
+@inline
+priv fn unary_scalar(u: FastUnaryOp) -> Scalar {
+    match u { .Length => .Length, .Octets => .Octets, .Abs => .Abs, .None => .Abs }
+}
+
+/// A single-argument `length(col)`, `octet_length(col)`, or `abs(col)` over a
+/// bare local column or rowid, through alias wrappers.
+priv fn local_unary(q: Query, t: TableRef, e: ExprId) -> Option<(FastUnaryOp, LocalCol, Affinity)> {
+    let .Call(c) = q.exprs[gs_target(q, e).raw].kind else { return .None }
+    if c.count != 1 || c.first.to_u64() >= q.args.len() { return .None }
+    let op: FastUnaryOp = match c.func {
+        .Length => .Length,
+        .Octets => .Octets,
+        .Abs => .Abs,
+        _ => return .None,
+    }
+    let (col, affinity) = local_expr(q, t, q.args[c.first.to_u64()])?
+    .Some((op, col, affinity))
+}
+
+/// Non-zero iff `w` contains `0x00` or a byte `>= 0x80`.
+@inline @overflow(wrap)
+priv fn swar_non_ascii_or_nul(w: u64) -> u64 { ((w - ASCII_SWAR_LO) | w) & ASCII_SWAR_HI }
+
+/// Cold fallback for UTF-8 `TEXT` containing `0x00` or bytes `>= 0x80`, matching
+/// `eval_unary(.Length)` exactly (including `utf8_step` on malformed bytes).
+@cold
+priv fn text_len_nul_slow(raw: [u8]) -> i64 {
+    let count: i64 = 0
+    let at: u64 = 0
+    while at < raw.len && raw[at] != 0u8 {
+        at = utf8_step(raw, at)
+        count += 1
+    }
+    count
+}
+
+/// Character length of UTF-8 `TEXT` up to the first `0x00`, identical to
+/// `eval_unary(.Length)`. Returns `raw.len` when every byte is in `0x01..=0x7f`.
+@inline @overflow(wrap)
+priv fn text_len_fast(raw: [u8]) -> i64 {
+    let n = raw.len
+    if n >= 32 {
+        let v1 = std.simd.u8x32.splat(1u8)
+        let v80 = std.simd.u8x32.splat(0x80u8)
+        let bad = std.simd.u8x32.splat(0u8)
+        let limit = n - 32
+        let i = 0u64
+        while i <= limit {
+            let v = std.simd.u8x32.load(raw, i)
+            bad = bad | (v - v1) | v
+            i += 32
+        }
+        if i < n {
+            let v = std.simd.u8x32.load(raw, n - 32)
+            bad = bad | (v - v1) | v
+        }
+        if (bad >= v80).bitmask() == 0u32 { return n.to_i64() }
+        return text_len_nul_slow(raw)
+    }
+    if n >= 16 {
+        let v1 = std.simd.u8x16.splat(1u8)
+        let v80 = std.simd.u8x16.splat(0x80u8)
+        let a = std.simd.u8x16.load(raw, 0)
+        let b = std.simd.u8x16.load(raw, n - 16)
+        let bad = (a - v1) | a | (b - v1) | b
+        if (bad >= v80).bitmask() == 0u32 { return n.to_i64() }
+        return text_len_nul_slow(raw)
+    }
+    if n >= 8 {
+        let w0 = std.bytes.load_u64_le(raw, 0)
+        let w1 = std.bytes.load_u64_le(raw, n - 8)
+        if (swar_non_ascii_or_nul(w0) | swar_non_ascii_or_nul(w1)) == 0u64 { return n.to_i64() }
+        return text_len_nu

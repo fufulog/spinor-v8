@@ -1,0 +1,16 @@
+panel W=4096 fit files=160 external=125 targets=655360
+panel W=4096 val files=80 external=61 targets=327680
+panel W=4096 test files=231 external=179 targets=946176
+verify ab_u1_12     np=18456 rdim=24 zero_shock=0.00e+00 grad_rel=7.801e-04
+verify spin4_kr_h4  np=17424 rdim=16 zero_shock=0.00e+00 grad_rel=1.130e-03
+verify spin4_kr_h8  np=34848 rdim=32 zero_shock=0.00e+00 grad_rel=2.217e-03
+warmfit internal_val (n=25) original=0.617152
+RESULT ab_u1_12     np=18456 4.3s ep= 0 iv=0.617152 | val=0.666518 mix=0.666518 | test=0.635646 mix=0.635646
+RESULT spin4_kr_h4  np=17424 3.3s ep= 1 iv=0.617126 | val=0.666497 mix=0.666503 | test=0.635636 mix=0.635636
+  [Mech spin4_kr_h4] byte reset gates r(b) (mean across 4 heads):
+    {:0.12 }:0.12 (:0.12 ):0.12 [:0.12 ]:0.12 ;:0.12 \n:0.12 ":0.12 ':0.12 /:0.12 ,:0.12 .:0.12 ::0.12 =:0.12 SP:0.12 a-z:0.12
+  [Mech spin4_kr_h4] non-commutativity ||[R(a),R(b)]||_F (max head): [{,(]=0.641 [{,}]=0.898 [(,"]=0.635 [;,N]=0.919
+RESULT spin4_kr_h8  np=34848 5.3s ep= 1 iv=0.617122 | val=0.666487 mix=0.666494 | test=0.635654 mix=0.635641
+  [Mech spin4_kr_h8] byte reset gates r(b) (mean across 8 heads):
+    {:0.12 }:0.12 (:0.12 ):0.12 [:0.12 ]:0.12 ;:0.12 \n:0.12 ":0.12 ':0.12 /:0.12 ,:0.12 .:0.12 ::0.12 =:0.12 SP:0.12 a-z:0.12
+  [Mech spin4_kr_h8] non-commutativity ||[R(a),R(b)]||_F (max head): [{,(]=0.816 [{,}]=0.891 [(,"]=0.869 [;,N]=0.919

@@ -1,0 +1,10 @@
+=== Pure C + SM 12.0 PTX Verification & Finite-Diff Gradcheck (V2) ===
+Arm                 Params  CausalErr    U1EqErr MaxGradErr Finite1024
+------------------------------------------------------------------------
+v7_mid_emb_5m         38766846   0.00e+00        n/a   3.05e-03       True
+v7_mid_state_5m       38766846   0.00e+00        n/a   5.46e-03       True
+v7_6l_base_8m         41225428   0.00e+00        n/a   3.86e-03       True
+v7_6l_emb_8m          41241828   0.00e+00        n/a   5.03e-03       True
+v7_6l_state_8m        41241828   0.00e+00        n/a   3.30e-03       True
+
+5 selected arms passed causality, applicable symmetry checks, gradcheck and T=1024 stability.

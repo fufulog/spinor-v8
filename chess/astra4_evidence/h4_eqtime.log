@@ -1,0 +1,3 @@
+cf3_turn:astra-search       11- 14- 15 ( 18.0/40,  45.0% [33.8,56.2]) md=17.0/18.0 nps=1325k/1614k med=126.0
+cf3_turn:mat-search         19-  9- 12 ( 23.5/40,  58.8% [43.8,73.8]) md=17.0/20.0 nps=1604k/3187k med=113.0
+Done in 498.8s -> /home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/chess/astra4_evidence/h4_eqtime

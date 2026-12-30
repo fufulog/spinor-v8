@@ -1,0 +1,4 @@
+{"task":"mqar","arm":"ref_rope","seed":0,"params":787840,"T":128,"pairs":16,"steps":1200,"sec":30.00,"acc_T":10.40,"acc_2T":4.00}
+{"task":"mqar","arm":"tri_holo_only","seed":0,"params":805200,"T":128,"pairs":16,"steps":1200,"sec":78.26,"acc_T":97.31,"acc_2T":2.84}
+{"task":"mqar","arm":"tri_split_r","seed":0,"params":806232,"T":128,"pairs":16,"steps":1200,"sec":89.15,"acc_T":99.43,"acc_2T":99.27}
+{"task":"mqar","arm":"tri_pure_r0","seed":0,"params":804888,"T":128,"pairs":16,"steps":1200,"sec":86.09,"acc_T":86.65,"acc_2T":85.60}

@@ -1,0 +1,7 @@
+9bb9660bfbfdbba2b46f3bb85b18f0e42db5c36d8924ddf88ad0e03f1f60670f  runs/daughter/build/retention
+a1ba04615aa298b585731c2f22b5ec70108516bf34434170fb62fc6514c81772  runs/daughter/inputs.sha256
+aadf9a3c7d808c8680ee4751a30dcf4ec5dd9375dfc1d2b05645a04cb5429b48  runs/daughter/paths/v5.test.sha256
+1b6e8061e9ea667e1dedd590eb7d5ff8d38ced8681d2de6342436558286e3b94  runs/daughter/models/v5.spinor.42.bin
+bb6d7d6769dc78951856c729afac0037b754a48d9845fed015f7f6fa543fe3ba  runs/daughter/models/v5.spinor.43.bin
+93ba759c930e581114b4004fda314d1a26cd294f4fa9bf7a9d8f365dc58ac9c2  runs/daughter/models/v5.spinor.44.bin
+5c1377c06e9ddb06aeb6bf025a1d95cc88ded245d18553a5aae29e07a3f18899  runs/daughter/retention/v5.spinor.csv

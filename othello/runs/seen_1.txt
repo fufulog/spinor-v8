@@ -1,0 +1,6 @@
+first version, 1 sweep, x1000                loss  2.01 ±0.14  win% lost  3.20  best-move 60.5%  early  1.68 mid  2.46 late  1.89 
+measured spread, 1 sweeps, damping 1.0, x1000 loss  2.00 ±0.14  win% lost  3.20  best-move 60.2%  early  1.68 mid  2.31 late  2.03 
+measured spread, 2 sweeps, damping 1.0, x1000 loss  1.97 ±0.14  win% lost  3.06  best-move 61.8%  early  1.60 mid  2.33 late  2.00 
+measured spread, 4 sweeps, damping 1.0, x1000 loss  2.06 ±0.14  win% lost  3.18  best-move 60.2%  early  1.60 mid  2.39 late  2.23 
+measured spread, 4 sweeps, damping 0.5, x1000 loss  2.04 ±0.14  win% lost  3.16  best-move 60.1%  early  1.76 mid  2.32 late  2.06 
+measured spread, 8 sweeps, damping 0.5, x1000 loss  2.10 ±0.14  win% lost  3.22  best-move 60.3%  early  1.64 mid  2.43 late  2.27 

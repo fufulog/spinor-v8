@@ -1,0 +1,21 @@
+arm=v6_prior_rot1_5m seed=0 data=blood_v3 B=8 T=1024 accumulation=2 steps=1500 lr=0.003 muon=0.03 wsd=1 GEMM=fp16 loss_scale=128
+[v6_prior_rot1_5m   s=0] step    1/1500  train_bpb=7.4508    16.8k tok/s    1.0s
+[v6_prior_rot1_5m   s=0] step   20/1500  train_bpb=4.1910    32.5k tok/s   10.1s
+[v6_prior_rot1_5m   s=0] step  100/1500  train_bpb=1.9852    33.1k tok/s   49.4s
+[v6_prior_rot1_5m   s=0] step  300/1500  train_bpb=2.0214    32.2k tok/s  152.7s
+    [ckpt] saved 38750446 params -> ckpts/blood_v6_prior_rot1_5m.bin
+[v6_prior_rot1_5m   s=0] step  600/1500  train_bpb=1.1765    32.4k tok/s  303.1s
+    [ckpt] saved 38750446 params -> ckpts/blood_v6_prior_rot1_5m.bin
+[v6_prior_rot1_5m   s=0] step  900/1500  train_bpb=1.1382    33.0k tok/s  447.3s
+    [ckpt] saved 38750446 params -> ckpts/blood_v6_prior_rot1_5m.bin
+[v6_prior_rot1_5m   s=0] step 1200/1500  train_bpb=1.1110    33.1k tok/s  594.5s
+    [ckpt] saved 38750446 params -> ckpts/blood_v6_prior_rot1_5m.bin
+[v6_prior_rot1_5m   s=0] step 1500/1500  train_bpb=1.0919    33.3k tok/s  738.3s
+    [ckpt] saved 38750446 params -> ckpts/blood_v6_prior_rot1_5m.bin
+==> v6_prior_rot1_5m   s=0 params=38750446 | val=1.0209 (q1=1.301->q4=0.877) | 2T_tail=0.9171 4T_tail=0.8588 | ood=2.361 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 738.4s (33k/s)
+    B1_Fn (greedy):     let s = std.bytes.Bytes.new()
+    let s = std.bytes.Bytes.new()
+    let s = std.bytes.Bytes.new()
+    let s = std.bytes.Bytes.new()
+    let s = std.bytes.By
+Sun Dec 27 07:51:12 AM UTC 2026

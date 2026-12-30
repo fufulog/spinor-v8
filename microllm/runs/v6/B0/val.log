@@ -1,0 +1,11 @@
+weights=77877232 state=10162448 buffers=2766032 memory=65536 docs=16 split=val policy=1
+rep 0  interactive  8497.1 B/s 117.69 us/B A=1.00 verified/call=1.00 repairs=0 mismatch=0/4096 repeated4=70.3%
+rep 0       queued  9147.9 B/s 109.31 us/B A=1.00 verified/call=1.00 repairs=0 mismatch=0/4096 repeated4=70.3%
+rep 0         copy 21100.4 B/s  47.39 us/B A=5.29 verified/call=6.65 repairs=162 mismatch=0/4096 repeated4=70.3%
+rep 0         long 20663.1 B/s  48.40 us/B A=5.41 verified/call=7.19 repairs=165 mismatch=0/4096 repeated4=70.3%
+rep 0        short 20588.0 B/s  48.57 us/B A=4.77 verified/call=5.84 repairs=151 mismatch=0/4096 repeated4=70.3%
+rep 1       queued  9148.4 B/s 109.31 us/B A=1.00 verified/call=1.00 repairs=0 mismatch=0/4096 repeated4=70.3%
+rep 1         copy 21102.4 B/s  47.39 us/B A=5.29 verified/call=6.65 repairs=162 mismatch=0/4096 repeated4=70.3%
+rep 1         long 20666.6 B/s  48.39 us/B A=5.41 verified/call=7.19 repairs=165 mismatch=0/4096 repeated4=70.3%
+rep 1        short 20548.2 B/s  48.67 us/B A=4.77 verified/call=5.84 repairs=151 mismatch=0/4096 repeated4=70.3%
+rep 1  interactive  8492.7 B/s 117.75 us/B A=1.00 verified/call=1.00 repairs=0 mismatch=0/4096 repeated4=70.3%

@@ -1,0 +1,4 @@
+field_s0 (3224 outer), 1 ply vs 64MB net, raw policy      91.0% ± 1.9  (W 90.1 D 1.8 L 8.1, 800 games)  0.24 / 0.08 ms/move
+field_s0 (3224 outer), 1 ply vs 64MB net + 50-sim MCTS    75.7% ± 2.8  (W 74.5 D 2.4 L 23.1, 800 games)  0.38 / 1.81 ms/move
+board_s0 (2864 outer), 1 ply vs 64MB net, raw policy      76.6% ± 2.9  (W 75.9 D 1.4 L 22.8, 800 games)  0.06 / 0.03 ms/move
+board_s0 (2864 outer), 1 ply vs 64MB net + 50-sim MCTS    50.9% ± 3.3  (W 49.9 D 2.1 L 48.0, 800 games)  0.02 / 1.33 ms/move

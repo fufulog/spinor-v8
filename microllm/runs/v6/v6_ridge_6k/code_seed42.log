@@ -1,0 +1,10 @@
+[ckpt] loaded 38734062 params <- ckpts/blood_v6_ridge_6k.bin
+code_v6: tasks=18 draws=8 policy=0 z4_guard=0 seed=42 total_bytes=17786 elapsed=1.865s (9534.3 B/s)
+[ckpt] loaded 38734062 params <- ckpts/blood_v6_ridge_6k.bin
+code_v6: tasks=18 draws=8 policy=1 z4_guard=0 seed=42 total_bytes=17516 elapsed=1.860s (9416.4 B/s)
+[ckpt] loaded 38734062 params <- ckpts/blood_v6_ridge_6k.bin
+code_v6: tasks=18 draws=8 policy=1 z4_guard=1 seed=42 total_bytes=17648 elapsed=1.870s (9436.5 B/s)
+arm                  checked   passed   chk_d0   any_chk  any_pass  solved_tasks
+v6_muted             39/144    0/144    7/18    12/18      0/18    []
+v6_live_ridge        47/144    0/144    6/18    13/18      0/18    []
+v6_live_z4guard      47/144    0/144    6/18    13/18      0/18    []

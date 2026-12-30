@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Spinor-V8-12L-27M Pure-Byte Pretraining &amp; Blood Results</title>
+<style>
+  :root {
+    --gap: 14px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    color: var(--foreground, #e6edf3);
+    font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .stack { display: flex; flex-direction: column; gap: 14px; }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .kpi {
+    background: var(--card, rgba(255,255,255,0.04));
+    border: 1px solid var(--border, rgba(255,255,255,0.12));
+    border-radius: var(--radius, 8px);
+    padding: 12px 14px;
+  }
+  .kpi-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted-foreground, #8b949e);
+  }
+  .kpi-val {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 16px;
+    font-weight: 700;
+    margin-top: 3px;
+    white-space: nowrap;
+    color: var(--foreground, #e6edf3);
+  }
+  .kpi-sub {
+    font-size: 11px;
+    color: var(--success, #3fb950);
+    margin-top: 2px;
+  }
+  .grid2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .panel {
+    background: var(--card, rgba(255,255,255,0.04));
+    border: 1px solid var(--border, rgba(255,255,255,0.12));
+    border-radius: var(--radius, 8px);
+    padding: 16px;
+  }
+  .panel h3 {
+    margin: 0 0 4px 0;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--foreground, #e6edf3);
+  }
+  .panel .sub {
+    margin: 0 0 10px 0;
+    font-size: 11.5px;
+    color: var(--muted-foreground, #8b949e);
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+    font-size: 11px;
+    color: var(--muted-foreground, #8b949e);
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .dot { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+  .tbl-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10.5px;
+    font-family: var(--font-mono, ui-monospace, monospace);
+  }
+  th, td {
+    padding: 5px 5px;
+    text-align: right;
+    border-bottom: 1px solid var(--border, rgba(255,255,255,0.1));
+    white-space: nowrap;
+  }
+  th:first-child, td:first-child { text-align: left; font-family: var(--font-sans, system-ui, sans-serif); }
+  th {
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: var(--muted-foreground, #8b949e);
+  }
+  tr.hl td { background: var(--accent-surface, rgba(88,166,255,0.09)); font-weight: 600; }
+  .tag {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    background: var(--secondary, rgba(255,255,255,0.08));
+    color: var(--foreground, #e6edf3);
+    margin-left: 4px;
+  }
+  .win { color: var(--success, #3fb950); font-weight: 700; }
+  svg text { font-family: var(--font-mono, ui-monospace, monospace); }
+  @media (max-width: 640px) {
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="stack">
+
+  <!-- KPI Summary Strip -->
+  <div class="kpis">
+    <div class="kpi">
+      <div class="kpi-label">Locked Test BPB (Base)</div>
+      <div class="kpi-val">0.8339</div>
+      <div class="kpi-sub">-0.0228 vs 41.2M V7 (-33% size)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Rich-12 / Suite-16 (V8-MA)</div>
+      <div class="kpi-val">8/12 · 13/16</div>
+      <div class="kpi-sub">66.7% / 81.3% hidden (all-time)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Eve Old-88 / Hard-32</div>
+      <div class="kpi-val">58/88 · 6/32</div>
+      <div class="kpi-sub">brackets_ok solved exhaustively</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Pure On-Policy RLVR</div>
+      <div class="kpi-val">3.0× · 96.8%</div>
+      <div class="kpi-sub">pass@16 6.7→20% · Eve-31 chk1</div>
+    </div>
+  </div>
+
+  <!-- Row 1: Pretraining Curve + 6-Arm Shootout -->
+  <div class="grid2">
+    <div class="panel">
+      <h3>Stage 1 + Stage 2 Pretraining Curve (Pure Bytes)</h3>
+      <p class="sub">LR halving at step 7,000 broke the Brownian floor (-0.071 BPB); 27.5M V8 beats 41.2M V7</p>
+      <svg id="chart-pretrain" width="100%" height="215" viewBox="0 0 330 215" role="img" aria-label="Pretraining validation BPB trajectory"></svg>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--chart-1,#58a6ff)"></i>V8-12L-27M Pure</span>
+        <span><i class="dot" style="background:var(--chart-2,#3fb950)"></i>V8 MidTrain (28% algo)</span>
+        <span><i class="dot" style="background:var(--chart-4,#f0883e)"></i>41.2M V7-6L-10k ref</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>6-Arm Iso-Token Shootout (Step 800, 13.1M B)</h3>
+      <p class="sub">12L×256×F896 + lean 65K n-gram (27.5M) beats all wider/larger arms on val &amp; 4T_tail</p>
+      <svg id="chart-shootout" width="100%" height="215" viewBox="0 0 330 215" role="img" aria-label="6-arm architecture shootout"></svg>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--chart-1,#58a6ff)"></i>Val 1K BPB</span>
+        <span><i class="dot" style="background:var(--chart-3,#a371f7)"></i>4T_tail (4K) BPB</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 2: Blood Coding Benchmarks + On-Policy Fresh-ZPD RLVR -->
+  <div class="grid2">
+    <div class="panel">
+      <h3>Blood 0.0.26 Benchmarks: 41.2M V16 vs 27.5M V8</h3>
+      <p class="sub">Native hidden/exhaustive pass rates (%) — best of 16×1 / 8×2 (plus Eve-Old88 greedy g1)</p>
+      <svg id="chart-bench" width="100%" height="225" viewBox="0 0 330 225" role="img" aria-label="Blood coding benchmark comparison"></svg>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--muted-foreground,#8b949e)"></i>V16_MA (41.2M)</span>
+        <span><i class="dot" style="background:var(--chart-4,#f0883e)"></i>V8_Mid (0-SFT)</span>
+        <span><i class="dot" style="background:var(--chart-1,#58a6ff)"></i>V8_MA (27.5M)</span>
+        <span><i class="dot" style="background:var(--chart-2,#3fb950)"></i>V8_RLVR R3</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Pure On-Policy Fresh-ZPD RLVR (0 Gold Answers)</h3>
+      <p class="sub">3 rounds × 120 fresh VM-verified tasks × 16 rollouts — nonzero-support families surge 3–4×</p>
+      <svg id="chart-rlvr" width="100%" height="225" viewBox="0 0 330 225" role="img" aria-label="Fresh ZPD RLVR trajectory"></svg>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--chart-2,#3fb950)"></i>Pool pass@16</span>
+        <span><i class="dot" style="background:var(--chart-1,#58a6ff)"></i>Pool pass@1</span>
+        <span><i class="dot" style="background:var(--chart-3,#a371f7)"></i>bytes</span>
+        <span><i class="dot" style="background:var(--chart-4,#f0883e)"></i>set</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Complete Lineage Table -->
+  <div class="panel">
+    <h3>Complete Head-to-Head Verification Matrix (Pure Byte-Level, V=256)</h3>
+    <p class="sub">All V8 models are 33% smaller (27.5M: 23.2M dense + 4.3M ng) than V7/V16 (41.2M: 7.6M dense + 33.6M ng) and beat V7 pure base on locked test</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>Val / 4T</th>
+            <th>Test</th>
+            <th>Rich-12</th>
+            <th>Suite-16</th>
+            <th>Eve-31</th>
+            <th>Old-88</th>
+            <th>Hard-32</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>V7-6L-10k <span class="tag">41M</span></td>
+            <td>0.877/0.718</td>
+            <td>0.8568</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>V16_MultiAST <span class="tag">41M</span></td>
+            <td>0.900/0.749</td>
+            <td>—</td>
+            <td>5/7/6</td>
+            <td>6/11/11</td>
+            <td>—·12/21</td>
+            <td>25/55</td>
+            <td>—/—/2</td>
+          </tr>
+          <tr>
+            <td>V8_Base_Pure <span class="tag">0-SFT</span></td>
+            <td class="win">0.852/0.688</td>
+            <td class="win">0.8339</td>
+            <td>0/0/0</td>
+            <td>2/2/2</td>
+            <td>15·0/2</td>
+            <td>4/11</td>
+            <td>0/0/0</td>
+          </tr>
+          <tr>
+            <td>V8_MidTrain <span class="tag">0-SFT</span></td>
+            <td>0.864/0.702</td>
+            <td>0.8468</td>
+            <td>4/7/<span class="win">8</span></td>
+            <td>1/3/3</td>
+            <td>25·4/13</td>
+            <td>16/36</td>
+            <td>2/3/<span class="win">6</span></td>
+          </tr>
+          <tr class="hl">
+            <td>V8_MultiAST <span class="tag">1-SFT</span></td>
+            <td>0.872/0.711</td>
+            <td>0.8545</td>
+            <td class="win">6/8/8</td>
+            <td class="win">10/13/12</td>
+            <td>27·11/<span class="win">23</span></td>
+            <td>24/<span class="win">58</span></td>
+            <td>2/<span class="win">5</span>/4</td>
+          </tr>
+          <tr class="hl">
+            <td>V8_RLVR_R3 <span class="tag">+3RL</span></td>
+            <td>0.871/0.711</td>
+            <td>0.8536</td>
+            <td>5/7/7</td>
+            <td>8/12/11</td>
+            <td class="win">30·13/21</td>
+            <td class="win">28/55</td>
+            <td><span class="win">3</span>/3/3</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+<script>
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, text) {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v);
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+const C = {
+  c1: "var(--chart-1, #58a6ff)",
+  c2: "var(--chart-2, #3fb950)",
+  c3: "var(--chart-3, #a371f7)",
+  c4: "var(--chart-4, #f0883e)",
+  fg: "var(--foreground, #e6edf3)",
+  mut: "var(--muted-foreground, #8b949e)",
+  grd: "var(--border, rgba(255,255,255,0.12))",
+};
+
+// 1. Pretraining trajectory chart
+(function() {
+  const svg = document.getElementById("chart-pretrain");
+  const m = { l: 38, r: 40, t: 12, b: 28 }, w = 330 - m.l - m.r, h = 215 - m.t - m.b;
+  const xMin = 0, xMax = 10700, yMin = 0.83, yMax = 1.18;
+  const sx = x => m.l + (x - xMin) / (xMax - xMin) * w;
+  const sy = y => m.t + (yMax - y) / (yMax - yMin) * h;
+
+  [0.85, 0.90, 0.95, 1.00, 1.05, 1.10, 1.15].forEach(yv => {
+    svg.appendChild(el("line", { x1: m.l, x2: m.l + w, y1: sy(yv), y2: sy(yv), stroke: C.grd, "stroke-width": 1 }));
+    svg.appendChild(el("text", { x: m.l - 5, y: sy(yv) + 3, fill: C.mut, "font-size": 9, "text-anchor": "end" }, yv.toFixed(2)));
+  });
+  [0, 2500, 5500, 7000, 9000, 10500].forEach(xv => {
+    svg.appendChild(el("text", { x: sx(xv), y: m.t + h + 14, fill: C.mut, "font-size": 8.5, "text-anchor": "middle" }, xv === 0 ? "0" : (xv / 1000) + "k"));
+  });
+
+  // V7-6L-10k reference line
+  svg.appendChild(el("line", { x1: m.l, x2: m.l + w, y1: sy(0.8769), y2: sy(0.8769), stroke: C.c4, "stroke-width": 1.3, "stroke-dasharray": "4,3" }));
+  svg.appendChild(el("text", { x: m.l + 4, y: sy(0.8769) - 4, fill: C.c4, "font-size": 8.5 }, "V7-6L 41.2M (0.877)"));
+
+  // LR halve marker at step 7000
+  svg.appendChild(el("line", { x1: sx(7000), x2: sx(7000), y1: m.t, y2: m.t + h, stroke: C.mut, "stroke-width": 1, "stroke-dasharray": "2,3" }));
+  svg.appendChild(el("text", { x: sx(7000) - 3, y: m.t + 10, fill: C.mut, "font-size": 8, "text-anchor": "end" }, "LR÷2"));
+
+  const purePts = [[800, 1.1430], [2500, 1.0556], [5500, 0.9840], [7000, 0.9714], [9000, 0.9066], [10500, 0.8521]];
+  const midPts = [[9000, 0.9066], [9500, 0.8771], [10000, 0.8691], [10500, 0.8642]];
+
+  svg.appendChild(el("polyline", { fill: "none", stroke: C.c1, "stroke-width": 2.2, points: purePts.map(p => `${sx(p[0]).toFixed(1)},${sy(p[1]).toFixed(1)}`).join(" ") }));
+  svg.appendChild(el("polyline", { fill: "none", stroke: C.c2, "stroke-width": 2.0, "stroke-dasharray": "3,2", points: midPts.map(p => `${sx(p[0]).toFixed(1)},${sy(p[1]).toFixed(1)}`).join(" ") }));
+
+  purePts.forEach(([x, y]) => {
+    svg.appendChild(el("circle", { cx: sx(x), cy: sy(y), r: 3.2, fill: C.c1 }));
+  });
+  svg.appendChild(el("circle", { cx: sx(10500), cy: sy(0.8642), r: 3.2, fill: C.c2 }));
+  svg.appendChild(el("text", { x: sx(10500) + 5, y: sy(0.8521) + 4, fill: C.c1, "font-size": 8.5, "font-weight": 700, "text-anchor": "start" }, "0.852"));
+  svg.appendChild(el("text", { x: sx(10500) + 5, y: sy(0.8642) + 2, fill: C.c2, "font-size": 8.2, "text-anchor": "start" }, "0.864"));
+})();
+
+// 2. 6-Arm Shootout Horizontal Bar Chart
+(function() {
+  const svg = document.getElementById("chart-shootout");
+  const arms = [
+    { name: "8L-384 ng0", val: 1.1904, t4: 1.0152 },
+    { name: "V7-6L 41M", val: 1.1763, t4: 1.0145 },
+    { name: "8L-384 F896", val: 1.1594, t4: 0.9892 },
+    { name: "8L-384 262K", val: 1.1567, t4: 0.9940 },
+    { name: "12L-256 F448", val: 1.1552, t4: 0.9843 },
+    { name: "12L-256 F896*", val: 1.1430, t4: 0.9835, win: true },
+  ];
+  const m = { l: 84, r: 36, t: 10, b: 22 }, w = 330 - m.l - m.r, h = 215 - m.t - m.b;
+  const xMin = 0.95, xMax = 1.21;
+  const sx = v => m.l + (v - xMin) / (xMax - xMin) * w;
+  const rowH = h / arms.length;
+
+  [0.98, 1.05, 1.12, 1.19].forEach(xv => {
+    svg.appendChild(el("line", { x1: sx(xv), x2: sx(xv), y1: m.t, y2: m.t + h, stroke: C.grd, "stroke-width": 1 }));
+    svg.appendChild(el("text", { x: sx(xv), y: m.t + h + 13, fill: C.mut, "font-size": 8.5, "text-anchor": "middle" }, xv.toFixed(2)));
+  });
+
+  arms.forEach((a, i) => {
+    const y0 = m.t + i * rowH + 4;
+    svg.appendChild(el("text", { x: m.l - 5, y: y0 + 13, fill: a.win ? C.c2 : C.fg, "font-size": 8.8, "font-weight": a.win ? 700 : 400, "text-anchor": "end" }, a.name));
+    svg.appendChild(el("rect", { x: m.l, y: y0 + 1, width: Math.max(2, sx(a.val) - m.l), height: 9, rx: 2, fill: a.win ? C.c2 : C.c1, opacity: a.win ? 0.95 : 0.78 }));
+    svg.appendChild(el("text", { x: sx(a.val) + 3, y: y0 + 9, fill: a.win ? C.c2 : C.mut, "font-size": 8, "font-weight": a.win ? 700 : 400 }, a.val.toFixed(3)));
+    svg.appendChild(el("rect", { x: m.l, y: y0 + 12, width: Math.max(2, sx(a.t4) - m.l), height: 7, rx: 2, fill: C.c3, opacity: a.win ? 0.95 : 0.65 }));
+    svg.appendChild(el("text", { x: sx(a.t4) + 3, y: y0 + 18.5, fill: C.mut, "font-size": 7.5 }, a.t4.toFixed(3)));
+  });
+})();
+
+// 3. Blood Coding Benchmarks Grouped Bars
+(function() {
+  const svg = document.getElementById("chart-bench");
+  const suites = [
+    { name: "Rich-12", vals: [58.3, 66.7, 66.7, 58.3] },
+    { name: "Suite-16", vals: [68.8, 18.8, 81.3, 75.0] },
+    { name: "Eve-31", vals: [67.7, 45.2, 74.2, 67.7] },
+    { name: "Old-88", vals: [62.5, 40.9, 65.9, 62.5] },
+    { name: "Old88 g1", vals: [28.4, 18.2, 27.3, 31.8] },
+    { name: "Hard-32", vals: [6.3, 18.8, 15.6, 9.4] },
+  ];
+  const cols = [C.mut, C.c4, C.c1, C.c2];
+  const m = { l: 30, r: 8, t: 14, b: 28 }, w = 330 - m.l - m.r, h = 225 - m.t - m.b;
+  const sy = v => m.t + (100 - v) / 100 * h;
+
+  [0, 25, 50, 75, 100].forEach(yv => {
+    svg.appendChild(el("line", { x1: m.l, x2: m.l + w, y1: sy(yv), y2: sy(yv), stroke: C.grd, "stroke-width": 1 }));
+    svg.appendChild(el("text", { x: m.l - 4, y: sy(yv) + 3, fill: C.mut, "font-size": 8.5, "text-anchor": "end" }, yv + "%"));
+  });
+
+  const gw = w / suites.length;
+  const bw = Math.floor((gw - 10) / 4);
+  suites.forEach((s, gi) => {
+    const gx = m.l + gi * gw + 5;
+    s.vals.forEach((v, bi) => {
+      const bh = Math.max(1, h - (sy(v) - m.t));
+      svg.appendChild(el("rect", { x: gx + bi * (bw + 1), y: sy(v), width: bw, height: bh, rx: 1.5, fill: cols[bi], opacity: bi === 0 ? 0.65 : 0.92 }));
+    });
+    const best = Math.max(...s.vals);
+    svg.appendChild(el("text", { x: gx + 2 * bw, y: sy(best) - 3, fill: C.fg, "font-size": 7.8, "font-weight": 700, "text-anchor": "middle" }, best.toFixed(0) + "%"));
+    svg.appendChild(el("text", { x: gx + 2 * bw, y: m.t + h + 14, fill: C.mut, "font-size": 8, "text-anchor": "middle" }, s.name));
+  });
+})();
+
+// 4. Fresh-ZPD Pure On-Policy RLVR Trajectory
+(function() {
+  const svg = document.getElementById("chart-rlvr");
+  const m = { l: 32, r: 28, t: 14, b: 28 }, w = 330 - m.l - m.r, h = 225 - m.t - m.b;
+  const sx = r => m.l + (r - 1) / 2 * w;
+  const sy = v => m.t + (60 - v) / 60 * h;
+
+  [0, 15, 30, 45, 60].forEach(yv => {
+    svg.appendChild(el("line", { x1: m.l, x2: m.l + w, y1: sy(yv), y2: sy(yv), stroke: C.grd, "stroke-width": 1 }));
+    svg.appendChild(el("text", { x: m.l - 4, y: sy(yv) + 3, fill: C.mut, "font-size": 8.5, "text-anchor": "end" }, yv + "%"));
+  });
+  [1, 2, 3].forEach(r => {
+    svg.appendChild(el("text", { x: sx(r), y: m.t + h + 15, fill: C.mut, "font-size": 9, "text-anchor": "middle" }, "Round " + r));
+  });
+
+  const series = [
+    { col: C.c3, dash: "3,2", pts: [[1, 27.3], [2, 38.5], [3, 53.3]], lbl: "53%" },
+    { col: C.c4, dash: "3,2", pts: [[1, 14.3], [2, 42.1], [3, 52.9]], lbl: "" },
+    { col: C.c2, dash: "",    pts: [[1, 6.7],  [2, 17.5], [3, 20.0]], lbl: "20.0%" },
+    { col: C.c1, dash: "",    pts: [[1, 4.2],  [2, 16.7], [3, 16.7]], lbl: "16.7%" },
+  ];
+  series.forEach(s => {
+    const attrs = { fill: "none", stroke: s.col, "stroke-width": s.dash ? 1.8 : 2.5, points: s.pts.map(p => `${sx(p[0]).toFixed(1)},${sy(p[1]).toFixed(1)}`).join(" ") };
+    if (s.dash) attrs["stroke-dasharray"] = s.dash;
+    svg.appendChild(el("polyline", attrs));
+    s.pts.forEach(([r, v]) => svg.appendChild(el("circle", { cx: sx(r), cy: sy(v), r: s.dash ? 2.8 : 3.5, fill: s.col })));
+  });
+  svg.appendChild(el("text", { x: sx(3) - 6, y: sy(53.3) - 5, fill: C.c3, "font-size": 8.5, "font-weight": 700, "text-anchor": "end" }, "bytes/set 53%"));
+  svg.appendChild(el("text", { x: sx(3) - 6, y: sy(20.0) - 5, fill: C.c2, "font-size": 8.8, "font-weight": 700, "text-anchor": "end" }, "p@16: 20.0% (3×)"));
+  svg.appendChild(el("text", { x: sx(3) - 6, y: sy(16.7) + 12, fill: C.c1, "font-size": 8.5, "font-weight": 700, "text-anchor": "end" }, "p@1: 16.7% (4×)"));
+  svg.appendChild(el("text", { x: sx(2.25), y: sy(4.5), fill: C.mut, "font-size": 7.8, "text-anchor": "middle" }, "0%-support (bits/enum/opt/struct) = 0%"));
+})();
+</script>
+</body>
+</html>

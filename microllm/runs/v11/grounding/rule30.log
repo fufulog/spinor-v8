@@ -1,0 +1,3 @@
+Coder-v3 {'wrong': 13, 'nocompile': 10, 'trap': 1}
+SpecGnd-41M {'nocompile': 10, 'wrong': 13, 'PASS': 1}
+cell code sibling alternate '    l ^ (c & r)\n}'

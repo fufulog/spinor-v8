@@ -1,0 +1,3 @@
+## Confirmatory reply-depth games
+
+After seeing a 54.5/100 pilot score, use 256 different seeds/openings accepted by the original match.opening rule. None occur in either older opening set. Use all of them without optional stopping or changing the budget. Use both colors and match.py's depth-three move/tie policy. Assign the eight trained seeds cyclically by opening index, so each gets 32 pairs with the same seed on both sides. Compare the fourth versus third local sweep using the same n=3 training weights for each table layout. Include the parameter-free version separately. Compare tied against untied at n=3. The opening, not color, is the bootstrap unit. Keep the larger run separate from the pilot.

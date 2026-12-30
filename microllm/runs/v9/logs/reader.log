@@ -1,0 +1,3 @@
+reader7 fit n=512000 rows=125 bpb=0.574727245 max_file_delta=4.96e-12 mass_error=4e-15 payload=1024 live=16416 file=262176 scratch=10288 threads=12 cpu_us_site=5.5584
+reader7 val n=249856 rows=61 bpb=0.619602040 max_file_delta=4.96e-12 mass_error=3.66e-15 payload=1024 live=16416 file=262176 scratch=10288 threads=12 cpu_us_site=5.7531
+reader7 test n=733184 rows=179 bpb=0.585752086 max_file_delta=4.99e-12 mass_error=4.44e-15 payload=1024 live=16416 file=262176 scratch=10288 threads=12 cpu_us_site=5.7067

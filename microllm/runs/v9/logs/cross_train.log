@@ -1,0 +1,8 @@
+fit norm 31337 rows=128000 active=237581 wall=249.32145 tps=65714
+standalone validation norm seed=31337 n=1078 bpb=1.962894086
+fit norm 31337 rows=128000 active=237581 wall=307.17990 tps=53337
+standalone validation norm seed=31337 n=1078 bpb=1.961691287
+fit norm 44321 rows=128000 active=237581 wall=302.89940 tps=54091
+standalone validation norm seed=44321 n=1078 bpb=1.965228886
+fit norm 44321 rows=128000 active=237581 wall=334.68050 tps=48954
+standalone validation norm seed=44321 n=1078 bpb=2.391014567

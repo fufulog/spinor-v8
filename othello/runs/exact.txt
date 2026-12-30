@@ -1,0 +1,8 @@
+tic-tac-toe                      4520 positions: won 2836 lost 632 drawn 1052, disagreements with minimax: 0
+misere tic-tac-toe               4520 positions: won 2112 lost 1444 drawn 964, disagreements with minimax: 0
+connect four 4x4               134289 positions: won 38675 lost 10830 drawn 84784, disagreements with minimax: 0
+othello 4x4                     56621 positions: won 28536 lost 23831 drawn 4254, disagreements with minimax: 0
+domineering 4x4                  2233 positions: won 1477 lost 756 drawn 0, disagreements with minimax: 0
+clobber 4x3                     12347 positions: won 7678 lost 4669 drawn 0, disagreements with minimax: 0
+hex 3x3                          4520 positions: won 3401 lost 1119 drawn 0, disagreements with minimax: 0
+breakthrough 3x5              1205824 positions: won 945115 lost 260709 drawn 0, disagreements with minimax: 0

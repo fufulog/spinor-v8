@@ -1,0 +1,253 @@
+{
+  "tag": "v15_2_grokrich_41m",
+  "ckpt": "runs/v15_2/v15_2_grokrich_41m/model.bin",
+  "rich12": {
+    "g1": {
+      "pub": 3,
+      "hid": 3,
+      "names": [
+        "set_disjoint_check",
+        "map_weighted_lookup",
+        "bytes_to_base4"
+      ],
+      "saved_bytes": 0
+    },
+    "g3": {
+      "pub": 3,
+      "hid": 3,
+      "names": [
+        "set_disjoint_check",
+        "map_weighted_lookup",
+        "bytes_to_base4"
+      ],
+      "saved_bytes": 15748
+    },
+    "b8r2": {
+      "pub": 3,
+      "hid": 3,
+      "names": [
+        "set_disjoint_check",
+        "map_weighted_lookup",
+        "bytes_to_base4"
+      ],
+      "saved_bytes": 65294
+    },
+    "b16r1": {
+      "pub": 3,
+      "hid": 3,
+      "names": [
+        "set_disjoint_check",
+        "map_weighted_lookup",
+        "bytes_to_base4"
+      ],
+      "saved_bytes": 28440
+    }
+  },
+  "suite16": {
+    "g1": {
+      "pub": 6,
+      "hid": 5,
+      "names": [
+        "filter_gt",
+        "fnv1a_byte",
+        "after_colon_or_empty",
+        "djb2_step",
+        "map_add_scaled"
+      ],
+      "saved_bytes": 0
+    },
+    "g3": {
+      "pub": 7,
+      "hid": 5,
+      "names": [
+        "filter_gt",
+        "fnv1a_byte",
+        "after_colon_or_empty",
+        "djb2_step",
+        "map_add_scaled"
+      ],
+      "saved_bytes": 14923
+    },
+    "b8r2": {
+      "pub": 9,
+      "hid": 7,
+      "names": [
+        "strip_prefix_or_same",
+        "filter_gt",
+        "fnv1a_byte",
+        "hamming_u64",
+        "after_colon_or_empty",
+        "djb2_step",
+        "map_add_scaled"
+      ],
+      "saved_bytes": 54050
+    },
+    "b16r1": {
+      "pub": 10,
+      "hid": 8,
+      "names": [
+        "strip_prefix_or_same",
+        "filter_gt",
+        "fnv1a_byte",
+        "hamming_u64",
+        "after_colon_or_empty",
+        "parse_i64_or",
+        "djb2_step",
+        "map_add_scaled"
+      ],
+      "saved_bytes": 18901
+    }
+  },
+  "eve31": {
+    "g1": {
+      "pass": 8,
+      "saved_bytes": 0,
+      "rescues": [],
+      "names": [
+        "sum_even",
+        "dedup",
+        "evens",
+        "min_of_h",
+        "product_h",
+        "clamp",
+        "safe_div",
+        "unwrap_sum"
+      ]
+    },
+    "g3": {
+      "pass": 10,
+      "saved_bytes": 24316,
+      "rescues": [
+        [
+          "gcd",
+          0,
+          1
+        ],
+        [
+          "max_of",
+          0,
+          2
+        ]
+      ],
+      "names": [
+        "sum_even",
+        "gcd",
+        "max_of",
+        "dedup",
+        "evens",
+        "min_of_h",
+        "product_h",
+        "clamp",
+        "safe_div",
+        "unwrap_sum"
+      ]
+    },
+    "b8r2": {
+      "pass": 16,
+      "saved_bytes": 82295,
+      "rescues": [
+        [
+          "gcd",
+          0,
+          1
+        ],
+        [
+          "count_odd_h",
+          2,
+          1
+        ]
+      ],
+      "names": [
+        "sum_even",
+        "gcd",
+        "max_of",
+        "is_pow2",
+        "next_pow2",
+        "dedup",
+        "evens",
+        "count_byte",
+        "count_odd_h",
+        "min_of_h",
+        "product_h",
+        "sub_h",
+        "clamp",
+        "safe_div",
+        "unwrap_sum",
+        "sum_squares"
+      ]
+    },
+    "b16r1": {
+      "pass": 17,
+      "saved_bytes": 34996,
+      "rescues": [],
+      "names": [
+        "sum_even",
+        "gcd",
+        "max_of",
+        "index_of",
+        "is_pow2",
+        "next_pow2",
+        "dedup",
+        "evens",
+        "count_byte",
+        "count_odd_h",
+        "min_of_h",
+        "product_h",
+        "sub_h",
+        "clamp",
+        "safe_div",
+        "unwrap_sum",
+        "sum_squares"
+      ]
+    },
+    "b4r4": {
+      "pass": 15,
+      "saved_bytes": 174472,
+      "rescues": [
+        [
+          "popcount",
+          0,
+          3
+        ],
+        [
+          "gcd",
+          0,
+          1
+        ],
+        [
+          "max_of",
+          0,
+          2
+        ],
+        [
+          "count_odd_h",
+          2,
+          1
+        ]
+      ],
+      "names": [
+        "sum_even",
+        "popcount",
+        "gcd",
+        "max_of",
+        "next_pow2",
+        "dedup",
+        "evens",
+        "count_byte",
+        "count_odd_h",
+        "min_of_h",
+        "product_h",
+        "sub_h",
+        "clamp",
+        "safe_div",
+        "unwrap_sum"
+      ]
+    }
+  },
+  "v11_bpb": {
+    "form_macro": 0.1234115,
+    "form_micro": 0.19447499754299755,
+    "eng_macro": 0.956988,
+    "rule30_form": 0.442219
+  }
+}

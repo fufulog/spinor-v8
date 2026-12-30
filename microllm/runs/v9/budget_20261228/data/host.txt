@@ -1,0 +1,5 @@
+Mon Dec 28 17:05:12 UTC 2026
+model name	: Intel(R) Core(TM) Ultra 9 285H
+powersave
+1
+Mon Dec 28 17:09:16 UTC 2026

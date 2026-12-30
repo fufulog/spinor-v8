@@ -1,0 +1,14 @@
+/// `spinor`: pure-Blood 4-compartment geometric spinor transformer kernels,
+/// exact adjoint backward passes, Complex Unitary Polar Muon optimizer,
+/// external appendable spinor memory apparatus, and SM 12.0 PTX emitter.
+///
+/// Declares `caps: []` with zero FFI and zero external dependencies beyond `std`.
+Package {
+    name: "spinor"
+    src: "."
+    caps: []
+    batches: [
+        Batch { name: "spinor", include: ["spinor/*.blood"], exclude: ["spinor/*_tests.blood"] }
+        Batch { name: "tests", marks: [.Test, .Leaf], include: ["spinor/*_tests.blood"] }
+    ]
+}

@@ -1,0 +1,4 @@
+LIVE RTX 5050 SM 120 Spinor-V8.5 (cutlass_-prefixed) VERIFICATION PASSED:
+  cutlass_v8_spin4_pure_scan32 (B=16, T=256, H=8): max|err|=2.563e-06 | 13.14 us/call (311.67 M tok/s)
+  cutlass_v8_spin4_kr_seq_fwd  (B=16, T=256, H=8): max|err|=9.835e-07 | 59.14 us/call (69.26 M tok/s)
+  cutlass_v8_spin4_kr_t1       (T=1, H=8, 256-V): max|err|=8.941e-08 | 6.08 us/tok

@@ -1,0 +1,16 @@
+0 1164 0.72689 1s
+100 1164 0.69694 127s
+200 1164 0.54653 248s
+300 1164 0.51477 387s
+400 1164 0.47296 514s
+500 1164 0.47944 632s
+600 1164 0.4653 768s
+700 1164 0.47226 903s
+800 1164 0.46747 1018s
+900 1164 0.46806 1144s
+1000 1164 0.46072 1279s
+1100 1164 0.46479 1408s
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/chess/train2.py:42: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  "dt": float(m.step_dt()), "curve": curve, "by_loops": {}}
+leap_eucl_plus 2702 {1: (0.47617, 0.193), 2: (0.46353, 0.224), 3: (0.46148, 0.222), 4: (3.02569, 0.118), 5: (3.00935, 0.165), 6: (11.20334, 0.076), 8: (23.52517, 0.075), 12: (60.14954, 0.073), 16: (112.0277, 0.081)}

@@ -1,0 +1,2 @@
+{"task":"mqar","arm":"tri_r32_v0","seed":0,"params":807627,"T":128,"pairs":16,"steps":1200,"sec":82.83,"acc_T":99.60,"acc_2T":99.68}
+{"task":"mqar","arm":"tri_r32_v0","seed":0,"params":807627,"T":128,"pairs":16,"steps":1200,"sec":91.89,"acc_T":99.76,"acc_2T":99.71}

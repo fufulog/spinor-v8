@@ -1,0 +1,23 @@
+{
+  "time": 1.0,
+  "nodes": 0,
+  "pairs": [
+    "fourth3:third3",
+    "tied4:tied3"
+  ],
+  "openings": "astra4_evidence/openings1024.txt",
+  "threads": 1,
+  "hash": 64,
+  "skill": 20,
+  "limit": false,
+  "seeds": [
+    101,
+    113,
+    127,
+    137,
+    149,
+    163,
+    173,
+    193
+  ]
+}

@@ -1,0 +1,8 @@
+Sun Dec 27 03:33:35 UTC 2026
+./src/engine_v2 bench --big --arm v6_ridge_5m --batch 16 --grad-accum 1 --seq 1024 --steps 1500 --seed 0 --opt muon --muon-lr 0.03 --lr 0.003 --sched wsd --dataset blood_v3 --fp16 --save ckpts/blood_v6_ridge_5m.bin --out runs/v6/v6_ridge_5m/run.jsonl --samples runs/v6/v6_ridge_5m/sample.txt 
+65928b95fa6f36357567743ffae5bb790a0e9fd6065567d9a53a638efa69a55f  src/engine_v2.c
+f846f87fe4603cf545ffbc93bf0e245215159aaffe3a6d09ee843aac1d7285c1  src/kernels_v2.cu
+22d953a9b7c2a374b57686542e1da4437aeed24aecf7dd08123ef708d602281a  src/gpu_rt.h
+4d982af181f77d217cf7dbec2501cbfb4821355b54a570243d4dbd8c39c02bb9  src/engine_v2
+name, driver_version, memory.free [MiB], power.limit [W]
+NVIDIA GeForce RTX 5050 Laptop GPU, 620.85.02, 7741 MiB, [N/A]

@@ -1,0 +1,372 @@
+/// Pure-Blood compiler-verified Bloodlang coding benchmark (14 algorithmic + Spinor tasks)
+/// and 4-task Research Kernel diagnostic probe. Replaces `bench_blood.py` & `probe_research_kernels.py`.
+namespace spinor_train
+
+/// A single compiler/test-verified Blood coding task.
+pub struct BloodTask {
+    pub id: str
+    pub prompt: str
+    pub ref_body: str
+    pub tests: str
+}
+
+/// Verification outcome for one candidate completion.
+pub struct VerifyRes {
+    pub checked: bool
+    pub passed: bool
+    pub diag: str
+}
+
+/// Configuration for running Pure-Blood compiler-verified code evaluation.
+pub struct EvalCfg {
+    pub engine_bin: str
+    pub arm: str
+    pub ckpt: str
+    pub k_draws: u64
+    pub rep_pen: str
+    pub init_state: str
+    pub verify_refs: bool
+}
+
+/// Stops cleanly at the matching closing `}` for an opened Blood function body.
+pub fn extract_fn_body(gen_text: str) -> str {
+    let raw: [u8] = gen_text
+    let buf: std.bytes.Bytes = std.bytes.Bytes.with_capacity(raw.len() + 2u64)
+    let depth: i64 = 1i64
+    let in_str: bool = false
+    let esc: bool = false
+    for i in 0u64..raw.len() {
+        let ch: u8 = raw[i]
+        buf.push_byte(ch)
+        if in_str {
+            if esc {
+                esc = false
+            } else if ch == 0x5cu8 {
+                esc = true
+            } else if ch == 0x22u8 {
+                in_str = false
+            }
+        } else {
+            if ch == 0x22u8 {
+                in_str = true
+            } else if ch == 0x7bu8 {
+                depth += 1i64
+            } else if ch == 0x7du8 {
+                depth -= 1i64
+                if depth == 0i64 {
+                    buf.push_byte(0x0au8)
+                    break
+                }
+            }
+        }
+    }
+    try {
+        buf.to_str()?
+    } catch {
+        std.Malformed { .. } => "}\n"
+    }
+}
+
+/// Returns the 14 canonical Bloodlang algorithmic & Spinor/Numeric benchmark tasks.
+pub fn benchmark_tasks() -> Vec<BloodTask> {
+    [
+        BloodTask {
+            id: "abs_diff",
+            prompt: "namespace sandbox\n\n/// Returns the absolute difference between two u64 values.\npub fn abs_diff(a: u64, b: u64) -> u64 {\n",
+            ref_body: "    if a >= b { a - b } else { b - a }\n}\n",
+            tests: "test \"test_abs_diff\" {\n    assert abs_diff(10, 3) == 7\n    assert abs_diff(3, 10) == 7\n    assert abs_diff(5, 5) == 0\n}\n",
+        },
+        BloodTask {
+            id: "clamp_u64",
+            prompt: "namespace sandbox\n\n/// Clamps x into the inclusive range [lo, hi].\npub fn clamp_u64(x: u64, lo: u64, hi: u64) -> u64 {\n",
+            ref_body: "    if x < lo { lo } else if x > hi { hi } else { x }\n}\n",
+            tests: "test \"test_clamp_u64\" {\n    assert clamp_u64(5, 1, 10) == 5\n    assert clamp_u64(0, 1, 10) == 1\n    assert clamp_u64(99, 1, 10) == 10\n}\n",
+        },
+        BloodTask {
+            id: "sum_slice",
+            prompt: "namespace sandbox\n\n/// Returns the sum of all elements in xs.\npub fn sum_slice(xs: [u64]) -> u64 {\n",
+            ref_body: "    let total: u64 = 0\n    for i in 0..xs.len() {\n        total += xs[i]\n    }\n    total\n}\n",
+            tests: "test \"test_sum_slice\" {\n    let a: Vec<u64> = [1, 2, 3, 4]\n    assert sum_slice(a.view_of()) == 10\n    let e: Vec<u64> = []\n    assert sum_slice(e.view_of()) == 0\n}\n",
+        },
+        BloodTask {
+            id: "max_slice",
+            prompt: "namespace sandbox\n\n/// Returns the maximum element in xs, or .None if empty.\npub fn max_slice(xs: [u64]) -> Option<u64> {\n",
+            ref_body: "    if xs.len() == 0 {\n        return .None\n    }\n    let best: u64 = xs[0]\n    for i in 1..xs.len() {\n        if xs[i] > best {\n            best = xs[i]\n        }\n    }\n    .Some(best)\n}\n",
+            tests: "test \"test_max_slice\" {\n    let a: Vec<u64> = [3, 9, 2, 7]\n    assert max_slice(a.view_of()) == .Some(9)\n    let e: Vec<u64> = []\n    assert max_slice(e.view_of()) == .None\n}\n",
+        },
+        BloodTask {
+            id: "count_byte",
+            prompt: "namespace sandbox\n\n/// Counts how many times byte target appears in data.\npub fn count_byte(data: [u8], target: u8) -> u64 {\n",
+            ref_body: "    let n: u64 = 0\n    for i in 0..data.len() {\n        if data[i] == target {\n            n += 1\n        }\n    }\n    n\n}\n",
+            tests: "test \"test_count_byte\" {\n    assert count_byte(b\"banana\", 'a') == 3\n    assert count_byte(b\"banana\", 'z') == 0\n}\n",
+        },
+        BloodTask {
+            id: "gcd",
+            prompt: "namespace sandbox\n\n/// Computes the greatest common divisor of a and b using Euclid's algorithm.\npub fn gcd(a: u64, b: u64) -> u64 {\n",
+            ref_body: "    let x: u64 = a\n    let y: u64 = b\n    while y != 0 {\n        let r: u64 = x % y\n        x = y\n        y = r\n    }\n    x\n}\n",
+            tests: "test \"test_gcd\" {\n    assert gcd(48, 18) == 6\n    assert gcd(7, 13) == 1\n    assert gcd(0, 9) == 9\n}\n",
+        },
+        BloodTask {
+            id: "fib",
+            prompt: "namespace sandbox\n\n/// Returns the n-th Fibonacci number (fib(0) == 0, fib(1) == 1).\npub fn fib(n: u64) -> u64 {\n",
+            ref_body: "    if n <= 1 {\n        return n\n    }\n    let a: u64 = 0\n    let b: u64 = 1\n    for _ in 1..n {\n        let c: u64 = a + b\n        a = b\n        b = c\n    }\n    b\n}\n",
+            tests: "test \"test_fib\" {\n    assert fib(0) == 0\n    assert fib(1) == 1\n    assert fib(10) == 55\n}\n",
+        },
+        BloodTask {
+            id: "is_sorted",
+            prompt: "namespace sandbox\n\n/// Returns true if xs is sorted in non-decreasing order.\npub fn is_sorted(xs: [u64]) -> bool {\n",
+            ref_body: "    if xs.len() <= 1 {\n        return true\n    }\n    for i in 1..xs.len() {\n        if xs[i] < xs[i - 1] {\n            return false\n        }\n    }\n    true\n}\n",
+            tests: "test \"test_is_sorted\" {\n    let a: Vec<u64> = [1, 2, 2, 5]\n    let b: Vec<u64> = [1, 3, 2]\n    assert is_sorted(a.view_of())\n    assert !is_sorted(b.view_of())\n}\n",
+        },
+        BloodTask {
+            id: "binary_search",
+            prompt: "namespace sandbox\n\n/// Binary searches a sorted slice xs for target, returning its index or .None.\npub fn binary_search(xs: [u64], target: u64) -> Option<u64> {\n",
+            ref_body: "    let lo: u64 = 0\n    let hi: u64 = xs.len()\n    while lo < hi {\n        let mid: u64 = lo + (hi - lo) / 2\n        if xs[mid] == target {\n            return .Some(mid)\n        } else if xs[mid] < target {\n            lo = mid + 1\n        } else {\n            hi = mid\n        }\n    }\n    .None\n}\n",
+            tests: "test \"test_binary_search\" {\n    let a: Vec<u64> = [2, 5, 8, 12, 20]\n    assert binary_search(a.view_of(), 8) == .Some(2)\n    assert binary_search(a.view_of(), 2) == .Some(0)\n    assert binary_search(a.view_of(), 9) == .None\n}\n",
+        },
+        BloodTask {
+            id: "reverse_vec",
+            prompt: "namespace sandbox\n\n/// Returns a new Vec<u64> containing the elements of xs in reverse order.\npub fn reverse_vec(xs: [u64]) -> Vec<u64> {\n",
+            ref_body: "    let out: Vec<u64> = Vec.with_capacity(xs.len())\n    let i: u64 = xs.len()\n    while i > 0 {\n        i -= 1\n        out.push(xs[i])\n    }\n    out\n}\n",
+            tests: "test \"test_reverse_vec\" {\n    let a: Vec<u64> = [1, 2, 3]\n    let r = reverse_vec(a.view_of())\n    assert r.len() == 3\n    assert r[0] == 3\n    assert r[1] == 2\n    assert r[2] == 1\n}\n",
+        },
+        BloodTask {
+            id: "cx_mul_re",
+            prompt: "namespace sandbox\n\n/// Returns the real part of the complex product (ar + i*ai) * (br + i*bi).\npub fn cx_mul_re(ar: f32, ai: f32, br: f32, bi: f32) -> f32 {\n",
+            ref_body: "    ar * br - ai * bi\n}\n",
+            tests: "test \"test_cx_mul_re\" {\n    assert (cx_mul_re(2.0f32, 3.0f32, 4.0f32, 5.0f32) - (-7.0f32)).abs() < 1.0e-5f32\n    assert (cx_mul_re(1.0f32, 0.0f32, 3.0f32, 7.0f32) - 3.0f32).abs() < 1.0e-5f32\n}\n",
+        },
+        BloodTask {
+            id: "v0_blend_elem",
+            prompt: "namespace sandbox\n\n/// Blends value-field scalar vl with layer-0 v0: (1 - lam) * vl + lam * v0.\npub fn v0_blend_elem(vl: f32, v0: f32, lam: f32) -> f32 {\n",
+            ref_body: "    (1.0f32 - lam) * vl + lam * v0\n}\n",
+            tests: "test \"test_v0_blend_elem\" {\n    assert (v0_blend_elem(2.0f32, 6.0f32, 0.25f32) - 3.0f32).abs() < 1.0e-5f32\n    assert (v0_blend_elem(4.0f32, 8.0f32, 0.0f32) - 4.0f32).abs() < 1.0e-5f32\n}\n",
+        },
+        BloodTask {
+            id: "dot_f32",
+            prompt: "namespace sandbox\n\n/// Computes the real dot product of equal-length f32 slices a and b.\npub fn dot_f32(a: [f32], b: [f32]) -> f32 {\n",
+            ref_body: "    let acc: f32 = 0.0f32\n    let n: u64 = if a.len() < b.len() { a.len() } else { b.len() }\n    for i in 0u64..n {\n        acc += a[i] * b[i]\n    }\n    acc\n}\n",
+            tests: "test \"test_dot_f32\" {\n    let a: Vec<f32> = [1.0f32, 2.0f32, 3.0f32]\n    let b: Vec<f32> = [4.0f32, 5.0f32, 6.0f32]\n    assert (dot_f32(a.view_of(), b.view_of()) - 32.0f32).abs() < 1.0e-5f32\n}\n",
+        },
+        BloodTask {
+            id: "norm_sq_cx",
+            prompt: "namespace sandbox\n\n/// Computes the squared L2 norm sum_i (re[i]^2 + im[i]^2) of a complex spinor.\npub fn norm_sq_cx(re: [f32], im: [f32]) -> f32 {\n",
+            ref_body: "    let ss: f32 = 0.0f32\n    let n: u64 = if re.len() < im.len() { re.len() } else { im.len() }\n    for i in 0u64..n {\n        ss += re[i] * re[i] + im[i] * im[i]\n    }\n    ss\n}\n",
+            tests: "test \"test_norm_sq_cx\" {\n    let r: Vec<f32> = [3.0f32, 0.0f32]\n    let m: Vec<f32> = [4.0f32, 2.0f32]\n    assert (norm_sq_cx(r.view_of(), m.view_of()) - 29.0f32).abs() < 1.0e-5f32\n}\n",
+        },
+    ]
+}
+
+/// Returns the 4 live Research Kernel diagnostic tasks.
+pub fn research_kernel_tasks() -> Vec<BloodTask> {
+    [
+        BloodTask {
+            id: "kernel_dot_cx_re",
+            prompt: "namespace sandbox\n\n/// Computes the real part of the complex product (ar + i*ai) * (br + i*bi).\npub fn cx_mul_re(ar: f32, ai: f32, br: f32, bi: f32) -> f32 {\n    ar * br - ai * bi\n}\n\n/// Computes the real part of Hermitian inner product Re(<a | b>) = sum_i (ar[i]*br[i] + ai[i]*bi[i]).\npub fn dot_cx_re(ar: [f32], ai: [f32], br: [f32], bi: [f32], n: u64) -> f32 {\n",
+            ref_body: "    let acc: f32 = 0.0f32\n    for i in 0u64..n {\n        acc += ar[i] * br[i] + ai[i] * bi[i]\n    }\n    acc\n}\n",
+            tests: "test \"test_kernel_dot_cx_re\" {\n    let ar: Vec<f32> = [1.0f32, 2.0f32]\n    let ai: Vec<f32> = [3.0f32, 4.0f32]\n    let br: Vec<f32> = [5.0f32, 6.0f32]\n    let bi: Vec<f32> = [7.0f32, 8.0f32]\n    assert (dot_cx_re(ar.view_of(), ai.view_of(), br.view_of(), bi.view_of(), 2u64) - 70.0f32).abs() < 1.0e-4f32\n}\n",
+        },
+        BloodTask {
+            id: "kernel_loxo_decay",
+            prompt: "namespace sandbox\n\n/// Blends value-field scalar vl with layer-0 v0: (1 - lam) * vl + lam * v0.\npub fn v0_blend_one(vl: f32, v0: f32, lam: f32) -> f32 {\n    (1.0f32 - lam) * vl + lam * v0\n}\n\n/// One damped EMA spinor step: exp(-gamma) * state + (1.0 - exp(-gamma)) * val.\npub fn loxo_decay_step(state: f32, val: f32, gamma: f32) -> f32 {\n",
+            ref_body: "    let d: f32 = (-gamma).exp()\n    d * state + (1.0f32 - d) * val\n}\n",
+            tests: "test \"test_kernel_loxo_decay\" {\n    let y = loxo_decay_step(2.0f32, 6.0f32, 0.0f32)\n    assert (y - 2.0f32).abs() < 1.0e-5f32\n    let y2 = loxo_decay_step(0.0f32, 1.0f32, 1.0f32)\n    assert (y2 - (1.0f32 - (-1.0f32).exp())).abs() < 1.0e-4f32\n}\n",
+        },
+        BloodTask {
+            id: "kernel_rmsnorm_scale",
+            prompt: "namespace sandbox\n\n/// Computes squared L2 norm sum_i (re[i]^2 + im[i]^2) of a complex spinor.\npub fn norm_sq_cx(re: [f32], im: [f32], n: u64) -> f32 {\n    let ss: f32 = 0.0f32\n    for i in 0u64..n {\n        ss += re[i] * re[i] + im[i] * im[i]\n    }\n    ss\n}\n\n/// Returns inverse RMS scale 1.0 / sqrt(mean(|x|^2) + eps) for complex spinor (re, im) of length n.\npub fn cx_rms_inv(re: [f32], im: [f32], n: u64, eps: f32) -> f32 {\n",
+            ref_body: "    let mean_sq: f32 = norm_sq_cx(re, im, n) / n.to_f32()\n    1.0f32 / (mean_sq + eps).sqrt()\n}\n",
+            tests: "test \"test_kernel_rmsnorm_scale\" {\n    let r: Vec<f32> = [3.0f32, 0.0f32]\n    let m: Vec<f32> = [4.0f32, 0.0f32]\n    let inv = cx_rms_inv(r.view_of(), m.view_of(), 2u64, 0.0f32)\n    assert (inv - (1.0f32 / 12.5f32.sqrt())).abs() < 1.0e-4f32\n}\n",
+        },
+        BloodTask {
+            id: "kernel_ptx_line",
+            prompt: "namespace sandbox\n\n/// Appends an ASCII line followed by newline (0x0a) to a PTX byte buffer.\npub fn push_ptx_line(mut out: Vec<u8>, line: str) {\n    let bytes: [u8] = line\n    for i in 0u64..bytes.len() {\n        out.push(bytes[i])\n    }\n    out.push(0x0au8)\n}\n\n/// Emits a NUL-terminated minimal PTX header (.version 8.7 + .target <target> + .address_size 64).\npub fn emit_ptx_hdr(target: str) -> Vec<u8> {\n",
+            ref_body: "    let out: Vec<u8> = []\n    push_ptx_line(mut out, \".version 8.7\")\n    push_ptx_line(mut out, \".target $$target\")\n    push_ptx_line(mut out, \".address_size 64\")\n    out.push(0u8)\n    out\n}\n",
+            tests: "test \"test_kernel_ptx_line\" {\n    let b = emit_ptx_hdr(\"sm_120\")\n    assert b.len() > 20u64\n    assert b[b.len() - 1u64] == 0u8\n}\n",
+        },
+    ]
+}
+
+/// Checks and tests candidate Blood source inside `SANDBOX_DIR` using real `blood check` & `blood test`.
+pub fn verify_blood_src(src: str) -> VerifyRes needs { std.sys.Fs, std.sys.Process } {
+    verify_blood_in(src, SANDBOX_DIR)
+}
+
+priv fn verify_blood_in(src: str, dir: str) -> VerifyRes needs { std.sys.Fs, std.sys.Process } {
+    let lib_path: str = "$dir/lib.blood"
+    let wrote: bool = try {
+        std.sys.write_text(lib_path, src)?
+        true
+    } catch {
+        std.sys.IoError { .. } => false
+    }
+    if !wrote {
+        return VerifyRes { checked: false, passed: false, diag: "write failed" }
+    }
+    let chk_cmd: std.sys.Command = std.sys.command("blood")
+    std.sys.arg(mut chk_cmd, "check")
+    std.sys.in_dir(mut chk_cmd, dir)
+    chk_cmd.timeout_ns = 15_000_000_000u64
+    let chk_ok: bool = false
+    let diag: str = ""
+    let chk_res: Option<std.sys.BytesOutput> = try {
+        .Some(std.sys.run_bytes(chk_cmd, 65536u64)?)
+    } catch {
+        std.sys.IoError { .. } => .None
+    }
+    if chk_res is .Some(bo) {
+        if bo.status is .Code { code: 0u8 } {
+            chk_ok = true
+        } else {
+            diag = try {
+                std.text.from_utf8(bo.stderr)?
+            } catch {
+                std.Malformed { .. } => "check error"
+            }
+        }
+    } else {
+        return VerifyRes { checked: false, passed: false, diag: "blood check spawn/timeout" }
+    }
+    if !chk_ok {
+        let lines: Vec<str> = diag.trim().lines()
+        let first: str = if lines.len() > 0u64 { lines[0].clone() } else { "check error" }
+        return VerifyRes { checked: false, passed: false, diag: first }
+    }
+    let tst_cmd: std.sys.Command = std.sys.command("blood")
+    std.sys.arg(mut tst_cmd, "test")
+    // The outer process timeout alone can leave the native test binary
+    // running. Have Blood stop nonterminating generated tests itself.
+    std.sys.arg(mut tst_cmd, "--timeout")
+    std.sys.arg(mut tst_cmd, "2")
+    std.sys.in_dir(mut tst_cmd, dir)
+    tst_cmd.timeout_ns = 20_000_000_000u64
+    let tst_res: Option<std.sys.BytesOutput> = try {
+        .Some(std.sys.run_bytes(tst_cmd, 65536u64)?)
+    } catch {
+        std.sys.IoError { .. } => .None
+    }
+    if tst_res is .Some(bo) {
+        if bo.status is .Code { code: 0u8 } {
+            return VerifyRes { checked: true, passed: true, diag: "ok" }
+        }
+    }
+    VerifyRes { checked: true, passed: false, diag: "test failed" }
+}
+
+/// Calls the compiled GPU engine (`engine` or `engine_v2`) to generate one completion.
+priv fn gen_completion(
+    cfg: EvalCfg,
+    prompt: str,
+    temp_str: str,
+    seed: u64,
+) -> str needs { std.sys.Fs, std.sys.Stdio, std.sys.Process } {
+    let pf: str = "$SANDBOX_DIR/.prompt.tmp"
+    let wrote: bool = try {
+        std.sys.write_text(pf, prompt)?
+        true
+    } catch {
+        std.sys.IoError { .. } => {
+            std.sys.Stdio.eprintln("[spinor_train] failed writing prompt file")
+            false
+        }
+    }
+    if !wrote {
+        return "}\n"
+    }
+    let cmd: std.sys.Command = std.sys.command(cfg.engine_bin)
+    std.sys.arg(mut cmd, "gen")
+    std.sys.arg(mut cmd, "--arm")
+    std.sys.arg(mut cmd, cfg.arm)
+    std.sys.arg(mut cmd, "--load")
+    std.sys.arg(mut cmd, cfg.ckpt)
+    std.sys.arg(mut cmd, "--prompt-file")
+    std.sys.arg(mut cmd, pf)
+    std.sys.arg(mut cmd, "--max-tokens")
+    std.sys.arg(mut cmd, "180")
+    std.sys.arg(mut cmd, "--temp")
+    std.sys.arg(mut cmd, temp_str)
+    std.sys.arg(mut cmd, "--top-p")
+    std.sys.arg(mut cmd, "0.90")
+    std.sys.arg(mut cmd, "--rep-pen")
+    std.sys.arg(mut cmd, cfg.rep_pen)
+    std.sys.arg(mut cmd, "--stop-brace")
+    std.sys.arg(mut cmd, "--seed")
+    let seed_s: str = ""
+    std.text.push_u64(mut seed_s, seed)
+    std.sys.arg(mut cmd, seed_s)
+    if !cfg.init_state.is_empty() {
+        std.sys.arg(mut cmd, "--init-state")
+        std.sys.arg(mut cmd, cfg.init_state)
+    }
+    cmd.timeout_ns = 60_000_000_000u64
+    let res: Option<std.sys.BytesOutput> = try {
+        .Some(std.sys.run_bytes(cmd, 65536u64)?)
+    } catch {
+        std.sys.IoError { .. } => .None
+    }
+    if res is .Some(bo) {
+        try {
+            std.text.from_utf8(bo.stdout)?
+        } catch {
+            std.Malformed { .. } => "}\n"
+        }
+    } else {
+        "}\n"
+    }
+}
+
+/// Evaluates either the 14-task Blood benchmark or 4-task Research Kernel probe in Pure Blood.
+pub fn run_blood_eval(
+    tasks: [BloodTask],
+    cfg: EvalCfg,
+) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Process } {
+    let chk1: u64 = 0u64
+    let chkk: u64 = 0u64
+    let pass1: u64 = 0u64
+    let passk: u64 = 0u64
+    let total: u64 = tasks.len()
+    for i in 0u64..total {
+        let tid: str = tasks[i].id.clone()
+        if cfg.verify_refs {
+            let src: str = tasks[i].prompt.clone()
+            src.push(tasks[i].ref_body)
+            src.push("\n")
+            src.push(tasks[i].tests)
+            let vr: VerifyRes = verify_blood_src(src)
+            if vr.checked { chk1 += 1u64; chkk += 1u64 }
+            if vr.passed { pass1 += 1u64; passk += 1u64 }
+            let st: str = if vr.passed { "PASS" } else if vr.checked { "CHECK_ONLY" } else { "FAIL" }
+            out_print("  [ref] $tid -> $st (${vr.diag})\n")
+        } else {
+            let any_chk: bool = false
+            let any_pass: bool = for d in 0u64..cfg.k_draws {
+                let ts: str = if d == 0u64 { "0.00" } else { "0.40" }
+                let raw: str = gen_completion(cfg, tasks[i].prompt, ts, d)
+                let body: str = extract_fn_body(raw)
+                let src: str = tasks[i].prompt.clone()
+                src.push(body)
+                src.push("\n")
+                src.push(tasks[i].tests)
+                let vr: VerifyRes = verify_blood_src(src)
+                if d == 0u64 && vr.checked { chk1 += 1u64 }
+                if d == 0u64 && vr.passed { pass1 += 1u64 }
+                if vr.checked { any_chk = true }
+                if vr.passed {
+                    break true
+                }
+            } else {
+                false
+            }
+            if any_chk { chkk += 1u64 }
+            if any_pass { passk += 1u64 }
+            let st: str = if any_pass { "PASS" } else if any_chk { "CHECK" } else { "FAIL" }
+            out_print("  [$tid] -> $st\n")
+        }
+    }
+    let c1_pct: str = fmt_fixed(100.0f64 * chk1.to_f64() / total.to_f64(), 1u64, false)
+    let ck_pct: str = fmt_fixed(100.0f64 * chkk.to_f64() / total.to_f64(), 1u64, false)
+    let p1_pct: str = fmt_fixed(100.0f64 * pass1.to_f64() / total.to_f64(), 1u64, false)
+    let pk_pct: str = fmt_fixed(100.0f64 * passk.to_f64() / total.to_f64(), 1u64, false)
+    out_print("\n==> Pure-Blood Eval ($total tasks, k=${cfg.k_draws}): check@1=$c1_pct% ($chk1/$total) check@k=$ck_pct% ($chkk/$total) | pass@1=$p1_pct% ($pass1/$total) pass@k=$pk_pct% ($passk/$total)\n")
+    0u8
+}

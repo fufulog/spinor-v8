@@ -1,0 +1,11 @@
+[ckpt] loaded 38750446 params <- runs/v8/parzival_shootout/arm2_vernier.bin
+arm=v6_prior_rot1_5m seed=501 data=blood B=1 T=2048 loc_w=8192 accumulation=1 steps=0 lr=0.002 muon=0 wsd=0 grad_ckpt=0 GEMM=fp16 loss_scale=128
+[v6_prior_rot1_5m   s=501] step     0/0  val=1.2243 (q4=1.227)  [init=runs/v8/parzival_shootout/arm2_vernier.bin]
+  [LOCKED TEST] T=2048: 1.27605 | 2T(4096)_tail: 1.29574 | 4T(8192)_tail: 1.25455
+==> v6_prior_rot1_5m   s=501 params=38750446 | val=1.3127 (q1=1.394->q4=1.293) | 2T_tail=1.3655 4T_tail=1.2585 | ood=3.331 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 0.7s (0k/s)
+    B1_Fn (greedy):     let sum: u64 = sum.len()
+    let sum: u64 = sum.len()
+    let sum: u64 = sum.len()
+    let sum: u64 = sum.len()
+    let sum: u64 = sum.len()
+    let sum: u6

@@ -1,0 +1,9 @@
+
+================ SPINOR-V8 FULL EVAL: v8_midtrain ================
+  [Rich-12] chk1=10/12  g1=4/12  16x1=7/12  8x2=8/12 | D_all=0.554  D_c=0.009 (n=5)  uAST=1.14 | solved=['zone_union_gap', 'set_disjoint_check', 'map_weighted_lookup', 'bytes_to_base4', 'bytes_ipv4_fmt', 'bytes_invert_case', 'helper_comp_tax']
+  [Suite16] chk1=12/16  g1=1/16  16x1=3/16  8x2=3/16 | D_all=0.658  D_c=0.225 (n=3)  uAST=2.00
+  [Eve-31 ] chk1=25/31  g1=4/31  16x1=14/31  8x2=13/31 (resc=2) | D_all=0.690  D_c=0.132 (n=11)  uAST=1.64
+  [old88    n=88] chk1=65  g1=17/16  16x1=37/35  8x2=38/36 (resc=7) | D_all=0.645  D_c=0.130 (n=31)  uAST=1.57
+  [hard32   n=32] chk1=15  g1=2/2  16x1=6/3  8x2=6/6 (resc=4) | D_all=0.780  D_c=0.228 (n=3)  uAST=1.33
+    hard32 solved 8x2 strong: ['brackets_ok[doc]', 'brackets_ok[spec]', 'first_duplicate[doc]', 'first_duplicate[spec]', 'rgb565[doc]', 'rgb565[spec]']
+  Saved runs/v8/eval_v8_midtrain.json in 460.3s

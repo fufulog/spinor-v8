@@ -1,0 +1,13 @@
+make: 'runs/loop/build/prior' is up to date.
+m3 test 42, 231 files, 0.527279614 BPB, max rounding 5.18e-07 nats, 4.99s
+m3 test 43, 231 files, 0.527147068 BPB, max rounding 5.57e-07 nats, 4.89s
+m3 test 44, 231 files, 0.527327526 BPB, max rounding 5.29e-07 nats, 4.78s
+v5 test 42, 231 files, 0.567862793 BPB, max rounding 5.96e-07 nats, 4.81s
+v5 test 43, 231 files, 0.567586945 BPB, max rounding 6.01e-07 nats, 4.78s
+v5 test 44, 231 files, 0.567663542 BPB, max rounding 5.34e-07 nats, 4.81s
+make: 'runs/loop/build/recall' is up to date.
+test 32 steps, 3911680 bytes, 3893985 matching, 258098 name transports, 3.73s, 404 bytes per query
+test 0 steps, 3911680 bytes, 3893985 matching, 0 name transports, 1.86s, 404 bytes per query
+test 3 steps, 3911680 bytes, 3893985 matching, 31794 name transports, 2.29s, 404 bytes per query
+test 4 steps, 3911680 bytes, 3893985 matching, 50841 name transports, 2.55s, 404 bytes per query
+test 8 steps, 3911680 bytes, 3893985 matching, 112223 name transports, 3.01s, 404 bytes per query

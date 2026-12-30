@@ -1,0 +1,41 @@
+[ckpt] loaded 27504006 params <- runs/v8/v8_p1v4/v8_p1v4_stageB_8k.bin
+=== STEP 4 ROUTE 2: CERTIFIED POST-DECODE HARDWARE BC5_SNORM VERIFICATION ===
+ckpt=runs/v8/v8_p1v4/v8_p1v4_stageB_8k.bin | data=data/blood_test.bin | delta_tmu=0.000050000
+
+--- [TEST 1] Astra Adversarial Quad Injection (beta=10, dG=29.3, HW dot=1.171910763) ---
+  Injected quad certified B_blk[32] = 1.172464 (Astra HW dot = 1.171911 > 1.10)
+  Dense BC5    : ||y_h0||_2 = 9.083521435e-11
+  Approx (1.10): ||y_h0||_2 = 0.000000000e+00 | err_vs_dense = 9.083521435e-11  (MISSED ADVERSARIAL QUAD (PREMATURE BREAK!))
+  Cert(eps=1e-03): ||y_h0||_2 = 0.000000000e+00 | err_vs_dense = 9.083521435e-11 | cert_ub = 2.348178327e-07 | fb=0 | PASS
+  Cert(eps=1e-06): ||y_h0||_2 = 9.081855407e-11 | err_vs_dense = 1.666028426e-14 | cert_ub = 1.928335529e-12 | fb=0 | PASS
+  Cert(eps=1e-09): ||y_h0||_2 = 9.083521435e-11 | err_vs_dense = 0.000000000e+00 | cert_ub = 1.708046248e-12 | fb=0 | PASS
+  Cert(eps=1e-11): ||y_h0||_2 = 9.083521435e-11 | err_vs_dense = 0.000000000e+00 | cert_ub = 3.111610480e-20 | fb=0 | PASS
+  High-beta adversarial (beta=300, dG=349, heuristic=-19.0 BREAKS vs true HW score=+2.57):
+    Approx (1.10) err_vs_dense = 0.048910 (CATASTROPHIC MISS!)
+    Cert (1e-3)   err_vs_dense = 0.000000000e+00 | cert_ub = 2.845867121e-31 | fb=0 | PASS (EXACT CATCH!)
+  Forced-violation fallback test: fb_mask[0]=1 (expect 1) | recovered err_vs_dense=0.000000000e+00 | PASS (EXACT DENSE RECOVERY!)
+
+--- [TEST 2] Real Multi-Layer Head-Output Verification (16 x 8 KiB blood_test.bin, 6,144 heads) ---
+  Mode               | Max L2 Err |    Mean L2 | Viol/6144 | K Skip% | V Skip% |     FB% |  Consv
+  Approx(1.10,-18)   | 1.4907e-08 | 1.1570e-11 |    0/6144 |  65.11% |  66.19% |   0.00% | EXACT
+  StaticB1.649(1e-3) | 5.8923e-05 | 2.4630e-06 |    0/6144 |  77.69% |  80.74% |   0.00% | EXACT
+  CertNoHot(1e-3)    | 1.2216e-07 | 9.9900e-10 |    0/6144 |  66.24% |  68.22% |   0.00% | EXACT
+  CertOurs(1e-2)     | 9.2240e-04 | 3.9167e-05 |    0/6144 |  81.07% |  84.05% |   0.00% | EXACT
+  CertOurs(1e-3)     | 8.9142e-05 | 3.9415e-06 |    0/6144 |  78.84% |  81.36% |   0.00% | EXACT
+  CertOurs(1e-4)     | 1.0897e-05 | 3.5682e-07 |    0/6144 |  77.08% |  79.22% |   0.00% | EXACT
+  CertOurs(1e-5)     | 9.1885e-07 | 3.2795e-08 |    0/6144 |  75.67% |  77.53% |   0.00% | EXACT
+  Certified post-decode norms (96 heads @ 8K): B_all min=1.0703 mean=1.0905 max=1.1387 | V_all min=1.0620 mean=1.0710 max=1.0856
+
+--- [TEST 3] Full 12-Layer End-to-End 64 KiB Pareto (pos=65,024, 256 decodes x 5 repeats) ---
+  64 KiB certified prefill+pack+prefix-max: 3.47 s (18739.2 B/s) | Cert metadata VRAM = 0.75 MiB (0.17% of 436.6 MiB)
+  Policy             |  Med B/s |  ms/tok | Speedx | K Skip% | V Skip% |   FB% | MaxLogitD |   BPB64
+  Dense BC5          |    283.8 |   3.524 |  1.00x |   0.00% |   0.00% |  0.0% | 0.000e+00 | 0.21024
+  Lazy-V Only (-18)  |    291.0 |   3.437 |  1.03x |   0.00% |  93.68% |  0.0% | 3.185e-03 | 0.21024
+  Break Only (1.10)  |    505.7 |   1.977 |  1.78x |  92.31% |  92.31% |  0.0% | 0.000e+00 | 0.21024
+  Approx Both        |    515.7 |   1.939 |  1.82x |  92.31% |  93.68% |  0.0% | 3.185e-03 | 0.21024
+  StaticB1.649(1e-3) |    577.2 |   1.733 |  2.03x |  94.79% |  95.66% |  0.0% | 4.861e-03 | 0.21017
+  CertNoHot(1e-3)    |    412.3 |   2.425 |  1.45x |  92.09% |  92.99% |  0.0% | 3.255e-03 | 0.21018
+  CertOurs(1e-2)     |    549.2 |   1.821 |  1.94x |  95.77% |  96.44% |  0.0% | 7.403e-03 | 0.21012
+  CertOurs(1e-3)     |    521.8 |   1.916 |  1.84x |  95.31% |  95.99% |  0.0% | 4.528e-03 | 0.21016
+  CertOurs(1e-4)     |    493.5 |   2.026 |  1.74x |  94.66% |  95.44% |  0.0% | 4.175e-03 | 0.21019
+  CertOurs(1e-5)     |    453.6 |   2.205 |  1.60x |  93.75% |  94.79% |  0.0% | 3.866e-03 | 0.21021

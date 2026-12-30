@@ -1,0 +1,3 @@
+Terminated                 .venv/bin/python src/selfplay.py $n --out runs/bulk "$@" > runs/bulk/$n.log 2>&1
+Terminated                 .venv/bin/python src/selfplay.py $n --out runs/bulk "$@" > runs/bulk/$n.log 2>&1
+Terminated                 .venv/bin/python src/selfplay.py $n --out runs/bulk "$@" > runs/bulk/$n.log 2>&1

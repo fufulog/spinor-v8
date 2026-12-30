@@ -1,0 +1,36 @@
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_10k.bin
+code_v6: tasks=18 draws=8 policy=0 z4_guard=0 seed=42 total_bytes=21045 elapsed=3.123s (6738.3 B/s)
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_10k.bin
+code_v6: tasks=18 draws=8 policy=1 z4_guard=0 seed=42 total_bytes=19114 elapsed=2.881s (6633.4 B/s)
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_10k.bin
+code_v6: tasks=18 draws=8 policy=1 z4_guard=1 seed=42 total_bytes=19114 elapsed=2.875s (6649.3 B/s)
+arm                  checked   passed   chk_d0   any_chk  any_pass  solved_tasks
+v6_muted             26/144    0/144    8/18    11/18      0/18    []
+v6_live_ridge        42/144    0/144    8/18    12/18      0/18    []
+v6_live_z4guard      42/144    0/144    8/18    12/18      0/18    []
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_10k.bin
+code_v6: tasks=18 draws=8 policy=0 z4_guard=0 seed=43 total_bytes=20088 elapsed=3.002s (6692.2 B/s)
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_10k.bin
+code_v6: tasks=18 draws=8 policy=1 z4_guard=0 seed=43 total_bytes=18442 elapsed=2.782s (6629.4 B/s)
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_10k.bin
+code_v6: tasks=18 draws=8 policy=1 z4_guard=1 seed=43 total_bytes=18442 elapsed=2.777s (6641.6 B/s)
+arm                  checked   passed   chk_d0   any_chk  any_pass  solved_tasks
+v6_muted             44/144    0/144    8/18    10/18      0/18    []
+v6_live_ridge        51/144    0/144    8/18    13/18      0/18    []
+v6_live_z4guard      51/144    0/144    8/18    13/18      0/18    []
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_10k.bin
+code_v6: tasks=18 draws=8 policy=0 z4_guard=0 seed=44 total_bytes=19613 elapsed=2.921s (6714.6 B/s)
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_10k.bin
+code_v6: tasks=18 draws=8 policy=1 z4_guard=0 seed=44 total_bytes=18818 elapsed=2.822s (6668.5 B/s)
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_10k.bin
+code_v6: tasks=18 draws=8 policy=1 z4_guard=1 seed=44 total_bytes=18818 elapsed=2.840s (6626.0 B/s)
+arm                  checked   passed   chk_d0   any_chk  any_pass  solved_tasks
+v6_muted             35/144    0/144    8/18    13/18      0/18    []
+v6_live_ridge        51/144    0/144    8/18    12/18      0/18    []
+v6_live_z4guard      51/144    0/144    8/18    12/18      0/18    []
+
+=== 3-SEED AGGREGATE (runs/v6/v7_6l_10k, seeds 42/43/44, 8 draws/task = 432 draws/arm) ===
+arm                  checked   passed   chk_d0  pass_d0  tasks_chk  tasks_pass  solved_tasks (passes)
+v6_muted            105/432    0/432   24/54     0/54     13/18        0/18      []
+v6_live_ridge       144/432    0/432   24/54     0/54     14/18        0/18      []
+v6_live_z4guard     144/432    0/432   24/54     0/54     14/18        0/18      []

@@ -1,0 +1,6 @@
+[Episodic Spinor-LSH C++20 Benchmark | L=65536 tokens, 1024 chunks, 50 needles @ 10% L2 noise]
+  Recall = 100.0% (50/50) | Cache RAM = 512.0 KB (vs 384.0 MB FP16 KV-cache -> 768x smaller!)
+  Ingest 65536 tok = 3.22 ms | Avg Candidates = 37.4/1024 | Lookup Latency = 78.53 us/query
+[Episodic Spinor-LSH C++20 Benchmark | L=1048576 tokens, 16384 chunks, 50 needles @ 10% L2 noise]
+  Recall = 100.0% (50/50) | Cache RAM = 8192.0 KB (vs 6144.0 MB FP16 KV-cache -> 768x smaller!)
+  Ingest 1048576 tok = 49.06 ms | Avg Candidates = 617.2/16384 | Lookup Latency = 79.35 us/query

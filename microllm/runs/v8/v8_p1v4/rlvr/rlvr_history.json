@@ -1,0 +1,118 @@
+[
+  {
+    "round": 1,
+    "n_prompts": 120,
+    "pass1": 11,
+    "pass16": 22,
+    "mixed_zpd": 21,
+    "zero": 98,
+    "all": 1,
+    "d_all": 0.4314,
+    "d_correct": 0.0893,
+    "uniq_asts_zpd": 1.238,
+    "families": {
+      "bits": {
+        "n": 17,
+        "p1": 4,
+        "p16": 6
+      },
+      "bytes": {
+        "n": 15,
+        "p1": 3,
+        "p16": 8
+      },
+      "compose": {
+        "n": 14,
+        "p1": 0,
+        "p16": 1
+      },
+      "enum": {
+        "n": 15,
+        "p1": 0,
+        "p16": 0
+      },
+      "map": {
+        "n": 15,
+        "p1": 4,
+        "p16": 5
+      },
+      "option": {
+        "n": 20,
+        "p1": 0,
+        "p16": 1
+      },
+      "set": {
+        "n": 11,
+        "p1": 0,
+        "p16": 1
+      },
+      "struct": {
+        "n": 13,
+        "p1": 0,
+        "p16": 0
+      }
+    },
+    "pos_eps": 60,
+    "neg_eps": 75,
+    "ckpt": "runs/v8/v8_p1v4/rlvr/round_1/model.bin",
+    "val_line": "==> v8_12l_d256_f896_ng65k s=411 params=27504006 | val=0.8760 (q1=1.164->q4=0.726) | 2T_tail=0.7661 4T_tail=0.7139 | ood=2.115 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 81.6s (8k/s)"
+  },
+  {
+    "round": 2,
+    "n_prompts": 120,
+    "pass1": 20,
+    "pass16": 26,
+    "mixed_zpd": 10,
+    "zero": 94,
+    "all": 16,
+    "d_all": 0.3299,
+    "d_correct": 0.0743,
+    "uniq_asts_zpd": 1.0,
+    "families": {
+      "bits": {
+        "n": 13,
+        "p1": 5,
+        "p16": 6
+      },
+      "bytes": {
+        "n": 19,
+        "p1": 10,
+        "p16": 10
+      },
+      "compose": {
+        "n": 14,
+        "p1": 1,
+        "p16": 1
+      },
+      "enum": {
+        "n": 11,
+        "p1": 0,
+        "p16": 0
+      },
+      "map": {
+        "n": 14,
+        "p1": 2,
+        "p16": 4
+      },
+      "option": {
+        "n": 12,
+        "p1": 1,
+        "p16": 1
+      },
+      "set": {
+        "n": 18,
+        "p1": 1,
+        "p16": 4
+      },
+      "struct": {
+        "n": 19,
+        "p1": 0,
+        "p16": 0
+      }
+    },
+    "pos_eps": 44,
+    "neg_eps": 10,
+    "ckpt": "runs/v8/v8_p1v4/rlvr/round_2/model.bin",
+    "val_line": "==> v8_12l_d256_f896_ng65k s=412 params=27504006 | val=0.8764 (q1=1.163->q4=0.727) | 2T_tail=0.7660 4T_tail=0.7133 | ood=2.116 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 81.6s (8k/s)"
+  }
+]

@@ -1,0 +1,8 @@
+/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/othello/src/analytic.py:24: RuntimeWarning: divide by zero encountered in log
+  super().__init__(lambda P, O: np.nan_to_num(np.log(conductance_free(P, O, depth)), posinf=90, neginf=-90), name)
+free energy under X d2       vs 64MB net, raw policy      53.2% ± 4.9  (W 51.7 D 3.0 L 45.2, 400 games)  0.38 / 0.10 ms/move
+free energy under X d2       vs 64MB net + 50-sim MCTS    36.4% ± 4.3  (W 34.5 D 3.8 L 61.8, 400 games)  0.39 / 1.50 ms/move
+free energy under X d3       vs 64MB net, raw policy      63.4% ± 4.6  (W 62.7 D 1.2 L 36.0, 400 games)  5.54 / 0.03 ms/move
+free energy under X d3       vs 64MB net + 50-sim MCTS    43.8% ± 4.8  (W 42.8 D 2.0 L 55.2, 400 games)  6.38 / 2.04 ms/move
+path action, 1000 games      vs 64MB net, raw policy      63.9% ± 4.7  (W 61.8 D 4.2 L 34.0, 400 games)  1.63 / 0.08 ms/move
+path action, 1000 games      vs 64MB net + 50-sim MCTS    45.1% ± 4.7  (W 43.5 D 3.2 L 53.2, 400 games)  1.32 / 3.33 ms/move

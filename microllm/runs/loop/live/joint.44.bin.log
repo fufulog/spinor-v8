@@ -1,0 +1,3 @@
+[ckpt] loaded 9965511 params <- ckpts/blood_10m_m3.bin
+prompts 10 (15.6s)
+18 prompts, 19538 decisions, 28.1s

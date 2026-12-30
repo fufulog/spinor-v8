@@ -1,0 +1,9 @@
+
+================ SPINOR-V8 FULL EVAL: v8_p1_ma8k ================
+  [Rich-12] chk1=9/12  g1=2/12  16x1=6/12  8x2=5/12 | D_all=0.430  D_c=0.019 (n=4)  uAST=1.17 | solved=['zone_union_gap', 'ledger_net_balance', 'set_disjoint_check', 'map_weighted_lookup', 'bytes_to_base4', 'helper_comp_tax']
+  [Suite16] chk1=12/16  g1=2/16  16x1=6/16  8x2=3/16 | D_all=0.468  D_c=0.091 (n=6)  uAST=1.12
+  [Eve-31 ] chk1=26/31  g1=4/31  16x1=11/31  8x2=8/31 (resc=2) | D_all=0.578  D_c=0.065 (n=7)  uAST=1.18
+  [old88    n=88] chk1=61  g1=14/14  16x1=29/28  8x2=25/25 (resc=4) | D_all=0.572  D_c=0.053 (n=22)  uAST=1.14
+  [hard32   n=32] chk1=21  g1=2/2  16x1=3/3  8x2=5/5 (resc=3) | D_all=0.657  D_c=0.265 (n=2)  uAST=1.00
+    hard32 solved 8x2 strong: ['first_duplicate[doc]', 'first_duplicate[spec]', 'overlap_area[doc]', 'overlap_area[spec]', 'rgb565[spec]']
+  Saved runs/v8/eval_v8_p1_ma8k.json in 501.7s

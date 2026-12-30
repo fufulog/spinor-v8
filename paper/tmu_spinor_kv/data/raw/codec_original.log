@@ -1,0 +1,24 @@
+=== REAL SPINOR-V8 LAYER-0 KV DISTRIBUTION (T=1024 from data/blood_test.bin) ===
+K_rot: max|x|=0.8886  P(|x|>0.50)=0.050%  P(|x|>0.33)=0.598%
+V_ref: max|x|=0.5731  P(|x|>0.50)=0.031%  P(|x|>0.33)=0.795%
+
+Codec (K + V)                      | B/tok/H (CR)  | Vector Cosine       | Attn Logit Error       | Softmax KL  | Out RelL2
+-----------------------------------------------------------------------------------------------------------------------
+FP16 baseline (exact VFarState)    | 256.0B (1.00x) | Kcos=1.000000 Vcos=1.000000 | LogitRMS=0.00007 Max=0.0004 | KL=0.000000 | OutL2=0.00004
+Clue-3 Q3 (K_pre ch64 + V tok)     |  56.0B (4.57x) | Kcos=0.989017 Vcos=0.981829 | LogitRMS=0.05377 Max=0.3054 | KL=0.001440 | OutL2=0.06647
+BC5-A (4t x 4c) pure G=1.0         |  64.0B (4.00x) | Kcos=0.992115 Vcos=0.990859 | LogitRMS=0.04390 Max=0.2643 | KL=0.000961 | OutL2=0.02570
+BC5-A (4t x 4c) pure G=2.0         |  64.0B (4.00x) | Kcos=0.991998 Vcos=0.990871 | LogitRMS=0.04520 Max=0.5328 | KL=0.001102 | OutL2=0.02669
+BC5-A (4t x 4c) pure G=3.0         |  64.0B (4.00x) | Kcos=0.990640 Vcos=0.989869 | LogitRMS=0.05480 Max=0.7923 | KL=0.001715 | OutL2=0.07038
+BC5-A (4t x 4c) pure G=4.0         |  64.0B (4.00x) | Kcos=0.986978 Vcos=0.985556 | LogitRMS=0.07096 Max=0.9496 | KL=0.002780 | OutL2=0.13829
+BC5-C (1t x 16c) pure G=1.0        |  64.0B (4.00x) | Kcos=0.991585 Vcos=0.990303 | LogitRMS=0.04454 Max=0.2586 | KL=0.000991 | OutL2=0.04208
+BC5-C (1t x 16c) pure G=2.0        |  64.0B (4.00x) | Kcos=0.991471 Vcos=0.990323 | LogitRMS=0.04587 Max=0.5490 | KL=0.001134 | OutL2=0.04262
+BC5-C (1t x 16c) pure G=3.0        |  64.0B (4.00x) | Kcos=0.990122 Vcos=0.989346 | LogitRMS=0.05553 Max=0.7774 | KL=0.001756 | OutL2=0.07746
+BC5-C (1t x 16c) pure G=4.0        |  64.0B (4.00x) | Kcos=0.986521 Vcos=0.985095 | LogitRMS=0.07147 Max=0.9065 | KL=0.002820 | OutL2=0.13909
+BC5-C + H32 (0-lat) pure G=1.0     |  64.0B (4.00x) | Kcos=0.990465 Vcos=0.990480 | LogitRMS=0.04764 Max=0.2874 | KL=0.001132 | OutL2=0.03841
+BC5-C + H32 (0-lat) pure G=2.0     |  64.0B (4.00x) | Kcos=0.990486 Vcos=0.990485 | LogitRMS=0.04749 Max=0.2626 | KL=0.001126 | OutL2=0.03902
+BC5-C + H32 (0-lat) pure G=3.0     |  64.0B (4.00x) | Kcos=0.990101 Vcos=0.989963 | LogitRMS=0.04821 Max=0.3297 | KL=0.001160 | OutL2=0.05573
+BC5-C + H32 (0-lat) pure G=4.0     |  64.0B (4.00x) | Kcos=0.986705 Vcos=0.986092 | LogitRMS=0.05583 Max=0.4548 | KL=0.001559 | OutL2=0.11404
+BC5-C + H32 + blk-FP16-scale       |  72.0B (3.56x) | Kcos=0.990487 Vcos=0.990492 | LogitRMS=0.04753 Max=0.2639 | KL=0.001128 | OutL2=0.03904
+BC5-D(K_rot) + BC5-C-H32(V) pure   |  64.0B (4.00x) | Kcos=0.992594 Vcos=0.989963 | LogitRMS=0.04461 Max=0.5098 | KL=0.001077 | OutL2=0.05591
+BC5-D(K_pre G2) + C-H32(V G3)      |  64.0B (4.00x) | Kcos=0.993046 Vcos=0.989963 | LogitRMS=0.04275 Max=0.4058 | KL=0.000975 | OutL2=0.05579
+BC5-D(K_pre sc) + C-H32(V sc)      |  72.0B (3.56x) | Kcos=0.993129 Vcos=0.990492 | LogitRMS=0.04207 Max=0.2244 | KL=0.000881 | OutL2=0.03887

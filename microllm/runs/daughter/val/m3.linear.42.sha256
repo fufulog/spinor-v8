@@ -1,0 +1,6 @@
+eval m3 linear 42 runs/daughter/models/m3.linear.42.bin 0.004 val
+2978ad956cd4e9dff9972cb3a297922c37e2de39fd22358dbca8326c399d5472  runs/daughter/build/bench
+d73df7dc1225d0a5af17578ae267ad02de97ee9c33f27126c66d953e8f85327b  runs/daughter/paths/m3.val.sha256
+a1ba04615aa298b585731c2f22b5ec70108516bf34434170fb62fc6514c81772  runs/daughter/inputs.sha256
+b4a66029cbba5e04ed95dd6317470ee4a960f55a046e4031adc0d75ee4b09d9b  runs/daughter/val/m3.linear.42.csv
+8064623ef1b7f0e898ad3f8eb3f8d68d9f87b063abc25922ec20cc48d6e1c9f1  runs/daughter/models/m3.linear.42.bin

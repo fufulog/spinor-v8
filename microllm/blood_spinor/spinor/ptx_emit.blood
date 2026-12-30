@@ -1,0 +1,362 @@
+/// Pure-Blood NVIDIA Blackwell (SM 12.0 / PTX ISA 8.7) Assembly Emitter.
+///
+/// Emits directly executable PTX machine IR for core Spinor Transformer GPU kernels
+/// with zero C compiler, zero NVRTC, and zero external dependencies:
+/// 1. `v0_blend_ptx`: Value-Field V0 skip residual blend (`y = (1 - lam) * vl + lam * v0`).
+/// 2. `split_swiglu_ptx`: Signed Split-SwiGLU complex FFN activation using hardware `ex2.approx`.
+/// 3. `sharp_unitnorm_32_ptx`: Warp-cooperative (32-lane) U(1)-equivariant spinor wavepacket
+///    sharpness `phi_alpha(z)` + `S^63` unit norm using SM 12.0 `shfl.sync.bfly.b32`
+///    butterfly reductions with zero shared memory and zero warp divergence.
+///
+/// Every emitted PTX buffer is NUL-terminated for zero-copy handoff to `cuModuleLoadData`.
+namespace spinor
+
+/// Appends an ASCII line followed by `\n` to a PTX byte buffer.
+priv fn push_line(mut out: Vec<u8>, line: str) {
+    let bytes: [u8] = line
+    for i in 0u64..bytes.len() {
+        out.push(bytes[i])
+    }
+    out.push(0x0au8)
+}
+
+/// Emits the PTX 8.7 / target header (e.g. `target = "sm_120"` for NVIDIA RTX 5050 Blackwell).
+priv fn push_ptx_header(mut out: Vec<u8>, target: str) {
+    push_line(mut out, "// Generated directly by Pure-Blood spinor.ptx_emit")
+    push_line(mut out, ".version 8.7")
+    let t_prefix: [u8] = ".target "
+    for i in 0u64..t_prefix.len() { out.push(t_prefix[i]) }
+    push_line(mut out, target)
+    push_line(mut out, ".address_size 64")
+    push_line(mut out, "")
+}
+
+/// Emits a NUL-terminated SM 12.0 PTX module exporting `v0_blend_ptx`:
+///   `out[i] = (1.0 - lam) * vl[i] + lam * v0[i]` for `i < n`.
+pub fn emit_v0_blend_ptx(target: str) -> Vec<u8> {
+    let out: Vec<u8> = Vec.with_capacity<u8>(2048u64)
+    push_ptx_header(mut out, target)
+    push_line(mut out, ".visible .entry v0_blend_ptx(")
+    push_line(mut out, "    .param .u64 p_vl,")
+    push_line(mut out, "    .param .u64 p_v0,")
+    push_line(mut out, "    .param .u64 p_out,")
+    push_line(mut out, "    .param .f32 p_lam,")
+    push_line(mut out, "    .param .u32 p_n")
+    push_line(mut out, ")")
+    push_line(mut out, "{")
+    push_line(mut out, "    .reg .pred %p<2>;")
+    push_line(mut out, "    .reg .b32  %r<6>;")
+    push_line(mut out, "    .reg .f32  %f<8>;")
+    push_line(mut out, "    .reg .b64  %rd<8>;")
+    push_line(mut out, "    mov.u32 %r1, %ctaid.x;")
+    push_line(mut out, "    mov.u32 %r2, %ntid.x;")
+    push_line(mut out, "    mov.u32 %r3, %tid.x;")
+    push_line(mut out, "    mad.lo.u32 %r4, %r1, %r2, %r3;")
+    push_line(mut out, "    ld.param.u32 %r5, [p_n];")
+    push_line(mut out, "    setp.ge.u32 %p1, %r4, %r5;")
+    push_line(mut out, "    @%p1 bra DONE;")
+    push_line(mut out, "    ld.param.u64 %rd1, [p_vl];")
+    push_line(mut out, "    ld.param.u64 %rd2, [p_v0];")
+    push_line(mut out, "    ld.param.u64 %rd3, [p_out];")
+    push_line(mut out, "    ld.param.f32 %f1, [p_lam];")
+    push_line(mut out, "    mov.f32 %f2, 0f3F800000;")
+    push_line(mut out, "    sub.f32 %f3, %f2, %f1;")
+    push_line(mut out, "    mul.wide.u32 %rd4, %r4, 4;")
+    push_line(mut out, "    add.s64 %rd5, %rd1, %rd4;")
+    push_line(mut out, "    add.s64 %rd6, %rd2, %rd4;")
+    push_line(mut out, "    add.s64 %rd7, %rd3, %rd4;")
+    push_line(mut out, "    ld.global.f32 %f4, [%rd5];")
+    push_line(mut out, "    ld.global.f32 %f5, [%rd6];")
+    push_line(mut out, "    mul.f32 %f6, %f3, %f4;")
+    push_line(mut out, "    fma.rn.f32 %f7, %f1, %f5, %f6;")
+    push_line(mut out, "    st.global.f32 [%rd7], %f7;")
+    push_line(mut out, "DONE:")
+    push_line(mut out, "    ret;")
+    push_line(mut out, "}")
+    out.push(0u8)
+    out
+}
+
+/// Emits a NUL-terminated SM 12.0 PTX module exporting `split_swiglu_ptx`:
+///   `yr[i] = ur[i] * sigmoid(ur[i]) * vr[i]`
+///   `yi[i] = ui[i] * sigmoid(ui[i]) * vi[i]`
+/// using hardware `ex2.approx.ftz.f32` (`-x * log2(e)`) and `rcp.approx.ftz.f32`.
+pub fn emit_split_swiglu_ptx(target: str) -> Vec<u8> {
+    let out: Vec<u8> = Vec.with_capacity<u8>(3072u64)
+    push_ptx_header(mut out, target)
+    push_line(mut out, ".visible .entry split_swiglu_ptx(")
+    push_line(mut out, "    .param .u64 p_ur,")
+    push_line(mut out, "    .param .u64 p_ui,")
+    push_line(mut out, "    .param .u64 p_vr,")
+    push_line(mut out, "    .param .u64 p_vi,")
+    push_line(mut out, "    .param .u64 p_yr,")
+    push_line(mut out, "    .param .u64 p_yi,")
+    push_line(mut out, "    .param .u32 p_n")
+    push_line(mut out, ")")
+    push_line(mut out, "{")
+    push_line(mut out, "    .reg .pred %p<2>;")
+    push_line(mut out, "    .reg .b32  %r<6>;")
+    push_line(mut out, "    .reg .f32  %f<18>;")
+    push_line(mut out, "    .reg .b64  %rd<14>;")
+    push_line(mut out, "    mov.u32 %r1, %ctaid.x;")
+    push_line(mut out, "    mov.u32 %r2, %ntid.x;")
+    push_line(mut out, "    mov.u32 %r3, %tid.x;")
+    push_line(mut out, "    mad.lo.u32 %r4, %r1, %r2, %r3;")
+    push_line(mut out, "    ld.param.u32 %r5, [p_n];")
+    push_line(mut out, "    setp.ge.u32 %p1, %r4, %r5;")
+    push_line(mut out, "    @%p1 bra DONE;")
+    push_line(mut out, "    ld.param.u64 %rd1, [p_ur];")
+    push_line(mut out, "    ld.param.u64 %rd2, [p_ui];")
+    push_line(mut out, "    ld.param.u64 %rd3, [p_vr];")
+    push_line(mut out, "    ld.param.u64 %rd4, [p_vi];")
+    push_line(mut out, "    ld.param.u64 %rd5, [p_yr];")
+    push_line(mut out, "    ld.param.u64 %rd6, [p_yi];")
+    push_line(mut out, "    mul.wide.u32 %rd7, %r4, 4;")
+    push_line(mut out, "    add.s64 %rd8,  %rd1, %rd7;")
+    push_line(mut out, "    add.s64 %rd9,  %rd2, %rd7;")
+    push_line(mut out, "    add.s64 %rd10, %rd3, %rd7;")
+    push_line(mut out, "    add.s64 %rd11, %rd4, %rd7;")
+    push_line(mut out, "    add.s64 %rd12, %rd5, %rd7;")
+    push_line(mut out, "    add.s64 %rd13, %rd6, %rd7;")
+    push_line(mut out, "    ld.global.f32 %f1, [%rd8];")
+    push_line(mut out, "    ld.global.f32 %f2, [%rd9];")
+    push_line(mut out, "    ld.global.f32 %f3, [%rd10];")
+    push_line(mut out, "    ld.global.f32 %f4, [%rd11];")
+    // `-log2(e) = -1.44269504 = 0xBFB8AA3B`, `1.0 = 0x3F800000`
+    push_line(mut out, "    mov.f32 %f5, 0fBFB8AA3B;")
+    push_line(mut out, "    mov.f32 %f6, 0f3F800000;")
+    // Real arm: `silu(ur) * vr`
+    push_line(mut out, "    mul.f32 %f7, %f1, %f5;")
+    push_line(mut out, "    ex2.approx.ftz.f32 %f8, %f7;")
+    push_line(mut out, "    add.f32 %f9, %f6, %f8;")
+    push_line(mut out, "    rcp.approx.ftz.f32 %f10, %f9;")
+    push_line(mut out, "    mul.f32 %f11, %f1, %f10;")
+    push_line(mut out, "    mul.f32 %f11, %f11, %f3;")
+    push_line(mut out, "    st.global.f32 [%rd12], %f11;")
+    // Imag arm: `silu(ui) * vi`
+    push_line(mut out, "    mul.f32 %f12, %f2, %f5;")
+    push_line(mut out, "    ex2.approx.ftz.f32 %f13, %f12;")
+    push_line(mut out, "    add.f32 %f14, %f6, %f13;")
+    push_line(mut out, "    rcp.approx.ftz.f32 %f15, %f14;")
+    push_line(mut out, "    mul.f32 %f16, %f2, %f15;")
+    push_line(mut out, "    mul.f32 %f16, %f16, %f4;")
+    push_line(mut out, "    st.global.f32 [%rd13], %f16;")
+    push_line(mut out, "DONE:")
+    push_line(mut out, "    ret;")
+    push_line(mut out, "}")
+    out.push(0u8)
+    out
+}
+
+/// Emits a NUL-terminated SM 12.0 PTX module exporting `sharp_unitnorm_32_ptx`:
+/// Warp-cooperative (gridDim.x = n_heads, blockDim.x = 32) U(1)-equivariant spinor
+/// wavepacket sharpness + S^63 unit normalization using 5-stage `shfl.sync.bfly.b32`
+/// butterfly reductions (ZERO shared memory, ZERO warp divergence).
+///
+/// Computes `u_d = z_d * (|z_d|^2 + eps)^(alpha / 2)` and `y_d = u_d / sqrt(||u||^2 + eps)`.
+pub fn emit_sharp_unitnorm_32_ptx(target: str) -> Vec<u8> {
+    let out: Vec<u8> = Vec.with_capacity<u8>(4096u64)
+    push_ptx_header(mut out, target)
+    push_line(mut out, ".visible .entry sharp_unitnorm_32_ptx(")
+    push_line(mut out, "    .param .u64 p_zr,")
+    push_line(mut out, "    .param .u64 p_zi,")
+    push_line(mut out, "    .param .u64 p_yr,")
+    push_line(mut out, "    .param .u64 p_yi,")
+    push_line(mut out, "    .param .f32 p_half_alpha,")
+    push_line(mut out, "    .param .u32 p_n_heads")
+    push_line(mut out, ")")
+    push_line(mut out, "{")
+    push_line(mut out, "    .reg .pred %p<2>;")
+    push_line(mut out, "    .reg .b32  %r<8>;")
+    push_line(mut out, "    .reg .f32  %f<18>;")
+    push_line(mut out, "    .reg .b64  %rd<10>;")
+    push_line(mut out, "    mov.u32 %r1, %ctaid.x;")
+    push_line(mut out, "    ld.param.u32 %r2, [p_n_heads];")
+    push_line(mut out, "    setp.ge.u32 %p1, %r1, %r2;")
+    push_line(mut out, "    @%p1 bra DONE;")
+    // Warp-uniform block exit above; all 32 lanes stay strictly convergent below!
+    push_line(mut out, "    mov.u32 %r3, %tid.x;")
+    push_line(mut out, "    shl.b32 %r4, %r1, 5;")
+    push_line(mut out, "    add.u32 %r5, %r4, %r3;")
+    push_line(mut out, "    mul.wide.u32 %rd5, %r5, 4;")
+    push_line(mut out, "    ld.param.u64 %rd1, [p_zr];")
+    push_line(mut out, "    ld.param.u64 %rd2, [p_zi];")
+    push_line(mut out, "    ld.param.u64 %rd3, [p_yr];")
+    push_line(mut out, "    ld.param.u64 %rd4, [p_yi];")
+    push_line(mut out, "    ld.param.f32 %f1, [p_half_alpha];")
+    push_line(mut out, "    add.s64 %rd6, %rd1, %rd5;")
+    push_line(mut out, "    add.s64 %rd7, %rd2, %rd5;")
+    push_line(mut out, "    add.s64 %rd8, %rd3, %rd5;")
+    push_line(mut out, "    add.s64 %rd9, %rd4, %rd5;")
+    push_line(mut out, "    ld.global.f32 %f2, [%rd6];")
+    push_line(mut out, "    ld.global.f32 %f3, [%rd7];")
+    // `eps = 1.0e-6 = 0x358637BD`
+    push_line(mut out, "    mov.f32 %f4, 0f358637BD;")
+    push_line(mut out, "    mul.f32 %f5, %f2, %f2;")
+    push_line(mut out, "    fma.rn.f32 %f5, %f3, %f3, %f5;")
+    push_line(mut out, "    add.f32 %f5, %f5, %f4;")
+    // `mult = 2^(half_alpha * log2(mag2))`
+    push_line(mut out, "    lg2.approx.f32 %f6, %f5;")
+    push_line(mut out, "    mul.f32 %f7, %f1, %f6;")
+    push_line(mut out, "    ex2.approx.f32 %f8, %f7;")
+    push_line(mut out, "    mul.f32 %f9,  %f2, %f8;")
+    push_line(mut out, "    mul.f32 %f10, %f3, %f8;")
+    // Per-lane `u2 = ur^2 + ui^2`
+    push_line(mut out, "    mul.f32 %f11, %f9, %f9;")
+    push_line(mut out, "    fma.rn.f32 %f11, %f10, %f10, %f11;")
+    // 5-stage warp-synchronous butterfly reduction across 32 lanes (mask 0xffffffff, clamp 0x1f)
+    push_line(mut out, "    shfl.sync.bfly.b32 %f12, %f11, 16, 31, 0xffffffff;")
+    push_line(mut out, "    add.f32 %f11, %f11, %f12;")
+    push_line(mut out, "    shfl.sync.bfly.b32 %f12, %f11, 8, 31, 0xffffffff;")
+    push_line(mut out, "    add.f32 %f11, %f11, %f12;")
+    push_line(mut out, "    shfl.sync.bfly.b32 %f12, %f11, 4, 31, 0xffffffff;")
+    push_line(mut out, "    add.f32 %f11, %f11, %f12;")
+    push_line(mut out, "    shfl.sync.bfly.b32 %f12, %f11, 2, 31, 0xffffffff;")
+    push_line(mut out, "    add.f32 %f11, %f11, %f12;")
+    push_line(mut out, "    shfl.sync.bfly.b32 %f12, %f11, 1, 31, 0xffffffff;")
+    push_line(mut out, "    add.f32 %f11, %f11, %f12;")
+    // `inv = rsqrt(ss + eps)`
+    push_line(mut out, "    add.f32 %f13, %f11, %f4;")
+    push_line(mut out, "    rsqrt.approx.f32 %f14, %f13;")
+    push_line(mut out, "    mul.f32 %f15, %f9,  %f14;")
+    push_line(mut out, "    mul.f32 %f16, %f10, %f14;")
+    push_line(mut out, "    st.global.f32 [%rd8], %f15;")
+    push_line(mut out, "    st.global.f32 [%rd9], %f16;")
+    push_line(mut out, "DONE:")
+    push_line(mut out, "    ret;")
+    push_line(mut out, "}")
+    out.push(0u8)
+    out
+}
+
+/// Emits a NUL-terminated SM 12.0 PTX module exporting `cx_rmsnorm_32_ptx`:
+/// Warp-cooperative (gridDim.x = n_heads, blockDim.x = 32) U(1)-equivariant
+/// Complex RMSNorm (`y_d = g_d * x_d / sqrt(mean(|x|^2) + eps)`) using 5-stage
+/// SM 12.0 `shfl.sync.bfly.b32` warp reductions with zero shared memory.
+pub fn emit_cx_rmsnorm_32_ptx(target: str) -> Vec<u8> {
+    let out: Vec<u8> = Vec.with_capacity<u8>(3584u64)
+    push_ptx_header(mut out, target)
+    push_line(mut out, ".visible .entry cx_rmsnorm_32_ptx(")
+    push_line(mut out, "    .param .u64 p_xr,")
+    push_line(mut out, "    .param .u64 p_xi,")
+    push_line(mut out, "    .param .u64 p_g,")
+    push_line(mut out, "    .param .u64 p_yr,")
+    push_line(mut out, "    .param .u64 p_yi,")
+    push_line(mut out, "    .param .u32 p_n_heads")
+    push_line(mut out, ")")
+    push_line(mut out, "{")
+    push_line(mut out, "    .reg .pred %p<2>;")
+    push_line(mut out, "    .reg .b32  %r<7>;")
+    push_line(mut out, "    .reg .f32  %f<14>;")
+    push_line(mut out, "    .reg .b64  %rd<13>;")
+    push_line(mut out, "    mov.u32 %r1, %ctaid.x;")
+    push_line(mut out, "    ld.param.u32 %r2, [p_n_heads];")
+    push_line(mut out, "    setp.ge.u32 %p1, %r1, %r2;")
+    push_line(mut out, "    @%p1 bra DONE;")
+    push_line(mut out, "    mov.u32 %r3, %tid.x;")
+    push_line(mut out, "    shl.b32 %r4, %r1, 5;")
+    push_line(mut out, "    add.u32 %r5, %r4, %r3;")
+    push_line(mut out, "    mul.wide.u32 %rd6, %r5, 4;")
+    push_line(mut out, "    mul.wide.u32 %rd7, %r3, 4;")
+    push_line(mut out, "    ld.param.u64 %rd1, [p_xr];")
+    push_line(mut out, "    ld.param.u64 %rd2, [p_xi];")
+    push_line(mut out, "    ld.param.u64 %rd3, [p_g];")
+    push_line(mut out, "    ld.param.u64 %rd4, [p_yr];")
+    push_line(mut out, "    ld.param.u64 %rd5, [p_yi];")
+    push_line(mut out, "    add.s64 %rd8,  %rd1, %rd6;")
+    push_line(mut out, "    add.s64 %rd9,  %rd2, %rd6;")
+    push_line(mut out, "    add.s64 %rd10, %rd3, %rd7;")
+    push_line(mut out, "    add.s64 %rd11, %rd4, %rd6;")
+    push_line(mut out, "    add.s64 %rd12, %rd5, %rd6;")
+    push_line(mut out, "    ld.global.f32 %f1, [%rd8];")
+    push_line(mut out, "    ld.global.f32 %f2, [%rd9];")
+    push_line(mut out, "    ld.global.f32 %f3, [%rd10];")
+    push_line(mut out, "    mul.f32 %f4, %f1, %f1;")
+    push_line(mut out, "    fma.rn.f32 %f4, %f2, %f2, %f4;")
+    push_line(mut out, "    shfl.sync.bfly.b32 %f5, %f4, 16, 31, 0xffffffff;")
+    push_line(mut out, "    add.f32 %f4, %f4, %f5;")
+    push_line(mut out, "    shfl.sync.bfly.b32 %f5, %f4, 8, 31, 0xffffffff;")
+    push_line(mut out, "    add.f32 %f4, %f4, %f5;")
+    push_line(mut out, "    shfl.sync.bfly.b32 %f5, %f4, 4, 31, 0xffffffff;")
+    push_line(mut out, "    add.f32 %f4, %f4, %f5;")
+    push_line(mut out, "    shfl.sync.bfly.b32 %f5, %f4, 2, 31, 0xffffffff;")
+    push_line(mut out, "    add.f32 %f4, %f4, %f5;")
+    push_line(mut out, "    shfl.sync.bfly.b32 %f5, %f4, 1, 31, 0xffffffff;")
+    push_line(mut out, "    add.f32 %f4, %f4, %f5;")
+    // `inv_32 = 1/32 = 0.03125 = 0x3D000000`, `eps = 1e-6 = 0x358637BD`
+    push_line(mut out, "    mov.f32 %f6, 0f3D000000;")
+    push_line(mut out, "    mov.f32 %f7, 0f358637BD;")
+    push_line(mut out, "    fma.rn.f32 %f8, %f4, %f6, %f7;")
+    push_line(mut out, "    rsqrt.approx.f32 %f9, %f8;")
+    push_line(mut out, "    mul.f32 %f10, %f3, %f9;")
+    push_line(mut out, "    mul.f32 %f11, %f1, %f10;")
+    push_line(mut out, "    mul.f32 %f12, %f2, %f10;")
+    push_line(mut out, "    st.global.f32 [%rd11], %f11;")
+    push_line(mut out, "    st.global.f32 [%rd12], %f12;")
+    push_line(mut out, "DONE:")
+    push_line(mut out, "    ret;")
+    push_line(mut out, "}")
+    out.push(0u8)
+    out
+}
+
+/// Emits a NUL-terminated SM 12.0 PTX module exporting `loc_phase_rot_32_ptx`:
+/// Applies relative U(1) Loxo-Rel spinor phase `exp(i * omega_d * t)` across
+/// `seq_len` positions (`gridDim.x = seq_len`, `blockDim.x = 32`) using hardware
+/// SM 12.0 `sin.approx.ftz.f32` and `cos.approx.ftz.f32`.
+pub fn emit_loc_phase_rot_32_ptx(target: str) -> Vec<u8> {
+    let out: Vec<u8> = Vec.with_capacity<u8>(3072u64)
+    push_ptx_header(mut out, target)
+    push_line(mut out, ".visible .entry loc_phase_rot_32_ptx(")
+    push_line(mut out, "    .param .u64 p_xr,")
+    push_line(mut out, "    .param .u64 p_xi,")
+    push_line(mut out, "    .param .u64 p_omega,")
+    push_line(mut out, "    .param .u64 p_yr,")
+    push_line(mut out, "    .param .u64 p_yi,")
+    push_line(mut out, "    .param .u32 p_seq_len")
+    push_line(mut out, ")")
+    push_line(mut out, "{")
+    push_line(mut out, "    .reg .pred %p<2>;")
+    push_line(mut out, "    .reg .b32  %r<7>;")
+    push_line(mut out, "    .reg .f32  %f<12>;")
+    push_line(mut out, "    .reg .b64  %rd<13>;")
+    push_line(mut out, "    mov.u32 %r1, %ctaid.x;")
+    push_line(mut out, "    ld.param.u32 %r2, [p_seq_len];")
+    push_line(mut out, "    setp.ge.u32 %p1, %r1, %r2;")
+    push_line(mut out, "    @%p1 bra DONE;")
+    push_line(mut out, "    mov.u32 %r3, %tid.x;")
+    push_line(mut out, "    shl.b32 %r4, %r1, 5;")
+    push_line(mut out, "    add.u32 %r5, %r4, %r3;")
+    push_line(mut out, "    mul.wide.u32 %rd6, %r5, 4;")
+    push_line(mut out, "    mul.wide.u32 %rd7, %r3, 4;")
+    push_line(mut out, "    ld.param.u64 %rd1, [p_xr];")
+    push_line(mut out, "    ld.param.u64 %rd2, [p_xi];")
+    push_line(mut out, "    ld.param.u64 %rd3, [p_omega];")
+    push_line(mut out, "    ld.param.u64 %rd4, [p_yr];")
+    push_line(mut out, "    ld.param.u64 %rd5, [p_yi];")
+    push_line(mut out, "    add.s64 %rd8,  %rd1, %rd6;")
+    push_line(mut out, "    add.s64 %rd9,  %rd2, %rd6;")
+    push_line(mut out, "    add.s64 %rd10, %rd3, %rd7;")
+    push_line(mut out, "    add.s64 %rd11, %rd4, %rd6;")
+    push_line(mut out, "    add.s64 %rd12, %rd5, %rd6;")
+    push_line(mut out, "    ld.global.f32 %f1, [%rd8];")
+    push_line(mut out, "    ld.global.f32 %f2, [%rd9];")
+    push_line(mut out, "    ld.global.f32 %f3, [%rd10];")
+    push_line(mut out, "    cvt.rn.f32.u32 %f4, %r1;")
+    push_line(mut out, "    mul.f32 %f5, %f3, %f4;")
+    push_line(mut out, "    sin.approx.ftz.f32 %f6, %f5;")
+    push_line(mut out, "    cos.approx.ftz.f32 %f7, %f5;")
+    // `yr = xr*cos - xi*sin`, `yi = xr*sin + xi*cos`
+    push_line(mut out, "    neg.f32 %f8, %f6;")
+    push_line(mut out, "    mul.f32 %f9, %f1, %f7;")
+    push_line(mut out, "    fma.rn.f32 %f9, %f2, %f8, %f9;")
+    push_line(mut out, "    mul.f32 %f10, %f1, %f6;")
+    push_line(mut out, "    fma.rn.f32 %f10, %f2, %f7, %f10;")
+    push_line(mut out, "    st.global.f32 [%rd11], %f9;")
+    push_line(mut out, "    st.global.f32 [%rd12], %f10;")
+    push_line(mut out, "DONE:")
+    push_line(mut out, "    ret;")
+    push_line(mut out, "}")
+    out.push(0u8)
+    out
+}

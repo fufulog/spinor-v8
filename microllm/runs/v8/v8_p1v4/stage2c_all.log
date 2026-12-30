@@ -1,0 +1,9 @@
+
+================ SPINOR-V8 FULL EVAL: v8_p1v4_rlvr ================
+  [Rich-12] chk1=7/12  g1=3/12  16x1=3/12  8x2=3/12 | D_all=0.383  D_c=0.000 (n=3)  uAST=1.00 | solved=['ledger_net_balance', 'map_weighted_lookup', 'bytes_to_base4']
+  [Suite16] chk1=12/16  g1=5/16  16x1=11/16  8x2=9/16 | D_all=0.443  D_c=0.078 (n=10)  uAST=1.58
+  [Eve-31 ] chk1=26/31  g1=5/31  16x1=11/31  8x2=11/31 (resc=2) | D_all=0.547  D_c=0.130 (n=10)  uAST=1.45
+  [old88    n=88] chk1=59  g1=18/18  16x1=34/32  8x2=39/38 (resc=12) | D_all=0.529  D_c=0.123 (n=32)  uAST=1.53
+  [hard32   n=32] chk1=15  g1=1/1  16x1=3/2  8x2=4/3 (resc=1) | D_all=0.604  D_c=0.000 (n=2)  uAST=1.00
+    hard32 solved 8x2 strong: ['first_duplicate[doc]', 'first_duplicate[spec]', 'rgb565[spec]']
+  Saved runs/v8/eval_v8_p1v4_rlvr.json in 393.2s

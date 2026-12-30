@@ -1,0 +1,6 @@
+eval v5 spinor 44 runs/daughter/models/v5.spinor.44.bin 0.004 test
+2978ad956cd4e9dff9972cb3a297922c37e2de39fd22358dbca8326c399d5472  runs/daughter/build/bench
+aadf9a3c7d808c8680ee4751a30dcf4ec5dd9375dfc1d2b05645a04cb5429b48  runs/daughter/paths/v5.test.sha256
+a1ba04615aa298b585731c2f22b5ec70108516bf34434170fb62fc6514c81772  runs/daughter/inputs.sha256
+ea9215cc12088e43cfd36880810b2f6843138baa7e41c22e23eb939e536df1fd  runs/daughter/test/v5.spinor.44.csv
+93ba759c930e581114b4004fda314d1a26cd294f4fa9bf7a9d8f365dc58ac9c2  runs/daughter/models/v5.spinor.44.bin

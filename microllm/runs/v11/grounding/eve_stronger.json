@@ -1,0 +1,946 @@
+[
+  {
+    "group": "original",
+    "model": "Coder-v3",
+    "task": "max",
+    "i": 0,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "Coder-v3",
+    "task": "max",
+    "i": 1,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "Coder-v3",
+    "task": "max",
+    "i": 2,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "Coder-v3",
+    "task": "max",
+    "i": 3,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "Coder-v3",
+    "task": "max",
+    "i": 4,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "Coder-v3",
+    "task": "max",
+    "i": 5,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "Coder-v3",
+    "task": "max",
+    "i": 6,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "Coder-v3",
+    "task": "max",
+    "i": 7,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "Coder-v3",
+    "task": "max",
+    "i": 8,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "Coder-v3",
+    "task": "max",
+    "i": 9,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "Coder-v3",
+    "task": "max",
+    "i": 11,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "Coder-v3",
+    "task": "max",
+    "i": 12,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "Coder-v3",
+    "task": "max",
+    "i": 14,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "Coder-v3",
+    "task": "max",
+    "i": 15,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "Coder-v3",
+    "task": "max",
+    "i": 16,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "Coder-v3",
+    "task": "max",
+    "i": 17,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "Coder-v3",
+    "task": "max",
+    "i": 19,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "Coder-v3",
+    "task": "max",
+    "i": 23,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "Coder-v3",
+    "task": "max",
+    "i": 24,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "SpecGnd-41M",
+    "task": "max",
+    "i": 0,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "SpecGnd-41M",
+    "task": "max",
+    "i": 1,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "SpecGnd-41M",
+    "task": "max",
+    "i": 2,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "SpecGnd-41M",
+    "task": "max",
+    "i": 3,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "SpecGnd-41M",
+    "task": "max",
+    "i": 4,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "SpecGnd-41M",
+    "task": "max",
+    "i": 5,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "SpecGnd-41M",
+    "task": "max",
+    "i": 6,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "SpecGnd-41M",
+    "task": "max",
+    "i": 7,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "SpecGnd-41M",
+    "task": "max",
+    "i": 8,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "SpecGnd-41M",
+    "task": "max",
+    "i": 9,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "SpecGnd-41M",
+    "task": "max",
+    "i": 10,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "SpecGnd-41M",
+    "task": "max",
+    "i": 14,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "SpecGnd-41M",
+    "task": "max",
+    "i": 15,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "SpecGnd-41M",
+    "task": "max",
+    "i": 16,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "SpecGnd-41M",
+    "task": "max",
+    "i": 17,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "SpecGnd-41M",
+    "task": "max",
+    "i": 22,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "SpecGnd-41M",
+    "task": "max",
+    "i": 23,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "Coder-v3",
+    "task": "clamp",
+    "i": 13,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=4 executed=4 passed=4 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "SpecGnd-41M",
+    "task": "clamp",
+    "i": 22,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=4 executed=4 passed=4 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "Coder-v3",
+    "task": "pow2",
+    "i": 0,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=5 executed=5 passed=5 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "Coder-v3",
+    "task": "pow2",
+    "i": 2,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=5 executed=5 passed=5 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "Coder-v3",
+    "task": "pow2",
+    "i": 6,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=5 executed=5 passed=5 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "Coder-v3",
+    "task": "pow2",
+    "i": 14,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=5 executed=5 passed=5 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "SpecGnd-41M",
+    "task": "pow2",
+    "i": 0,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=5 executed=5 passed=5 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "SpecGnd-41M",
+    "task": "pow2",
+    "i": 2,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=5 executed=5 passed=5 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "SpecGnd-41M",
+    "task": "pow2",
+    "i": 6,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=5 executed=5 passed=5 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "SpecGnd-41M",
+    "task": "pow2",
+    "i": 14,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=5 executed=5 passed=5 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "SpecGnd-41M",
+    "task": "pow2",
+    "i": 22,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=5 executed=5 passed=5 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "Coder-v3",
+    "task": "sum",
+    "i": 12,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "Coder-v3",
+    "task": "sum",
+    "i": 17,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "Coder-v3",
+    "task": "sum",
+    "i": 20,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "Coder-v3",
+    "task": "sum",
+    "i": 22,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "SpecGnd-41M",
+    "task": "sum",
+    "i": 3,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "SpecGnd-41M",
+    "task": "sum",
+    "i": 11,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "SpecGnd-41M",
+    "task": "sum",
+    "i": 12,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "SpecGnd-41M",
+    "task": "sum",
+    "i": 18,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "SpecGnd-41M",
+    "task": "sum",
+    "i": 19,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "SpecGnd-41M",
+    "task": "sum",
+    "i": 20,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "Coder-v3",
+    "task": "sum_example",
+    "i": 3,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "Coder-v3",
+    "task": "sum_example",
+    "i": 6,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "Coder-v3",
+    "task": "sum_example",
+    "i": 10,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "Coder-v3",
+    "task": "sum_example",
+    "i": 13,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "Coder-v3",
+    "task": "sum_example",
+    "i": 14,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "Coder-v3",
+    "task": "sum_example",
+    "i": 17,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "Coder-v3",
+    "task": "sum_example",
+    "i": 21,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "SpecGnd-41M",
+    "task": "sum_example",
+    "i": 9,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "SpecGnd-41M",
+    "task": "sum_example",
+    "i": 12,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "SpecGnd-41M",
+    "task": "sum_example",
+    "i": 17,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "original",
+    "model": "SpecGnd-41M",
+    "task": "sum_example",
+    "i": 22,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "Coder-v3",
+    "task": "code_absdiff",
+    "i": 0,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=4 executed=4 passed=4 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "Coder-v3",
+    "task": "code_absdiff",
+    "i": 1,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=4 executed=4 passed=4 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "Coder-v3",
+    "task": "code_absdiff",
+    "i": 2,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=4 executed=4 passed=4 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "Coder-v3",
+    "task": "code_absdiff",
+    "i": 6,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=4 executed=4 passed=4 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "Coder-v3",
+    "task": "code_absdiff",
+    "i": 7,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=4 executed=4 passed=4 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "Coder-v3",
+    "task": "code_absdiff",
+    "i": 8,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=4 executed=4 passed=4 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "Coder-v3",
+    "task": "code_absdiff",
+    "i": 9,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=4 executed=4 passed=4 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "Coder-v3",
+    "task": "code_absdiff",
+    "i": 10,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=4 executed=4 passed=4 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "Coder-v3",
+    "task": "code_absdiff",
+    "i": 14,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=4 executed=4 passed=4 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "Coder-v3",
+    "task": "code_absdiff",
+    "i": 15,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=4 executed=4 passed=4 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "Coder-v3",
+    "task": "code_absdiff",
+    "i": 22,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=4 executed=4 passed=4 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "Coder-v3",
+    "task": "code_absdiff",
+    "i": 23,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=4 executed=4 passed=4 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "SpecGnd-41M",
+    "task": "code_absdiff",
+    "i": 14,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=4 executed=4 passed=4 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "SpecGnd-41M",
+    "task": "code_absdiff",
+    "i": 22,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=4 executed=4 passed=4 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "Coder-v3",
+    "task": "count_big",
+    "i": 0,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "Coder-v3",
+    "task": "count_big",
+    "i": 1,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "Coder-v3",
+    "task": "count_big",
+    "i": 2,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "Coder-v3",
+    "task": "count_big",
+    "i": 3,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "Coder-v3",
+    "task": "count_big",
+    "i": 5,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "Coder-v3",
+    "task": "count_big",
+    "i": 6,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "Coder-v3",
+    "task": "count_big",
+    "i": 24,
+    "verdict": "wrong",
+    "log": "query-v2 test scope=workspace\nsandbox.additional_cases (depth 0, Direct) native\n  fail cases=1: blood failure: assert failed in sandbox:sandbox.additional_cases (lib.blood:27)\n3 != 0\n\n  rerun: blood test sandbox.additional_cases --engine native\nlisted=0 picked=3 executed=3 passed=2 failed=1 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "SpecGnd-41M",
+    "task": "count_big",
+    "i": 0,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "SpecGnd-41M",
+    "task": "count_big",
+    "i": 5,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "SpecGnd-41M",
+    "task": "count_big",
+    "i": 8,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "SpecGnd-41M",
+    "task": "count_big",
+    "i": 16,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "SpecGnd-41M",
+    "task": "count_big",
+    "i": 17,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "Coder-v3",
+    "task": "count_big2",
+    "i": 0,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=4 executed=4 passed=4 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "Coder-v3",
+    "task": "count_big2",
+    "i": 1,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=4 executed=4 passed=4 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "Coder-v3",
+    "task": "count_big2",
+    "i": 2,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=4 executed=4 passed=4 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "Coder-v3",
+    "task": "count_big2",
+    "i": 3,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=4 executed=4 passed=4 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "Coder-v3",
+    "task": "count_big2",
+    "i": 5,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=4 executed=4 passed=4 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "Coder-v3",
+    "task": "count_big2",
+    "i": 6,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=4 executed=4 passed=4 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "SpecGnd-41M",
+    "task": "count_big2",
+    "i": 0,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=4 executed=4 passed=4 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "SpecGnd-41M",
+    "task": "count_big2",
+    "i": 5,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=4 executed=4 passed=4 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "SpecGnd-41M",
+    "task": "count_big2",
+    "i": 8,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=4 executed=4 passed=4 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "SpecGnd-41M",
+    "task": "count_big2",
+    "i": 16,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=4 executed=4 passed=4 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "SpecGnd-41M",
+    "task": "count_big2",
+    "i": 17,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=4 executed=4 passed=4 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "Coder-v3",
+    "task": "fb_sum",
+    "i": 10,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "Coder-v3",
+    "task": "fb_sum",
+    "i": 14,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "Coder-v3",
+    "task": "fb_sum",
+    "i": 20,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "Coder-v3",
+    "task": "fb_sum",
+    "i": 21,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "SpecGnd-41M",
+    "task": "fb_sum",
+    "i": 0,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "SpecGnd-41M",
+    "task": "fb_sum",
+    "i": 4,
+    "verdict": "wrong",
+    "log": "query-v2 test scope=workspace\nsandbox.additional_cases (depth 0, Direct) native\n  fail cases=1: blood failure: assert failed in sandbox:sandbox.additional_cases (lib.blood:37)\n258 != 514\n\n  rerun: blood test sandbox.additional_cases --engine native\nlisted=0 picked=3 executed=3 passed=2 failed=1 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "SpecGnd-41M",
+    "task": "fb_sum",
+    "i": 5,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "SpecGnd-41M",
+    "task": "fb_sum",
+    "i": 8,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "SpecGnd-41M",
+    "task": "fb_sum",
+    "i": 12,
+    "verdict": "wrong",
+    "log": "query-v2 test scope=workspace\nsandbox.additional_cases (depth 0, Direct) native\n  fail cases=1: blood failure: assert failed in sandbox:sandbox.additional_cases (lib.blood:37)\n512 != 514\n\n  rerun: blood test sandbox.additional_cases --engine native\nlisted=0 picked=3 executed=3 passed=2 failed=1 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "SpecGnd-41M",
+    "task": "fb_sum",
+    "i": 13,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "SpecGnd-41M",
+    "task": "fb_sum",
+    "i": 17,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "SpecGnd-41M",
+    "task": "fb_sum",
+    "i": 20,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  },
+  {
+    "group": "followup",
+    "model": "SpecGnd-41M",
+    "task": "fb_sum",
+    "i": 21,
+    "verdict": "PASS",
+    "log": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0\n"
+  }
+]

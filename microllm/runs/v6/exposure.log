@@ -1,0 +1,3 @@
+steps 1500 seed 0 windows 24000 flagged_records 147 sampled_records 54 sampled_windows_touching 122 sampled_run512 16 sampled_near 19
+val protected 280 connected_to_flagged 25 directly_observed 4
+test protected 270 connected_to_flagged 21 directly_observed 2

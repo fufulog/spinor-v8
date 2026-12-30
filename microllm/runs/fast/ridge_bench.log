@@ -1,0 +1,95 @@
+
+==================== SUITE A1: CORRELATED SPINOR WORKING MEMORY (16 KiB) ====================
+Config: d=32 complex, m=32 complex, budget=16384 B (16 KiB), corr=0.72, lambda=0.0100
+
+--- N = 16 correlated spinor facts (equal-byte 16 KiB KV cap = 32 entries) ---
+  CxRidge 16KiB K= 0 | acc= 16.02% | MSE=36.57642 | err_vs_ex=5.99e+00 <= cert_op=8.39e+03 (fro=8.90e+03, viol=0) |  1.00 us/q
+  CxRidge 16KiB K= 1 | acc=100.00% | MSE=0.42060 | err_vs_ex=5.26e-01 <= cert_op=7.00e+01 (fro=7.42e+01, viol=0) |  1.50 us/q
+  CxRidge 16KiB K= 2 | acc=100.00% | MSE=0.20593 | err_vs_ex=3.33e-01 <= cert_op=4.62e+01 (fro=4.90e+01, viol=0) |  2.00 us/q
+  CxRidge 16KiB K= 4 | acc=100.00% | MSE=0.05832 | err_vs_ex=1.33e-01 <= cert_op=3.27e+01 (fro=3.47e+01, viol=0) |  3.01 us/q
+  CxRidge 16KiB K= 8 | acc=100.00% | MSE=0.02529 | err_vs_ex=4.36e-02 <= cert_op=7.31e+00 (fro=7.75e+00, viol=0) |  5.04 us/q
+  CxRidge 16KiB K=16 | acc=100.00% | MSE=0.02048 | err_vs_ex=1.15e-02 <= cert_op=2.08e+00 (fro=2.20e+00, viol=0) |  9.11 us/q
+  CxRidge 16KiB Ex   | acc=100.00% | MSE=0.01995 | U(1) phase err: cx=1.03e-07 vs real32k=2.29e+00
+  KV-Cache 16KiB     | acc= 98.83% (no-phase) /  98.83% (phase) | MSE=0.62144 / 0.62938
+  RealRidge 12KiB    | acc=100.00% | MSE=0.05939  (d_real=32, 16 cx coords, K=16)
+  RealRidge 32KiB 2x | acc=100.00% | MSE=0.00992  (d_real=64, 32 cx coords, 2x RAM, K=16)
+
+--- N = 24 correlated spinor facts (equal-byte 16 KiB KV cap = 32 entries) ---
+  CxRidge 16KiB K= 0 | acc=  9.90% | MSE=25.39993 | err_vs_ex=5.00e+00 <= cert_op=1.05e+04 (fro=1.11e+04, viol=0) |  0.96 us/q
+  CxRidge 16KiB K= 1 | acc=100.00% | MSE=0.55224 | err_vs_ex=5.72e-01 <= cert_op=9.99e+01 (fro=1.06e+02, viol=0) |  1.48 us/q
+  CxRidge 16KiB K= 2 | acc=100.00% | MSE=0.32811 | err_vs_ex=3.93e-01 <= cert_op=6.79e+01 (fro=7.18e+01, viol=0) |  1.97 us/q
+  CxRidge 16KiB K= 4 | acc=100.00% | MSE=0.15917 | err_vs_ex=2.13e-01 <= cert_op=6.41e+01 (fro=6.79e+01, viol=0) |  3.05 us/q
+  CxRidge 16KiB K= 8 | acc=100.00% | MSE=0.08037 | err_vs_ex=8.91e-02 <= cert_op=1.53e+01 (fro=1.62e+01, viol=0) |  5.14 us/q
+  CxRidge 16KiB K=16 | acc=100.00% | MSE=0.05553 | err_vs_ex=2.34e-02 <= cert_op=4.44e+00 (fro=4.70e+00, viol=0) |  9.31 us/q
+  CxRidge 16KiB Ex   | acc=100.00% | MSE=0.05410 | U(1) phase err: cx=1.18e-07 vs real32k=1.90e+00
+  KV-Cache 16KiB     | acc= 98.96% (no-phase) /  98.96% (phase) | MSE=0.72178 / 0.72810
+  RealRidge 12KiB    | acc=100.00% | MSE=0.11452  (d_real=32, 16 cx coords, K=16)
+  RealRidge 32KiB 2x | acc=100.00% | MSE=0.01713  (d_real=64, 32 cx coords, 2x RAM, K=16)
+
+--- N = 32 correlated spinor facts (equal-byte 16 KiB KV cap = 32 entries) ---
+  CxRidge 16KiB K= 0 | acc=  9.38% | MSE=19.11618 | err_vs_ex=4.32e+00 <= cert_op=1.20e+04 (fro=1.27e+04, viol=0) |  0.88 us/q
+  CxRidge 16KiB K= 1 | acc= 97.66% | MSE=0.64659 | err_vs_ex=5.77e-01 <= cert_op=1.23e+02 (fro=1.30e+02, viol=0) |  1.33 us/q
+  CxRidge 16KiB K= 2 | acc=100.00% | MSE=0.43052 | err_vs_ex=4.03e-01 <= cert_op=8.34e+01 (fro=8.81e+01, viol=0) |  1.80 us/q
+  CxRidge 16KiB K= 4 | acc=100.00% | MSE=0.27569 | err_vs_ex=2.44e-01 <= cert_op=9.61e+01 (fro=1.02e+02, viol=0) |  2.75 us/q
+  CxRidge 16KiB K= 8 | acc=100.00% | MSE=0.18496 | err_vs_ex=1.25e-01 <= cert_op=2.45e+01 (fro=2.59e+01, viol=0) |  4.64 us/q
+  CxRidge 16KiB K=16 | acc=100.00% | MSE=0.13934 | err_vs_ex=3.51e-02 <= cert_op=6.86e+00 (fro=7.26e+00, viol=0) |  8.44 us/q
+  CxRidge 16KiB Ex   | acc=100.00% | MSE=0.13414 | U(1) phase err: cx=1.35e-07 vs real32k=2.31e+00
+  KV-Cache 16KiB     | acc= 95.70% (no-phase) /  94.73% (phase) | MSE=0.78005 / 0.78570
+  RealRidge 12KiB    | acc=100.00% | MSE=0.20027  (d_real=32, 16 cx coords, K=16)
+  RealRidge 32KiB 2x | acc=100.00% | MSE=0.02578  (d_real=64, 32 cx coords, 2x RAM, K=16)
+
+--- N = 48 correlated spinor facts (equal-byte 16 KiB KV cap = 32 entries) ---
+  CxRidge 16KiB K= 0 | acc=  4.95% | MSE=13.69265 | err_vs_ex=3.62e+00 <= cert_op=1.50e+04 (fro=1.59e+04, viol=0) |  0.88 us/q
+  CxRidge 16KiB K= 1 | acc= 90.89% | MSE=0.74063 | err_vs_ex=5.45e-01 <= cert_op=1.66e+02 (fro=1.76e+02, viol=0) |  1.35[ckpt] loaded 9965511 params <- ckpts/blood_10m_m3.bin
+ us/q
+  CxRidge 16KiB K= 2 | acc= 99.74% | MSE=0.56233 | err_vs_ex=3.84e-01 <= cert_op=1.11e+02 (fro=1.18e+02, viol=0) |  1.82 us/q
+  CxRidge 16KiB K= 4 | acc=100.00% | MSE=0.44448 | err_vs_ex=2.39e-01 <= cert_op=1.50e+02 (fro=1.59e+02, viol=0) |  2.78 us/q
+  CxRidge 16KiB K= 8 | acc=100.00% | MSE=0.37722 | err_vs_ex=1.21e-01 <= cert_op=3.28e+01 (fro=3.47e+01, viol=0) |  4.70 us/q
+  CxRidge 16KiB K=16 | acc=100.00% | MSE=0.34966 | err_vs_ex=3.07e-02 <= cert_op=7.95e+00 (fro=8.41e+00, viol=0) |  8.53 us/q
+  CxRidge 16KiB Ex   | acc=100.00% | MSE=0.34721 | U(1) phase err: cx=1.15e-07 vs real32k=3.30e+00
+  KV-Cache 16KiB     | acc= 63.80% (no-phase) /  63.54% (phase) | MSE=0.86257 / 0.86618
+  RealRidge 12KiB    | acc= 99.74% | MSE=0.37706  (d_real=32, 16 cx coords, K=16)
+  RealRidge 32KiB 2x | acc=100.00% | MSE=0.06752  (d_real=64, 32 cx coords, 2x RAM, K=16)
+
+==================== SUITE A2: MULTI-AGENT LEDGER & GOVERNANCE TESTS ====================
+  [PASS=1] Deduplication & auth: agent1=16/16, agent2=8/20 (dedup_rejected=12, expect 12), rogue=0/5
+  [PASS=1] Commutative merge |merge(S1,S2) - merge(S2,S1)| = 0.00e+00
+  [PASS=0] Scope switch isolation (24 identical keys, conflicting values): mean L2 ScopeA=0.1126 ScopeB=0.1188
+  [PASS=1] Shard revocation drift (sub vs clean recompute): normal dG=8.94e-08 dB=5.96e-08 | adv(w=1e5) dG=3.03e-04 dB=4.41e-04
+  [PASS=1] Exact store: update=v2_UPDATED(rev=2) | unknown=ABSTAIN_MISSING | expiry(t=20->OK, t=60->ABSTAIN_EXPIRED) | conflict=ABSTAIN_CONTRADICTION(8080 vs 9090)
+
+==================== SUITE B1: REAL M3 10M FP16 COMPLEX SPINOR WORKING MEMORY ====================
+Extracting 32 val docs + 48 test docs (2048 B each) via FP16-TC...
+Extracted 163760 real M3 spinor states in 5.12s
+Spinor readout check max|Re<E_v, psi> - GPU_logit| = 2.6121e-03
+M3 FP16 base BPB: val=0.93365 | test=0.92978
+Val-selected (locked for test): lambda=15.00, alpha=2.00 -> val BPB=0.92928 (delta=-0.00437)
+
+--- Held-Out blood_test.bin (48 files x 2047 B = 98256 B) ---
+  M3 FP16 base (0 B)                     : 0.92978 BPB  (delta = +0.00000)
+  CxRidge 8H (128 KiB, K=0)              : 0.92966 BPB  (delta = -0.00011) | 26.86 us/B
+  CxRidge 8H (128 KiB, K=1)              : 0.92679 BPB  (delta = -0.00298) | 34.38 us/B
+  CxRidge 8H (128 KiB, K=2)              : 0.92658 BPB  (delta = -0.00319) | 38.30 us/B
+  CxRidge 8H (128 KiB, K=4)              : 0.92623 BPB  (delta = -0.00354) | 46.22 us/B
+  CxRidge 8H (128 KiB, K=8)              : 0.92624 BPB  (delta = -0.00354) | 61.89 us/B
+  CxRidge 1H ( 16 KiB, K=4)              : 0.92910 BPB  (delta = -0.00068) |  5.69 us/B
+  KV-Cache 8H (128 KiB, 32 slots, no-ph) : 0.93009 BPB  (delta = +0.00031)
+  KV-Cache 8H (128 KiB, 32 slots, phase) : 0.93005 BPB  (delta = +0.00027)
+  RealRidge 8H (256 KiB, 2x RAM, K=4)    : 0.92505 BPB  (delta = -0.00473)
+
+==================== SUITE B2: CROSS-SPAN & MULTI-SHARD MERGE (24 long test files, 2048->2048 B) ====================
+  Cold M3 FP16 base (2nd half)           : 0.84814 BPB  (delta = +0.00000)
+  same_file_shard        (128KiB, K=0) : 0.84210 BPB  (delta = -0.00604)
+  same_file_shard        (128KiB, K=1) : 0.84203 BPB  (delta = -0.00611)
+  same_file_shard        (128KiB, K=4) : 0.84116 BPB  (delta = -0.00698)
+  same_file_shard        (128KiB, K=8) : 0.84118 BPB  (delta = -0.00696)
+  wrong_file_shard       (128KiB, K=0) : 0.85006 BPB  (delta = +0.00193)
+  wrong_file_shard       (128KiB, K=1) : 0.84877 BPB  (delta = +0.00063)
+  wrong_file_shard       (128KiB, K=4) : 0.84887 BPB  (delta = +0.00073)
+  wrong_file_shard       (128KiB, K=8) : 0.84887 BPB  (delta = +0.00073)
+  merged_2shard          (128KiB, K=0) : 0.84444 BPB  (delta = -0.00370)
+  merged_2shard          (128KiB, K=1) : 0.84463 BPB  (delta = -0.00351)
+  merged_2shard          (128KiB, K=4) : 0.84404 BPB  (delta = -0.00410)
+  merged_2shard          (128KiB, K=8) : 0.84405 BPB  (delta = -0.00409)
+
+Saved CSVs to runs/fast/ridge_{controlled,m3_bpb,multishard}.csv

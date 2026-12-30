@@ -1,0 +1,28 @@
+=== BUS_PRETRAIN_V2 VERIFY ===
+  REAL_BUS    CausalErr=0.00e+00 | MaxGradRel=6.092e-03 (z4_wi)
+  PLACEBO_BUS CausalErr=0.00e+00 | MaxGradRel=2.776e-03 (ly_wr)
+
+=== EXP 1 (seed=42): PLACEBO-CONTROLLED BUS PRE-TRAINING (1500 steps = 3.07M B) ===
+  base          val=2.56452 (+0.00000)  test=2.63198 (+0.00000)  48.9s | g: z4=0.000 ly=(0.000,0.000,0.000) cp=(0.00,0.00,0.00,0.00)
+  placebo_Z4    val=2.56292 (+0.00160)  test=2.63094 (+0.00104)  49.5s | g: z4=-0.026 ly=(0.000,0.000,0.000) cp=(0.00,0.00,0.00,0.00)
+  plus_Z4       val=2.56280 (+0.00172)  test=2.64061 (-0.00863)  48.3s | g: z4=-0.098 ly=(0.000,0.000,0.000) cp=(0.00,0.00,0.00,0.00)
+  placebo_lyap  val=2.55722 (+0.00730)  test=2.63743 (-0.00545)  48.8s | g: z4=0.000 ly=(0.497,0.507,0.587) cp=(0.00,0.00,0.00,0.00)
+  plus_lyap     val=2.56851 (-0.00399)  test=2.62894 (+0.00305)  49.4s | g: z4=0.000 ly=(0.613,0.671,0.637) cp=(0.00,0.00,0.00,0.00)
+    [A_lyap kappa(H)]: h0=22.0(mu=0.17) h1=19.2(mu=0.16) h2=18.3(mu=0.17) 
+    [A_lyap K-loop curve on test]: K=1:2.71523 K=2:2.64153 K=3:2.63093 K=4:2.62919 K=8:2.62895 K=16:2.62894 exact:2.62894
+  plus_copy     val=2.37696 (+0.18756)  test=2.48390 (+0.14808)  48.2s | g: z4=0.000 ly=(0.000,0.000,0.000) cp=(1.48,1.68,1.50,1.41)
+  plus_ALL      val=2.35456 (+0.20995)  test=2.48065 (+0.15134)  49.8s | g: z4=-0.087 ly=(0.605,0.639,0.615) cp=(1.50,1.73,1.59,1.47)
+
+=== EXP 1 (seed=137): PLACEBO-CONTROLLED BUS PRE-TRAINING (1500 steps = 3.07M B) ===
+  base          val=2.56795 (+0.00000)  test=2.65903 (+0.00000)  48.3s | g: z4=0.000 ly=(0.000,0.000,0.000) cp=(0.00,0.00,0.00,0.00)
+  placebo_Z4    val=2.55983 (+0.00812)  test=2.64596 (+0.01307)  48.3s | g: z4=-0.042 ly=(0.000,0.000,0.000) cp=(0.00,0.00,0.00,0.00)
+  plus_Z4       val=2.55577 (+0.01218)  test=2.65087 (+0.00816)  48.3s | g: z4=-0.109 ly=(0.000,0.000,0.000) cp=(0.00,0.00,0.00,0.00)
+  plus_ALL      val=2.36321 (+0.20474)  test=2.49211 (+0.16692)  49.7s | g: z4=-0.104 ly=(0.641,0.627,0.590) cp=(1.46,1.69,1.51,1.42)
+
+=== EXP 2: SEQUENTIAL 3-STAGE HOT-PLUG COMPOSITIONAL CHAIN (+300 -> +300 -> +300 steps) ===
+  [stage1_plug_Z4] Step-0 plug perturbation |diff| = 0.00e+00
+  stage1_plug_Z4     (step 1800): ctrl_test=2.61269 | seq_test=2.61255 (+0.00014) | backbone_only=2.61285 (drift=-0.00016)  19.4s
+  [stage2_plug_lyap] Step-0 plug perturbation |diff| = 0.00e+00
+  stage2_plug_lyap   (step 2100): ctrl_test=2.59771 | seq_test=2.59764 (+0.00007) | backbone_only=2.59510 (drift=+0.00261)  19.6s
+  [stage3_plug_copy] Step-0 plug perturbation |diff| = 0.00e+00
+  stage3_plug_copy   (step 2400): ctrl_test=2.57248 | seq_test=2.52464 (+0.04784) | backbone_only=2.57083 (drift=+0.00165)  19.7s

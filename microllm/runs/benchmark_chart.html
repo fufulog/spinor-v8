@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans, system-ui, sans-serif); color: var(--foreground); font-size: 13px; line-height: 1.4; }
+  .grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+  .ptitle { font-weight: 600; font-size: 13.5px; margin-bottom: 2px; color: var(--foreground); }
+  .psub { font-size: 11.5px; color: var(--muted-foreground, var(--muted)); margin-bottom: 10px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11.5px; margin-bottom: 8px; }
+  .leg-item { display: inline-flex; align-items: center; gap: 6px; color: var(--foreground); }
+  .swatch { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+  .swatch.dashed { background: transparent; border-top: 2px dashed; height: 0; }
+  svg { width: 100%; display: block; overflow: visible; }
+  .axis-lbl { fill: var(--muted-foreground, var(--muted)); font-size: 11px; font-family: var(--font-mono, monospace); }
+  .val-lbl { fill: var(--foreground); font-size: 11px; font-family: var(--font-mono, monospace); font-weight: 600; }
+  .grid-line { stroke: var(--border); stroke-width: 1; opacity: 0.7; }
+  .thresh-line { stroke: var(--success, #22c55e); stroke-width: 1.25; stroke-dasharray: 4 3; opacity: 0.9; }
+</style>
+</head>
+<body>
+<div class="grid">
+  <!-- Panel 1: Zero-Shot Length Extrapolation -->
+  <div class="panel">
+    <div class="ptitle">Zero-Shot Context Length Extrapolation (TinyStories Raw Bytes, ZERO Tokenizer / ZERO Engram)</div>
+    <div class="psub">Trained exclusively at T=256; evaluated zero-shot at T=256, T=512 tail, and T=1024 tail (bits per byte, lower is better)</div>
+    <div class="legend">
+      <span class="leg-item"><span class="swatch" style="background:var(--chart-1)"></span>loxo_sl2c 1.43M (3K steps)</span>
+      <span class="leg-item"><span class="swatch" style="background:var(--chart-2)"></span>ref_rope 1.53M (3K steps)</span>
+      <span class="leg-item"><span class="swatch dashed" style="border-color:var(--chart-1)"></span>loxo_sl2c 790K (3-seed mean)</span>
+      <span class="leg-item"><span class="swatch dashed" style="border-color:var(--chart-2)"></span>ref_rope 788K (3-seed mean)</span>
+      <span class="leg-item"><span class="swatch dashed" style="border-color:var(--chart-3)"></span>loxo_cx 789K (3-seed mean)</span>
+    </div>
+    <svg id="extrap" height="230" viewBox="0 0 680 230"></svg>
+  </div>
+
+  <!-- Panel 2: Physics Ablation Ladder -->
+  <div class="panel">
+    <div class="ptitle">Physics Ablation Ladder (~790K Params, 800 Steps, Raw TinyStories Bytes)</div>
+    <div class="psub">Val BPB at T=256 (solid) vs zero-shot T=1024 tail (outline/marker) — pure C11 + SM 12.0 PTX</div>
+    <svg id="ablation" height="235" viewBox="0 0 680 235"></svg>
+  </div>
+</div>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, text) {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v);
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+
+// --- Panel 1: Line chart ---
+{
+  const svg = document.getElementById("extrap");
+  const W = 680, H = 230, ml = 54, mr = 86, mt = 14, mb = 30;
+  const pw = W - ml - mr, ph = H - mt - mb;
+  const ymin = 0.85, ymax = 2.05;
+  const xs = [0, 0.5, 1.0].map(f => ml + f * pw);
+  const y = v => mt + (1 - (v - ymin) / (ymax - ymin)) * ph;
+
+  // Grid lines
+  for (const tick of [0.9, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0]) {
+    const yy = y(tick);
+    svg.appendChild(el("line", { x1: ml, x2: ml + pw, y1: yy, y2: yy, class: tick === 1.0 ? "thresh-line" : "grid-line" }));
+    svg.appendChild(el("text", { x: ml - 8, y: yy + 4, "text-anchor": "end", class: "axis-lbl" }, tick.toFixed(1)));
+  }
+  svg.appendChild(el("text", { x: ml + 6, y: y(1.0) - 4, class: "axis-lbl", style: "fill:var(--success,#22c55e)" }, "1.00 BPB"));
+
+  const xLabels = ["T=256 (train)", "T=512 tail (2x)", "T=1024 tail (4x)"];
+  xLabels.forEach((lbl, i) => {
+    svg.appendChild(el("line", { x1: xs[i], x2: xs[i], y1: mt, y2: mt + ph, class: "grid-line", style: "opacity:0.35" }));
+    svg.appendChild(el("text", { x: xs[i], y: H - 8, "text-anchor": "middle", class: "axis-lbl" }, lbl));
+  });
+
+  const series = [
+    { name: "1.43M SL(2,C)", vals: [0.9857, 0.9582, 0.9594], color: "var(--chart-1)", dash: "", w: 2.8, dy: 4 },
+    { name: "1.53M RoPE",    vals: [0.9349, 1.0983, 1.7193], color: "var(--chart-2)", dash: "", w: 2.8, dy: 4 },
+    { name: "790K SL(2,C)",  vals: [1.1955, 1.1960, 1.1945], color: "var(--chart-1)", dash: "5 4", w: 2.0, dy: 12 },
+    { name: "789K Loxo-Cx",  vals: [1.2143, 1.2154, 1.2305], color: "var(--chart-3)", dash: "5 4", w: 1.8, dy: -6 },
+    { name: "788K RoPE",     vals: [1.1989, 1.4097, 1.9330], color: "var(--chart-2)", dash: "5 4", w: 2.0, dy: 4 },
+  ];
+
+  for (const s of series) {
+    const d = s.vals.map((v, i) => `${i === 0 ? "M" : "L"}${xs[i].toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+    svg.appendChild(el("path", { d, fill: "none", stroke: s.color, "stroke-width": s.w, "stroke-dasharray": s.dash }));
+    s.vals.forEach((v, i) => {
+      svg.appendChild(el("circle", { cx: xs[i], cy: y(v), r: 3.8, fill: s.color }));
+    });
+    const last = s.vals[2];
+    svg.appendChild(el("text", { x: xs[2] + 8, y: y(last) + s.dy, class: "val-lbl", style: `fill:${s.color}` }, last.toFixed(3)));
+  }
+}
+
+// --- Panel 2: Horizontal ablation bars ---
+{
+  const svg = document.getElementById("ablation");
+  const W = 680, H = 235, ml = 162, mr = 105, mt = 8, mb = 24;
+  const pw = W - ml - mr, ph = H - mt - mb;
+  const xmin = 1.0, xmax = 2.7;
+  const x = v => ml + (Math.min(Math.max(v, xmin), xmax) - xmin) / (xmax - xmin) * pw;
+
+  const rows = [
+    { label: "loxo_sl2c (3-seed)",   v256: 1.1955, v1024: 1.1945, color: "var(--chart-1)" },
+    { label: "ref_rope (3-seed)",    v256: 1.1989, v1024: 1.9330, color: "var(--chart-2)" },
+    { label: "loxo_sl2c_delta",      v256: 1.2024, v1024: 1.2098, color: "var(--chart-4)" },
+    { label: "loxo_cx (3-seed)",     v256: 1.2143, v1024: 1.2305, color: "var(--chart-3)" },
+    { label: "loxo_fixed (0 lrn ω,γ)",v256: 1.3148, v1024: 1.3301, color: "var(--chart-5)" },
+    { label: "lin_gamma (ω=0)",      v256: 1.3223, v1024: 1.3372, color: "var(--chart-5)" },
+    { label: "lin_omega (γ=0)",      v256: 1.5285, v1024: 4.6612, color: "var(--chart-6)" },
+    { label: "lin_real (no ω,γ)",    v256: 2.5977, v1024: 3.3967, color: "var(--muted-foreground, #888)" },
+  ];
+
+  for (const tick of [1.0, 1.2, 1.5, 1.8, 2.1, 2.4, 2.7]) {
+    const xx = x(tick);
+    svg.appendChild(el("line", { x1: xx, x2: xx, y1: mt, y2: mt + ph, class: "grid-line", style: "opacity:0.5" }));
+    svg.appendChild(el("text", { x: xx, y: H - 6, "text-anchor": "middle", class: "axis-lbl" }, tick.toFixed(1)));
+  }
+
+  const rh = ph / rows.length;
+  rows.forEach((r, i) => {
+    const cy = mt + (i + 0.5) * rh;
+    svg.appendChild(el("text", { x: ml - 8, y: cy + 4, "text-anchor": "end", class: "axis-lbl", style: "fill:var(--foreground)" }, r.label));
+    const bx = x(r.v256);
+    svg.appendChild(el("rect", { x: ml, y: cy - 7, width: Math.max(2, bx - ml), height: 14, rx: 3, fill: r.color, opacity: "0.85" }));
+    if (r.v1024 <= xmax) {
+      const mx = x(r.v1024);
+      svg.appendChild(el("line", { x1: bx, x2: mx, y1: cy, y2: cy, stroke: r.color, "stroke-width": 1.5, "stroke-dasharray": "3 2" }));
+      svg.appendChild(el("circle", { cx: mx, cy, r: 4, fill: "var(--card)", stroke: r.color, "stroke-width": 2 }));
+    }
+    const txt = `${r.v256.toFixed(3)} / ${r.v1024.toFixed(2)}`;
+    svg.appendChild(el("text", { x: Math.max(bx, Math.min(x(r.v1024), x(xmax))) + 8, y: cy + 4, class: "val-lbl" }, txt));
+  });
+}
+</script>
+</body>
+</html>

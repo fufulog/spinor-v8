@@ -1,0 +1,19 @@
+{'pack_bytes': 64749, 'special_rows': 312, 'mix_bytes': 779327, 'mix_rows': 2496, 'mix_unique': 1502, 'special_repeated': 1248, 'previous_rows': 1248, 'exact_bodies_in_mix': [], 'exact_docs_in_mix': []}
+Coder-v3 anonymous 407 0.864629 0.768821
+Coder-v3 anon_english 407 0.934652 0.816751
+Coder-v3 anon_formula 407 0.516564 0.437094
+Coder-v3 named 407 0.829545 0.720300
+Coder-v3 named_english 407 0.904230 0.773543
+Coder-v3 named_formula 407 0.466959 0.389266
+Suffix-737K anonymous 407 0.722927 0.659032
+Suffix-737K anon_english 407 0.742702 0.669116
+Suffix-737K anon_formula 407 0.264808 0.273694
+Suffix-737K named 407 0.681176 0.613095
+Suffix-737K named_english 407 0.716983 0.641888
+Suffix-737K named_formula 407 0.219667 0.237445
+SpecGnd-41M anonymous 407 0.745270 0.669589
+SpecGnd-41M anon_english 407 0.807393 0.712935
+SpecGnd-41M anon_formula 407 0.104145 0.152251
+SpecGnd-41M named 407 0.715857 0.635047
+SpecGnd-41M named_english 407 0.777266 0.680330
+SpecGnd-41M named_formula 407 0.080027 0.126497

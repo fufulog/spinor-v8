@@ -1,0 +1,10 @@
+Loaded 4046 existing verified primitives from microllm/data/blood_prim_sft.bin.
+Extracted 8805 additional unique pure-primitive candidates from audited blood_train_v5.bin.
+Verifying 276 unique-name batches on 4 CPU workers...
+  batch 50/276: new_verified=409
+  batch 100/276: new_verified=840
+  batch 150/276: new_verified=1265
+  batch 200/276: new_verified=1725
+  batch 250/276: new_verified=2131
+  batch 276/276: new_verified=2368
+DONE: wrote microllm/data/blood_prim_sft_v2.bin: 6414 total verified primitives (+2368 from v5), 2.17 MB, loops=3005 (46.9%), numeric=3975 (62.0%), slice/Vec=2774 (43.2%), sha256=305d9dea4f08ebeada5931a08f769eb7952fdc67a38dd021badbde50d7baecf1

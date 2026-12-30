@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Spinor-V7 Pure-CPU Research Sprint</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    color: var(--foreground, #161b22);
+    line-height: 1.38;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(336px, 1fr));
+    gap: 12px;
+  }
+  .card {
+    background: var(--card, #f7f8fa);
+    border: 1px solid var(--border, #dfe3ea);
+    border-radius: var(--radius, 10px);
+    padding: 16px;
+  }
+  .card-hd {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .card h2 { font-size: 13px; font-weight: 700; color: var(--foreground); }
+  .tag {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--muted-foreground);
+    white-space: nowrap;
+  }
+  .tag.ok { color: var(--success, #1a7f37); border-color: var(--success, #1a7f37); }
+  .tag.warn { color: var(--warning, #b35900); border-color: var(--warning, #b35900); }
+  .desc { font-size: 11px; color: var(--muted-foreground); margin-bottom: 10px; }
+  .chart { width: 100%; height: 224px; display: block; overflow: visible; }
+  .lbl { font-size: 10.5px; fill: var(--foreground); font-family: var(--font-mono, ui-monospace, monospace); }
+  .mlbl { font-size: 9.8px; fill: var(--muted-foreground); font-family: var(--font-mono, ui-monospace, monospace); }
+  .foot {
+    margin-top: 8px;
+    padding-top: 7px;
+    border-top: 1px dashed var(--border);
+    font-size: 10.5px;
+    color: var(--muted-foreground);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .foot strong { color: var(--foreground); }
+</style>
+</head>
+<body>
+  <div class="grid">
+    <!-- PANEL 1: Live Surgical Grafts on V7-4K locked test -->
+    <div class="card">
+      <div class="card-hd">
+        <h2>1. Live Weight-to-Math Surgery (V7-4K)</h2>
+        <span class="tag ok">locked test · 16×2K</span>
+      </div>
+      <div class="desc">BPB delta vs original (0.86964). A0-SVD, Dirac-ID &amp; EMA-17 compose additively; pure-U(2) Ortho fails.</div>
+      <svg class="chart" viewBox="0 0 340 224">
+        <!-- x=122..252 -> 0..0.0013 (100px per 0.0010) -->
+        <line x1="122" y1="6" x2="122" y2="196" stroke="var(--border)" stroke-width="1"/>
+        <line x1="172" y1="6" x2="172" y2="196" stroke="var(--border)" stroke-width="0.7" stroke-dasharray="3,3" opacity="0.6"/>
+        <line x1="222" y1="6" x2="222" y2="196" stroke="var(--border)" stroke-width="0.7" stroke-dasharray="3,3" opacity="0.6"/>
+        <text x="122" y="212" text-anchor="middle" class="mlbl">0.0000</text>
+        <text x="172" y="212" text-anchor="middle" class="mlbl">+0.0005</text>
+        <text x="222" y="212" text-anchor="middle" class="mlbl">+0.0010</text>
+        <text x="295" y="212" text-anchor="middle" class="mlbl">dBPB (KL)</text>
+
+        <text x="116" y="21" text-anchor="end" class="lbl">svd_A0_r16</text>
+        <rect x="122" y="10" width="6" height="14" rx="2" fill="var(--success, #1a7f37)"/>
+        <text x="133" y="21" class="mlbl">+0.00006 (KL 1e-5 · 99.9%)</text>
+
+        <text x="116" y="45" text-anchor="end" class="lbl">dirac_L3_L4_id</text>
+        <rect x="122" y="34" width="6" height="14" rx="2" fill="var(--success, #1a7f37)"/>
+        <text x="133" y="45" class="mlbl">+0.00006 (KL 8e-5 · 99.7%)</text>
+
+        <text x="116" y="69" text-anchor="end" class="lbl">ema &lt;0.05 (12h)</text>
+        <rect x="122" y="58" width="11" height="14" rx="2" fill="var(--success, #1a7f37)"/>
+        <text x="138" y="69" class="mlbl">+0.00011 (KL 1.6e-4)</text>
+
+        <text x="116" y="93" text-anchor="end" class="lbl">svd_A0_r08</text>
+        <rect x="122" y="82" width="15" height="14" rx="2" fill="var(--chart-2, #0b7285)"/>
+        <text x="142" y="93" class="mlbl">+0.00015 (KL 5e-5 · 99.8%)</text>
+
+        <text x="116" y="117" text-anchor="end" class="lbl">A_copy_bma</text>
+        <rect x="122" y="106" width="49" height="14" rx="2" fill="var(--chart-1, #0969da)"/>
+        <text x="176" y="117" class="mlbl">+0.00049 (1-bit cap · w=0)</text>
+
+        <text x="116" y="141" text-anchor="end" class="lbl">ema &lt;0.08 (17h)</text>
+        <rect x="122" y="130" width="52" height="14" rx="2" fill="var(--chart-2, #0b7285)"/>
+        <text x="179" y="141" class="mlbl">+0.00052 (KL 4.2e-4)</text>
+
+        <text x="116" y="165" text-anchor="end" class="lbl">COMBO (3-way)</text>
+        <rect x="122" y="154" width="63" height="14" rx="2" fill="var(--chart-5, #8250df)"/>
+        <text x="190" y="165" class="mlbl">+0.00063 (KL 5.0e-4≈sum)</text>
+
+        <text x="116" y="189" text-anchor="end" class="lbl" style="fill:var(--destructive, #cf222e);font-weight:700">ortho_pure_U2</text>
+        <rect x="122" y="178" width="114" height="14" rx="2" fill="var(--destructive, #cf222e)"/>
+        <path d="M208 177 L213 193 M215 177 L220 193" stroke="var(--card, #f7f8fa)" stroke-width="2.5"/>
+        <text x="242" y="189" class="lbl" style="fill:var(--destructive, #cf222e);font-weight:700">+0.01633 FAIL</text>
+      </svg>
+      <div class="foot">
+        <span><strong>Control:</strong> ema_ALL = +0.4086</span>
+        <span><strong>M_lh:</strong> 48/48 rank-1 (53–95%)</span>
+      </div>
+    </div>
+
+    <!-- PANEL 2: surgery_dyn Trajectory Geometry -->
+    <div class="card">
+      <div class="card-hd">
+        <h2>2. Live Trajectory Geometry (surgery_dyn)</h2>
+        <span class="tag ok">V7-4K · test</span>
+      </div>
+      <div class="desc">L1→L4 forms a contractive iterative refinement core (+step alignment, steady Dirac angle) between L0 lift &amp; L5 readout.</div>
+      <svg class="chart" viewBox="0 0 340 224">
+        <line x1="36" y1="16" x2="36" y2="178" stroke="var(--border)"/>
+        <line x1="36" y1="178" x2="328" y2="178" stroke="var(--border)"/>
+        <rect x="86" y="16" width="182" height="162" fill="var(--chart-1, #0969da)" opacity="0.09"/>
+        <text x="177" y="30" text-anchor="middle" class="mlbl" style="fill:var(--chart-1, #0969da);font-weight:700">L1→L4 Iterative Core</text>
+
+        <!-- y: 0.0 (178), 0.5 (124), 1.0 (70), 1.5 (16) -> 108px per 1.0 -->
+        <line x1="36" y1="124" x2="328" y2="124" stroke="var(--border)" stroke-dasharray="3,3" opacity="0.5"/>
+        <line x1="36" y1="70"  x2="328" y2="70"  stroke="var(--border)" stroke-dasharray="3,3" opacity="0.5"/>
+        <text x="31" y="181" text-anchor="end" class="mlbl">0.0</text>
+        <text x="31" y="127" text-anchor="end" class="mlbl">0.5</text>
+        <text x="31" y="73"  text-anchor="end" class="mlbl">1.0</text>
+        <text x="31" y="19"  text-anchor="end" class="mlbl">1.5</text>
+
+        <!-- x: L0=54, L1=106, L2=158, L3=210, L4=262, L5=314 -->
+        <text x="54"  y="194" text-anchor="middle" class="mlbl">L0→1</text>
+        <text x="106" y="194" text-anchor="middle" class="mlbl">L1→2</text>
+        <text x="158" y="194" text-anchor="middle" class="mlbl">L2→3</text>
+        <text x="210" y="194" text-anchor="middle" class="mlbl">L3→4</text>
+        <text x="262" y="194" text-anchor="middle" class="mlbl">L4→5</text>
+        <text x="314" y="194" text-anchor="middle" class="mlbl">L5→6</text>
+
+        <!-- ||dh||/||h||: 1.382(28.7), 1.332(34.1), 0.557(117.8), 0.524(121.4), 0.748(97.2), 1.283(39.4) -->
+        <polyline fill="none" stroke="var(--warning, #b35900)" stroke-width="2.3"
+          points="54,28.7 106,34.1 158,117.8 210,121.4 262,97.2 314,39.4"/>
+        <circle cx="54"  cy="28.7"  r="3.5" fill="var(--warning, #b35900)"/>
+        <circle cx="106" cy="34.1"  r="3.5" fill="var(--warning, #b35900)"/>
+        <circle cx="158" cy="117.8" r="3.5" fill="var(--warning, #b35900)"/>
+        <circle cx="210" cy="121.4" r="3.5" fill="var(--warning, #b35900)"/>
+        <circle cx="262" cy="97.2"  r="3.5" fill="var(--warning, #b35900)"/>
+        <circle cx="314" cy="39.4"  r="3.5" fill="var(--warning, #b35900)"/>
+        <text x="54"  y="21"  text-anchor="middle" class="mlbl" style="fill:var(--warning, #b35900)">1.38</text>
+        <text x="158" y="110" text-anchor="middle" class="mlbl" style="fill:var(--warning, #b35900)">0.56</text>
+        <text x="210" y="113" text-anchor="middle" class="mlbl" style="fill:var(--warning, #b35900)">0.52</text>
+        <text x="314" y="31"  text-anchor="middle" class="mlbl" style="fill:var(--warning, #b35900)">1.28</text>
+
+        <!-- cos(dh_l, dh_{l+1}): 0.172(159.4), 0.425(132.1), 0.360(139.1), 0.222(154.0), 0.120(165.0) -->
+        <polyline fill="none" stroke="var(--success, #1a7f37)" stroke-width="2.4"
+          points="54,159.4 106,132.1 158,139.1 210,154.0 262,165.0"/>
+        <circle cx="54"  cy="159.4" r="3.5" fill="var(--success, #1a7f37)"/>
+        <circle cx="106" cy="132.1" r="4.0" fill="var(--success, #1a7f37)"/>
+        <circle cx="158" cy="139.1" r="4.0" fill="var(--success, #1a7f37)"/>
+        <circle cx="210" cy="154.0" r="3.5" fill="var(--success, #1a7f37)"/>
+        <circle cx="262" cy="165.0" r="3.5" fill="var(--success, #1a7f37)"/>
+        <text x="106" y="148" text-anchor="middle" class="mlbl" style="fill:var(--success, #1a7f37);font-weight:700">+0.425</text>
+        <text x="164" y="155" text-anchor="middle" class="mlbl" style="fill:var(--success, #1a7f37);font-weight:700">+0.360</text>
+        <text x="214" y="170" text-anchor="middle" class="mlbl" style="fill:var(--success, #1a7f37)">+0.222</text>
+
+        <!-- cos(L,R): 1.00(70), 0.481(126.1), 0.468(127.5), 0.481(126.1), 0.285(147.2), 0.233(152.8) -->
+        <polyline fill="none" stroke="var(--chart-5, #8250df)" stroke-width="1.7" stroke-dasharray="4,3"
+          points="54,70 106,126.1 158,127.5 210,126.1 262,147.2 314,152.8"/>
+
+        <!-- Legend -->
+        <line x1="36" y1="214" x2="52" y2="214" stroke="var(--warning, #b35900)" stroke-width="2.3"/>
+        <text x="56" y="217" class="mlbl">‖Δh‖/‖h‖</text>
+        <line x1="122" y1="214" x2="138" y2="214" stroke="var(--success, #1a7f37)" stroke-width="2.3"/>
+        <text x="142" y="217" class="mlbl">cos(Δhₗ,Δhₗ₊₁)</text>
+        <line x1="238" y1="214" x2="254" y2="214" stroke="var(--chart-5, #8250df)" stroke-width="1.7" stroke-dasharray="4,3"/>
+        <text x="258" y="217" class="mlbl">cos(L,R)</text>
+      </svg>
+      <div class="foot">
+        <span><strong>Zeroed Ortho:</strong> L4 H1 (0.1%), L5 H1 (4.4%)</span>
+        <span><strong>Dirac flat:</strong> cos(L,R)≈0.48</span>
+      </div>
+    </div>
+
+    <!-- PANEL 3: Algorithmic Bus v2 -->
+    <div class="card">
+      <div class="card-hd">
+        <h2>3. Algorithmic Bus v2: Krylov &amp; 3-Stage Plug</h2>
+        <span class="tag ok">placebo-tested</span>
+      </div>
+      <div class="desc">Left: A_lyap (κ≈20) K=1..16 loop curve beats placebo (+0.00850). Right: 3 sequential plugs (+0.0478) keep backbone +0.00165 better.</div>
+      <svg class="chart" viewBox="0 0 340 224">
+        <!-- LEFT: Krylov-CG (x=34..160, y=18..176; 2.62..2.72 -> 1580px/BPB) -->
+        <line x1="34" y1="18" x2="34" y2="176" stroke="var(--border)"/>
+        <line x1="34" y1="176" x2="160" y2="176" stroke="var(--border)"/>
+        <text x="97" y="11" text-anchor="middle" class="mlbl" style="font-weight:700">A_lyap K-loop (test)</text>
+        <text x="30" y="22"  text-anchor="end" class="mlbl">2.72</text>
+        <text x="30" y="85"  text-anchor="end" class="mlbl">2.68</text>
+        <text x="30" y="148" text-anchor="end" class="mlbl">2.64</text>
+        <text x="30" y="179" text-anchor="end" class="mlbl">2.62</text>
+        <!-- placebo_lyap = 2.63743 -> y = 176 - 0.01743*1580 = 148.5 -->
+        <line x1="34" y1="148.5" x2="160" y2="148.5" stroke="var(--destructive, #cf222e)" stroke-width="1.3" stroke-dasharray="3,2"/>
+        <text x="158" y="143" text-anchor="end" class="mlbl" style="fill:var(--destructive, #cf222e)">placebo 2.637</text>
+        <!-- K=1,2,3,4,8,16: x = 42, 64, 86, 108, 130, 152 -->
+        <!-- y: 25.5, 142.0, 158.7, 161.5, 161.9, 161.9 -->
+        <polyline fill="none" stroke="var(--chart-1, #0969da)" stroke-width="2.3"
+          points="42,25.5 64,142.0 86,158.7 108,161.5 130,161.9 152,161.9"/>
+        <circle cx="42"  cy="25.5"  r="3" fill="var(--chart-1, #0969da)"/>
+        <circle cx="64"  cy="142.0" r="3" fill="var(--chart-1, #0969da)"/>
+        <circle cx="86"  cy="158.7" r="3" fill="var(--chart-1, #0969da)"/>
+        <circle cx="108" cy="161.5" r="3" fill="var(--chart-1, #0969da)"/>
+        <circle cx="152" cy="161.9" r="3.4" fill="var(--success, #1a7f37)"/>
+        <text x="48"  y="27"  class="mlbl">2.715</text>
+        <text x="152" y="172" text-anchor="end" class="mlbl" style="fill:var(--success, #1a7f37);font-weight:700">2.6289=exact</text>
+        <text x="42"  y="191" text-anchor="middle" class="mlbl">K1</text>
+        <text x="64"  y="191" text-anchor="middle" class="mlbl">K2</text>
+        <text x="86"  y="191" text-anchor="middle" class="mlbl">K3</text>
+        <text x="108" y="191" text-anchor="middle" class="mlbl">K4</text>
+        <text x="130" y="191" text-anchor="middle" class="mlbl">K8</text>
+        <text x="152" y="191" text-anchor="middle" class="mlbl">K16</text>
+
+        <!-- RIGHT: 3-stage hot-plug (x=204..332, y=18..176; 2.51..2.65 -> 1128.6px/BPB) -->
+        <line x1="204" y1="18" x2="204" y2="176" stroke="var(--border)"/>
+        <line x1="204" y1="176" x2="332" y2="176" stroke="var(--border)"/>
+        <text x="268" y="11" text-anchor="middle" class="mlbl" style="font-weight:700">3-Stage Hot-Plug</text>
+        <text x="200" y="32"  text-anchor="end" class="mlbl">2.64</text>
+        <text x="200" y="77"  text-anchor="end" class="mlbl">2.60</text>
+        <text x="200" y="122" text-anchor="end" class="mlbl">2.56</text>
+        <text x="200" y="167" text-anchor="end" class="mlbl">2.52</text>
+        <!-- x: 212, 249, 286, 323 -->
+        <!-- ctrl: 38.3, 60.1, 77.0, 105.5 -->
+        <polyline fill="none" stroke="var(--muted-foreground)" stroke-width="1.8" stroke-dasharray="3,2"
+          points="212,38.3 249,60.1 286,77.0 323,105.5"/>
+        <!-- backbone_only: 38.3, 59.9, 79.9, 107.3 -->
+        <polyline fill="none" stroke="var(--chart-5, #8250df)" stroke-width="1.8"
+          points="212,38.3 249,59.9 286,79.9 323,107.3"/>
+        <!-- seq: 38.3, 60.3, 77.1, 159.5 -->
+        <polyline fill="none" stroke="var(--success, #1a7f37)" stroke-width="2.5"
+          points="212,38.3 249,60.3 286,77.1 323,159.5"/>
+        <circle cx="323" cy="159.5" r="3.6" fill="var(--success, #1a7f37)"/>
+        <circle cx="323" cy="107.3" r="3"   fill="var(--chart-5, #8250df)"/>
+        <text x="313" y="160" text-anchor="end" class="mlbl" style="fill:var(--success, #1a7f37);font-weight:700">2.5246</text>
+        <text x="325" y="88"  text-anchor="end" class="mlbl" style="fill:var(--chart-5, #8250df)">bb 2.5708</text>
+        <text x="212" y="191" text-anchor="middle" class="mlbl">1.5k</text>
+        <text x="249" y="191" text-anchor="middle" class="mlbl">+Z4</text>
+        <text x="286" y="191" text-anchor="middle" class="mlbl">+Ly</text>
+        <text x="323" y="191" text-anchor="middle" class="mlbl">+Cp</text>
+
+        <text x="170" y="214" text-anchor="middle" class="mlbl">plus_ALL: +0.151/+0.167 test · mid-file A_Z4 lost</text>
+      </svg>
+      <div class="foot">
+        <span><strong>Step-0 Δ:</strong> 0.00e+00 (3/3)</span>
+        <span><strong>A_Z4 law:</strong> needs pos=0 sync</span>
+      </div>
+    </div>
+
+    <!-- PANEL 4: Coder-v3 Differential Grading -->
+    <div class="card">
+      <div class="card-hd">
+        <h2>4. Coder-v3 Differential Grading</h2>
+        <span class="tag warn">70.8% compiled = buggy</span>
+      </div>
+      <div class="desc">4,174 on-policy drafts (2,087 gold specs) graded in 512M cgroups (187.5s, 0 OOMs, 0 timeouts).</div>
+      <svg class="chart" viewBox="0 0 340 224">
+        <text x="6" y="14" class="lbl" style="font-weight:700">On-Policy Drafts (N = 4,174)</text>
+        <!-- width 326px from x=6..332: check_fail 181px, sem_fail 103px, pass 42px -->
+        <rect x="6"   y="22" width="180" height="28" rx="4" fill="var(--muted-foreground)" opacity="0.45"/>
+        <rect x="187" y="22" width="102" height="28" rx="3" fill="var(--warning, #b35900)"/>
+        <rect x="290" y="22" width="42"  height="28" rx="4" fill="var(--success, #1a7f37)"/>
+        <text x="96"  y="40" text-anchor="middle" class="lbl" style="font-weight:700">check 2,316 (55.5%)</text>
+        <text x="238" y="40" text-anchor="middle" class="lbl" style="fill:#fff;font-weight:700">sem 1,315</text>
+        <text x="311" y="40" text-anchor="middle" class="lbl" style="fill:#fff;font-weight:700">542</text>
+
+        <path d="M187 54 L187 60 L332 60 L332 54" fill="none" stroke="var(--warning, #b35900)" stroke-width="1.3"/>
+        <text x="236" y="73" text-anchor="middle" class="mlbl" style="fill:var(--warning, #b35900);font-weight:700">1,857 compiled → 70.8% failed tests</text>
+
+        <text x="6" y="96" class="lbl" style="font-weight:700">Unique Repair Traces by Bucket</text>
+        <!-- x=46..206 (160px for max 650) -->
+        <text x="40" y="117" text-anchor="end" class="lbl">int</text>
+        <rect x="46" y="105" width="96"  height="9" rx="2" fill="var(--warning, #b35900)"/>
+        <rect x="46" y="115" width="145" height="8" rx="2" fill="var(--chart-1, #0969da)" opacity="0.78"/>
+        <text x="197" y="117" class="mlbl">389 sem · 588 chk</text>
+
+        <text x="40" y="143" text-anchor="end" class="lbl">str</text>
+        <rect x="46" y="131" width="89"  height="9" rx="2" fill="var(--warning, #b35900)"/>
+        <rect x="46" y="141" width="155" height="8" rx="2" fill="var(--chart-1, #0969da)" opacity="0.78"/>
+        <text x="207" y="143" class="mlbl">361 sem · 631 chk</text>
+
+        <text x="40" y="169" text-anchor="end" class="lbl">float</text>
+        <rect x="46" y="157" width="67"  height="9" rx="2" fill="var(--warning, #b35900)"/>
+        <rect x="46" y="167" width="142" height="8" rx="2" fill="var(--chart-1, #0969da)" opacity="0.78"/>
+        <text x="194" y="169" class="mlbl">273 sem · 579 chk</text>
+
+        <text x="40" y="195" text-anchor="end" class="lbl">slice</text>
+        <rect x="46" y="183" width="46"  height="9" rx="2" fill="var(--warning, #b35900)"/>
+        <rect x="46" y="193" width="76"  height="8" rx="2" fill="var(--chart-1, #0969da)" opacity="0.78"/>
+        <text x="128" y="195" class="mlbl">186 sem · 308 chk</text>
+
+        <rect x="46"  y="210" width="9" height="8" rx="1.5" fill="var(--warning, #b35900)"/>
+        <text x="59"  y="218" class="mlbl">semantic (1,209)</text>
+        <rect x="172" y="210" width="9" height="8" rx="1.5" fill="var(--chart-1, #0969da)" opacity="0.78"/>
+        <text x="185" y="218" class="mlbl">check (2,106)</text>
+      </svg>
+      <div class="foot">
+        <span><strong>Pack:</strong> 15,789 eps (6.53 MB)</span>
+        <span><strong>Audit:</strong> 0 bench · 0 val · 0 test</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

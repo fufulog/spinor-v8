@@ -1,0 +1,11 @@
+{"name": "field_s0", "outer": 3224, "bulk": 0, "games": 0, "minutes": 0.0, "loss": 0.0, "vs_giant_raw": 33.6, "vs_giant_mcts50": 22.1}
+{"name": "field_s0", "outer": 3224, "bulk": 0, "games": 20480, "minutes": 3.65, "loss": 0.4693, "vs_giant_raw": 81.1, "vs_giant_mcts50": 55.4}
+{"name": "field_s0", "outer": 3224, "bulk": 0, "games": 40960, "minutes": 9.11, "loss": 0.4791, "vs_giant_raw": 86.1, "vs_giant_mcts50": 71.5}
+{"name": "field_s0", "outer": 3224, "bulk": 0, "games": 61440, "minutes": 15.12, "loss": 0.479, "vs_giant_raw": 83.4, "vs_giant_mcts50": 69.8}
+{"name": "field_s0", "outer": 3224, "bulk": 0, "games": 81920, "minutes": 18.72, "loss": 0.4752, "vs_giant_raw": 86.9, "vs_giant_mcts50": 75.8}
+{"name": "field_s0", "outer": 3224, "bulk": 0, "games": 100352, "minutes": 22.06, "loss": 0.4861, "vs_giant_raw": 90.5, "vs_giant_mcts50": 75.5}
+{"name": "field_s0", "outer": 3224, "bulk": 0, "games": 120832, "minutes": 26.04, "loss": 0.4823, "vs_giant_raw": 90.5, "vs_giant_mcts50": 72.8}
+{"name": "field_s0", "outer": 3224, "bulk": 0, "games": 141312, "minutes": 30.14, "loss": 0.4734, "vs_giant_raw": 91.0, "vs_giant_mcts50": 76.2}
+{"name": "field_s0", "outer": 3224, "bulk": 0, "games": 161792, "minutes": 34.85, "loss": 0.4836, "vs_giant_raw": 90.8, "vs_giant_mcts50": 77.0}
+{"name": "field_s0", "outer": 3224, "bulk": 0, "games": 180224, "minutes": 40.21, "loss": 0.4776, "vs_giant_raw": 92.9, "vs_giant_mcts50": 76.9}
+{"name": "field_s0", "outer": 3224, "bulk": 0, "games": 200704, "minutes": 44.41, "loss": 0.4842, "vs_giant_raw": 90.8, "vs_giant_mcts50": 75.0}

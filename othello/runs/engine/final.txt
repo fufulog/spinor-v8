@@ -1,0 +1,7 @@
+error against depth-8 values: a 5.57, b 4.79 discs
+a, 2M nodes                  vs Edax level 8              32.8% ± 5.3  (W 31.0 D 3.5 L 65.5, 200 games)  3.11 / 0.82 ms/move
+b, 2M nodes                  vs Edax level 8              35.8% ± 5.3  (W 35.5 D 0.5 L 64.0, 200 games)  3.62 / 0.99 ms/move
+b, 2M nodes                  vs 64MB net, raw policy     100.0% ± 0.0  (W 100.0 D 0.0 L 0.0, 50 games)  3.08 / 0.74 ms/move
+b, 2M nodes                  vs 64MB net + 50-sim MCTS   100.0% ± 0.0  (W 100.0 D 0.0 L 0.0, 50 games)  3.30 / 2.31 ms/move
+b, 10M nodes                 vs Edax level 8              42.0% ± 6.9  (W 41.0 D 2.0 L 57.0, 100 games)  18.49 / 1.75 ms/move
+mean depth 17.1, 3.4M nodes per move, 110 s in all

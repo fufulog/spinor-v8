@@ -1,0 +1,8 @@
+stream runs/v9/scores/graph_all_128000_bare_norm_31337 val persist=0 n=137984 base=1.962886661 raw=1.781040753 guard=1.783300194 ring=1.783300194 moves=0 discrepancy=5e-12 mass=3.9968e-15
+stream runs/v9/scores/graph_all_128000_bare_norm_31337 val persist=1 n=137984 base=1.962886661 raw=1.754888897 guard=1.759626545 ring=1.759626545 moves=0 discrepancy=5e-12 mass=3.8858e-15
+stream runs/v9/scores/graph_all_128000_bare_norm_44321 val persist=0 n=137984 base=1.953709794 raw=1.776501312 guard=1.778571729 ring=1.778571729 moves=0 discrepancy=4.9964e-12 mass=3.9968e-15
+stream runs/v9/scores/graph_all_128000_bare_norm_44321 val persist=1 n=137984 base=1.953709794 raw=1.750403692 guard=1.754779888 ring=1.754779888 moves=0 discrepancy=4.9991e-12 mass=3.9968e-15
+stream runs/v9/scores/graph_all_128000_bare_mean_31337 val persist=0 n=137984 base=1.958117846 raw=1.779771279 guard=1.782234856 ring=1.782234856 moves=0 discrepancy=4.9996e-12 mass=3.5527e-15
+stream runs/v9/scores/graph_all_128000_bare_mean_31337 val persist=1 n=137984 base=1.958117846 raw=1.753604380 guard=1.758336514 ring=1.758336514 moves=0 discrepancy=4.9996e-12 mass=4.3299e-15
+stream runs/v9/scores/graph_all_128000_bare_mean_44321 val persist=0 n=137984 base=1.955448863 raw=1.776968996 guard=1.778948297 ring=1.778948297 moves=0 discrepancy=4.9971e-12 mass=4.5519e-15
+stream runs/v9/scores/graph_all_128000_bare_mean_44321 val persist=1 n=137984 base=1.955448863 raw=1.750714985 guard=1.755001943 ring=1.755001943 moves=0 discrepancy=4.9984e-12 mass=4.774e-15

@@ -1,0 +1,61 @@
+engine	game	primary	observation
+astra3	1	king	Open f-pawn diagonal. The follow-up Bxb5 permits Qh4+ and the king loses castling.
+astra3	2	space	c5 allows e5 and a central break. The later exchange on h3 opens the king.
+astra3	3	coordination	Bf7 moves the developed bishop again and delays Nf6. White gets activity on d5.
+astra3	4	king	Nh4 leaves the center and Qh3 enters immediately.
+astra3	5	coordination	Qc2 delays d4. The queen and bishop become targets for Nc6 and Nd4.
+astra3	6	pawns	g4 makes a new hole at f4. The knight gets to g6 and uproots the rook and king.
+astra3	7	coordination	e3 delays Nc3. After Nc5 the exposed queen and b2 become targets.
+astra3	8	space	Be6 invites d5 with tempo. Small depth-16 loss, worse damage follows Bxb1.
+astra3	9	horizon	Be7 and Bh4 trap the queen beyond the horizon. It is captured with check.
+astra3	10	coordination	Qa5 delays d5 and lets White develop with threats on the queen.
+astra3	11	king	Ke7 forfeits castling. Nh5 later leaves the center to White.
+astra3	12	pawns	dxc4 releases the center and bxc4 builds adjacent c- and d-pawns for White.
+astra3	13	space	h5 and a5 concede the central break and let the white knight reach e5.
+astra3	14	pawns	a5 ignores hxg3, forcing a change in the king-side pawn cover after fxg3.
+astra3	15	space	a4 and a5 leave the central d5/e5 pair intact. The rook is later driven back.
+astra3	16	coordination	d3 delays Nf3 and castling. Later Rxb8 allows an advanced pawn to capture twice with check.
+astra3	17	coordination	b5 postpones Nf6 as e4 arrives. Kf7 makes the king a target a move later.
+astra3	18	king	Kd7 in the open instead of Be7 permits b4 and a checking knight entry.
+astra3	19	coordination	Rh6 loses a tempo against Nxf8 and h4. Both main lines already displace the king.
+astra3	20	horizon	Rxc4 Rxc4 Bd3+ deflects the king and recovers the rook. The later passed b-pawn promotes.
+astra2	1	king	f3 opens the dark diagonal. Bb4+ and Qh4+ push the king to e3.
+astra2	2	king	e3 and Bxb5 allow Qh4+ with the f-pawn already advanced.
+astra2	3	coordination	Bc6 leaves a pawn on e6 and the queen must spend tempi recovering it.
+astra2	4	pawns	f6 weakens the king-side structure and the center opens after f4.
+astra2	5	horizon	Qb3 permits Nd4 and the played line gives up a rook to a fork on c2.
+astra2	6	horizon	c6 allows Qxb7 with a route to the corner rook.
+astra2	7	coordination	Qf4 invites Rd8 and a series of attacks on the queen.
+astra2	8	pawns	d4 allows cxd4 with no immediate pawn recapture. The queen must recover the pawn.
+astra2	9	coordination	The third consecutive queen move leaves minor pieces inactive.
+astra2	10	space	fxg5 permits e4 with rapid central mobilization.
+astra2	11	horizon	Bxd2+ misses the central capture Qxd4. White can take on e6 next.
+astra2	12	coordination	Qe4 postpones the recapture on d5. Nf3 gains time against the queen.
+astra2	13	coordination	e5 leaves development behind and Bb2 puts pressure along the diagonal.
+astra2	14	king	h4 leaves weak shelter and the opponent develops a bishop with threats.
+astra2	15	space	a5 gives White time to take the center with Nc3 and e4.
+astra2	16	coordination	Qd3 is exposed to Nb4. White spends further moves rescuing the queen.
+astra2	17	coordination	Another early queen sortie. Black castles and opens lines first.
+astra2	18	horizon	Qxd4 Be5 attacks the queen and threatens the corner rook beyond two plies.
+astra2	19	pawns	a5 does nothing about the king-side pawn break h4 against g5.
+astra2	20	coordination	The queen and bishop repeat moves while White develops a knight to c4.
+astrasoft2	1	coordination	Bc6 leaves the pawn on e6. The bishop and queen are soon targets.
+astrasoft2	2	king	e4 and gxh5 allow Qh4+ through the vacated f2 square.
+astrasoft2	3	coordination	The premature Qa4+ is met by Bd7 and another queen move while Black develops.
+astrasoft2	4	horizon	Bxb1 permits Bxb7 and Bxa8 on a different diagonal.
+astrasoft2	5	coordination	fxe4 invites Nxe4 with tempo against the queen on d6.
+astrasoft2	6	horizon	exd5 allows Qxb7 and Qxa8+ in the analysis line.
+astrasoft2	7	space	c5 gives White central access while Black spends further moves with the queen.
+astrasoft2	8	coordination	Bb5 permits Ne7 and the bishop trades while the b1 knight stays home.
+astrasoft2	9	coordination	Qe4 misses Qxd5 and loses time to Nf3.
+astrasoft2	10	coordination	Bg5 h6 forces a second bishop move.
+astrasoft2	11	space	cxd5 cxd5 sustains the black e4/d5 wedge and limits the queen-side knight.
+astrasoft2	12	horizon	Nc6 allows cxb4. The tactical follow-up on d4 fails to restore material.
+astrasoft2	13	pawns	f3 permits fxe4 and opens the bishop diagonal to the rook.
+astrasoft2	14	space	Bg5 lets Black play d5. Small loss on the deeper check.
+astrasoft2	15	horizon	Be3 permits Nce4 and a checking attack on the knight on b5.
+astrasoft2	16	coordination	Qh5+ g6 pushes the queen back. The knight could recapture on e4.
+astrasoft2	17	pawns	e5 leaves an unsupported center pawn taken immediately by dxe5.
+astrasoft2	18	horizon	f4 permits Nxc4 with tempo, followed by a fork threat.
+astrasoft2	19	space	a5 leaves the center available after Nc3 and e4.
+astrasoft2	20	coordination	Bd6 repeats a bishop move while White finishes development and breaks with e4.

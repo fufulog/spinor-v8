@@ -1,0 +1,14 @@
+{
+  "time": 1.0,
+  "nodes": 0,
+  "pairs": [
+    "energy3:mat3",
+    "energy3:astra3",
+    "octant3:astra3"
+  ],
+  "openings": "fresh",
+  "threads": 1,
+  "hash": 64,
+  "skill": 20,
+  "limit": false
+}

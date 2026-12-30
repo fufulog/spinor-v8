@@ -1,0 +1,23 @@
+[ckpt] loaded 27504006 params <- runs/v8/v8_p1_multiast_1k/model.bin
+arm=v8_12l_d256_f896_ng65k seed=312 data=blood_coder_v3 B=2 T=8192 loc_w=8192 accumulation=2 steps=280 lr=0.00012 muon=0.0012 wsd=1 grad_ckpt=1 GEMM=fp16 loss_scale=128
+[v8_12l_d256_f896_ng65k s=312] step     0/280  prim_tr=2649 prim_va=256  val=0.7273 (q4=0.677)  prim_val=0.5345
+[v8_12l_d256_f896_ng65k s=312] step     1/280  lr=6.00e-06  train=0.9524  val=0.7272 (q4=0.677)  prim_val=0.5344    1.2k tok/s    28.1s
+[v8_12l_d256_f896_ng65k s=312] step    20/280  lr=1.20e-04  train=0.5534  val=0.7137 (q4=0.656)  prim_val=0.5299    3.7k tok/s   175.6s
+[v8_12l_d256_f896_ng65k s=312] step    70/280  lr=1.20e-04  train=0.6750  val=0.7097 (q4=0.647)  prim_val=0.5485    4.3k tok/s   529.9s
+[v8_12l_d256_f896_ng65k s=312] step   100/280  lr=1.20e-04  train=0.2711  val=0.7040 (q4=0.636)  prim_val=0.5452    4.4k tok/s   750.7s
+[v8_12l_d256_f896_ng65k s=312] step   140/280  lr=1.20e-04  train=0.4254  val=0.7014 (q4=0.632)  prim_val=0.5434    4.4k tok/s  1038.1s
+    [ckpt] saved 27504006 params -> runs/v8/v8_p1_multiast_8k/model.bin
+[v8_12l_d256_f896_ng65k s=312] step   210/280  lr=1.20e-04  train=0.2501  val=0.7007 (q4=0.631)  prim_val=0.5461    4.5k tok/s  1525.3s
+[v8_12l_d256_f896_ng65k s=312] step   280/280  lr=6.00e-06  train=0.2890  val=0.6956 (q4=0.623)  prim_val=0.5482    4.6k tok/s  2012.5s
+    [ckpt] saved 27504006 params -> runs/v8/v8_p1_multiast_8k/model.bin
+  [LOCKED TEST] T=1024: 0.85901 | 2T(4096)_tail: 0.60710 | 4T(8192)_tail: 0.60015
+==> v8_12l_d256_f896_ng65k s=312 params=27504006 | val=0.8770 (q1=1.163->q4=0.729) | 2T_tail=0.6642 4T_tail=0.5813 | ood=2.113 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 2033.7s (5k/s)
+    B1_Fn (greedy):     let acc: u64 = 0
+    for x in xs {
+        acc += x.to_u64()
+    }
+    acc
+}
+
+/// Sum helper(field1, field3) over all items in xs where field2 >= 16.
+pub fn

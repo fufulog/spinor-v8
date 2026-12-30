@@ -1,0 +1,47 @@
+V7 split=val W=1024 streams=240 labels=983040 threads=12
+  val W=1024 finished 16 new, 43.02 s
+  val W=1024 finished 32 new, 72.08 s
+  val W=1024 finished 48 new, 106.16 s
+  val W=1024 finished 64 new, 137.55 s
+  val W=1024 finished 80 new, 169.27 s
+  val W=1024 finished 96 new, 205.03 s
+  val W=1024 finished 112 new, 235.99 s
+  val W=1024 finished 128 new, 269.85 s
+  val W=1024 finished 144 new, 299.37 s
+  val W=1024 finished 160 new, 333.75 s
+  val W=1024 finished 176 new, 363.07 s
+  val W=1024 finished 192 new, 403.29 s
+  val W=1024 finished 208 new, 439.73 s
+  val W=1024 finished 224 new, 471.84 s
+  val W=1024 finished 240 new, 511.06 s
+  val W=1024 wrote 240 reused 0 time 511.102 s batch 1923.4 labels/s
+V7 split=val W=4096 streams=240 labels=983040 threads=12
+  val W=4096 finished 16 new, 92.51 s
+  val W=4096 finished 32 new, 146.95 s
+  val W=4096 finished 48 new, 209.98 s
+  val W=4096 finished 64 new, 285.07 s
+  val W=4096 finished 80 new, 357.19 s
+  val W=4096 finished 96 new, 423.82 s
+  val W=4096 finished 112 new, 498.53 s
+  val W=4096 finished 128 new, 565.43 s
+  val W=4096 finished 144 new, 648.94 s
+  val W=4096 finished 160 new, 727.62 s
+  val W=4096 finished 176 new, 795.78 s
+  val W=4096 finished 192 new, 870.04 s
+  val W=4096 finished 208 new, 939.62 s
+  val W=4096 finished 224 new, 1020.71 s
+  val W=4096 finished 240 new, 1072.75 s
+  val W=4096 wrote 240 reused 0 time 1072.877 s batch 916.3 labels/s
+V7 split=test W=1024 streams=231 labels=946176 threads=12
+  test W=1024 finished 16 new, 63.08 s
+  test W=1024 finished 32 new, 102.34 s
+  test W=1024 finished 48 new, 161.05 s
+  test W=1024 finished 64 new, 210.85 s
+  test W=1024 finished 80 new, 260.22 s
+  test W=1024 finished 96 new, 324.86 s
+  test W=1024 finished 112 new, 372.23 s
+  test W=1024 finished 128 new, 427.94 s
+  test W=1024 finished 144 new, 481.67 s
+  test W=1024 finished 160 new, 536.08 s
+  test W=1024 finished 176 new, 589.38 s
+  test W=1024 finished 192 new, 629.69 s

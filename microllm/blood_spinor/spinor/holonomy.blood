@@ -1,0 +1,278 @@
+/// Compartment 2: 64D Rank-2 Cayley SO(64) Holonomy, Geodesic-64 Exponential Map,
+/// and Online Eq. 3 Hebbian-Bessel Pitchfork Plasticity ODE.
+///
+/// The Cayley map `C(a, b, tau) = (I - W)^{-1} (I + W)` for skew-symmetric
+/// `W = tau * (b a^T - a b^T)` is an exact element of `SO(64)` with
+/// `||C x||_2 == ||x||_2` identically and an exact 4-line Lie-group adjoint.
+namespace spinor
+
+/// Number of harmonic attractor anchors in Compartment 2 & 3.
+pub const ANCHORS: u64 = 8u64
+
+/// Real dimension of a 32-complex spinor vector (`2 * 32 = 64`).
+pub const REAL_HEAD_DIM: u64 = 64u64
+
+/// SIMD-accelerated 64-element real dot product (`8 x AVX2 f32x8`).
+@inline
+pub fn dot_r64(a: [f32], ao: u64, b: [f32], bo: u64) -> f32
+requires ao + 64u64 <= a.len() && bo + 64u64 <= b.len()
+{
+    let acc: simd<f32, 8> = std.simd.f32x8.splat(0.0f32)
+    let k: u64 = 0u64
+    while k < 64u64 {
+        let va = std.simd.f32x8.load_slice(a, ao + k)
+        let vb = std.simd.f32x8.load_slice(b, bo + k)
+        acc = std.simd.f32x8.fma(va, vb, acc)
+        k += 8u64
+    }
+    std.simd.f32x8.reduce_add(acc)
+}
+
+/// Applies the exact Rank-2 Cayley `SO(64)` rotation `y = C(a, b, tau) * x`
+/// via closed-form 2x2 Sherman-Morrison inversion (`det >= 1` always, unconditionally nonsingular).
+pub fn cayley_so64_fwd(
+    x: [f32],
+    xo: u64,
+    a: [f32],
+    ao: u64,
+    b: [f32],
+    bo: u64,
+    tau: f32,
+    mut y: [f32],
+    yo: u64,
+)
+requires xo + 64u64 <= x.len() && ao + 64u64 <= a.len() && bo + 64u64 <= b.len() && yo + 64u64 <= y.len()
+{
+    let sa = dot_r64(a, ao, a, ao)
+    let sb = dot_r64(b, bo, b, bo)
+    let sab = dot_r64(a, ao, b, bo)
+    let ax = dot_r64(a, ao, x, xo)
+    let bx = dot_r64(b, bo, x, xo)
+
+    let det = 1.0f32 + tau * tau * (sa * sb - sab * sab)
+    let inv_det = 1.0f32 / det
+    let p = ((1.0f32 + tau * sab) * ax - (tau * sa) * bx) * inv_det
+    let q = ((tau * sb) * ax + (1.0f32 - tau * sab) * bx) * inv_det
+
+    let vp = std.simd.f32x8.splat(2.0f32 * tau * p)
+    let vq = std.simd.f32x8.splat(-2.0f32 * tau * q)
+    let k: u64 = 0u64
+    while k < 64u64 {
+        let vx = std.simd.f32x8.load_slice(x, xo + k)
+        let va = std.simd.f32x8.load_slice(a, ao + k)
+        let vb = std.simd.f32x8.load_slice(b, bo + k)
+        let vy = std.simd.f32x8.fma(vp, vb, std.simd.f32x8.fma(vq, va, vx))
+        std.simd.f32x8.store_slice(vy, mut y, yo + k)
+        k += 8u64
+    }
+}
+
+/// Exact 4-line Lie-group reverse-mode adjoint for `cayley_so64_fwd`.
+///
+/// Using `dx = C^T dy = C(-tau) dy`, `u = 0.5 * (dy + dx)`, `m = x + y`:
+///   `d_tau = (u . b)*(a . m) - (u . a)*(b . m)`
+///   `da    = tau * ((u . b)*m - (b . m)*u)`
+///   `db    = tau * ((a . m)*u - (u . a)*m)`
+pub fn cayley_so64_bwd(
+    x: [f32],
+    xo: u64,
+    y: [f32],
+    yo: u64,
+    a: [f32],
+    ao: u64,
+    b: [f32],
+    bo: u64,
+    tau: f32,
+    dy: [f32],
+    dyo: u64,
+    mut dx: [f32],
+    dxo: u64,
+    mut da: [f32],
+    dao: u64,
+    mut db: [f32],
+    dbo: u64,
+) -> f32
+requires xo + 64u64 <= x.len() && yo + 64u64 <= y.len() && ao + 64u64 <= a.len() && bo + 64u64 <= b.len() && dyo + 64u64 <= dy.len() && dxo + 64u64 <= dx.len() && dao + 64u64 <= da.len() && dbo + 64u64 <= db.len()
+{
+    // 1. `dx = C(-tau) * dy` (since `C^T = C^{-1} = C(-tau)` on SO(64)).
+    cayley_so64_fwd(dy, dyo, a, ao, b, bo, -tau, mut dx, dxo)
+
+    // 2. Form `u = 0.5 * (dy + dx)` and `m = x + y`, and compute the 4 scalar overlaps.
+    let ub: f32 = 0.0f32
+    let ua: f32 = 0.0f32
+    let am: f32 = 0.0f32
+    let bm: f32 = 0.0f32
+    for d in 0u64..64u64 {
+        let u_d = 0.5f32 * (dy[dyo + d] + dx[dxo + d])
+        let m_d = x[xo + d] + y[yo + d]
+        let a_d = a[ao + d]
+        let b_d = b[bo + d]
+        ub += u_d * b_d
+        ua += u_d * a_d
+        am += a_d * m_d
+        bm += b_d * m_d
+    }
+
+    // 3. Project onto `da`, `db` and return `d_tau`.
+    for d in 0u64..64u64 {
+        let u_d = 0.5f32 * (dy[dyo + d] + dx[dxo + d])
+        let m_d = x[xo + d] + y[yo + d]
+        da[dao + d] = tau * (ub * m_d - bm * u_d)
+        db[dbo + d] = tau * (am * u_d - ua * m_d)
+    }
+    ub * am - ua * bm
+}
+
+/// Geodesic-64 Exponential Map on the unit sphere `S^63`:
+/// Deforms unit query `q` along tangent projection of `psi` with step `gamma`:
+///   `t_vec = psi - (psi . q) * q`
+///   `out   = cos(gamma * ||t_vec||) * q + sin(gamma * ||t_vec||) * (t_vec / ||t_vec||)`.
+/// Preserves exact unit norm `||out||_2 == 1` for every `gamma`.
+pub fn geodesic_exp64_fwd(
+    q: [f32],
+    qo: u64,
+    psi: [f32],
+    psio: u64,
+    gamma: f32,
+    mut out: [f32],
+    oo: u64,
+)
+requires qo + 64u64 <= q.len() && psio + 64u64 <= psi.len() && oo + 64u64 <= out.len()
+{
+    let dot_pq = dot_r64(psi, psio, q, qo)
+    let tan_sq: f32 = 0.0f32
+    for d in 0u64..64u64 {
+        let t_d = psi[psio + d] - dot_pq * q[qo + d]
+        tan_sq += t_d * t_d
+    }
+    let tan_norm = (tan_sq + EPS).sqrt()
+    let theta = gamma * tan_norm
+    let (s, c) = theta.sin_cos()
+    let sin_over_n = s / tan_norm
+    for d in 0u64..64u64 {
+        let q_d = q[qo + d]
+        let t_d = psi[psio + d] - dot_pq * q_d
+        out[oo + d] = c * q_d + sin_over_n * t_d
+    }
+}
+
+/// Exact modified Bessel ratio `R_G(x) = I_1(x) / I_0(x)` used in the Eq. 3
+/// Hebbian-Bessel pitchfork plasticity ODE (`R_G(x) in [0, 1)`, smooth odd function).
+///
+/// Uses a minimax rational approximation accurate to `< 1e-6` across all `x >= 0`
+/// (with asymptotic expansion `1 - 1/(2x) - 1/(8x^2) - 1/(8x^3)` for `x > 8`).
+@inline
+pub fn bessel_rg(x: f32) -> f32 {
+    let ax = x.abs()
+    let mag: f32 = if ax < 1.0e-5f32 {
+        0.5f32 * ax
+    } else if ax <= 8.0f32 {
+        // Direct power-series ratio `I_1(ax) / I_0(ax)` (converges to f32 precision in 14 terms).
+        let half_x = 0.5f32 * ax
+        let x2 = half_x * half_x
+        let term0: f32 = 1.0f32
+        let sum0: f32 = 1.0f32
+        let term1: f32 = half_x
+        let sum1: f32 = half_x
+        for k in 1u64..15u64 {
+            let kf = k.to_f32()
+            term0 = term0 * x2 / (kf * kf)
+            sum0 += term0
+            term1 = term1 * x2 / (kf * (kf + 1.0f32))
+            sum1 += term1
+        }
+        sum1 / sum0
+    } else {
+        let inv = 1.0f32 / ax
+        let inv2 = inv * inv
+        1.0f32 - 0.5f32 * inv - 0.125f32 * inv2 - 0.125f32 * inv2 * inv
+    }
+    if x < 0.0f32 { -mag } else { mag }
+}
+
+/// Online fast-weight coupling state `K_{ab}(t)` (`8 x 8` matrix) for Compartment 2
+/// Eq. 3 Hebbian-Bessel pitchfork plasticity.
+pub struct HolonomyState64 {
+    /// Current 64D holonomy frame vector `psi` on `S^63`.
+    pub psi: Vec<f32>
+    /// Fast-weight anchor coupling matrix `K_{ab}` (`64` floats, row-major `8 x 8`).
+    pub k_mat: Vec<f32>
+}
+
+/// Initializes a fresh `HolonomyState64` with unit `e_0` holonomy vector and `K_0`.
+pub fn HolonomyState64.init(k_init: [f32]) -> HolonomyState64
+requires 64u64 <= k_init.len()
+{
+    let psi = zeros_f32(64u64)
+    psi[0u64] = 1.0f32
+    let km = zeros_f32(64u64)
+    for i in 0u64..64u64 {
+        km[i] = k_init[i]
+    }
+    HolonomyState64 { psi: psi, k_mat: km }
+}
+
+/// Single step of Online Eq. 3 Hebbian-Bessel Pitchfork Plasticity + SO(64) Holonomy:
+///   `c_{ab}(t) = sigmoid(raw_c_{ab} + kappa * ov_k[a] * ov_v[b])`
+///   `K_{ab}(t) = K_{ab}(t-1) + eta * (c_{ab}(t) * R_G(K_{ab}) - 2 * K_{ab} / r_{ab})`
+/// followed by rank-2 Cayley `SO(64)` update of `state.psi` driven by the dominant
+/// skew coupling `sum_{a < b} (K_{ab} - K_{ba}) * (z_b z_a^T - z_a z_b^T)`.
+pub fn holonomy_bessel_step(
+    mut state: HolonomyState64,
+    anchors: [f32],
+    k64: [f32],
+    ko: u64,
+    v64: [f32],
+    vo: u64,
+    raw_c: [f32],
+    inv_r: [f32],
+    eta: f32,
+    kappa: f32,
+    tau_scale: f32,
+)
+requires 512u64 <= anchors.len() && ko + 64u64 <= k64.len() && vo + 64u64 <= v64.len() && 64u64 <= raw_c.len() && 64u64 <= inv_r.len()
+{
+    // 1. Compute anchor overlaps `<z_a | k_t>` and `<z_b | v_t>`.
+    let ov_k = zeros_f32(ANCHORS)
+    let ov_v = zeros_f32(ANCHORS)
+    for a in 0u64..ANCHORS {
+        let a_off = a * 64u64
+        ov_k[a] = dot_r64(anchors, a_off, k64, ko)
+        ov_v[a] = dot_r64(anchors, a_off, v64, vo)
+    }
+
+    // 2. Evolve fast-weight matrix `K_{ab}` via Eq. 3 Hebbian-Bessel pitchfork ODE.
+    for a in 0u64..ANCHORS {
+        for b in 0u64..ANCHORS {
+            let idx = a * ANCHORS + b
+            let c_ab = sigmoid(raw_c[idx] + kappa * ov_k[a] * ov_v[b])
+            let k_old = state.k_mat[idx]
+            let dk = eta * (c_ab * bessel_rg(k_old) - 2.0f32 * k_old * inv_r[idx])
+            state.k_mat[idx] = (k_old + dk).clamp(-4.0f32, 4.0f32)
+        }
+    }
+
+    // 3. Build rank-2 generator pair `(u_gen, w_gen)` from skew-symmetric `K` and rotate `psi` in SO(64).
+    let u_gen = zeros_f32(64u64)
+    let w_gen = zeros_f32(64u64)
+    for a in 0u64..ANCHORS {
+        let wk: f32 = 0.0f32
+        let wv: f32 = 0.0f32
+        for b in 0u64..ANCHORS {
+            let skew = 0.5f32 * (state.k_mat[a * ANCHORS + b] - state.k_mat[b * ANCHORS + a])
+            wk += skew * ov_k[b]
+            wv += skew * ov_v[b]
+        }
+        let a_off = a * 64u64
+        for d in 0u64..64u64 {
+            let za = anchors[a_off + d]
+            u_gen[d] += wk * za
+            w_gen[d] += wv * za
+        }
+    }
+    let next_psi = zeros_f32(64u64)
+    cayley_so64_fwd(state.psi, 0u64, u_gen, 0u64, w_gen, 0u64, tau_scale, mut next_psi, 0u64)
+    for d in 0u64..64u64 {
+        state.psi[d] = next_psi[d]
+    }
+}

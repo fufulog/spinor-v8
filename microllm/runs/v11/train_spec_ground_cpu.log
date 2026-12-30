@@ -1,0 +1,24 @@
+Loaded pool: train=1032 (spec_ground=312 norm=240 chk=120 sem=200 v5_rep=160, 0.41M tok, 1.78 GB FP16 cache) | prim_val=256 | gen_val=16
+    [probe w1r    ] ana=4.137826e-03 num=4.180786e-03 rel=5.103e-03
+    [probe w1i    ] ana=-3.728909e-03 num=-3.747951e-03 rel=2.513e-03
+    [probe w2r    ] ana=-5.481699e-03 num=-5.528647e-03 rel=4.226e-03
+    [probe w2i    ] ana=3.933681e-03 num=3.862234e-03 rel=9.049e-03
+    [probe w3r    ] ana=-1.195298e-02 num=-1.193809e-02 rel=6.204e-04
+    [probe w3i    ] ana=1.226971e-02 num=1.225141e-02 rel=7.435e-04
+    [probe wngoi  ] ana=-2.500042e-03 num=-2.562788e-03 rel=1.215e-02
+    [probe d6r    ] ana=-8.866780e-03 num=-8.888635e-03 rel=1.224e-03
+    [probe rl     ] ana=-9.471902e-04 num=-9.063765e-04 rel=2.089e-02
+    [probe A0r    ] ana=4.173480e-03 num=4.154020e-03 rel=2.309e-03
+    [probe A0i    ] ana=-3.895259e-03 num=-3.868619e-03 rel=3.388e-03
+=== TRAIN_CODER_V3_CPU GRADCHECK (argmax-|g| across all 16 param tensors) ===
+  TrainableParams=737555 | MaxGradRel=2.089e-02 (rl) | |g(wngor)|=2.36e-03 | |g(A0r)|=4.17e-03 | |g(rl)|=9.47e-04
+Cached eval prefixes (256 prim_val + 16 gen_val) in 39.0s
+Cached 1032 train episodes (0.41M tok) in 167.9s (2435 tok/s)
+STEP   0/240 | prim_val=0.52370 | gen_val=1.19025
+STEP  40/240 | lr=2.95e-04 | train=0.43904 | prim_val=0.52770 (-0.00400) | gen_val=1.18969 (+0.00056) | 26.5s
+STEP  80/240 | lr=2.53e-04 | train=0.28065 | prim_val=0.52837 (-0.00466) | gen_val=1.19126 (-0.00101) | 53.2s
+STEP 120/240 | lr=1.84e-04 | train=0.33552 | prim_val=0.52995 (-0.00624) | gen_val=1.19185 (-0.00160) | 76.9s
+STEP 160/240 | lr=1.09e-04 | train=0.54286 | prim_val=0.53084 (-0.00714) | gen_val=1.19212 (-0.00187) | 104.2s
+STEP 200/240 | lr=5.14e-05 | train=0.35567 | prim_val=0.53138 (-0.00768) | gen_val=1.19242 (-0.00217) | 126.9s
+STEP 240/240 | lr=3.00e-05 | train=0.33938 | prim_val=0.53158 (-0.00787) | gen_val=1.19259 (-0.00234) | 147.8s
+SAVED final checkpoint -> ckpts/blood_v7_6l_spec_ground_v11.bin

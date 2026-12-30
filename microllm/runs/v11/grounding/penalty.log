@@ -1,0 +1,10 @@
+Generated in 48.51s, 850 draws, 417 new distinct jobs
+Coder-v3 core {'PASS': 33, 'wrong': 173, 'nocompile': 140, 'trap': 23, 'timeout': 6} 149 unchanged
+pass by task incl. prefills {'max': 19, 'clamp': 1, 'pow2': 4, 'sum': 4, 'sum_example': 5}
+greedy core ['max', 'pow2']
+core pass gained 0 lost 2
+SpecGnd-41M core {'PASS': 33, 'wrong': 154, 'trap': 22, 'nocompile': 164, 'timeout': 2} 201 unchanged
+pass by task incl. prefills {'max': 17, 'clamp': 1, 'pow2': 5, 'sum': 6, 'sum_example': 4}
+greedy core ['max', 'pow2']
+core pass gained 0 lost 0
+elapsed 74.51s

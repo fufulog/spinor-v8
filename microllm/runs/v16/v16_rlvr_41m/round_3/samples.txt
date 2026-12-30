@@ -1,0 +1,92 @@
+
+========================================================================
+ARM=v7_6l_base_8m  seed=164  params=41225428  steps=80  K=6  ds=blood_coder_v3
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let acc: u64 = 0
+    for x in xs {
+        if x % 2 == 0 { acc += x }
+    }
+    acc
+}
+
+/// The sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum 
+  sample:
+    let acc: u64 = 0
+    for x in xs {
+        if x % 2 == 0 { acc += x }
+    }
+    acc
+}
+
+/// The sum of the sum of the matches of `xs` and `ys` that is not a sum.
+fn sum_at(xs: [u64], ys: [u64]) -> u64 {
+    let at: u6
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack
+  sample:
+    pub stack: Vec<T> = []
+    pub stack: Vec<T> = []
+    pub parts: Vec<Part> = []
+    pub rows: Vec<Row> = []
+    pub parts_rows: Vec<Row> = []
+    pub stack_rows: Vec<Row> = []
+    pub rows: Vec<Row> = []
+    pub stac
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    let b: [u8] = s
+    for c in b {
+        if c < '0' || c > '9' {
+            return .None
+        }
+        return .Some(c)
+    }
+    .None
+}
+
+/// The parser that a parser can be asked for 
+  sample:
+        return .None
+    }
+    let base: u64 = 0
+    let i: u64 = 0
+    while i < s.len() {
+        let b = s.byte(i)
+        if b == '/' || b == '\\' {
+            i += 1
+            continue
+        } else if b == '\n'
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let search = std.path.join(r#"{"type":"search","search":{"type":"search","search":{"type":"search","search":{"type":"search","search":{"type":"search","search":{"type":"search","search":{"type":"search","search":{"ty
+  sample:
+    let s = Search.new()
+    s.algorithm = .Some(algo.clone())
+    s.algorithm = .Some(algo.clone())
+    s.algorithm = .Some(algo.clone())
+    s.algorithm = .Some(algo.clone())
+    s.algorithm = .Some(algo.clone())
+    s

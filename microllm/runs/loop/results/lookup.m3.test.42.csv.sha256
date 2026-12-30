@@ -1,0 +1,7 @@
+m3 test 42 0 4095 0 .0005 0 0 0
+89d75bac8a033fbf06c9ca8aee082fe6de7e1ba3a120d7b7007a273a25eb5604  runs/loop/build/score
+df6fc43eef35aff3012ffdc5d6c91fd8c114bcce3603d35e7ce7746e1fd497d6  runs/loop/cache/m3.test.42.sha256
+feab7efdfda8599d0343017a31396b03295bcd268d006beb6e93bd8109cfd828  runs/loop/cache/query.test.0.b2
+803e0efc3f26ece0109fb1d1cabbe577cfcc46bd4077bbf701485ed784f51f9b  runs/loop/lock.sha256
+efec2cc6d96f2b6c5a2eb985db1caa572f61fb502a126306120c07a60ca19409  runs/loop/models/lookup.m3.42.bin
+d767963f3e62175443a089c222a6e366972fde6f08757d106542a46a966ef445  runs/loop/results/lookup.m3.test.42.csv

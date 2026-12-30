@@ -1,0 +1,18 @@
+m3 train 42 d24 m0 lr0.003 f0 ep3 0.47701680 -> 0.47781387 (+0.00079707) 9/63 2.15s
+m3 val 42 d24 m0 lr0.001 f0 ep0 0.54701684 -> 0.54722858 (+0.00021174) 86/242 0.79s
+m3 train 42 d24 m15 lr0.003 f0 ep3 0.47701680 -> 0.47809108 (+0.00107427) 16/63 5.99s
+m3 val 42 d24 m15 lr0.001 f0 ep0 0.54701684 -> 0.54613100 (-0.00088584) 135/242 2.14s
+m3 train 42 d24 m3071 lr0.003 f0 ep3 0.47701680 -> 0.47404481 (-0.00297200) 35/63 9.58s
+m3 val 42 d24 m3071 lr0.001 f0 ep0 0.54701684 -> 0.54156863 (-0.00544821) 201/242 3.44s
+m3 train 42 d24 m1365 lr0.003 f0 ep3 0.47701680 -> 0.47407553 (-0.00294128) 43/63 6.07s
+m3 val 42 d24 m1365 lr0.001 f0 ep0 0.54701684 -> 0.54199103 (-0.00502581) 215/242 2.15s
+make: 'runs/loop/build/recall' is up to date.
+train 0 steps, 1067008 bytes, 1062550 matching, 0 name transports, 0.25s, 404 bytes per query
+val 0 steps, 3892224 bytes, 3874075 matching, 0 name transports, 3.33s, 404 bytes per query
+m3 train 42 d0 m4095 lr0.003 f0 ep3 0.47701680 -> 0.47892091 (+0.00190411) 10/63 8.72s
+m3 val 42 d0 m4095 lr0.001 f0 ep0 0.54701684 -> 0.54562027 (-0.00139657) 165/242 3.26s
+make: 'runs/loop/build/recall' is up to date.
+train 4 steps, 1067008 bytes, 1062550 matching, 12556 name transports, 0.47s, 404 bytes per query
+val 4 steps, 3892224 bytes, 3874075 matching, 73045 name transports, 1.83s, 404 bytes per query
+m3 train 42 d4 m4095 lr0.003 f0 ep3 0.47701680 -> 0.47571891 (-0.00129789) 34/63 9.51s
+m3 val 42 d4 m4095 lr0.001 f0 ep0 0.54701684 -> 0.54375870 (-0.00325814) 183/242 3.43s

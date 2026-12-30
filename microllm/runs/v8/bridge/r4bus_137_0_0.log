@@ -1,0 +1,8 @@
+  gradient abs 2.98e-11 hessian abs 1.15e-10
+  fit calibration steps=3 regularized_nats=1.428628837 maxgrad=1.75e-12
+  fit order steps=4 regularized_nats=1.406141796 maxgrad=1.34e-13
+  fit complete steps=3 regularized_nats=1.402106819 maxgrad=6.87e-09
+calibration 2.38 s
+result val core 2.2654048 ctrl 2.2674716 orders 2.2483629 cont 2.2384521 packed 2.2384226 mix 2.2380544 wrong 2.2825532 wrong_mix 2.2665596 drift 0.022068
+result test core 2.2459819 ctrl 2.2476901 orders 2.2254171 cont 2.2154221 packed 2.2154031 mix 2.2159718 wrong 2.2638653 wrong_mix 2.2476958 drift 0.022069
+total 4.232 s

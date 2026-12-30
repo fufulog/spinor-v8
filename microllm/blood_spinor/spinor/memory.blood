@@ -1,0 +1,260 @@
+/// External & Self-Growing Spinor Memory Apparatus (Tiers A & B).
+///
+/// Enables a 10M-parameter Pure-Spinor Blood Programmer to scale beyond its static
+/// weight budget without retraining:
+/// - **Tier A (`RepoState`)**: persistent binary snapshot of `(M_repo, K_repo, ema_repo)`
+///   produced by streaming a codebase or stdlib guide once through the model, then
+///   reloaded in milliseconds as the initial state `M_0, K_0`.
+/// - **Tier B (`SpinorBank`)**: appendable external orthogonal spinor bank storing
+///   verified `(key, value)` spinor pairs on `S^63 x S^63` with U(1)-phase-matched
+///   Boltzmann top-k retrieval and orthogonal novelty gating (prevents duplicate
+///   slot collapse as the model writes newly compiler-verified Blood solutions).
+namespace spinor
+
+/// Magic header `"SPNR"` (`0x524E5053`) for serialized `RepoState` snapshots.
+pub const REPO_STATE_MAGIC: u32 = 0x524E5053u32
+
+/// Single external spinor memory entry on `S^63 x S^63` with usage metadata.
+pub struct SpinorEntry {
+    /// Unit key spinor real part (32 floats).
+    pub kr: Vec<f32>
+    /// Unit key spinor imaginary part (32 floats).
+    pub ki: Vec<f32>
+    /// Unit value spinor real part (32 floats).
+    pub vr: Vec<f32>
+    /// Unit value spinor imaginary part (32 floats).
+    pub vi: Vec<f32>
+    /// Priority weight (higher for compiler-verified `blood test` hits).
+    pub priority: f32
+    /// Tag identifier (e.g., symbol hash or verified task ID).
+    pub tag: u64
+}
+
+/// Appendable external orthogonal spinor memory bank (Tier B).
+pub struct SpinorBank {
+    pub entries: Vec<SpinorEntry>
+    /// Maximum allowed Hermitian overlap `|<k_new | k_old>|` before deduplicating/updating.
+    pub novelty_threshold: f32
+}
+
+/// Creates an empty appendable `SpinorBank` with given novelty threshold (typical `0.95`).
+pub fn SpinorBank.new(novelty_threshold: f32) -> SpinorBank {
+    SpinorBank {
+        entries: Vec.new<SpinorEntry>(),
+        novelty_threshold: novelty_threshold,
+    }
+}
+
+/// Returns the number of stored spinor entries in the bank.
+pub fn SpinorBank.len(bank: SpinorBank) -> u64 {
+    bank.entries.len()
+}
+
+/// Normalizes a 32D complex vector onto `S^63` and copies it into fresh owned buffers.
+priv fn normalize_spinor_32(xr: [f32], xi: [f32], xo: u64) -> (Vec<f32>, Vec<f32>)
+requires xo + 32u64 <= xr.len() && xo + 32u64 <= xi.len()
+{
+    let n2 = norm_sq_32(xr, xi, xo)
+    let inv = 1.0f32 / (n2 + EPS).sqrt()
+    let out_r = zeros_f32(32u64)
+    let out_i = zeros_f32(32u64)
+    for d in 0u64..32u64 {
+        out_r[d] = xr[xo + d] * inv
+        out_i[d] = xi[xo + d] * inv
+    }
+    (out_r, out_i)
+}
+
+/// Appends a `(key, value)` spinor pair to the external bank, or updates an existing
+/// collinear slot if `|<k_new | k_old>| >= novelty_threshold` (preventing memory bloat).
+/// Returns `true` if a new slot was appended, `false` if an existing slot was consolidated.
+pub fn SpinorBank.append_or_consolidate(
+    mut bank: SpinorBank,
+    kr: [f32],
+    ki: [f32],
+    ko: u64,
+    vr: [f32],
+    vi: [f32],
+    vo: u64,
+    priority: f32,
+    tag: u64,
+) -> bool
+requires ko + 32u64 <= kr.len() && ko + 32u64 <= ki.len() && vo + 32u64 <= vr.len() && vo + 32u64 <= vi.len()
+{
+    let (nkr, nki) = normalize_spinor_32(kr, ki, ko)
+    let (nvr, nvi) = normalize_spinor_32(vr, vi, vo)
+
+    let best_idx: u64 = 0u64
+    let best_sim: f32 = -1.0f32
+    let count = bank.entries.len()
+    for i in 0u64..count {
+        let ov = dot_cx_32(bank.entries[i].kr, bank.entries[i].ki, 0u64, nkr, nki, 0u64)
+        let sim = ov.abs()
+        if sim > best_sim {
+            best_sim = sim
+            best_idx = i
+        }
+    }
+
+    if count > 0u64 && best_sim >= bank.novelty_threshold {
+        // Phase-aligned consolidation into the existing spinor slot!
+        let ov = dot_cx_32(bank.entries[best_idx].kr, bank.entries[best_idx].ki, 0u64, nkr, nki, 0u64)
+        let phase_align = ov.scale(1.0f32 / (ov.abs() + EPS))
+        let w_old = bank.entries[best_idx].priority
+        let w_new = priority
+        let w_tot = w_old + w_new + EPS
+        let a_old = w_old / w_tot
+        let a_new = w_new / w_tot
+        for d in 0u64..32u64 {
+            let v_rot = Cx.new(nvr[d], nvi[d]).mul(phase_align.conj())
+            bank.entries[best_idx].vr[d] = a_old * bank.entries[best_idx].vr[d] + a_new * v_rot.re
+            bank.entries[best_idx].vi[d] = a_old * bank.entries[best_idx].vi[d] + a_new * v_rot.im
+        }
+        let inv_v = 1.0f32 / (norm_sq_32(bank.entries[best_idx].vr, bank.entries[best_idx].vi, 0u64) + EPS).sqrt()
+        for d in 0u64..32u64 {
+            bank.entries[best_idx].vr[d] = bank.entries[best_idx].vr[d] * inv_v
+            bank.entries[best_idx].vi[d] = bank.entries[best_idx].vi[d] * inv_v
+        }
+        bank.entries[best_idx].priority = w_old + w_new
+        bank.entries[best_idx].tag = tag
+        return false
+    }
+
+    bank.entries.push(SpinorEntry {
+        kr: nkr,
+        ki: nki,
+        vr: nvr,
+        vi: nvi,
+        priority: priority,
+        tag: tag,
+    })
+    true
+}
+
+/// Queries the external `SpinorBank` with U(1)-equivariant complex Boltzmann readout:
+///   `ov_m   = <k_m | q>`  (complex overlap preserving exact phase!)
+///   `p_m    = softmax_m(beta * |ov_m| + ln(priority_m))`
+///   `out    = sum_m p_m * (ov_m / (|ov_m| + eps)) * |v_m>`
+/// Multiplying `q` by `exp(i * theta)` rotates `out` by `exp(i * theta)` identically!
+pub fn SpinorBank.query(
+    bank: SpinorBank,
+    qr: [f32],
+    qi: [f32],
+    qo: u64,
+    beta: f32,
+    mut out_r: [f32],
+    mut out_i: [f32],
+    oo: u64,
+)
+requires qo + 32u64 <= qr.len() && qo + 32u64 <= qi.len() && oo + 32u64 <= out_r.len() && oo + 32u64 <= out_i.len()
+{
+    for d in 0u64..32u64 {
+        out_r[oo + d] = 0.0f32
+        out_i[oo + d] = 0.0f32
+    }
+    let count = bank.entries.len()
+    if count == 0u64 { return }
+
+    let logits = zeros_f32(count)
+    let ov_r = zeros_f32(count)
+    let ov_i = zeros_f32(count)
+    let max_l: f32 = -1.0e30f32
+    for i in 0u64..count {
+        let ov = dot_cx_32(bank.entries[i].kr, bank.entries[i].ki, 0u64, qr, qi, qo)
+        let mag = ov.abs()
+        ov_r[i] = ov.re / (mag + EPS)
+        ov_i[i] = ov.im / (mag + EPS)
+        let l = beta * mag + bank.entries[i].priority.max(EPS).ln()
+        logits[i] = l
+        if l > max_l { max_l = l }
+    }
+
+    let z_sum: f32 = 0.0f32
+    let weights = zeros_f32(count)
+    for i in 0u64..count {
+        let w = (logits[i] - max_l).exp()
+        weights[i] = w
+        z_sum += w
+    }
+    let inv_z = 1.0f32 / (z_sum + EPS)
+
+    for i in 0u64..count {
+        let p = weights[i] * inv_z
+        let ph = Cx.new(ov_r[i] * p, ov_i[i] * p)
+        for d in 0u64..32u64 {
+            let v_d = Cx.new(bank.entries[i].vr[d], bank.entries[i].vi[d]).mul(ph)
+            out_r[oo + d] += v_d.re
+            out_i[oo + d] += v_d.im
+        }
+    }
+}
+
+/// Appends a little-endian `u32` to a byte buffer.
+priv fn push_u32_le(mut buf: Vec<u8>, v: u32) {
+    buf.push((v & 0xffu32).to_u8())
+    buf.push(((v >> 8u32) & 0xffu32).to_u8())
+    buf.push(((v >> 16u32) & 0xffu32).to_u8())
+    buf.push(((v >> 24u32) & 0xffu32).to_u8())
+}
+
+/// Reads a little-endian `u32` from `buf` at offset `at`.
+priv fn read_u32_le(buf: [u8], at: u64) -> u32
+requires at + 4u64 <= buf.len()
+{
+    buf[at].to_u32()
+        | (buf[at + 1u64].to_u32() << 8u32)
+        | (buf[at + 2u64].to_u32() << 16u32)
+        | (buf[at + 3u64].to_u32() << 24u32)
+}
+
+/// Serializes one head's Tier A persistent state (`M_repo`, `K_repo`, `psi`, `ema`)
+/// into a compact little-endian binary blob for zero-retrain repo preloading.
+pub fn pack_head_state(
+    ortho: OrthoState32,
+    holo: HolonomyState64,
+    ema: BoltzEmaState32,
+) -> Vec<u8> {
+    // 16-byte header + (1024 + 1024 + 64 + 64 + 256 + 256) * 4 = 10,768 bytes per head!
+    let out: Vec<u8> = Vec.with_capacity<u8>(10768u64)
+    push_u32_le(mut out, REPO_STATE_MAGIC)
+    push_u32_le(mut out, 1u32) // schema version
+    push_u32_le(mut out, HEAD_DIM.to_u32())
+    push_u32_le(mut out, ANCHORS.to_u32())
+    for i in 0u64..1024u64 { push_u32_le(mut out, ortho.mr[i].to_bits()) }
+    for i in 0u64..1024u64 { push_u32_le(mut out, ortho.mi[i].to_bits()) }
+    for i in 0u64..64u64 { push_u32_le(mut out, holo.psi[i].to_bits()) }
+    for i in 0u64..64u64 { push_u32_le(mut out, holo.k_mat[i].to_bits()) }
+    for i in 0u64..(ANCHORS * 32u64) { push_u32_le(mut out, ema.sr[i].to_bits()) }
+    for i in 0u64..(ANCHORS * 32u64) { push_u32_le(mut out, ema.si[i].to_bits()) }
+    out
+}
+
+/// Unpacks a serialized Tier A head snapshot back into live `(OrthoState32, HolonomyState64, BoltzEmaState32)`.
+pub fn unpack_head_state(bytes: [u8]) -> Option<(OrthoState32, HolonomyState64, BoltzEmaState32)> {
+    if bytes.len() != 10768u64 { return .None }
+    if read_u32_le(bytes, 0u64) != REPO_STATE_MAGIC { return .None }
+    if read_u32_le(bytes, 4u64) != 1u32 { return .None }
+    if read_u32_le(bytes, 8u64) != HEAD_DIM.to_u32() { return .None }
+    if read_u32_le(bytes, 12u64) != ANCHORS.to_u32() { return .None }
+
+    let off: u64 = 16u64
+    let mr = zeros_f32(1024u64)
+    let mi = zeros_f32(1024u64)
+    let psi = zeros_f32(64u64)
+    let k_mat = zeros_f32(64u64)
+    let sr = zeros_f32(ANCHORS * 32u64)
+    let si = zeros_f32(ANCHORS * 32u64)
+
+    for i in 0u64..1024u64 { mr[i] = std.f32.from_bits(read_u32_le(bytes, off)); off += 4u64 }
+    for i in 0u64..1024u64 { mi[i] = std.f32.from_bits(read_u32_le(bytes, off)); off += 4u64 }
+    for i in 0u64..64u64 { psi[i] = std.f32.from_bits(read_u32_le(bytes, off)); off += 4u64 }
+    for i in 0u64..64u64 { k_mat[i] = std.f32.from_bits(read_u32_le(bytes, off)); off += 4u64 }
+    for i in 0u64..(ANCHORS * 32u64) { sr[i] = std.f32.from_bits(read_u32_le(bytes, off)); off += 4u64 }
+    for i in 0u64..(ANCHORS * 32u64) { si[i] = std.f32.from_bits(read_u32_le(bytes, off)); off += 4u64 }
+
+    .Some((
+        OrthoState32 { mr: mr, mi: mi },
+        HolonomyState64 { psi: psi, k_mat: k_mat },
+        BoltzEmaState32 { sr: sr, si: si },
+    ))
+}

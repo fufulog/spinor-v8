@@ -1,0 +1,94 @@
+
+========================================================================
+ARM=v8_12l_d256_f896_ng65k  seed=311  params=27504006  steps=650  K=12  ds=blood_coder_v3
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let acc: u64 = 0
+    for x in xs {
+        acc += x
+    }
+    acc
+}
+
+/// Sum helper(field1, field3) over all items in xs where field2 >= 14.
+pub fn synth_math_sum_14_14(xs: [MathSum14]) -> u64 {
+    let acc: u64 = 0
+
+  sample:
+    let acc: u64 = 0
+    for x in xs {
+        acc += x.to_u64()
+    }
+    acc
+}
+
+/// Returns the `Sum` for a string or a list of summaries in `s`.
+pub fn sum_sum(s: str) -> Option<u64> {
+    let acc: u64 = 0
+    for i i
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    priv stack: Vec<T>,
+    priv stack: Vec<T>,
+    priv stack_ids: Vec<u64>,
+    priv stack_ids: Vec<u64>,
+    priv stack_ids: Vec<u64>,
+    priv stack_ids: Vec<u64>,
+    priv stack_ids: Vec<u64>,
+    priv stack_ids: Ve
+  sample:
+    priv live: Live<T>,
+    priv stack: Vec<Stack<T>>,
+}
+
+priv fn Stack.new(move live: Live<T>, stack: Vec<Stack<T>>) -> Stack<T> {
+    Stack<T> { live: Live<T> { live: Live<T> { live: Live<T> { live: Live<T> { live: Liv
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    let b: [u8] = s
+    if b.len() > 0 && b[0] == '\n' {
+        .Some(b[1])
+    } else {
+        .None
+    }
+}
+
+priv fn parse_opt_str(s: str) -> Option<str> {
+    let start: u64 = 0
+    let be
+  sample:
+        return .None
+    }
+    let cur = s.clone()
+    while cur.starts_with("/") {
+        cur = cur[0..cur.len() - 1].clone()
+    }
+    cur
+}
+
+/// Returns the number of parsed decoder context required by `std.json.Curs
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let s = blood.Search.new()
+    let search = blood.Search.new()
+    let search_tests = blood.Search.new()
+    let search_tests_tests = blood.Search.new()
+    let search_tests_tests_tests = blood.Search.new()
+    let s
+  sample:
+    let src = "namespace app;\npub fn shape() -> u64 { 1 }\n"
+    let src_src = "namespace app;\npub fn shape() -> u64 { 2 }\n"
+    let src_src_src = "namespace app;\npub fn shape() -> u64 { 3 }\n"
+    let src_src_src_sr

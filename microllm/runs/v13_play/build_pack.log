@@ -1,0 +1,14 @@
+  f1_str_scan         : 141 episodes
+  f2_slice_stateful   : 108 episodes
+  f3_str_transform    :  36 episodes
+  f4_vec_builders     :  57 episodes
+  f5_option_search    :  30 episodes
+  f6_error_handling   :  29 episodes
+  f7_wrap_bits        :  36 episodes
+  f8_helper_compose   :  48 episodes
+  f9_repairs          :   5 episodes
+
+Verifying all 490 unique episodes with native `blood test` (compile check)...
+ALL 490/490 episodes compiled cleanly under Blood 0.0.25!
+Wrote data/blood_v13_grok_pure.bin: 490 eps, 138,440 bytes, sha=67edb03a5bd1
+Wrote data/blood_v13_grok_mix.bin: 3894 eps (2487 unique), 1,295,089 bytes, sha=8e2152ddbe29

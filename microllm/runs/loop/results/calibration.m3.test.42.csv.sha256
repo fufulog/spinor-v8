@@ -1,0 +1,7 @@
+m3 test 42 32 0 0 .0005 0 0 32
+89d75bac8a033fbf06c9ca8aee082fe6de7e1ba3a120d7b7007a273a25eb5604  runs/loop/build/score
+df6fc43eef35aff3012ffdc5d6c91fd8c114bcce3603d35e7ce7746e1fd497d6  runs/loop/cache/m3.test.42.sha256
+89b8e497d0d864d920f1932e4880092651c0f2e84ccfa78f1144ce483e04b87c  runs/loop/cache/query.test.32.b2
+803e0efc3f26ece0109fb1d1cabbe577cfcc46bd4077bbf701485ed784f51f9b  runs/loop/lock.sha256
+1052f4102dfb718dc7243a41f345d85c09cdd1d81fd3e15637b0ef19a422a6cd  runs/loop/models/calibration.m3.42.bin
+6d02ffb16413e7c123085cf17b3b231bc81c6f57af4bf10eddea47150af32f95  runs/loop/results/calibration.m3.test.42.csv

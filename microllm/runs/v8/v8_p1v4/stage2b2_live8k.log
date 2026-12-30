@@ -1,0 +1,4 @@
+
+=== P1 8K LIVE + CONTRASTIVE EVAL: v8_p1v4_stageB_8k (v8_p1v4_stageB_8k.bin) ===
+  [Contrastive-10] g1=1/10  8x2=2/10 | solved=['rgb555', 'has_duplicate']
+  [8K-Live-30 g1/4x2/n] 512B:1/1/6  2048B:0/0/6  4096B:0/0/6  6144B:0/0/6  7200B:0/0/6 | total g1=1/30  4x2=1/30 (49.5s)

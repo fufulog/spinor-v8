@@ -1,0 +1,8 @@
+{"task":"mqar","arm":"ref_rope","seed":0,"params":787840,"T":128,"pairs":16,"steps":500,"sec":13.14,"acc_T":9.73,"acc_2T":7.28}
+{"task":"mqar","arm":"lin_real","seed":0,"params":788096,"T":128,"pairs":16,"steps":500,"sec":9.10,"acc_T":1.51,"acc_2T":1.89}
+{"task":"mqar","arm":"lin_gamma","seed":0,"params":788608,"T":128,"pairs":16,"steps":500,"sec":9.14,"acc_T":1.51,"acc_2T":1.89}
+{"task":"mqar","arm":"lin_omega","seed":0,"params":788832,"T":128,"pairs":16,"steps":500,"sec":15.43,"acc_T":10.36,"acc_2T":3.02}
+{"task":"mqar","arm":"loxo_cx","seed":0,"params":789216,"T":128,"pairs":16,"steps":500,"sec":15.40,"acc_T":1.84,"acc_2T":1.90}
+{"task":"mqar","arm":"loxo_sl2c","seed":0,"params":789792,"T":128,"pairs":16,"steps":500,"sec":16.20,"acc_T":1.83,"acc_2T":1.65}
+{"task":"mqar","arm":"loxo_delta","seed":0,"params":795432,"T":128,"pairs":16,"steps":500,"sec":20.01,"acc_T":1.50,"acc_2T":1.90}
+{"task":"mqar","arm":"loxo_loop4x","seed":0,"params":234242,"T":128,"pairs":16,"steps":500,"sec":18.19,"acc_T":1.56,"acc_2T":1.61}

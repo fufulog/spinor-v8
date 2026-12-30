@@ -1,0 +1,44 @@
+[
+  {
+    "round": 1,
+    "n_prompts": 100,
+    "pass1": 0,
+    "pass16": 3,
+    "mixed_zpd": 3,
+    "d_all": 0.8719,
+    "d_correct": 0.0,
+    "uniq_asts_zpd": 1.0,
+    "pos_eps": 109,
+    "neg_eps": 6,
+    "ckpt": "runs/v16/v16_rlzero_41m/round_1/model.bin",
+    "val_line": "==> v7_6l_base_8m      s=170 params=41225428 | val=0.9028 (q1=1.175->q4=0.763) | 2T_tail=0.8072 4T_tail=0.7568 | ood=2.156 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 40.7s (16k/s)"
+  },
+  {
+    "round": 2,
+    "n_prompts": 100,
+    "pass1": 1,
+    "pass16": 9,
+    "mixed_zpd": 9,
+    "d_all": 0.8489,
+    "d_correct": 0.5006,
+    "uniq_asts_zpd": 1.556,
+    "pos_eps": 140,
+    "neg_eps": 24,
+    "ckpt": "runs/v16/v16_rlzero_41m/round_2/model.bin",
+    "val_line": "==> v7_6l_base_8m      s=171 params=41225428 | val=0.9032 (q1=1.177->q4=0.762) | 2T_tail=0.8040 4T_tail=0.7557 | ood=2.161 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 41.3s (16k/s)"
+  },
+  {
+    "round": 3,
+    "n_prompts": 100,
+    "pass1": 4,
+    "pass16": 15,
+    "mixed_zpd": 15,
+    "d_all": 0.775,
+    "d_correct": 0.3304,
+    "uniq_asts_zpd": 1.533,
+    "pos_eps": 154,
+    "neg_eps": 52,
+    "ckpt": "runs/v16/v16_rlzero_41m/round_3/model.bin",
+    "val_line": "==> v7_6l_base_8m      s=172 params=41225428 | val=0.9038 (q1=1.177->q4=0.763) | 2T_tail=0.8035 4T_tail=0.7550 | ood=2.158 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 41.4s (16k/s)"
+  }
+]

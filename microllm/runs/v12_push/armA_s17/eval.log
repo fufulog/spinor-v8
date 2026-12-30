@@ -1,0 +1,16 @@
+
+=== armA_s17 | TRAIN (n=96, 7.86s) ===
+  binding     greedy_exact= 23/48 (s=15,c=8) | slot= 28/48 (s=18,c=10) bits=0.963 | cf=18/24 (d=+0.29)
+  description greedy_exact= 40/48 (s=20,c=20) | slot= 48/48 (s=24,c=24) bits=0.003 | cf=24/24 (d=+15.42)
+Blood 51 distinct jobs, 16 new
+
+=== armA_s17 | DEV (n=96, 6.334s) ===
+  binding     greedy_exact= 20/48 (s=10,c=10) | slot= 24/48 (s=12,c=12) bits=1.568 | cf=13/24 (d=+0.01) | Blood greedy=20/48 slot=24/48
+  description greedy_exact= 26/48 (s=16,c=10) | slot= 46/48 (s=24,c=22) bits=0.160 | cf=24/24 (d=+11.37) | Blood greedy=26/48 slot=46/48
+  Blood greedy counts: {'PASS': 46, 'wrong': 48, 'nocompile': 2}
+Blood 237 distinct jobs, 101 new
+
+=== armA_s17 | FINAL (n=384, 38.192s) ===
+  binding     greedy_exact= 53/192 (s=42,c=11) | slot= 95/192 (s=72,c=23) bits=1.697 | cf=50/96 (d=+0.01) | Blood greedy=53/192 slot=95/192
+  description greedy_exact= 61/192 (s=40,c=21) | slot=141/192 (s=85,c=56) [s0=87/96 s2=54/96] bits=1.271 | cf=71/96 (d=+4.77) | Blood greedy=61/192 slot=141/192
+  Blood greedy counts: {'PASS': 114, 'wrong': 231, 'nocompile': 39}

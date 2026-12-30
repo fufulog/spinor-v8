@@ -1,0 +1,6 @@
+eval m3 frozen 42 runs/daughter/models/m3.spinor.42.bin 0 test
+2978ad956cd4e9dff9972cb3a297922c37e2de39fd22358dbca8326c399d5472  runs/daughter/build/bench
+c421a8ff49d0617f1a3789b37b7b106f26d865ef6426670c52765952a1ec6aca  runs/daughter/paths/m3.test.sha256
+a1ba04615aa298b585731c2f22b5ec70108516bf34434170fb62fc6514c81772  runs/daughter/inputs.sha256
+82102db52c6be0ecfb45daf46ec4b3267f03f1515935ee71cf109dad976b3121  runs/daughter/test/m3.frozen.42.csv
+5190f0a39c2f78435a99a6446e60c13a97de7ade8804c2f204f17044ac4b909b  runs/daughter/models/m3.spinor.42.bin

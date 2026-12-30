@@ -1,0 +1,6 @@
+history val rows=61 avg=4.2924 peak=144 peak_origins=9613 sec=0.833
+history-stream val far raw sites=249856 bpb=0.626110548 mass=5.107e-15 error=2.109e-15 maxbit=1.73e-14 payload=1440 active_max=65560 frame_max=100384 origins_buf=835588
+history val rows=61 avg=2.8985 peak=73 peak_origins=9613 sec=0.825
+history-stream val united stack sites=249856 bpb=0.618645645 mass=3.997e-15 error=9.992e-16 maxbit=4.004e-15 payload=1440 active_max=65560 frame_max=100384 origins_buf=835588
+history val rows=61 avg=2.0816 peak=73 peak_origins=9613 sec=0.957
+history-stream val older stack sites=249856 bpb=0.618658619 mass=4.108e-15 error=8.882e-16 maxbit=5.286e-15 payload=1440 active_max=65560 frame_max=100384 origins_buf=835588

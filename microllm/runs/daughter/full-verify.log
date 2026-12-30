@@ -1,0 +1,131 @@
+runs/daughter/paths/m3.train.bin: OK
+runs/daughter/paths/v5.train.bin: OK
+runs/daughter/paths/m3.val.bin: OK
+runs/daughter/paths/v5.val.bin: OK
+runs/daughter/paths/m3.test.bin: OK
+runs/daughter/paths/v5.test.bin: OK
+data/blood_train.bin: OK
+data/blood_val.bin: OK
+data/blood_test.bin: OK
+ckpts/blood_10m_m3.bin: OK
+ckpts/blood_v5_w1024_memory.bin: OK
+doc 1/63, 21504 updates, copy 0.7461, pred 0.6294, 0.07s
+doc 17/63, 365568 updates, copy 0.5930, pred 0.5083, 0.88s
+doc 33/63, 526336 updates, copy 0.6264, pred 0.5182, 1.26s
+doc 49/63, 825344 updates, copy 0.6468, pred 0.4938, 1.97s
+m3 train rate 0.002, 63 files 1067008 bytes: base 0.7665211 copy 0.6664320 local 1.7437059 mix 0.6216707 neural 0.5700630, 2.56s
+m3 val rate 0.004, 242 files 3892224 bytes: base 0.8207701 copy 0.7226408 local 1.8469254 mix 0.6787675 neural 0.6240941, 1.96s
+m3 test rate 0.004, 231 files 3911680 bytes: base 0.8081168 copy 0.6991349 local 1.8091668 mix 0.6557480 neural 0.5983788, 1.98s
+doc 1/63, 21504 updates, copy 0.7461, pred 0.6287, 0.06s
+doc 17/63, 365568 updates, copy 0.5930, pred 0.5086, 0.91s
+doc 33/63, 526336 updates, copy 0.6264, pred 0.5200, 1.30s
+doc 49/63, 825344 updates, copy 0.6468, pred 0.4939, 2.04s
+m3 train rate 0.002, 63 files 1067008 bytes: base 0.7665211 copy 0.6664320 local 1.7437059 mix 0.6216707 neural 0.5699179, 2.65s
+m3 val rate 0.004, 242 files 3892224 bytes: base 0.8207701 copy 0.7226408 local 1.8469254 mix 0.6787675 neural 0.6237299, 2.09s
+m3 test rate 0.004, 231 files 3911680 bytes: base 0.8081168 copy 0.6991349 local 1.8091668 mix 0.6557480 neural 0.5980263, 2.07s
+doc 1/63, 21504 updates, copy 0.7461, pred 0.6258, 0.08s
+doc 17/63, 365568 updates, copy 0.5930, pred 0.5071, 0.98s
+doc 33/63, 526336 updates, copy 0.6264, pred 0.5189, 1.43s
+doc 49/63, 825344 updates, copy 0.6468, pred 0.4937, 2.22s
+m3 train rate 0.002, 63 files 1067008 bytes: base 0.7665211 copy 0.6664320 local 1.7437059 mix 0.6216707 neural 0.5698840, 2.86s
+m3 val rate 0.004, 242 files 3892224 bytes: base 0.8207701 copy 0.7226408 local 1.8469254 mix 0.6787675 neural 0.6240806, 2.14s
+m3 test rate 0.004, 231 files 3911680 bytes: base 0.8081168 copy 0.6991349 local 1.8091668 mix 0.6557480 neural 0.5983345, 2.04s
+doc 1/63, 21504 updates, copy 0.7461, pred 0.6329, 0.08s
+doc 17/63, 365568 updates, copy 0.5930, pred 0.5126, 1.12s
+doc 33/63, 526336 updates, copy 0.6264, pred 0.5210, 1.58s
+doc 49/63, 825344 updates, copy 0.6468, pred 0.4961, 2.46s
+m3 train rate 0.002, 63 files 1067008 bytes: base 0.7665211 copy 0.6664320 local 1.7437059 mix 0.6216707 neural 0.5734843, 3.16s
+m3 val rate 0.004, 242 files 3892224 bytes: base 0.8207701 copy 0.7226408 local 1.8469254 mix 0.6787675 neural 0.6271879, 2.51s
+m3 test rate 0.004, 231 files 3911680 bytes: base 0.8081168 copy 0.6991349 local 1.8091668 mix 0.6557480 neural 0.6016722, 3.07s
+doc 1/63, 21504 updates, copy 0.7461, pred 0.6320, 0.11s
+doc 17/63, 365568 updates, copy 0.5930, pred 0.5157, 1.19s
+doc 33/63, 526336 updates, copy 0.6264, pred 0.5221, 1.63s
+doc 49/63, 825344 updates, copy 0.6468, pred 0.4969, 2.43s
+m3 train rate 0.002, 63 files 1067008 bytes: base 0.7665211 copy 0.6664320 local 1.7437059 mix 0.6216707 neural 0.5743546, 3.08s
+m3 val rate 0.004, 242 files 3892224 bytes: base 0.8207701 copy 0.7226408 local 1.8469254 mix 0.6787675 neural 0.6278108, 3.02s
+m3 test rate 0.004, 231 files 3911680 bytes: base 0.8081168 copy 0.6991349 local 1.8091668 mix 0.6557480 neural 0.6023246, 3.13s
+doc 1/63, 21504 updates, copy 0.7461, pred 0.6314, 0.10s
+doc 17/63, 365568 updates, copy 0.5930, pred 0.5125, 1.15s
+doc 33/63, 526336 updates, copy 0.6264, pred 0.5233, 1.58s
+doc 49/63, 825344 updates, copy 0.6468, pred 0.4961, 2.38s
+m3 train rate 0.002, 63 files 1067008 bytes: base 0.7665211 copy 0.6664320 local 1.7437059 mix 0.6216707 neural 0.5738620, 3.05s
+m3 val rate 0.004, 242 files 3892224 bytes: base 0.8207701 copy 0.7226408 local 1.8469254 mix 0.6787675 neural 0.6274183, 3.08s
+m3 test rate 0.004, 231 files 3911680 bytes: base 0.8081168 copy 0.6991349 local 1.8091668 mix 0.6557480 neural 0.6018245, 3.11s
+doc 1/63, 21504 updates, copy 0.7461, pred 0.6335, 0.09s
+doc 17/63, 365568 updates, copy 0.5930, pred 0.5246, 0.86s
+doc 33/63, 526336 updates, copy 0.6264, pred 0.5380, 1.18s
+doc 49/63, 825344 updates, copy 0.6468, pred 0.5129, 1.75s
+m3 train rate 0.002, 63 files 1067008 bytes: base 0.7665211 copy 0.6664320 local 1.7437059 mix 0.6216707 neural 0.5853222, 2.20s
+m3 val rate 0.004, 242 files 3892224 bytes: base 0.8207701 copy 0.7226408 local 1.8469254 mix 0.6787675 neural 0.6431407, 1.89s
+m3 test rate 0.004, 231 files 3911680 bytes: base 0.8081168 copy 0.6991349 local 1.8091668 mix 0.6557480 neural 0.6179231, 2.11s
+doc 1/63, 21504 updates, copy 0.7461, pred 0.6274, 0.19s
+doc 17/63, 365568 updates, copy 0.5930, pred 0.5082, 1.47s
+doc 33/63, 526336 updates, copy 0.6264, pred 0.5203, 2.06s
+doc 49/63, 825344 updates, copy 0.6468, pred 0.4959, 3.15s
+m3 train rate 0.002, 63 files 1067008 bytes: base 0.7665211 copy 0.6664320 local 1.7437059 mix 0.6216707 neural 0.5717796, 4.05s
+m3 val rate 0.004, 242 files 3892224 bytes: base 0.8207701 copy 0.7226408 local 1.8469254 mix 0.6787675 neural 0.6265957, 3.87s
+m3 test rate 0.004, 231 files 3911680 bytes: base 0.8081168 copy 0.6991349 local 1.8091668 mix 0.6557480 neural 0.6009685, 3.06s
+m3 val rate 0, 242 files 3892224 bytes: base 0.8207701 copy 0.7226408 local 1.8469254 mix 0.6787675 neural 0.6480719, 2.74s
+m3 val rate 0.004, 242 files 3892224 bytes: base 0.8207701 copy 0.7226408 local 1.8469254 mix 0.6787675 neural 0.6473726, 2.79s
+m3 test rate 0, 231 files 3911680 bytes: base 0.8081168 copy 0.6991349 local 1.8091668 mix 0.6557480 neural 0.6226448, 2.81s
+m3 test rate 0.004, 231 files 3911680 bytes: base 0.8081168 copy 0.6991349 local 1.8091668 mix 0.6557480 neural 0.6214292, 2.58s
+doc 1/63, 21504 updates, copy 0.7977, pred 0.6907, 0.08s
+doc 17/63, 365568 updates, copy 0.6719, pred 0.5885, 0.91s
+doc 33/63, 526336 updates, copy 0.7042, pred 0.5952, 1.28s
+doc 49/63, 825344 updates, copy 0.6912, pred 0.5512, 1.96s
+v5 train rate 0.002, 63 files 1067008 bytes: base 0.8288071 copy 0.7454977 local 1.7437059 mix 0.6912358 neural 0.6498016, 2.52s
+v5 val rate 0.004, 242 files 3892224 bytes: base 0.8801727 copy 0.8061219 local 1.8469254 mix 0.7536604 neural 0.7070251, 2.30s
+v5 test rate 0.004, 231 files 3911680 bytes: base 0.8486138 copy 0.7743134 local 1.8091668 mix 0.7247698 neural 0.6764233, 2.42s
+doc 1/63, 21504 updates, copy 0.7977, pred 0.6893, 0.09s
+doc 17/63, 365568 updates, copy 0.6719, pred 0.5888, 0.95s
+doc 33/63, 526336 updates, copy 0.7042, pred 0.5946, 1.35s
+doc 49/63, 825344 updates, copy 0.6912, pred 0.5513, 2.09s
+v5 train rate 0.002, 63 files 1067008 bytes: base 0.8288071 copy 0.7454977 local 1.7437059 mix 0.6912358 neural 0.6492795, 2.70s
+v5 val rate 0.004, 242 files 3892224 bytes: base 0.8801727 copy 0.8061219 local 1.8469254 mix 0.7536604 neural 0.7062627, 2.36s
+v5 test rate 0.004, 231 files 3911680 bytes: base 0.8486138 copy 0.7743134 local 1.8091668 mix 0.7247698 neural 0.6757926, 2.60s
+doc 1/63, 21504 updates, copy 0.7977, pred 0.6870, 0.09s
+doc 17/63, 365568 updates, copy 0.6719, pred 0.5874, 0.95s
+doc 33/63, 526336 updates, copy 0.7042, pred 0.5944, 1.34s
+doc 49/63, 825344 updates, copy 0.6912, pred 0.5506, 2.10s
+v5 train rate 0.002, 63 files 1067008 bytes: base 0.8288071 copy 0.7454977 local 1.7437059 mix 0.6912358 neural 0.6488472, 2.73s
+v5 val rate 0.004, 242 files 3892224 bytes: base 0.8801727 copy 0.8061219 local 1.8469254 mix 0.7536604 neural 0.7063002, 2.58s
+v5 test rate 0.004, 231 files 3911680 bytes: base 0.8486138 copy 0.7743134 local 1.8091668 mix 0.7247698 neural 0.6758013, 2.55s
+doc 1/63, 21504 updates, copy 0.7977, pred 0.6929, 0.09s
+doc 17/63, 365568 updates, copy 0.6719, pred 0.5959, 1.04s
+doc 33/63, 526336 updates, copy 0.7042, pred 0.5978, 1.48s
+doc 49/63, 825344 updates, copy 0.6912, pred 0.5541, 2.31s
+v5 train rate 0.002, 63 files 1067008 bytes: base 0.8288071 copy 0.7454977 local 1.7437059 mix 0.6912358 neural 0.6543296, 2.99s
+v5 val rate 0.004, 242 files 3892224 bytes: base 0.8801727 copy 0.8061219 local 1.8469254 mix 0.7536604 neural 0.7104653, 2.60s
+v5 test rate 0.004, 231 files 3911680 bytes: base 0.8486138 copy 0.7743134 local 1.8091668 mix 0.7247698 neural 0.6800508, 2.66s
+doc 1/63, 21504 updates, copy 0.7977, pred 0.6920, 0.08s
+doc 17/63, 365568 updates, copy 0.6719, pred 0.5973, 1.01s
+doc 33/63, 526336 updates, copy 0.7042, pred 0.5991, 1.44s
+doc 49/63, 825344 updates, copy 0.6912, pred 0.5546, 2.24s
+v5 train rate 0.002, 63 files 1067008 bytes: base 0.8288071 copy 0.7454977 local 1.7437059 mix 0.6912358 neural 0.6552085, 2.90s
+v5 val rate 0.004, 242 files 3892224 bytes: base 0.8801727 copy 0.8061219 local 1.8469254 mix 0.7536604 neural 0.7113308, 2.57s
+v5 test rate 0.004, 231 files 3911680 bytes: base 0.8486138 copy 0.7743134 local 1.8091668 mix 0.7247698 neural 0.6808464, 2.60s
+doc 1/63, 21504 updates, copy 0.7977, pred 0.6916, 0.09s
+doc 17/63, 365568 updates, copy 0.6719, pred 0.5939, 1.01s
+doc 33/63, 526336 updates, copy 0.7042, pred 0.5983, 1.45s
+doc 49/63, 825344 updates, copy 0.6912, pred 0.5548, 2.24s
+v5 train rate 0.002, 63 files 1067008 bytes: base 0.8288071 copy 0.7454977 local 1.7437059 mix 0.6912358 neural 0.6545692, 2.89s
+v5 val rate 0.004, 242 files 3892224 bytes: base 0.8801727 copy 0.8061219 local 1.8469254 mix 0.7536604 neural 0.7104255, 2.39s
+v5 test rate 0.004, 231 files 3911680 bytes: base 0.8486138 copy 0.7743134 local 1.8091668 mix 0.7247698 neural 0.6799148, 2.55s
+doc 1/63, 21504 updates, copy 0.7977, pred 0.6934, 0.06s
+doc 17/63, 365568 updates, copy 0.6719, pred 0.6101, 0.73s
+doc 33/63, 526336 updates, copy 0.7042, pred 0.6182, 1.02s
+doc 49/63, 825344 updates, copy 0.6912, pred 0.5731, 1.54s
+v5 train rate 0.002, 63 files 1067008 bytes: base 0.8288071 copy 0.7454977 local 1.7437059 mix 0.6912358 neural 0.6689340, 1.98s
+v5 val rate 0.004, 242 files 3892224 bytes: base 0.8801727 copy 0.8061219 local 1.8469254 mix 0.7536604 neural 0.7312926, 1.77s
+v5 test rate 0.004, 231 files 3911680 bytes: base 0.8486138 copy 0.7743134 local 1.8091668 mix 0.7247698 neural 0.7003469, 2.16s
+doc 1/63, 21504 updates, copy 0.7977, pred 0.6913, 0.10s
+doc 17/63, 365568 updates, copy 0.6719, pred 0.5904, 1.13s
+doc 33/63, 526336 updates, copy 0.7042, pred 0.5947, 1.53s
+doc 49/63, 825344 updates, copy 0.6912, pred 0.5529, 2.25s
+v5 train rate 0.002, 63 files 1067008 bytes: base 0.8288071 copy 0.7454977 local 1.7437059 mix 0.6912358 neural 0.6514444, 2.84s
+v5 val rate 0.004, 242 files 3892224 bytes: base 0.8801727 copy 0.8061219 local 1.8469254 mix 0.7536604 neural 0.7093647, 2.92s
+v5 test rate 0.004, 231 files 3911680 bytes: base 0.8486138 copy 0.7743134 local 1.8091668 mix 0.7247698 neural 0.6787730, 3.76s
+v5 val rate 0, 242 files 3892224 bytes: base 0.8801727 copy 0.8061219 local 1.8469254 mix 0.7536604 neural 0.7245737, 3.42s
+v5 val rate 0.004, 242 files 3892224 bytes: base 0.8801727 copy 0.8061219 local 1.8469254 mix 0.7536604 neural 0.7331336, 4.42s
+v5 test rate 0, 231 files 3911680 bytes: base 0.8486138 copy 0.7743134 local 1.8091668 mix 0.7247698 neural 0.6936387, 3.46s
+v5 test rate 0.004, 231 files 3911680 bytes: base 0.8486138 copy 0.7743134 local 1.8091668 mix 0.7247698 neural 0.7019797, 4.28s

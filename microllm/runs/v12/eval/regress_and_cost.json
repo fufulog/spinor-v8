@@ -1,0 +1,251 @@
+{
+  "ordinary_blood": {
+    "blood_prim_sft_val": {
+      "total": 224,
+      "accepted": 0,
+      "declined": 224,
+      "reasons": {
+        "expected a heading and two local instructions": 217,
+        "the functions must share the same typed arguments and return type": 7
+      }
+    },
+    "blood_prim_sft_tr": {
+      "total": 5397,
+      "accepted": 0,
+      "declined": 5397,
+      "reasons": {
+        "expected a heading and two local instructions": 5241,
+        "the functions must share the same typed arguments and return type": 156
+      }
+    },
+    "bench_18_tasks": {
+      "total": 18,
+      "accepted": 0,
+      "declined": 18,
+      "reasons": {
+        "expected a heading and two local instructions": 18
+      }
+    },
+    "eve_31_prompts": {
+      "total": 0,
+      "accepted": 0,
+      "declined": 0,
+      "reasons": {}
+    },
+    "v11_ood_12_prompts": {
+      "total": 12,
+      "accepted": 0,
+      "declined": 12,
+      "reasons": {
+        "expected a heading and two local instructions": 12
+      }
+    },
+    "adversarial_near_grammar": {
+      "total": 5,
+      "accepted": 0,
+      "declined": 5,
+      "reasons": {
+        "not a bounded function-completion prompt": 1,
+        "the functions must share the same typed arguments and return type": 1,
+        "not a two-operation example": 2,
+        "ambiguous edit position": 1
+      }
+    }
+  },
+  "latency": {
+    "state_bytes": 792,
+    "n_weights": 32,
+    "us_per_prompt": 7.239,
+    "confident": 312,
+    "abstained": 72,
+    "abstain_rate": 0.1875,
+    "ms_per_byte_cpu": 3.9321,
+    "unshared_greedy_ms": 1217.97,
+    "unshared_slot_ms": 1161.29,
+    "amortized_abstain_slot_ms": 217.75
+  },
+  "v11_bpb": {
+    "v11": {
+      "form": {
+        "macro": 0.080027,
+        "micro": 0.126497,
+        "per_fn": {
+          "lerp_f32": 0.006243,
+          "cayley_cos": 0.048312,
+          "cayley_sinh": 0.05923,
+          "spinor_energy": 0.062242,
+          "split_norm_sq": 0.004136,
+          "rule30_step": 0.299998
+        }
+      },
+      "eng": {
+        "macro": 0.777266,
+        "micro": 0.68033,
+        "per_fn": {
+          "lerp_f32": 1.462044,
+          "cayley_cos": 0.687934,
+          "cayley_sinh": 0.770426,
+          "spinor_energy": 0.14997,
+          "split_norm_sq": 0.746111,
+          "rule30_step": 0.847113
+        }
+      }
+    },
+    "balanced_s17": {
+      "form": {
+        "macro": 0.067376,
+        "micro": 0.111456,
+        "per_fn": {
+          "lerp_f32": 0.005065,
+          "cayley_cos": 0.029615,
+          "cayley_sinh": 0.027436,
+          "spinor_energy": 0.069108,
+          "split_norm_sq": 0.004029,
+          "rule30_step": 0.269002
+        }
+      },
+      "eng": {
+        "macro": 0.818005,
+        "micro": 0.703295,
+        "per_fn": {
+          "lerp_f32": 1.618229,
+          "cayley_cos": 0.648819,
+          "cayley_sinh": 0.724152,
+          "spinor_energy": 0.156907,
+          "split_norm_sq": 0.886716,
+          "rule30_step": 0.87321
+        }
+      }
+    },
+    "balanced_s29": {
+      "form": {
+        "macro": 0.073884,
+        "micro": 0.120605,
+        "per_fn": {
+          "lerp_f32": 0.005829,
+          "cayley_cos": 0.03603,
+          "cayley_sinh": 0.029711,
+          "spinor_energy": 0.08563,
+          "split_norm_sq": 0.005561,
+          "rule30_step": 0.280543
+        }
+      },
+      "eng": {
+        "macro": 0.844908,
+        "micro": 0.731178,
+        "per_fn": {
+          "lerp_f32": 1.691796,
+          "cayley_cos": 0.722519,
+          "cayley_sinh": 0.811281,
+          "spinor_energy": 0.18248,
+          "split_norm_sq": 0.774607,
+          "rule30_step": 0.886766
+        }
+      }
+    },
+    "balanced_s41": {
+      "form": {
+        "macro": 0.076534,
+        "micro": 0.118514,
+        "per_fn": {
+          "lerp_f32": 0.004494,
+          "cayley_cos": 0.058313,
+          "cayley_sinh": 0.051121,
+          "spinor_energy": 0.080595,
+          "split_norm_sq": 0.004475,
+          "rule30_step": 0.260206
+        }
+      },
+      "eng": {
+        "macro": 0.811004,
+        "micro": 0.711908,
+        "per_fn": {
+          "lerp_f32": 1.593658,
+          "cayley_cos": 0.736413,
+          "cayley_sinh": 0.769767,
+          "spinor_energy": 0.202243,
+          "split_norm_sq": 0.696444,
+          "rule30_step": 0.867497
+        }
+      }
+    },
+    "copy_s17": {
+      "form": {
+        "macro": 0.070215,
+        "micro": 0.117821,
+        "per_fn": {
+          "lerp_f32": 0.002836,
+          "cayley_cos": 0.0306,
+          "cayley_sinh": 0.028742,
+          "spinor_energy": 0.06612,
+          "split_norm_sq": 0.001459,
+          "rule30_step": 0.291534
+        }
+      },
+      "eng": {
+        "macro": 0.816641,
+        "micro": 0.708606,
+        "per_fn": {
+          "lerp_f32": 1.574677,
+          "cayley_cos": 0.671948,
+          "cayley_sinh": 0.7152,
+          "spinor_energy": 0.157934,
+          "split_norm_sq": 0.886732,
+          "rule30_step": 0.893353
+        }
+      }
+    },
+    "copy_s29": {
+      "form": {
+        "macro": 0.073857,
+        "micro": 0.122792,
+        "per_fn": {
+          "lerp_f32": 0.00281,
+          "cayley_cos": 0.036602,
+          "cayley_sinh": 0.028796,
+          "spinor_energy": 0.07843,
+          "split_norm_sq": 0.001554,
+          "rule30_step": 0.294951
+        }
+      },
+      "eng": {
+        "macro": 0.860802,
+        "micro": 0.74948,
+        "per_fn": {
+          "lerp_f32": 1.731055,
+          "cayley_cos": 0.734936,
+          "cayley_sinh": 0.830392,
+          "spinor_energy": 0.17708,
+          "split_norm_sq": 0.762205,
+          "rule30_step": 0.929142
+        }
+      }
+    },
+    "copy_s41": {
+      "form": {
+        "macro": 0.075738,
+        "micro": 0.120327,
+        "per_fn": {
+          "lerp_f32": 0.002515,
+          "cayley_cos": 0.053564,
+          "cayley_sinh": 0.043055,
+          "spinor_energy": 0.083456,
+          "split_norm_sq": 0.001531,
+          "rule30_step": 0.270307
+        }
+      },
+      "eng": {
+        "macro": 0.830218,
+        "micro": 0.724922,
+        "per_fn": {
+          "lerp_f32": 1.591759,
+          "cayley_cos": 0.742636,
+          "cayley_sinh": 0.761676,
+          "spinor_energy": 0.21136,
+          "split_norm_sq": 0.800301,
+          "rule30_step": 0.873578
+        }
+      }
+    }
+  }
+}

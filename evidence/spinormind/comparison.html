@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+*{box-sizing:border-box} body{margin:0;font:13px/1.4 var(--font-sans,system-ui);color:var(--foreground,#1e222f);font-variant-numeric:tabular-nums}
+header,.line{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+header{margin-bottom:10px}
+button{color:inherit;font:inherit;border-radius:var(--radius,8px);border:1px solid transparent;padding:5px 11px;cursor:pointer;background:transparent}
+button[aria-pressed="true"]{background:var(--secondary,#dfe6ee);border-color:var(--border,#d7dde5);font-weight:600}button:focus-visible{outline:2px solid var(--ring)}
+.group{font-size:11px;text-transform:uppercase;letter-spacing:.07em;padding:9px 0 4px;border-top:1px solid var(--border,#d7dde5);margin-top:9px;font-weight:550;color:var(--muted-foreground,#515966)}
+.row{display:grid;align-items:center;grid-template-columns:170px 1fr 58px;gap:10px;min-height:31px}
+.track{background:var(--secondary,#dfe6ee);height:10px;border-radius:3px;position:relative}
+.fill{height:100%;background:var(--chart-2,#22a090);border-radius:3px}
+
+.ci{height:2px;position:absolute;top:4px;background:var(--foreground,#1e222f)}
+.ci:after,.ci:before{content:"";width:1px;height:8px;position:absolute;background:var(--foreground,#1e222f);top:-3px}.ci:after{right:0}
+.value{text-align:right;font:12px var(--font-mono,monospace)}
+.label{font-size:13px}
+.sub,footer{font-size:12px;color:var(--muted-foreground,#515966)}footer{margin:10px 0 0}
+strong{font-size:14px} @media(max-width:450px){.row{grid-template-columns:122px 1fr 49px;gap:6px;min-height:33px}.label{font-size:12px}.value{font-size:11px}button{padding:4px 9px}}
+</style></head><body>
+<header><strong>Bits saved per predicted byte</strong><div role="group" aria-label="Checkpoint"><button data-i="0">10M · V1</button><button data-i="1">V5 · W1024</button></div></header>
+<div class="line sub"><span id="base"></span><span>More savings →</span></div>
+<div id="rows" aria-live="polite"></div>
+<footer>3,892,224 bytes across 242 Blood files. Whiskers show 95% intervals from paired file resampling. The page search uses byte patterns.</footer>
+<script>
+const values=[{"base":[0.82077006,0,0,0,0],"local":[0.76987881,0.05089125,0.04574282,0.05573603,235],"pages":[0.79106554,0.02970452,0.02476002,0.03417053,215],"neighbors":[0.77702302,0.04374704,0.03740161,0.04943747,220],"far":[0.7409991,0.07977096,0.07184464,0.08720551,232],"both":[0.71540758,0.10536248,0.09701221,0.11337302,240],"bounded":[0.74631235,0.07445772,0.06771636,0.08108395,235],"gated":[0.7226408,0.09812926,0.08852628,0.10727956,240],"full_gate":[0.68771605,0.13305401,0.1209098,0.14445342,241],"window_gate":[0.7633885,0.05738156,0.05049359,0.06403889,239]},{"base":[0.88017265,0,0,0,0],"local":[0.86080912,0.01936353,0.01710473,0.0215427,220],"pages":[0.8464577,0.03371495,0.02771985,0.03914671,216],"neighbors":[0.83060142,0.04957123,0.04163129,0.05664557,225],"far":[0.79033263,0.08984002,0.07986365,0.09908473,237],"both":[0.77992967,0.10024298,0.09062491,0.10935001,239],"bounded":[0.82267559,0.05749707,0.05220237,0.06251568,236],"gated":[0.80612187,0.07405078,0.06685495,0.08069764,242],"full_gate":[0.75704953,0.12312313,0.1094637,0.13593124,241],"window_gate":[0.86022362,0.01994903,0.01759727,0.02214148,233]}];
+const groups=[
+["Earlier than the model window · 25% copy weight",[["pages","Four pages"],["neighbors","Plus neighbors"],["far","Exact match"]]],
+["Exact matches · adaptive weight",[["window_gate","Window only"],["gated","128 KiB cache"],["full_gate","Full file so far"]]]
+];
+function render(i){
+ document.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.i===i)));
+ const d=values[i];document.querySelector("#base").textContent="Frozen baseline "+d.base[0].toFixed(3)+" bits/byte";
+ const root=document.querySelector("#rows");root.innerHTML="";
+ for(const [heading,lines] of groups){
+ const group=document.createElement("div");group.className="group";group.textContent=heading;root.appendChild(group);
+ for(const [a,name] of lines){const [bpb,delta,lo,hi,w]=d[a];const row=document.createElement("div");row.className="row";row.title=bpb.toFixed(4)+" bits per byte · "+w+"/242 files improved";
+ row.innerHTML='<span class="label">'+name+'</span><div class="track"><div class="fill" style="width:'+(delta/.15*100)+'%;background:var(--chart-'+(a=="gated"||a=="full_gate"||a=="window_gate"?"2,#0b9486":"1,#2454cf")+')"></div><div class="ci" style="left:'+(lo/.15*100)+'%;width:'+((hi-lo)/.15*100)+'%"></div></div><span class="value">'+delta.toFixed(3)+'</span>';root.appendChild(row);
+ }}}
+document.querySelectorAll("button").forEach(b=>b.onclick=()=>render(+b.dataset.i));render(1);
+</script></body></html>

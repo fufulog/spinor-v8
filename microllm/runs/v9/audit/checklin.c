@@ -1,0 +1,6 @@
+#include "linref.h"
+#include "simd.h"
+#include <stdio.h>
+static __attribute__((noinline)) void baseline(float *a,float*b,float*x,float*y,float*r,float*i){lin_fwd(a,b,x,y,r,i,64,64);}
+static __attribute__((noinline)) void optimized(float *a,float*b,float*x,float*y,float*r,float*i){stream_linear(a,b,x,y,r,i,64,64);}
+int main(){int n=0;for(int j=0;j<8;j++){float a[4096],b[4096],x[64],y[64],r[64],i[64],s[64],t[64];for(int k=0;k<4096;k++){a[k]=(float)rand()/RAND_MAX-0.5f;b[k]=(float)rand()/RAND_MAX-0.5f;}for(int l=0;l<64;l++){x[l]=a[l];y[l]=b[l];}baseline(a,b,x,y,r,i);flip(a,64,64);flip(b,64,64);optimized(a,b,x,y,s,t);for(int k=0;k<64;k++)n+=(r[k]!=s[k])+(i[k]!=t[k]);}printf("diff %d / 1024\n",n);}

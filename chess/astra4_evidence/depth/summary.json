@@ -1,0 +1,81 @@
+{
+  "resp3_vs_astra3": {
+    "n": 20,
+    "wdl": [
+      0,
+      13,
+      7
+    ],
+    "points": 6.5,
+    "median": 82.5,
+    "max": 153,
+    "endings": {
+      "THREEFOLD_REPETITION": 13,
+      "CHECKMATE": 7
+    },
+    "castles": {
+      "resp3": 4,
+      "astra3": 2
+    },
+    "king_early": {
+      "resp3": 3,
+      "astra3": 5
+    },
+    "pair_points": [
+      1.0,
+      0.0,
+      1.0,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      1.0,
+      1.0,
+      0.5
+    ],
+    "clock": {},
+    "pair_interval": [
+      0.225,
+      0.425
+    ]
+  },
+  "resp3_vs_mat3": {
+    "n": 20,
+    "wdl": [
+      17,
+      2,
+      1
+    ],
+    "points": 18.0,
+    "median": 62.5,
+    "max": 133,
+    "endings": {
+      "CHECKMATE": 18,
+      "THREEFOLD_REPETITION": 2
+    },
+    "castles": {
+      "resp3": 1
+    },
+    "king_early": {
+      "mat3": 9,
+      "resp3": 3
+    },
+    "pair_points": [
+      1.5,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      1.0,
+      2.0,
+      2.0,
+      1.5,
+      2.0
+    ],
+    "clock": {},
+    "pair_interval": [
+      0.775,
+      1.0
+    ]
+  }
+}

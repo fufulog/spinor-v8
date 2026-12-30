@@ -1,0 +1,16 @@
+[ckpt] loaded 41225428 params <- runs/v16/v16_rlzero_41m/round_2/model.bin
+[rlvr] loaded neg_tr=52 eps (alpha=0.080)
+arm=v7_6l_base_8m seed=172 data=blood_coder_v3 B=8 T=1024 loc_w=1024 accumulation=2 steps=40 lr=8e-05 muon=0.0008 wsd=1 GEMM=fp16 loss_scale=128
+[v7_6l_base_8m      s=172] step     0/40  prim_tr=154 prim_va=256  val=0.8968 (q4=0.778)  prim_val=0.5098
+[v7_6l_base_8m      s=172] step     1/40  lr=4.00e-06  train=0.2070  val=0.8968 (q4=0.778)  prim_val=0.5098    3.5k tok/s     4.7s
+[v7_6l_base_8m      s=172] step    20/40  lr=8.00e-05  train=0.5487  val=0.8969 (q4=0.778)  prim_val=0.5108   15.8k tok/s    20.8s
+[v7_6l_base_8m      s=172] step    40/40  lr=4.00e-06  train=0.4159  val=0.8968 (q4=0.778)  prim_val=0.5136   17.4k tok/s    37.7s
+    [ckpt] saved 41225428 params -> runs/v16/v16_rlzero_41m/round_3/model.bin
+==> v7_6l_base_8m      s=172 params=41225428 | val=0.9038 (q1=1.177->q4=0.763) | 2T_tail=0.8035 4T_tail=0.7550 | ood=2.158 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 41.4s (16k/s)
+    B1_Fn (greedy):     let n = xs.len()
+    if n == 0 { return 0 }
+    if xs[0] > xs[0] { return xs[0] }
+    n
+}
+
+/// The sum of a sum of a sum of a sum of a sum of a sum of a sum

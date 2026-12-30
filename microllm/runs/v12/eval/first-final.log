@@ -1,0 +1,12 @@
+v11
+v11 final {'tokens': 241152, 'prefill': 62111, 'decode': 48333, 'forks': 908, 'copied': 6310132192, 'cpu': 441.136845, 'seconds': 122.389, 'workers': 4, 'queries': 912}
+binding      n= 192 exact=19 stay=19 change=0 example-prefix top1=94 binary=96 bits=3.2389 stripped=0
+description  n= 192 exact=17 stay=17 change=0 example-prefix top1=94 binary=96 bits=3.1121 stripped=0
+balanced_s17
+balanced_s17 final {'tokens': 241152, 'prefill': 62111, 'decode': 31719, 'forks': 908, 'copied': 6310132192, 'cpu': 368.950469, 'seconds': 100.439, 'workers': 4, 'queries': 912}
+binding      n= 192 exact=56 stay=50 change=6 example-prefix top1=94 binary=96 bits=2.4011 stripped=0
+description  n= 192 exact=59 stay=53 change=6 example-prefix top1=96 binary=98 bits=2.2659 stripped=0
+copy_s17
+copy_s17 final {'tokens': 241152, 'prefill': 62111, 'decode': 32690, 'forks': 908, 'copied': 6310132192, 'cpu': 416.14693500000004, 'seconds': 108.457, 'workers': 4, 'queries': 912}
+binding      n= 192 exact=67 stay=67 change=0 example-prefix top1=96 binary=96 bits=4.6422 stripped=0
+description  n= 192 exact=68 stay=68 change=0 example-prefix top1=96 binary=96 bits=4.6475 stripped=0

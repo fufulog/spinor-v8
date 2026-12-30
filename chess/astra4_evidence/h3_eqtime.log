@@ -1,0 +1,5 @@
+cf4:h16-search              21-  9- 10 ( 25.5/40,  63.8% [51.2,76.2]) md=16.2/16.0 nps=1220k/1137k med=126.5
+cf4:emean-search            25- 10-  5 ( 30.0/40,  75.0% [66.2,83.8]) md=16.0/16.0 nps=1179k/1188k med=127.5
+cf4:astra-search            12- 10- 18 ( 17.0/40,  42.5% [31.2,53.8]) md=16.0/18.0 nps=1107k/1417k med=126.0
+cf4:mat-search              23-  6- 11 ( 26.0/40,  65.0% [51.2,77.5]) md=16.0/18.0 nps=1107k/2324k med=95.5
+Done in 978.8s -> /home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/chess/astra4_evidence/h3_eqtime

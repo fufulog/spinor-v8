@@ -1,0 +1,22 @@
+{
+  "inputs": {
+    "runs/v8/build/bridge_v": "fd2e93b89252f6bf04f7f81b9c7bc09376aaf08f459cf29b8d8eb1bcd99a55d1",
+    "runs/v8/data.sha256": "ba5ae170b079d0632b7deaf424445419ba0a7bd983777d55db8604dd4e1d3641",
+    "runs/v8/memory.sha256": "21707fc6fa99814c8dfd3b3f7e5a84db20b519eb950e00e8d97be48787a92bc7",
+    "runs/v8/train/r4bus_137_0_0.f32": "d7bc618c55069088380a9434470881de3fe1b9c0245d77a78c2e70ae21c95d18"
+  },
+  "outputs": {
+    "runs/v8/bridge/r4bus_137_0_0.gates.csv": "980862411a370b059c8fe86d2dc53a4f5666c1c98b0eab5ed57c2c8512b47dac",
+    "runs/v8/bridge/r4bus_137_0_0.read8": "bae549eaa50cd09db6be54f72d6f888138de324fa863104146d8cf0a8f5feb56",
+    "runs/v8/bridge/r4bus_137_0_0.val.csv": "4397a87652f29e8746b6e954f2059a744049416df4bcb3dd7f029833148cfd62",
+    "runs/v8/bridge/r4bus_137_0_0.test.csv": "cfda2d094e8a87496373240be76c449678a61bc92947763af82e088caa0ef810",
+    "runs/v8/bridge/r4bus_137_0_0.log": "f8ec5245aa6a8865ba6aa323e6ced9e1aedd6b0c8f3d70839af4623319bd0c8a"
+  },
+  "args": [
+    "r4bus",
+    137,
+    0,
+    0
+  ],
+  "threads": "12"
+}

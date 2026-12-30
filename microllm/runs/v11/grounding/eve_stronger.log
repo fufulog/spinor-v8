@@ -1,0 +1,5 @@
+118 claimed successes, 29 distinct sources and tests
+original Coder-v3 {'PASS': 35} []
+original SpecGnd-41M {'PASS': 33} []
+followup Coder-v3 {'PASS': 28, 'wrong': 1} [('count_big', 24)]
+followup SpecGnd-41M {'PASS': 19, 'wrong': 2} [('fb_sum', 4), ('fb_sum', 12)]

@@ -1,0 +1,4 @@
+arm,prompts,mean_prefix,exact_first_16,exact_64,repeated_16,reference_repeated_16
+base,231,8.2294372,42,2,77,17
+copy,231,8.8008658,39,4,66,17
+daughter,231,10.3896104,50,4,53,17

@@ -1,0 +1,10 @@
+train offset 2333793, 193607343 bytes available after 63 fit files, stride 8, 1.09s
+train 24171534 offsets, 1067008 lookups in 0.31s
+val 24171534 offsets, 3892224 lookups in 0.99s
+m3 train 42 flags=127 lr=0.002 1067008 bytes 0.55898741 -> 0.53503688 (-0.02395053) wins=61/63 4.22s, 253 kB/s
+m3 val 42 flags=127 lr=0.002 3892224 bytes 0.62409407 -> 0.58908882 (-0.03500525) wins=239/242 4.09s, 953 kB/s
+train offset 2333793, 193607343 bytes available after 63 fit files, stride 4, 2.28s
+train 48340330 offsets, 1067008 lookups in 0.35s
+val 48340330 offsets, 3892224 lookups in 1.09s
+m3 train 42 flags=127 lr=0.002 1067008 bytes 0.55898741 -> 0.52771324 (-0.03127417) wins=61/63 3.92s, 272 kB/s
+m3 val 42 flags=127 lr=0.002 3892224 bytes 0.62409407 -> 0.58058659 (-0.04350748) wins=241/242 5.79s, 672 kB/s

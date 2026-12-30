@@ -1,0 +1,108 @@
+grouped fit united raw carry=0 rows=125 mean=3.41979 peak=45 max_identity=4.663e-15 sec=2.909
+tangent derivatives dim=24 grad=6.329e-11 Hess=1.419e-10
+  fit tangent steps=4 regularized_nats=0.403309401 maxgrad=1.45e-12
+dim=1 sec=0.154 tilt=0.87965
+  fit tangent steps=5 regularized_nats=0.400440996 maxgrad=2.91e-12
+dim=6 sec=0.235 tilt=0.65156
+  fit tangent steps=4 regularized_nats=0.399440550 maxgrad=2e-11
+dim=14 sec=0.221 tilt=0.77105
+  fit tangent steps=4 regularized_nats=0.395873855 maxgrad=4.79e-10
+dim=24 sec=0.365 tilt=0.63817
+grouped val united raw carry=0 rows=61 mean=3.62222 peak=37 max_identity=4.552e-15 sec=1.578
+runs/v9/scores/tangent7_united_restart_raw.val.csv parent=0.66651779 internal=0.62933399 guard=0.62942395 t1=0.62726652 g=0.62745377 h=0.62692251 t6=0.62302063 g=0.62308359 h=0.62319765 t14=0.62162490 g=0.62168296 h=0.62181452 t24=0.61610063 g=0.61626779 h=0.61632538
+grouped fit united file carry=0 rows=125 mean=3.41979 peak=45 max_identity=3.775e-15 sec=2.709
+tangent derivatives dim=24 grad=1.71e-11 Hess=7.259e-11
+  fit tangent steps=4 regularized_nats=0.398726637 maxgrad=2.11e-09
+dim=1 sec=0.136 tilt=0.82108
+  fit tangent steps=5 regularized_nats=0.398213094 maxgrad=3.86e-13
+dim=6 sec=0.237 tilt=0.39253
+  fit tangent steps=4 regularized_nats=0.397824830 maxgrad=1.93e-12
+dim=14 sec=0.240 tilt=0.56779
+  fit tangent steps=4 regularized_nats=0.397276094 maxgrad=8.89e-12
+dim=24 sec=0.348 tilt=0.51034
+grouped val united file carry=0 rows=61 mean=3.62222 peak=37 max_identity=3.442e-15 sec=1.507
+runs/v9/scores/tangent7_united_restart_file.val.csv parent=0.62550424 internal=0.62146855 guard=0.62109110 t1=0.62066467 g=0.62073640 h=0.62068472 t6=0.61978692 g=0.61973078 h=0.61996248 t14=0.61932022 g=0.61928374 h=0.61947636 t24=0.61842784 g=0.61842836 h=0.61858212
+grouped fit united stack carry=0 rows=125 mean=3.41979 peak=45 max_identity=3.664e-15 sec=2.757
+tangent derivatives dim=24 grad=4.719e-12 Hess=1.556e-11
+  fit tangent steps=4 regularized_nats=0.397805486 maxgrad=2.26e-09
+dim=1 sec=0.140 tilt=0.64379
+  fit tangent steps=4 regularized_nats=0.397659532 maxgrad=7.79e-12
+dim=6 sec=0.209 tilt=0.023532
+  fit tangent steps=4 regularized_nats=0.397178800 maxgrad=2.84e-10
+dim=14 sec=0.248 tilt=0.33985
+  fit tangent steps=4 regularized_nats=0.396800779 maxgrad=2e-11
+dim=24 sec=0.343 tilt=0.33759
+grouped val united stack carry=0 rows=61 mean=3.62222 peak=37 max_identity=3.664e-15 sec=1.504
+runs/v9/scores/tangent7_united_restart_stack.val.csv parent=0.61960204 internal=0.61939158 guard=0.61876875 t1=0.61887918 g=0.61880063 h=0.61888602 t6=0.61856340 g=0.61850806 h=0.61863475 t14=0.61786663 g=0.61790643 h=0.61801192 t24=0.61729289 g=0.61736022 h=0.61745837
+grouped fit far raw carry=1 rows=125 mean=3.41979 peak=45 max_identity=4.441e-15 sec=3.064
+tangent derivatives dim=24 grad=5.511e-11 Hess=2.029e-10
+  fit tangent steps=4 regularized_nats=0.401058620 maxgrad=3.9e-12
+dim=1 sec=0.131 tilt=0.8584
+  fit tangent steps=5 regularized_nats=0.397032053 maxgrad=4.64e-12
+dim=6 sec=0.242 tilt=0.73598
+  fit tangent steps=4 regularized_nats=0.396426400 maxgrad=2.66e-14
+dim=14 sec=0.249 tilt=0.77554
+  fit tangent steps=4 regularized_nats=0.394496866 maxgrad=1.12e-11
+dim=24 sec=0.366 tilt=0.57601
+grouped val far raw carry=1 rows=61 mean=3.62222 peak=37 max_identity=4.552e-15 sec=1.658
+runs/v9/scores/tangent7_far_carry_raw.val.csv parent=0.66651779 internal=0.62610046 guard=0.62611055 t1=0.62288521 g=0.62309816 h=0.62280250 t6=0.61720511 g=0.61732865 h=0.61744793 t14=0.61606059 g=0.61616445 h=0.61624625 t24=0.61326046 g=0.61343399 h=0.61349726
+grouped fit far raw carry=0 rows=125 mean=3.41979 peak=45 max_identity=4.441e-15 sec=3.056
+tangent derivatives dim=24 grad=6.798e-11 Hess=3.595e-11
+  fit tangent steps=4 regularized_nats=0.406739450 maxgrad=1.5e-10
+dim=1 sec=0.145 tilt=0.85766
+  fit tangent steps=5 regularized_nats=0.401676694 maxgrad=1.23e-10
+dim=6 sec=0.263 tilt=0.58146
+  fit tangent steps=4 regularized_nats=0.401158592 maxgrad=1.38e-11
+dim=14 sec=0.283 tilt=0.63053
+  fit tangent steps=4 regularized_nats=0.397243789 maxgrad=1.66e-09
+dim=24 sec=0.384 tilt=0.47432
+grouped val far raw carry=0 rows=61 mean=3.62222 peak=37 max_identity=4.552e-15 sec=1.665
+runs/v9/scores/tangent7_far_restart_raw.val.csv parent=0.66651779 internal=0.63610324 guard=0.63601559 t1=0.63319267 g=0.63338862 h=0.63293260 t6=0.62563385 g=0.62574472 h=0.62584063 t14=0.62506746 g=0.62514773 h=0.62529124 t24=0.61831854 g=0.61845599 h=0.61856267
+grouped fit near raw carry=1 rows=125 mean=3.41979 peak=45 max_identity=4.441e-15 sec=3.075
+tangent derivatives dim=24 grad=6.075e-11 Hess=1.705e-10
+  fit tangent steps=4 regularized_nats=0.400047948 maxgrad=2.53e-12
+dim=1 sec=0.145 tilt=0.85677
+  fit tangent steps=5 regularized_nats=0.396559743 maxgrad=1.55e-12
+dim=6 sec=0.253 tilt=0.76355
+  fit tangent steps=4 regularized_nats=0.395589094 maxgrad=3.43e-13
+dim=14 sec=0.252 tilt=0.71255
+  fit tangent steps=4 regularized_nats=0.394226998 maxgrad=5.57e-13
+dim=24 sec=0.378 tilt=0.59088
+grouped val near raw carry=1 rows=61 mean=3.62222 peak=37 max_identity=4.441e-15 sec=1.658
+runs/v9/scores/tangent7_near_carry_raw.val.csv parent=0.66651779 internal=0.62504808 guard=0.62512961 t1=0.62177673 g=0.62201254 h=0.62173340 t6=0.61679320 g=0.61695288 h=0.61703662 t14=0.61522752 g=0.61539652 h=0.61540453 t24=0.61308011 g=0.61327080 h=0.61331057
+grouped fit near raw carry=0 rows=125 mean=3.41979 peak=45 max_identity=4.33e-15 sec=3.082
+tangent derivatives dim=24 grad=7.06e-11 Hess=1.544e-10
+  fit tangent steps=4 regularized_nats=0.405565172 maxgrad=2.12e-10
+dim=1 sec=0.133 tilt=0.85169
+  fit tangent steps=5 regularized_nats=0.401419691 maxgrad=3.06e-11
+dim=6 sec=0.239 tilt=0.62147
+  fit tangent steps=4 regularized_nats=0.400882493 maxgrad=3.82e-12
+dim=14 sec=0.256 tilt=0.73158
+  fit tangent steps=4 regularized_nats=0.396955885 maxgrad=1.46e-09
+dim=24 sec=0.354 tilt=0.51382
+grouped val near raw carry=0 rows=61 mean=3.62222 peak=37 max_identity=4.552e-15 sec=1.645
+runs/v9/scores/tangent7_near_restart_raw.val.csv parent=0.66651779 internal=0.63467034 guard=0.63455603 t1=0.63157609 g=0.63178958 h=0.63135438 t6=0.62524126 g=0.62536820 h=0.62546538 t14=0.62456083 g=0.62466317 h=0.62479587 t24=0.61788796 g=0.61804514 h=0.61813205
+grouped fit older raw carry=1 rows=125 mean=2.83404 peak=45 max_identity=4.774e-15 sec=2.857
+tangent derivatives dim=24 grad=3.686e-11 Hess=1.524e-10
+  fit tangent steps=4 regularized_nats=0.405861362 maxgrad=3.2e-13
+dim=1 sec=0.110 tilt=0.86732
+  fit tangent steps=5 regularized_nats=0.401625013 maxgrad=5.09e-11
+dim=6 sec=0.213 tilt=0.71929
+  fit tangent steps=3 regularized_nats=0.401298722 maxgrad=2.38e-09
+dim=14 sec=0.189 tilt=0.76486
+  fit tangent steps=3 regularized_nats=0.400929082 maxgrad=1.1e-09
+dim=24 sec=0.245 tilt=0.7226
+grouped val older raw carry=1 rows=61 mean=2.98797 peak=37 max_identity=4.441e-15 sec=1.533
+runs/v9/scores/tangent7_older_carry_raw.val.csv parent=0.66651779 internal=0.63207358 guard=0.63190620 t1=0.62969353 g=0.62981557 h=0.62957277 t6=0.62381838 g=0.62391645 h=0.62402337 t14=0.62311200 g=0.62321503 h=0.62322128 t24=0.62253876 g=0.62264167 h=0.62273840
+grouped fit older raw carry=0 rows=125 mean=2.83404 peak=45 max_identity=4.885e-15 sec=2.868
+tangent derivatives dim=24 grad=5.12e-11 Hess=1.793e-10
+  fit tangent steps=4 regularized_nats=0.410417754 maxgrad=6.62e-11
+dim=1 sec=0.122 tilt=0.86188
+  fit tangent steps=5 regularized_nats=0.405747937 maxgrad=6.3e-10
+dim=6 sec=0.189 tilt=0.57801
+  fit tangent steps=4 regularized_nats=0.405478423 maxgrad=4.04e-14
+dim=14 sec=0.206 tilt=0.59703
+  fit tangent steps=4 regularized_nats=0.404404078 maxgrad=7.74e-13
+dim=24 sec=0.273 tilt=0.57421
+grouped val older raw carry=0 rows=61 mean=2.98797 peak=37 max_identity=4.552e-15 sec=1.541
+runs/v9/scores/tangent7_older_restart_raw.val.csv parent=0.66651779 internal=0.64039828 guard=0.63991002 t1=0.63815813 g=0.63826143 h=0.63785199 t6=0.63122604 g=0.63120822 h=0.63143408 t14=0.63095189 g=0.63091591 h=0.63116176 t24=0.62908528 g=0.62903782 h=0.62930132

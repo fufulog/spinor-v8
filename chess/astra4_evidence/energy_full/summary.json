@@ -1,0 +1,54 @@
+{
+  "energy-search_vs_Stockfish": {
+    "n": 20,
+    "wdl": [
+      0,
+      0,
+      20
+    ],
+    "points": 0.0,
+    "median": 82.0,
+    "max": 140,
+    "endings": {
+      "CHECKMATE": 20
+    },
+    "castles": {
+      "Stockfish": 18,
+      "energy-search": 1
+    },
+    "king_early": {
+      "energy-search": 3,
+      "Stockfish": 2
+    },
+    "pair_points": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "clock": {
+      "Stockfish": {
+        "time": 1.0,
+        "depth": 22.0,
+        "nps": 780480.5,
+        "elapsed": 1.001870529998996
+      },
+      "energy-search": {
+        "time": 1.0,
+        "depth": 18.0,
+        "nps": 671389.5,
+        "elapsed": 1.0018070445003104
+      }
+    },
+    "pair_interval": [
+      0.0,
+      0.0
+    ]
+  }
+}

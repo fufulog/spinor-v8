@@ -1,0 +1,24 @@
+verify r8bus_ab_u1       active=227341 zero_shock=0 causal=19/19 max_rel=6.212e-05
+verify r8bus_spin4_pure  active=227341 zero_shock=0 causal=19/19 max_rel=2.470e-04
+verify r8bus_spin4_kr    active=237581 zero_shock=0 causal=19/19 max_rel=1.685e-04
+DONE r8bus_ab_u1       seed=42 active=227341 wall=30.2s tok/s=67749 train=2.681222 val=2.267840 test=2.241549
+DONE r8bus_spin4_pure  seed=42 active=227341 wall=30.4s tok/s=67353 train=2.680290 val=2.258205 test=2.237265
+DONE r8bus_spin4_kr    seed=42 active=237581 wall=31.2s tok/s=65541 train=2.673366 val=2.254153 test=2.228129
+DONE r8bus_ab_u1       seed=137 active=227341 wall=32.8s tok/s=62420 train=2.677057 val=2.257593 test=2.236433
+DONE r8bus_spin4_pure  seed=137 active=227341 wall=33.1s tok/s=61916 train=2.677140 val=2.256105 test=2.238416
+DONE r8bus_spin4_kr    seed=137 active=237581 wall=32.9s tok/s=62199 train=2.671252 val=2.252323 test=2.229699
+verify r8bus_ab_u1       active=227341 zero_shock=0 causal=19/19 max_rel=6.212e-05
+FAIL r8bus_ab_u1_24 blk=0 idx=205847 fd=4.3033167 ana=4.3917599 rel=0.0102
+spin4_blood: v8/spin4_blood.c:392: verify_smodel: Assertion `isfinite(fd) && rel < 0.01' failed.
+verify r8bus_ab_u1       active=227341 zero_shock=0 causal=19/19 max_rel=1.118e-03
+verify r8bus_ab_u1_24    active=239645 zero_shock=0 causal=19/19 max_rel=9.232e-04
+verify r8bus_spin4_pure  active=227341 zero_shock=0 causal=19/19 max_rel=4.587e-04
+verify r8bus_spin4_kr    active=237581 zero_shock=0 causal=19/19 max_rel=2.951e-04
+skip existing r8bus_ab_u1 seed=42
+DONE r8bus_ab_u1_24    seed=42 active=239645 wall=31.6s tok/s=64817 train=2.682011 val=2.267533 test=2.245022
+skip existing r8bus_spin4_pure seed=42
+skip existing r8bus_spin4_kr seed=42
+skip existing r8bus_ab_u1 seed=137
+DONE r8bus_ab_u1_24    seed=137 active=239645 wall=31.4s tok/s=65264 train=2.675168 val=2.260047 test=2.238045
+skip existing r8bus_spin4_pure seed=137
+skip existing r8bus_spin4_kr seed=137

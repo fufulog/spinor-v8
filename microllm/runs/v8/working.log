@@ -1,0 +1,46 @@
+OK 17997 live + 4093 external brute force, 64-probe cap, 65536 legacy matches, 16384 + 4 bytes
+panel W=1024 fit files=160 external=125 targets=655360
+  fixed program gain 0.0112925914 grad -3.9623e-10 curvature 0.45959
+  gradient abs 1.86e-12 hessian abs 1.07e-12
+  fit legacy steps=4 regularized_nats=-0.015820614 maxgrad=3.61e-09
+  gradient abs 1.84e-12 hessian abs 8.75e-13
+  fit index steps=4 regularized_nats=-0.016207243 maxgrad=2.19e-09
+  gradient abs 2.26e-12 hessian abs 1.73e-12
+  fit live steps=6 regularized_nats=-0.016531068 maxgrad=8.8e-10
+  gradient abs 1.44e-12 hessian abs 1.69e-12
+  fit external steps=7 regularized_nats=-0.048899685 maxgrad=3.27e-12
+  gradient abs 1.21e-12 hessian abs 1.18e-12
+  fit joint steps=7 regularized_nats=-0.056822172 maxgrad=1.04e-10
+elapsed 2.89 s
+panel W=1024 val files=80 external=61 targets=327680
+result val W1024 all n=80 original=0.7712800 fixed64=0.7712894 legacy=0.7494161 index=0.7493223 live=0.7486275 live_mix=0.7485405 dense_err=1.11e-13
+result val W1024 ext n=61 original=0.7850300 fixed64=0.7850516 legacy=0.7619038 index=0.7619940 live=0.7619761 live_mix=0.7619128 external=0.7138438 external_mix=0.7140876 wrong=0.7913930 wrong_mix=0.7852583 pair=0.7037333 pair_mix=0.7039773 bad_pair=0.7696125 bad_pair_mix=0.7688063 over_live=0.7039127 bad_over_live=0.7621424 dense_err=1.11e-13
+elapsed 0.95 s
+waiting for trajectory index runs/v8/v7/test.1024.csv
+panel W=4096 fit files=160 external=125 targets=655360
+  fixed program gain 0.00231591301 grad -6.0552e-13 curvature 0.44775
+  gradient abs 1.42e-12 hessian abs 9.76e-13
+  fit legacy steps=4 regularized_nats=-0.001522382 maxgrad=2.17e-12
+  gradient abs 1.5e-12 hessian abs 7.97e-13
+  fit index steps=4 regularized_nats=-0.001716388 maxgrad=2.81e-12
+  gradient abs 1.71e-12 hessian abs 1.5e-12
+  fit live steps=4 regularized_nats=-0.002271919 maxgrad=1.84e-11
+  gradient abs 1e-12 hessian abs 1.27e-12
+  fit external steps=6 regularized_nats=-0.036802233 maxgrad=1.76e-09
+  gradient abs 1.36e-12 hessian abs 1.37e-12
+  fit joint steps=6 regularized_nats=-0.038038617 maxgrad=1.49e-09
+elapsed 3.40 s
+panel W=4096 val files=80 external=61 targets=327680
+result val W4096 all n=80 original=0.7243602 fixed64=0.7243715 legacy=0.7225875 index=0.7224726 live=0.7212823 live_mix=0.7212203 dense_err=3.68e-14
+result val W4096 ext n=61 original=0.7358211 fixed64=0.7358344 legacy=0.7341384 index=0.7340802 live=0.7329498 live_mix=0.7328472 external=0.6804629 external_mix=0.6807071 wrong=0.7408574 wrong_mix=0.7360529 pair=0.6791623 pair_mix=0.6794062 bad_pair=0.7388808 bad_pair_mix=0.7351983 over_live=0.6794064 bad_over_live=0.7331899 dense_err=3.68e-14
+elapsed 0.75 s
+waiting for trajectory index runs/v8/v7/test.4096.csv
+panel W=1024 test files=231 external=179 targets=946176
+result test W1024 all n=231 original=0.7461761 fixed64=0.7461471 legacy=0.7256694 index=0.7254276 live=0.7247185 live_mix=0.7246556 dense_err=1.96e-13
+result test W1024 ext n=179 original=0.7498518 fixed64=0.7498231 legacy=0.7296521 index=0.7293811 live=0.7284538 live_mix=0.7283856 external=0.6777177 external_mix=0.6778015 wrong=0.7559362 wrong_mix=0.7495739 pair=0.6689085 pair_mix=0.6689791 bad_pair=0.7355250 bad_pair_mix=0.7348128 over_live=0.6690112 bad_over_live=0.7282007 dense_err=1.96e-13
+elapsed 0.32 s
+waiting for trajectory index runs/v8/v7/test.4096.csv
+panel W=4096 test files=231 external=179 targets=946176
+result test W4096 all n=231 original=0.7009714 fixed64=0.7009743 legacy=0.6992680 index=0.6991564 live=0.6980881 live_mix=0.6980523 dense_err=8.38e-14
+result test W4096 ext n=179 original=0.7039231 fixed64=0.7039262 legacy=0.7022970 index=0.7021793 live=0.7011411 live_mix=0.7011171 external=0.6477270 external_mix=0.6478340 wrong=0.7088118 wrong_mix=0.7037548 pair=0.6463512 pair_mix=0.6464497 bad_pair=0.7067357 bad_pair_mix=0.7032218 over_live=0.6464623 bad_over_live=0.7009984 dense_err=8.38e-14
+elapsed 0.33 s

@@ -1,0 +1,53 @@
+{
+  "tag": "v16_rlzero",
+  "ckpt": "runs/v16/v16_rlzero_41m/round_3/model.bin",
+  "rich12": {
+    "pub_1": 0,
+    "pub_16": 0,
+    "true_1": 0,
+    "true_16": 0,
+    "n": 12,
+    "D_all": 0.7781,
+    "D_correct": 0.0,
+    "n_dc": 0,
+    "uniq_ast_solved": 0.0,
+    "solved_16": [],
+    "kv8x2_pub": 0,
+    "kv8x2_true": 0,
+    "kv8x2_solved": []
+  },
+  "suite16": {
+    "pub_1": 0,
+    "pub_16": 1,
+    "true_1": 0,
+    "true_16": 0,
+    "n": 16,
+    "D_all": 0.758,
+    "D_correct": 0.0,
+    "n_dc": 0,
+    "uniq_ast_solved": 1.0,
+    "solved_16": [],
+    "kv8x2_pub": 1,
+    "kv8x2_true": 0
+  },
+  "eve31": {
+    "pub_1": 1,
+    "pub_16": 4,
+    "true_1": 1,
+    "true_16": 4,
+    "n": 31,
+    "D_all": 0.7542,
+    "D_correct": 0.1495,
+    "n_dc": 4,
+    "uniq_ast_solved": 2.25,
+    "solved_16": [
+      "index_of",
+      "binary_search",
+      "count_byte",
+      "clamp"
+    ],
+    "kv8x2_pass": 4,
+    "kv8x2_rescues": 0
+  },
+  "elapsed_s": 114.9
+}

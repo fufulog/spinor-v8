@@ -1,0 +1,306 @@
+// Actual V6 checkpoint loader and transactional CUDA graph engine.
+// Include v6/shared.h first. Build via make -f v6/Makefile.
+#pragma once
+#include <stddef.h>
+#include "api.h"
+#include "v6_layout.h"
+static VP vpack(float a,float b) {
+    _Float16 x[2]={a,b};unsigned z;
+    memcpy(&z,x,sizeof z);return z;
+}
+static float vsoft(float x) {return x>20?x:log1pf(expf(x));}
+static VC coord(const float *a,size_t r,size_t i,int d){return (VC){a[r+d],a[i+d]};}
+// Row-major matrices become lane-major 16x8 A fragments for complex mma.
+// The activation stride is logical K. Conjugate the desired weight so that
+// a real dot gives the real component with no doubling of weight storage.
+static void vm_pack(VP *dst,int row0,int rows,int K,const float *r,const float *i,int conj) {
+    assert(K%8==0);
+    for(int n=0;n<rows;n++)for(int k=0;k<K;k++){
+        int row=n+row0;
+        int lane=(row&7)*4+(k&3);
+        int off=((row/16*(K/8)+k/8)*32+lane)*4+((k&4)?2:0)+((row&8)?1:0);
+        dst[off]=vpack(r[n*K+k],conj?i[n*K+k]:-i[n*K+k]);
+    }
+}
+static VDirac vdirac(const float* p) {
+    float c=cosf(p[4]),s=sinf(p[4]),cp=cosf(p[5]),sp=sinf(p[5]),cs=cosf(p[6]),ss=sinf(p[6]);
+    VDirac d={{{p[0],p[1]},{p[2],p[3]}},
+            {{c*cp,c*sp},{s*cs,s*ss},{-s*cs,s*ss},{c*cp,-c*sp}},
+            {{p[7],p[8]},{p[9],p[10]}}};
+    return d;
+}
+static void vfill(VWeights *w, Model *m) {
+    assert(m->cfg.n_layers==4 && m->cfg.dim==VD && m->cfg.ffn_dim==VF);
+    assert(m->cfg.use_ngram==262144 && m->cfg.ng_dim==VN && m->cfg.loc_w==VW && !m->cfg.use_holo);
+    float *p=malloc(4*m->n_params);assert(p);CU_CHK(G.cuMemcpyDtoH(p,m->p,m->n_params*4));
+    for(size_t k=0;k<m->n_params;k++)assert(isfinite(p[k]));
+    for(int i=0;i<256;i++)for(int d=0;d<VD;d++) {
+        int j=i*VD+d;w->emb[i][d]=vpack(p[m->emb_r+j],p[m->emb_i+j]);
+    }
+    for(int i=0;i<262144;i++)for(int d=0;d<VN;d++){
+        int j=i*VN+d;w->table[i][d]=vpack(p[m->ng_tab_r+j],p[m->ng_tab_i+j]);
+    }
+    vm_pack(w->whead,0,256,VD,p+m->emb_r,p+m->emb_i,1);
+    vm_pack(w->wng,0,VD,VN,p+m->wngr,p+m->wngi,0);
+    vm_pack(w->wng,VD,VD,VN,p+m->wng1r,p+m->wng1i,0);
+    vm_pack(w->wng,2*VD,VD,VN,p+m->wngor,p+m->wngoi,0);
+    w->ngbias[0]=p[m->ng_bias];w->ngbias[1]=p[m->ng1_bias];w->ngbias[2]=p[m->ngo_bias];
+    for(int j=0;j<=VL;j++)w->depth[j]=coord(p,m->depth_ar,m->depth_ai,j);
+    for(int j=0;j<7;j++)w->amp[j]=coord(p,m->ng_wr,m->ng_wi,j);
+    memcpy(w->norm,p+m->norm_f,sizeof w->norm);
+    if(m->cfg.use_ridge){
+        memcpy(w->rl,p+m->ridge_log_lam,sizeof w->rl);
+        memcpy(w->alpha,p+m->ridge_alpha,sizeof w->alpha);
+    }
+    for(int l=0;l<VL;l++) {
+        VLayer *a=w->layer+l; LayerOff *o=m->L+l;
+        vm_pack(a->wqkv,0,VD,VD,p+o->wqr,p+o->wqi,0);
+        vm_pack(a->wqkv,VD,VD,VD,p+o->wkr,p+o->wki,0);
+        vm_pack(a->wqkv,2*VD,VD,VD,p+o->wvr,p+o->wvi,0);
+        vm_pack(a->wqkv,3*VD,VH,VD,p+o->ctrl_w,p+o->ctrl_wi,1);
+        vm_pack(a->wqkv,3*VD+VH,VH,VD,p+o->loc_dg_wr,p+o->loc_dg_wi,1);
+        vm_pack(a->wo,0,VD,VD,p+o->wor,p+o->woi,0);
+        vm_pack(a->wu,0,VF,VD,p+o->w1r,p+o->w1i,0);
+        vm_pack(a->wu,VF,VF,VD,p+o->w2r,p+o->w2i,0);
+        vm_pack(a->wd,0,VD,VF,p+o->w3r,p+o->w3i,0);
+        a->vlam=l?0.5f/(1+expf(-p[o->vlam])):0;
+        memcpy(a->omega,p+o->loc_omega,sizeof a->omega);
+        memcpy(a->ctrl,p+o->ctrl_b,sizeof a->ctrl);
+        memcpy(a->dgb,p+o->loc_dg_b,sizeof a->dgb);
+        memcpy(a->gain,p+o->loc_gain,sizeof a->gain);
+        memcpy(a->sink,p+o->loc_sink,sizeof a->sink);
+        memcpy(a->hn,p+o->head_norm,sizeof a->hn);
+        memcpy(a->eg,p+o->ema_gain,sizeof a->eg);
+        for(int h=0;h<VH;h++) {
+            a->geo[h]=vsoft(p[o->geo_gamma+h]);
+            a->qsh[h]=0.5f*vsoft(p[o->q_sharp+h]);
+            a->ksh[h]=0.5f*vsoft(p[o->k_sharp+h]);
+            a->beta[h]=vsoft(p[o->loc_beta+h]);
+            a->eb[h]=vsoft(p[o->ema_beta+h]);
+            for(int j=-1;j<8;j++) {
+                int e=8*h+j;
+                if(j>=0)a->ea[e]=1/(1+expf(-p[o->ema_alpha+e]));
+                int off=j<0?h*64:e*32;
+                size_t r=j<0?o->geo_pole:o->ema_zr,i=j<0?o->geo_pole+32:o->ema_zi;
+                double sum=1e-6;
+                for(int k=0;k<32;k++){
+                    double x=p[r+off+k],y=p[i+off+k];sum+=x*x+y*y;
+                }
+                float norm=1/sqrt(sum);
+                for(int k=0;k<32;k++) {
+                    VC z={p[r+off+k]*norm,p[i+off+k]*norm};
+                    if(j<0)a->pole[h*32+k]=z;
+                    else {a->eR[off+k]=z.x;a->eI[off+k]=z.y;}
+                }
+            }
+        }
+        for(int d=0;d<VD;d++)for(int j=0;j<3;j++)a->shift[j][d]=coord(p,o->kshift_r,o->kshift_i,j*VD+d);
+        for(int j=0;j<2;j++) {
+            VSub *b=a->part+j;
+            memcpy(b->norm,p+(j?o->norm2:o->norm1),sizeof b->norm);
+            b->mix=vdirac(p+(j?o->dirac_f:o->dirac_m));
+            int taps=j?4:8;
+            for(int d=0;d<VD;d++) {
+                for(int k=0;k<taps;k++)b->conv[k][d]=coord(p,j?o->fconv_r:o->conv_r,j?o->fconv_i:o->conv_i,d*taps+k);
+                b->a[d]=coord(p,j?o->fkerr_ar:o->bilin_ar,j?o->fkerr_ai:o->bilin_ai,d);
+                b->b[d]=coord(p,j?o->fkerr_br:o->bilin_br,j?o->fkerr_bi:o->bilin_bi,d);
+            }
+        }
+    }
+    free(p);
+}
+typedef struct {
+    CUdeviceptr w,s,b,Rr[VL],Ri[VL];
+    CUmodule mod;
+    CUstream stream,loc;
+    CUevent start,finish;
+    CUgraphExec graph[2][2][VT+1],repair[VT];
+    int live,pcg;
+    CUdeviceptr profile; int rep;
+} VEngine;
+#define VB(e,field) ((e)->b + offsetof(VBuf,field))
+#define VS_PTR(e,field) ((e)->s + offsetof(VState,field))
+static void vinit(VEngine *e,Model *m) {
+    memset(e,0,sizeof *e);
+    fast_cuda_api_init();CU_CHK(FC.cuStreamCreate(&e->stream,1));CU_CHK(FC.cuStreamCreate(&e->loc,1));
+    CU_CHK(FC.cuEventCreate(&e->start,2));CU_CHK(FC.cuEventCreate(&e->finish,2));
+    e->mod=gpu_compile_ptx_file("runs/v6/build/stream.cu","runs/v6/build/stream.ptx");
+    e->w=gpu_alloc(sizeof(VWeights));e->s=gpu_alloc(sizeof(VState));e->b=gpu_alloc(sizeof(VBuf));
+    gpu_zero(e->b,sizeof(VBuf)/4);
+    size_t sizes[]={sizeof(VWeights),sizeof(VLayer),sizeof(VState),sizeof(VBuf),sizeof(VRec),sizeof(VMemory)},returned[6];
+    void *params[]={&e->b};
+    launch_grid(gpu_fn(e->mod,"v6_sizes"),1,1,1,params);
+    CU_CHK(G.cuMemcpyDtoH(returned,e->b,sizeof returned));
+    for(int i=0;i<6;++i)if(sizes[i]!=returned[i]) {
+        fprintf(stderr,"CUDA struct %d size %zu vs host %zu\n",i,returned[i],sizes[i]);exit(1);
+    }
+    VWeights *host=calloc(1,sizeof *host);assert(host);vfill(host,m);
+    CU_CHK(G.cuMemcpyHtoD(e->w,host,sizeof *host));free(host);
+    e->live=m->cfg.use_ridge;
+    int hp=VH*16;
+    for(int j=0;j<VL;j++) {
+        CUdeviceptr eta=ptr_off(m->p,m->L[j].eta),om=ptr_off(m->p,m->L[j].omega),rg=ptr_off(m->p,m->L[j].raw_gamma);
+        e->Rr[j]=gpu_alloc(hp*4*sizeof(float));e->Ri[j]=gpu_alloc(hp*4*sizeof(float));
+        void* args[]={&eta,&om,&rg,&e->Rr[j],&e->Ri[j],&hp};
+        launch1d(K.sl2c_build_rotors,hp,64,args);
+    }
+    CU_CHK(G.cuCtxSynchronize());
+}
+static void vreset(VEngine *e,int policy) {
+    assert(!policy || e->live);
+    assert((policy>=0 && policy<=2) || (policy>=12 && policy<=26));
+    e->pcg=(policy>=10);
+    CU_CHK(FC.cuStreamSynchronize(e->stream));
+    gpu_zero(e->s,sizeof(VState)/4);
+    void *a[]={&e->w,&e->s,&policy};
+    launch_grid(gpu_fn(e->mod,"v6_init_mem"),VH,1,1024,a);
+    CU_CHK(G.cuCtxSynchronize());
+}
+
+static void vrecur(VEngine *e,int l,int T,int save,int repair) {
+    int h=VH,rot=2,slot=repair?T/4:-1,begin=repair?(T/4)*4:0,emit=!repair;
+    CUdeviceptr f=e->w+offsetof(VWeights,layer)+(size_t)l*sizeof(VLayer);
+    CUdeviceptr a=VS_PTR(e,layer)+(size_t)l*sizeof(VLayerState);
+    CUdeviceptr r=VB(e,rec)+(size_t)l*sizeof(VRec);
+#define TAKE(prefix,name,ptr,ty) CUdeviceptr prefix##name=ptr+offsetof(ty,name)
+#define VRF(x) TAKE(r_,x,r,VRec)
+#define VLF(x) TAKE(f_,x,f,VLayer)
+#define VSF(x) TAKE(s_,x,a,VLayerState)
+#define VBF(x) CUdeviceptr b_##x=VB(e,x)
+    VRF(pr);VRF(pi);VRF(qr);VRF(qi);VRF(kr);VRF(ki);VRF(vr);VRF(vi);VRF(ctrl);
+    VRF(mr);VRF(mi);VRF(er);VRF(ei);
+    VLF(eR);VLF(eI);VLF(ea);VLF(eb);VLF(eg);
+    VSF(mr);VSF(mi);VSF(er);VSF(ei);
+    VBF(oR);VBF(oI);VBF(eR);VBF(eI);
+    void *args[]={&r_pr,&r_pi,&r_qr,&r_qi,&r_kr,&r_ki,&r_vr,&r_vi,&r_ctrl,
+                  &e->Rr[l],&e->Ri[l],&rot,&s_mr,&s_mi,&f_eR,&f_eI,&f_ea,&f_eb,&f_eg,
+                  &s_er,&s_ei,&b_oR,&b_oI,&b_eR,&b_eI,&r_mr,&r_mi,&r_er,&r_ei,
+                  &save,&slot,&begin,&T,&h,&emit};
+    launch_grid_s(gpu_fn(e->mod,"v6_ortho_ema"),2,VH,256,args,e->stream);
+#undef VBF
+#undef VSF
+#undef VLF
+#undef VRF
+#undef TAKE
+}
+static void vmark(VEngine *e,int id){
+    if(!e->profile)return;
+    void *a[]={&e->profile,&e->rep,&id};
+    launch_grid_s(gpu_fn(e->mod,"v6_stamp"),1,1,1,a,e->stream);
+}
+static void vrecord(VEngine *e,int T,int spec) {
+    int l=0;
+    CUstream st=e->stream;
+    void *a[]={&e->w,&e->s,&e->b,&l,&T},*ra[]={&e->w,&e->b,&l},*b[]={&e->b},*mem[]={&e->w,&e->s,&e->b,&T};
+    void *end[]={&e->s,&e->b,&T,&spec};
+#define VLK(name,x,y,n,params) launch_grid_s(gpu_fn(e->mod,"v6_" name),x,y,n,params,st)
+#define VMM(name,rows,warps) do { if(T<=4){VLK(name,(rows)/16,1,32*(warps),a);} \
+    else {VLK(name "_batch",(rows)/16,1,32*(warps),a);} }while(0)
+#define VMMF(name,rows,warps) do { if(T==1){VLK(name "_t1",(rows)/16,1,32*(warps),a);} \
+    else if(T<=4){VLK(name,(rows)/16,1,32*(warps),a);} \
+    else {VLK(name "_batch",(rows)/16,1,32*(warps),a);} }while(0)
+#define VNORM(name) do { if(T==1){ VLK("normconv" name,T,1,VD,a); } \
+    else { VLK("norm" name,T,1,VD,a);VLK("conv" name,T,1,VD,a); } }while(0)
+    vmark(e,0);vmark(e,1);
+    VLK("ng",T,1,VN,a);
+    vmark(e,2);
+    VMM("ngmat",3*VD,4);
+    vmark(e,3);
+    for(l=0;l<VL;l++) {
+        if(T>1 || !l)VNORM("0");
+        if(l==2)vmark(e,4);
+        VMM("qkv",VQ,4);
+        if(l==2)vmark(e,5);
+        VLK("prep",T,VH,32,a);
+        if(l==2)vmark(e,6);
+        CU_CHK(FC.cuEventRecord(e->start,st));
+        CU_CHK(FC.cuStreamWaitEvent(e->loc,e->start,0));
+        vrecur(e,l,T,spec,0);
+        launch_grid_s(gpu_fn(e->mod,T==1?"v6_local_t1":T<=8?"v6_local":"v6_local_batch"),VS,VH,32*(VR/16/VS),a,e->loc);
+        CU_CHK(FC.cuEventRecord(e->finish,e->loc));
+        CU_CHK(FC.cuStreamWaitEvent(st,e->finish,0));
+        if(l==2)vmark(e,7);
+        if(T>1)VLK("reduce",T,VH,32,ra);
+        if(l==2)vmark(e,8);
+        VMMF("wo",VD,8);
+        if(l==2)vmark(e,9);
+        if(T>1)VNORM("1");
+        if(l==2)vmark(e,10);
+        VMM("up",VF,4);
+        if(l==2)vmark(e,11);
+        if(l==2)vmark(e,12);
+        VMMF("down",VD,8);
+        if(l==2)vmark(e,13);
+    }
+    if(T>1)VLK("norm0",T,1,VD,a);
+    vmark(e,14);
+    if(e->pcg){
+        VLK("stage_gb",VH,1,256,mem);
+        VLK("pcg",VH,T,256,mem);
+    }else if(e->live)VLK("memory",VH,1,256,mem);
+    vmark(e,15);
+    l=0;
+    VMMF("head",256,8);
+    vmark(e,16);
+    if(T>1)VLK("argmax",T,1,256,b);
+    vmark(e,17);
+    if(T>1)VLK("advance",1,1,1,end);
+    vmark(e,18);
+    vmark(e,31);
+#undef VNORM
+#undef VMMF
+#undef VMM
+#undef VLK
+}
+static CUgraphExec vgraph(VEngine *e,int t,int spec) {
+    assert(t>=1 && t<=VT && spec>=0 && spec<=2 && (spec!=2 || t<VT));
+    CUgraphExec *g=(spec==2)?&e->repair[t]:&e->graph[e->pcg][spec][t];
+    if(!*g){
+        CUgraph graph;
+        CU_CHK(FC.cuStreamBeginCapture(e->stream,0));
+        if(spec==2) {for(int l=0;l<VL;l++)vrecur(e,l,t,0,1);}
+        else vrecord(e,t,spec);
+        CU_CHK(FC.cuStreamEndCapture(e->stream,&graph));
+        CU_CHK(FC.cuGraphInstantiateWithFlags(g,graph,0));
+        CU_CHK(FC.cuGraphDestroy(graph));
+    }
+    return *g;
+}
+static void venqueue(VEngine *e,int t,int spec) {
+    CU_CHK(FC.cuGraphLaunch(vgraph(e,t,spec),e->stream));
+}
+static void vinput(VEngine *e,const int *tok,int t) {
+    CU_CHK(FC.cuMemcpyHtoDAsync(VB(e,tokens),tok,(size_t)t*4,e->stream));
+}
+static void vout(VEngine *e,void *out,CUdeviceptr from,size_t n) {
+    CU_CHK(FC.cuMemcpyDtoHAsync(out,from,n,e->stream));
+    CU_CHK(FC.cuStreamSynchronize(e->stream));
+}
+static void vrun(VEngine *e,const int *tok,int T,float *logits,int *answers) {
+    assert(T>0 && T<=VT);
+    vinput(e,tok,T);
+    venqueue(e,T,0);
+    if(logits)vout(e,logits,VB(e,logits),T*256*4);
+    if(answers)vout(e,answers,VB(e,answers),T*4);
+}
+static void vprefill(VEngine *e,const uint8_t *p,int n,int block) {
+    int x[VT];assert(block>0 && block<=VT);
+    for(int j=0;j<n;j+=block) {
+        int t=n-j<block?n-j:block;
+        for(int i=0;i<t;i++)x[i]=p[j+i];
+        vrun(e,x,t,NULL,NULL);
+    }
+    CU_CHK(FC.cuStreamSynchronize(e->stream));
+}
+static int vspec(VEngine *e,const int *tok,int t,int *out) {
+    // On a rejected byte restore checkpoint (before 4 floor(A/4)) and
+    // replay just the remaining A mod 4 recurrent transitions.
+    vinput(e,tok,t);venqueue(e,t,1);
+    int record[2*VT+1];
+    vout(e,record,VB(e,answers),sizeof record);
+    int a=record[2*VT];assert(a>0&&a<=t);
+    memcpy(out,record,sizeof(int)*a);
+    if(a<t)venqueue(e,a,2);
+    return a;
+}
+

@@ -1,0 +1,8 @@
+NVRTC compute_120 compile: PASS (PTX 121,360 bytes, warnings=0)
+
+Kernel                          bar wbar shfl spill  ex2   fma  ldG  stG  smem_B
+------------------------------------------------------------------------------------
+v8_ortho_lr8_ema_lti_fused        0    0    0     0    0    98  100   34       0
+v8_loc_conv16_chunk               0    0    0     0    0    32   33    2       0
+v8_ortho_lr8_wy16                 0    2    0     0    0   160   52   10   10304
+v8_copy_12p_apply                 0    0    0     0    0     1    5    1       0

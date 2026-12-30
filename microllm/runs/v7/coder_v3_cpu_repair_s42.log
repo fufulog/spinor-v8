@@ -1,0 +1,9 @@
+code_v6_cpu(16 thr): tasks=18 draws=32 policy=1 seed=42 total_bytes=65937 elapsed=24.977s (2640.0 B/s)
+code_v6_cpu(16 thr): tasks=18 draws=16 policy=1 seed=142 total_bytes=32952 elapsed=17.882s (1842.8 B/s)
+
+=== EQUAL-BUDGET TEST-TIME COMPUTE (N=32 draws/task, ckpt=ckpts/blood_v7_6l_coder_v3_cpu.bin, seed=42) ===
+arm                  checked   passed  tasks_chk  tasks_pass  solved_tasks
+round0_16           130/288   18/288   17/18        4/18      [('clamp_u64', 7), ('sum_slice', 8), ('binary_search', 1), ('dot_f32', 2)]
+round1_16           121/288   16/288   16/18        4/18      [('clamp_u64', 3), ('sum_slice', 10), ('count_byte', 1), ('binary_search', 2)]
+unguided_32         249/576   35/576   17/18        5/18      [('clamp_u64', 13), ('sum_slice', 18), ('count_byte', 1), ('binary_search', 1), ('dot_f32', 2)]
+repair_16+16        251/576   34/576   18/18        5/18      [('clamp_u64', 10), ('sum_slice', 18), ('count_byte', 1), ('binary_search', 3), ('dot_f32', 2)]

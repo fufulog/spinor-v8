@@ -1,0 +1,22 @@
+arm=v6_noholo_5m seed=0 data=blood_v3 B=8 T=1024 accumulation=2 steps=1500 lr=0.003 muon=0.03 wsd=1 GEMM=fp16 loss_scale=128
+[v6_noholo_5m       s=0] step    1/1500  train_bpb=7.5452    20.8k tok/s    0.8s
+[v6_noholo_5m       s=0] step   20/1500  train_bpb=4.1582    35.6k tok/s    9.2s
+[v6_noholo_5m       s=0] step  100/1500  train_bpb=1.9883    36.4k tok/s   45.0s
+[v6_noholo_5m       s=0] step  300/1500  train_bpb=2.0448    36.6k tok/s  134.3s
+    [ckpt] saved 38734046 params -> ckpts/blood_v6_noholo_5m.bin
+[v6_noholo_5m       s=0] step  600/1500  train_bpb=1.1908    36.5k tok/s  269.2s
+    [ckpt] saved 38734046 params -> ckpts/blood_v6_noholo_5m.bin
+[v6_noholo_5m       s=0] step  900/1500  train_bpb=1.1467    36.5k tok/s  404.2s
+    [ckpt] saved 38734046 params -> ckpts/blood_v6_noholo_5m.bin
+[v6_noholo_5m       s=0] step 1200/1500  train_bpb=1.1174    36.3k tok/s  540.9s
+    [ckpt] saved 38734046 params -> ckpts/blood_v6_noholo_5m.bin
+[v6_noholo_5m       s=0] step 1500/1500  train_bpb=1.1081    36.3k tok/s  676.2s
+    [ckpt] saved 38734046 params -> ckpts/blood_v6_noholo_5m.bin
+==> v6_noholo_5m       s=0 params=38734046 | val=1.0301 (q1=1.304->q4=0.889) | 2T_tail=0.9317 4T_tail=0.8715 | ood=2.357 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 676.3s (36k/s)
+    B1_Fn (greedy):     let s: u64 = 0u64
+    while s < xs.len() {
+        let s: u64 = std.u64.saturating_sub(s, s)
+        if s >= s.len() { return 0u64 }
+        s += 1u64
+    }
+Sun Dec 27 03:58:30 UTC 2026

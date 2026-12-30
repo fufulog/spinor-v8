@@ -1,0 +1,6 @@
+history test rows=179 avg=4.4405 peak=145 peak_origins=7167 sec=3.866
+history-stream test far raw sites=733184 bpb=0.592235909 mass=4.663e-15 error=3.886e-15 maxbit=1.986e-14 payload=1440 active_max=65560 frame_max=100384 origins_buf=835588
+history test rows=179 avg=2.9933 peak=74 peak_origins=7167 sec=3.818
+history-stream test united stack sites=733184 bpb=0.584928346 mass=4.996e-15 error=9.992e-16 maxbit=9.61e-15 payload=1440 active_max=65560 frame_max=100384 origins_buf=835588
+history test rows=179 avg=2.2263 peak=74 peak_origins=7167 sec=3.792
+history-stream test older stack sites=733184 bpb=0.584955429 mass=4.552e-15 error=8.882e-16 maxbit=4.805e-15 payload=1440 active_max=65560 frame_max=100384 origins_buf=835588

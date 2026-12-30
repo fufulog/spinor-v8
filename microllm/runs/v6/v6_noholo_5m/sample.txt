@@ -1,0 +1,90 @@
+
+========================================================================
+ARM=v6_noholo_5m  seed=0  params=38734046  steps=1500  K=4  ds=blood_v3
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let s: u64 = 0u64
+    while s < xs.len() {
+        let s: u64 = std.u64.saturating_sub(s, s)
+        if s >= s.len() { return 0u64 }
+        s += 1u64
+    }
+    let s: u64 = std.u64.saturating_sub(s, s)
+    let s: u6
+  sample:
+    let out: u64 = 0
+    for i in 0..xs.len() {
+        let c = xs[i]
+        let c = xs[i]
+        if c == '\\' { c = c }
+        out = c
+    }
+    out
+}
+
+priv fn sum_u64(xs: [u64]) -> u64 {
+    let out: u64 = 0
+    for
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack
+  sample:
+    pub status: u16,
+    pub status: u16,
+    pub status: u16,
+    pub status: u16,
+    pub status: u16,
+    pub status: u16,
+    pub status: u16,
+    pub status: u16,
+    pub status: u16,
+    pub status: u16,
+    pub st
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .Some(s.clone())
+    }
+    let out: Option<u64> = .None
+    let out: Option<u64> = .None
+    let out: Option<u64> = .None
+    let out: Option<u64> = .None
+    let out: Option<u64> = .None
+    let out: Opti
+  sample:
+        return .Some(std.text.split("\n"))
+    }
+    let .Some(file) = s.files.len() else { return .None }
+    let .Some(file) = s.files.len() else { return .None }
+    let .Some(file) = s.files.len() else { return .None
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let search = std.sys.Stdio.eprintln("binary search finds element")
+    let search = std.sys.Stdio.eprintln("binary search finds element")
+    let search = std.sys.Stdio.eprintln("binary search finds element")
+    let
+  sample:
+    let s = search_tests.blood
+    let out = search_tests.blood
+    let search = test_search_tests.blood
+    let search_tests = test_search_tests.blood
+    let search_tests = test_search_tests.blood
+    let search_tests 

@@ -1,0 +1,12 @@
+2026-12-29T21:16:42Z GPU before process (name, MiB, load %, temp C, driver) NVIDIA GeForce RTX 5050 Laptop GPU, 417, 21, 53.50, 620.85.02 command ['./micro']
+[GPU] NVIDIA GeForce RTX 5050 Laptop GPU (SM 12.0)
+[PROBE] fmt=0x9a nch=2 -> out[0]=(-0.803,+0.701) out[15]=(+0.803,-0.701) max_err=0.1098
+[VERIFIED] Hardware SM 12.0 BC5_SNORM confirmed: Format=0x9a NumChannels=2
+
+counterexample BC4 first=6dbdb02496dbf020 endpoint=(32,-16), code=3; ideal=1.151856018
+filter=0 texel=(0.146488845,0.146488845) norm=1.171910756 dot=1.171910763
+filter=1 texel=(0.146488845,0.146488845) norm=1.171910756 dot=1.171910763
+T=8192 orig_SW_vs_TMU_max=0.00132776797
+T=32768 orig_SW_vs_TMU_max=0.000499906018
+T=65536 orig_SW_vs_TMU_max=0.000234122388
+Elapsed 4.08s exit 0

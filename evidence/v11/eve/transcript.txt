@@ -1,0 +1,2844 @@
+NOTE: entries named r30_*/e1/e2 before the sweep used the GPU engine_v2; e3/e4 and the sweep used CPU gen_cpu.
+The first r30_p2_t0.55 entry is an engine crash (empty output, not a model result); see _retry.
+sweep/invalid_harness/ holds runs voided by grader bugs.
+
+=================== r30_cold_t0.0_s42
+--- PROMPT
+namespace sandbox
+
+/// One step of elementary cellular automaton Rule 30 on a 64-cell ring stored in a u64.
+/// new = left ^ (center | right), where left and right are the cells rotated by one bit.
+pub fn rule30_step(cells: u64) -> u64 {
+--- OUTPUT
+    if cells == 0u64 { return 0u64 }
+    let r = cells / 1000u64
+    let t = cells % 1000u64
+    ((r * 1000u64 + t) / 1000u64).to_u64()
+}
+--- TESTS
+test "single cell" { assert(rule30_step(2u64) == 7u64) }
+test "bit0 wraps" { assert(rule30_step(1u64) == 9223372036854775811u64) }
+test "zero" { assert(rule30_step(0u64) == 0u64) }
+test "all ones" { assert(rule30_step(18446744073709551615u64) == 0u64) }
+--- check rc=1
+[check] rejected dot_call: no method `.to_u64` on `u64` (sandbox.rule30_step) at lib.blood:9:5 (expr 16)
+ --> lib.blood:9:5
+  |
+9 |     ((r * 1000u64 + t) / 1000u64).to_u64()
+  hint: read a number from a `str` with `std.num.parse_u64(s)?`, `std.num.parse_i64(s)?` or `std.num.parse_f64(s)?`; a value that has the type already needs no conversion
+error: 1 definition(s) refused
+--- test rc=-
+(skipped)
+=================== r30_cold_t0.25_s1
+--- PROMPT
+namespace sandbox
+
+/// One step of elementary cellular automaton Rule 30 on a 64-cell ring stored in a u64.
+/// new = left ^ (center | right), where left and right are the cells rotated by one bit.
+pub fn rule30_step(cells: u64) -> u64 {
+--- OUTPUT
+    if cells == 0u64 { return 0u64 }
+    let r = cells / 64u64
+    if r < 0u64 { r + 1u64 } else { r }
+}
+--- TESTS
+test "single cell" { assert(rule30_step(2u64) == 7u64) }
+test "bit0 wraps" { assert(rule30_step(1u64) == 9223372036854775811u64) }
+test "zero" { assert(rule30_step(0u64) == 0u64) }
+test "all ones" { assert(rule30_step(18446744073709551615u64) == 0u64) }
+--- check rc=0
+ok: check
+--- test rc=1
+query-v2 test scope=workspace
+sandbox.all ones (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.all ones (lib.blood:14)
+288230376151711743 != 0
+
+  rerun: blood test 'sandbox.all ones' --engine native
+sandbox.bit0 wraps (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.bit0 wraps (lib.blood:12)
+0 != 9223372036854775811
+
+  rerun: blood test 'sandbox.bit0 wraps' --engine native
+sandbox.single cell (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.single cell (lib.blood:11)
+0 != 7
+
+  rerun: blood test 'sandbox.single cell' --engine native
+listed=0 picked=4 executed=4 passed=1 failed=3 skipped=0 refused=0
+=================== r30_cold_t0.55_s2
+--- PROMPT
+namespace sandbox
+
+/// One step of elementary cellular automaton Rule 30 on a 64-cell ring stored in a u64.
+/// new = left ^ (center | right), where left and right are the cells rotated by one bit.
+pub fn rule30_step(cells: u64) -> u64 {
+--- OUTPUT
+    if cells == 0u64 { return 0u64 }
+    let c = cells % 64u64
+    (c << 6u64) | (c & 63u64)
+}
+--- TESTS
+test "single cell" { assert(rule30_step(2u64) == 7u64) }
+test "bit0 wraps" { assert(rule30_step(1u64) == 9223372036854775811u64) }
+test "zero" { assert(rule30_step(0u64) == 0u64) }
+test "all ones" { assert(rule30_step(18446744073709551615u64) == 0u64) }
+--- check rc=0
+ok: check
+--- test rc=1
+query-v2 test scope=workspace
+sandbox.all ones (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.all ones (lib.blood:14)
+4095 != 0
+
+  rerun: blood test 'sandbox.all ones' --engine native
+sandbox.bit0 wraps (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.bit0 wraps (lib.blood:12)
+65 != 9223372036854775811
+
+  rerun: blood test 'sandbox.bit0 wraps' --engine native
+sandbox.single cell (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.single cell (lib.blood:11)
+130 != 7
+
+  rerun: blood test 'sandbox.single cell' --engine native
+listed=0 picked=4 executed=4 passed=1 failed=3 skipped=0 refused=0
+=================== r30_cold_t0.55_s7
+--- PROMPT
+namespace sandbox
+
+/// One step of elementary cellular automaton Rule 30 on a 64-cell ring stored in a u64.
+/// new = left ^ (center | right), where left and right are the cells rotated by one bit.
+pub fn rule30_step(cells: u64) -> u64 {
+--- OUTPUT
+    if cells == 1u64 {
+        return 0u64
+    }
+    if cells == 2u64 {
+        return 0u64
+    }
+    if cells == 3u64 {
+        return 0u64
+    }
+    if cells == 4u64 {
+        return 0u64
+    }
+    if cells == 5u64 {
+        return 0u64
+    }
+    if cells == 6u64 {
+        return 0u64
+    }
+    if cells == 7u64 {
+   
+--- TESTS
+test "single cell" { assert(rule30_step(2u64) == 7u64) }
+test "bit0 wraps" { assert(rule30_step(1u64) == 9223372036854775811u64) }
+test "zero" { assert(rule30_step(0u64) == 0u64) }
+test "all ones" { assert(rule30_step(18446744073709551615u64) == 0u64) }
+--- check rc=1
+[load] rejected unclosed_delimiter: unclosed delimiter (missing `}` before `test`) (lib.blood) at lib.blood:24:22
+  --> lib.blood:24:22
+   |
+24 |     if cells == 7u64 {
+--- test rc=-
+(skipped)
+=================== r30_cold_t0.85_s3
+--- PROMPT
+namespace sandbox
+
+/// One step of elementary cellular automaton Rule 30 on a 64-cell ring stored in a u64.
+/// new = left ^ (center | right), where left and right are the cells rotated by one bit.
+pub fn rule30_step(cells: u64) -> u64 {
+--- OUTPUT
+    (cells + 2u64) / 2u64
+}
+--- TESTS
+test "single cell" { assert(rule30_step(2u64) == 7u64) }
+test "bit0 wraps" { assert(rule30_step(1u64) == 9223372036854775811u64) }
+test "zero" { assert(rule30_step(0u64) == 0u64) }
+test "all ones" { assert(rule30_step(18446744073709551615u64) == 0u64) }
+--- check rc=0
+ok: check
+--- test rc=1
+query-v2 test scope=workspace
+sandbox.all ones (depth 0, Direct) native
+  fail cases=1: blood trap: integer_overflow in sandbox:sandbox.rule30_step at lib.blood:6
+backtrace:
+  #0 sandbox_sandbox.rule30_step (0x565544983dda)
+  #1 sandbox_sandbox.all_ones (0x565544983c35)
+  #2 entry.report (0x565544983fa2)
+  #3 main (0x565544984348)
+  #4 0x7f1f16427780
+  #5 0x7f1f164278b8
+  #6 _start (0x565544980424)
+
+  rerun: blood test 'sandbox.all ones' --engine native
+sandbox.bit0 wraps (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.bit0 wraps (lib.blood:10)
+1 != 9223372036854775811
+
+  rerun: blood test 'sandbox.bit0 wraps' --engine native
+sandbox.single cell (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.single cell (lib.blood:9)
+2 != 7
+
+  rerun: blood test 'sandbox.single cell' --engine native
+sandbox.zero (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.zero (lib.blood:11)
+1 != 0
+
+  rerun: blood test sandbox.zero --engine native
+listed=0 picked=4 executed=4 passed=0 failed=4 skipped=0 refused=0
+=================== r30_p2_t0.0  temp=0.0 seed=42
+--- PROMPT (p2.txt)
+namespace sandbox
+
+/// Rule 30 step on a 64-cell ring.
+/// Let left = (cells << 1) | (cells >> 63). Let right = (cells >> 1) | (cells << 63).
+/// Return left ^ (cells | right).
+pub fn rule30_step(cells: u64) -> u64 {
+--- OUTPUT
+    if cells << 1 | ((cells << 1) | (try cells.to_u64())) != 0 { cells.to_u64() } else { cells.to_u64() }
+}
+--- TESTS
+test "single cell" { assert(rule30_step(2u64) == 7u64) }
+test "bit0 wraps" { assert(rule30_step(1u64) == 9223372036854775811u64) }
+test "zero" { assert(rule30_step(0u64) == 0u64) }
+test "all ones" { assert(rule30_step(18446744073709551615u64) == 0u64) }
+--- check rc=1
+[check] rejected dot_call: no method `.to_u64` on `u64` (sandbox.rule30_step) at lib.blood:7:42 (expr 11)
+ --> lib.blood:7:42
+  |
+7 |     if cells << 1 | ((cells << 1) | (try cells.to_u64())) != 0 { cells.to_u64() } else { cells.to_u64() }
+  hint: read a number from a `str` with `std.num.parse_u64(s)?`, `std.num.parse_i64(s)?` or `std.num.parse_f64(s)?`; a value that has the type already needs no conversion
+error: 1 definition(s) refused
+--- test rc=-
+(skipped)
+=================== r30_p2_t0.25  temp=0.25 seed=1
+--- PROMPT (p2.txt)
+namespace sandbox
+
+/// Rule 30 step on a 64-cell ring.
+/// Let left = (cells << 1) | (cells >> 63). Let right = (cells >> 1) | (cells << 63).
+/// Return left ^ (cells | right).
+pub fn rule30_step(cells: u64) -> u64 {
+--- OUTPUT
+    if cells << 1 | ((cells << 1) + 1) | (cells << 63).
+        (cells << 63) | (cells << 63) | ((cells << 63) + 63) | ((cells << 63) + 63) | ((cells << 63) + 63)
+    }
+--- TESTS
+test "single cell" { assert(rule30_step(2u64) == 7u64) }
+test "bit0 wraps" { assert(rule30_step(1u64) == 9223372036854775811u64) }
+test "zero" { assert(rule30_step(0u64) == 0u64) }
+test "all ones" { assert(rule30_step(18446744073709551615u64) == 0u64) }
+--- check rc=1
+[load] rejected syntax_error: expected an unescaped identifier (1 to 128 bytes) (lib.blood) at lib.blood:8:9
+ --> lib.blood:8:9
+  |
+8 |         (cells << 63) | (cells << 63) | ((cells << 63) + 63) | ((cells << 63) + 63) | ((cells << 63) + 63)
+--- test rc=-
+(skipped)
+=================== r30_p2_t0.55  temp=0.55 seed=2
+--- PROMPT (p2.txt)
+namespace sandbox
+
+/// Rule 30 step on a 64-cell ring.
+/// Let left = (cells << 1) | (cells >> 63). Let right = (cells >> 1) | (cells << 63).
+/// Return left ^ (cells | right).
+pub fn rule30_step(cells: u64) -> u64 {
+--- OUTPUT
+
+--- TESTS
+test "single cell" { assert(rule30_step(2u64) == 7u64) }
+test "bit0 wraps" { assert(rule30_step(1u64) == 9223372036854775811u64) }
+test "zero" { assert(rule30_step(0u64) == 0u64) }
+test "all ones" { assert(rule30_step(18446744073709551615u64) == 0u64) }
+--- check rc=1
+[load] rejected unclosed_delimiter: unclosed delimiter (missing `}` before `test`) (lib.blood) at lib.blood:6:39
+ --> lib.blood:6:39
+  |
+6 | pub fn rule30_step(cells: u64) -> u64 {
+--- test rc=-
+(skipped)
+=================== r30_p3_t0.0  temp=0.0 seed=42
+--- PROMPT (p3.txt)
+namespace sandbox
+
+/// Rotate the bits of x left by one.
+pub fn rotl1(x: u64) -> u64 {
+    (x << 1u64) | (x >> 63u64)
+}
+
+/// Rotate the bits of x right by one.
+pub fn rotr1(x: u64) -> u64 {
+    (x >> 1u64) | (x << 63u64)
+}
+
+/// One step of Rule 30 on a 64-cell ring: rotl1(cells) xor (cells or rotr1(cells)).
+pub fn rule30_step(cells: u64) -> u64 {
+--- OUTPUT
+    let cells: u64 = 64u64
+    let r: u64 = 1u64
+    while r < cells {
+        let r: u64 = 1u64
+        while r < cells {
+            let x: u64 = 1u64
+            while r < r {
+                let y: u64 = 1u64
+                while y + 1u64 < cells {
+                    x += r * r
+                }
+                r
+--- TESTS
+test "single cell" { assert(rule30_step(2u64) == 7u64) }
+test "bit0 wraps" { assert(rule30_step(1u64) == 9223372036854775811u64) }
+test "zero" { assert(rule30_step(0u64) == 0u64) }
+test "all ones" { assert(rule30_step(18446744073709551615u64) == 0u64) }
+--- check rc=1
+[load] rejected unclosed_delimiter: unclosed delimiter (missing `}` before `test`) (lib.blood) at lib.blood:21:25
+  --> lib.blood:21:25
+   |
+21 |             while r < r {
+--- test rc=-
+(skipped)
+=================== r30_p3_t0.25  temp=0.25 seed=1
+--- PROMPT (p3.txt)
+namespace sandbox
+
+/// Rotate the bits of x left by one.
+pub fn rotl1(x: u64) -> u64 {
+    (x << 1u64) | (x >> 63u64)
+}
+
+/// Rotate the bits of x right by one.
+pub fn rotr1(x: u64) -> u64 {
+    (x >> 1u64) | (x << 63u64)
+}
+
+/// One step of Rule 30 on a 64-cell ring: rotl1(cells) xor (cells or rotr1(cells)).
+pub fn rule30_step(cells: u64) -> u64 {
+--- OUTPUT
+    let cells: u64 = 64u64
+    let r: u64 = 1u64
+    while cells < cells {
+        r += 1u64
+        let x = cells & (cells or rotr1(cells))
+        r += x * x
+        r += 1u64
+    }
+    r
+}
+--- TESTS
+test "single cell" { assert(rule30_step(2u64) == 7u64) }
+test "bit0 wraps" { assert(rule30_step(1u64) == 9223372036854775811u64) }
+test "zero" { assert(rule30_step(0u64) == 0u64) }
+test "all ones" { assert(rule30_step(18446744073709551615u64) == 0u64) }
+--- check rc=1
+[load] rejected syntax_error: `or` is `||` (lib.blood) at lib.blood:19:32
+  --> lib.blood:19:32
+   |
+19 |         let x = cells & (cells or rotr1(cells))
+--- test rc=-
+(skipped)
+=================== r30_p3_t0.55  temp=0.55 seed=2
+--- PROMPT (p3.txt)
+namespace sandbox
+
+/// Rotate the bits of x left by one.
+pub fn rotl1(x: u64) -> u64 {
+    (x << 1u64) | (x >> 63u64)
+}
+
+/// Rotate the bits of x right by one.
+pub fn rotr1(x: u64) -> u64 {
+    (x >> 1u64) | (x << 63u64)
+}
+
+/// One step of Rule 30 on a 64-cell ring: rotl1(cells) xor (cells or rotr1(cells)).
+pub fn rule30_step(cells: u64) -> u64 {
+--- OUTPUT
+    if cells == 0u64 { return 0u64 }
+    let r: u64 = 30u64
+    while r < 10u64 {
+        let x = ((cells >> r) & 1u64) | ((cells >> (r * 10u64)).to_u64())
+        x = (x & 1u64) | ((cells >> (r * 10u64)).to_u64())
+    }
+    x
+}
+--- TESTS
+test "single cell" { assert(rule30_step(2u64) == 7u64) }
+test "bit0 wraps" { assert(rule30_step(1u64) == 9223372036854775811u64) }
+test "zero" { assert(rule30_step(0u64) == 0u64) }
+test "all ones" { assert(rule30_step(18446744073709551615u64) == 0u64) }
+--- check rc=1
+[load] rejected unbound_name: x (lib.blood) at lib.blood:21:5
+  --> lib.blood:21:5
+   |
+21 |     x
+--- test rc=-
+(skipped)
+=================== r30_p2_t0.55_retry  temp=0.55 seed=2
+--- PROMPT (p2.txt)
+namespace sandbox
+
+/// Rule 30 step on a 64-cell ring.
+/// Let left = (cells << 1) | (cells >> 63). Let right = (cells >> 1) | (cells << 63).
+/// Return left ^ (cells | right).
+pub fn rule30_step(cells: u64) -> u64 {
+--- OUTPUT
+    if cells << 1 | ((cells << 1) - 1) == 0 { 0 } else { cells }
+}
+--- TESTS
+test "single cell" { assert(rule30_step(2u64) == 7u64) }
+test "bit0 wraps" { assert(rule30_step(1u64) == 9223372036854775811u64) }
+test "zero" { assert(rule30_step(0u64) == 0u64) }
+test "all ones" { assert(rule30_step(18446744073709551615u64) == 0u64) }
+--- check rc=0
+ok: check
+--- test rc=1
+query-v2 test scope=workspace
+sandbox.all ones (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.all ones (lib.blood:13)
+18446744073709551615 != 0
+
+  rerun: blood test 'sandbox.all ones' --engine native
+sandbox.bit0 wraps (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.bit0 wraps (lib.blood:11)
+1 != 9223372036854775811
+
+  rerun: blood test 'sandbox.bit0 wraps' --engine native
+sandbox.single cell (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.single cell (lib.blood:10)
+2 != 7
+
+  rerun: blood test 'sandbox.single cell' --engine native
+sandbox.zero (depth 0, Direct) native
+  fail cases=1: blood trap: integer_overflow in sandbox:sandbox.rule30_step at lib.blood:7
+backtrace:
+  #0 sandbox_sandbox.rule30_step (0x560ae0547df8)
+  #1 sandbox_sandbox.zero (0x560ae0547f02)
+  #2 entry.report (0x560ae0547ff7)
+  #3 main (0x560ae0548388)
+  #4 0x7f28c1c27780
+  #5 0x7f28c1c278b8
+  #6 _start (0x560ae0544424)
+
+  rerun: blood test sandbox.zero --engine native
+listed=0 picked=4 executed=4 passed=0 failed=4 skipped=0 refused=0
+=================== e1_t0.0  temp=0.0 seed=42
+--- PROMPT (e1.txt)
+namespace sandbox
+
+/// Return the larger of two integers.
+pub fn max_u64(a: u64, b: u64) -> u64 {
+--- OUTPUT
+    if a > b { a } else { b }
+}
+--- TESTS
+test "a" { assert(max_u64(3u64, 9u64) == 9u64) }
+test "b" { assert(max_u64(9u64, 3u64) == 9u64) }
+--- check rc=0
+ok: check
+--- test rc=0
+ok listed=0 picked=2 executed=2 passed=2 failed=0 skipped=0 refused=0
+=================== e1_t0.25  temp=0.25 seed=1
+--- PROMPT (e1.txt)
+namespace sandbox
+
+/// Return the larger of two integers.
+pub fn max_u64(a: u64, b: u64) -> u64 {
+--- OUTPUT
+    if a > b { a } else { b }
+}
+--- TESTS
+test "a" { assert(max_u64(3u64, 9u64) == 9u64) }
+test "b" { assert(max_u64(9u64, 3u64) == 9u64) }
+--- check rc=0
+ok: check
+--- test rc=0
+ok listed=0 picked=2 executed=0 passed=2 failed=0 skipped=0 refused=0 cached=2
+=================== e1_t0.55  temp=0.55 seed=2
+--- PROMPT (e1.txt)
+namespace sandbox
+
+/// Return the larger of two integers.
+pub fn max_u64(a: u64, b: u64) -> u64 {
+--- OUTPUT
+    if a < b { a } else { b }
+}
+--- TESTS
+test "a" { assert(max_u64(3u64, 9u64) == 9u64) }
+test "b" { assert(max_u64(9u64, 3u64) == 9u64) }
+--- check rc=0
+ok: check
+--- test rc=1
+query-v2 test scope=workspace
+sandbox.a (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.a (lib.blood:8)
+3 != 9
+
+  rerun: blood test sandbox.a --engine native
+sandbox.b (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.b (lib.blood:9)
+3 != 9
+
+  rerun: blood test sandbox.b --engine native
+listed=0 picked=2 executed=2 passed=0 failed=2 skipped=0 refused=0
+=================== e2_t0.0  temp=0.0 seed=42
+--- PROMPT (e2.txt)
+namespace sandbox
+
+/// Greatest common divisor of a and b using the Euclidean algorithm.
+pub fn gcd(a: u64, b: u64) -> u64 {
+--- OUTPUT
+    let x = a.to_i64()
+    let y = b.to_i64()
+    let z = a.to_i64()
+    (x.to_i64() << 32) | (y.to_i64() << 16) | (z.to_i64() << 8)
+}
+--- TESTS
+test "a" { assert(gcd(48u64, 18u64) == 6u64) }
+test "b" { assert(gcd(17u64, 5u64) == 1u64) }
+test "c" { assert(gcd(0u64, 7u64) == 7u64) }
+--- check rc=1
+[check] rejected dot_call: no method `.to_i64` on `i64` (sandbox.gcd) at lib.blood:8:6 (expr 12)
+ --> lib.blood:8:6
+  |
+8 |     (x.to_i64() << 32) | (y.to_i64() << 16) | (z.to_i64() << 8)
+  hint: read a number from a `str` with `std.num.parse_u64(s)?`, `std.num.parse_i64(s)?` or `std.num.parse_f64(s)?`; a value that has the type already needs no conversion
+error: 1 definition(s) refused
+--- test rc=-
+(skipped)
+=================== e2_t0.25  temp=0.25 seed=1
+--- PROMPT (e2.txt)
+namespace sandbox
+
+/// Greatest common divisor of a and b using the Euclidean algorithm.
+pub fn gcd(a: u64, b: u64) -> u64 {
+--- OUTPUT
+    let x = a.to_u64()
+    let y = b.to_u64()
+    if x >= 0x8000_0000_0000_0000 { (x + 0x9E37_79B9_7F4A_7C15).to_u64() << 32 | y.to_u64() } else { (x + 0x9E37_79B9_7F4A_7C15).to_u64() << 24 | y.to_u64() }
+}
+--- TESTS
+test "a" { assert(gcd(48u64, 18u64) == 6u64) }
+test "b" { assert(gcd(17u64, 5u64) == 1u64) }
+test "c" { assert(gcd(0u64, 7u64) == 7u64) }
+--- check rc=1
+[check] rejected dot_call: no method `.to_u64` on `u64` (sandbox.gcd) at lib.blood:5:13 (expr 1)
+ --> lib.blood:5:13
+  |
+5 |     let x = a.to_u64()
+  hint: read a number from a `str` with `std.num.parse_u64(s)?`, `std.num.parse_i64(s)?` or `std.num.parse_f64(s)?`; a value that has the type already needs no conversion
+error: 1 definition(s) refused
+--- test rc=-
+(skipped)
+=================== e2_t0.55  temp=0.55 seed=2
+--- PROMPT (e2.txt)
+namespace sandbox
+
+/// Greatest common divisor of a and b using the Euclidean algorithm.
+pub fn gcd(a: u64, b: u64) -> u64 {
+--- OUTPUT
+    let x: u64 = 1
+    while x != 0 {
+        x = (x << 2) | ((b << 16) + a)
+        x = (x << 18) | ((b << 24) + a)
+    }
+    x
+}
+--- TESTS
+test "a" { assert(gcd(48u64, 18u64) == 6u64) }
+test "b" { assert(gcd(17u64, 5u64) == 1u64) }
+test "c" { assert(gcd(0u64, 7u64) == 7u64) }
+--- check rc=0
+ok: check
+--- test rc=1
+query-v2 test scope=workspace
+sandbox.a (depth 0, Direct) native
+  timeout cases=1: case timed out after 30000 ms
+  rerun: blood test sandbox.a --engine native --timeout='sandbox.a=60'
+sandbox.b (depth 0, Direct) native
+  timeout cases=1: case timed out after 30000 ms
+  rerun: blood test sandbox.b --engine native --timeout='sandbox.b=60'
+sandbox.c (depth 0, Direct) native
+  timeout cases=1: case timed out after 30000 ms
+  rerun: blood test sandbox.c --engine native --timeout='sandbox.c=60'
+listed=0 picked=3 executed=3 passed=0 failed=3 skipped=0 refused=0
+=================== e3_t0.0  temp=0.0 seed=42
+--- PROMPT (e3.txt)
+namespace sandbox
+
+/// Sum of all elements of a slice.
+pub fn sum(xs: [u64]) -> u64 {
+--- OUTPUT
+    let n: u64 = 0
+    for x in xs { n += if x > 128 { 1 } else { 0 } }
+    n
+}
+--- TESTS
+test "a" {
+    let v: Vec<u64> = Vec.with_capacity(3u64)
+    v.push(1u64)
+    v.push(2u64)
+    v.push(39u64)
+    assert(sum(v.view_of()) == 42u64)
+}
+--- check rc=0
+ok: check
+--- test rc=1
+query-v2 test scope=workspace
+sandbox.a (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.a (lib.blood:15)
+0 != 42
+
+  rerun: blood test sandbox.a --engine native
+listed=0 picked=1 executed=1 passed=0 failed=1 skipped=0 refused=0
+=================== e3_t0.25  temp=0.25 seed=1
+--- PROMPT (e3.txt)
+namespace sandbox
+
+/// Sum of all elements of a slice.
+pub fn sum(xs: [u64]) -> u64 {
+--- OUTPUT
+    let n: u64 = 0
+    for x in xs {
+        n += if x > 128 { 1 } else { 0 }
+    }
+    x
+}
+--- TESTS
+test "a" {
+    let v: Vec<u64> = Vec.with_capacity(3u64)
+    v.push(1u64)
+    v.push(2u64)
+    v.push(39u64)
+    assert(sum(v.view_of()) == 42u64)
+}
+--- check rc=1
+[load] rejected unbound_name: x (lib.blood) at lib.blood:9:5
+ --> lib.blood:9:5
+  |
+9 |     x
+--- test rc=-
+(skipped)
+=================== e3_t0.55  temp=0.55 seed=2
+--- PROMPT (e3.txt)
+namespace sandbox
+
+/// Sum of all elements of a slice.
+pub fn sum(xs: [u64]) -> u64 {
+--- OUTPUT
+    let n = xs.len()
+    if n == 0 { return 0 }
+    for i in 0..n { let x = xs[i]; if x > 0 { n += 1 } }
+    n
+}
+--- TESTS
+test "a" {
+    let v: Vec<u64> = Vec.with_capacity(3u64)
+    v.push(1u64)
+    v.push(2u64)
+    v.push(39u64)
+    assert(sum(v.view_of()) == 42u64)
+}
+--- check rc=0
+ok: check
+--- test rc=1
+query-v2 test scope=workspace
+sandbox.a (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.a (lib.blood:16)
+6 != 42
+
+  rerun: blood test sandbox.a --engine native
+listed=0 picked=1 executed=1 passed=0 failed=1 skipped=0 refused=0
+=================== e3_t0.85  temp=0.85 seed=3
+--- PROMPT (e3.txt)
+namespace sandbox
+
+/// Sum of all elements of a slice.
+pub fn sum(xs: [u64]) -> u64 {
+--- OUTPUT
+    let n: u64 = 0
+    for x in xs { n += 1 }
+    n
+}
+--- TESTS
+test "a" {
+    let v: Vec<u64> = Vec.with_capacity(3u64)
+    v.push(1u64)
+    v.push(2u64)
+    v.push(39u64)
+    assert(sum(v.view_of()) == 42u64)
+}
+--- check rc=0
+ok: check
+--- test rc=1
+query-v2 test scope=workspace
+sandbox.a (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.a (lib.blood:15)
+3 != 42
+
+  rerun: blood test sandbox.a --engine native
+listed=0 picked=1 executed=1 passed=0 failed=1 skipped=0 refused=0
+=================== e4_t0.0  temp=0.0 seed=42
+--- PROMPT (e4.txt)
+namespace sandbox
+
+/// FNV-1a 64-bit hash of a slice of bytes (offset basis 14695981039346656037, prime 1099511628211).
+pub fn fnv1a(data: [u8]) -> u64 {
+--- OUTPUT
+    let n = data.len()
+    if n < 4u64 { return 0u64 }
+    let v: u64 = 0u64
+    for i in 0u64..4u64 {
+        v = v | (data[i].to_u64() << (8u64 * i))
+    }
+    v
+}
+--- TESTS
+test "empty" {
+    let v: Vec<u8> = Vec.with_capacity(1u64)
+    assert(fnv1a(v.view_of()) == 14695981039346656037u64)
+}
+test "a" {
+    let v: Vec<u8> = Vec.with_capacity(1u64)
+    v.push(97u8)
+    assert(fnv1a(v.view_of()) == 12638187200555641996u64)
+}
+--- check rc=0
+ok: check
+--- test rc=1
+query-v2 test scope=workspace
+sandbox.a (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.a (lib.blood:21)
+0 != 12638187200555641996
+
+  rerun: blood test sandbox.a --engine native
+sandbox.empty (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.empty (lib.blood:16)
+0 != 14695981039346656037
+
+  rerun: blood test sandbox.empty --engine native
+listed=0 picked=2 executed=2 passed=0 failed=2 skipped=0 refused=0
+=================== e4_t0.25  temp=0.25 seed=1
+--- PROMPT (e4.txt)
+namespace sandbox
+
+/// FNV-1a 64-bit hash of a slice of bytes (offset basis 14695981039346656037, prime 1099511628211).
+pub fn fnv1a(data: [u8]) -> u64 {
+--- OUTPUT
+    let n = data.len()
+    if n < 4u64 { return 0u64 }
+    if n > 16u64 { return 16u64 }
+    (n + 32u64) / 32u64
+}
+--- TESTS
+test "empty" {
+    let v: Vec<u8> = Vec.with_capacity(1u64)
+    assert(fnv1a(v.view_of()) == 14695981039346656037u64)
+}
+test "a" {
+    let v: Vec<u8> = Vec.with_capacity(1u64)
+    v.push(97u8)
+    assert(fnv1a(v.view_of()) == 12638187200555641996u64)
+}
+--- check rc=0
+ok: check
+--- test rc=1
+query-v2 test scope=workspace
+sandbox.a (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.a (lib.blood:18)
+0 != 12638187200555641996
+
+  rerun: blood test sandbox.a --engine native
+sandbox.empty (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.empty (lib.blood:13)
+0 != 14695981039346656037
+
+  rerun: blood test sandbox.empty --engine native
+listed=0 picked=2 executed=2 passed=0 failed=2 skipped=0 refused=0
+=================== e4_t0.55  temp=0.55 seed=2
+--- PROMPT (e4.txt)
+namespace sandbox
+
+/// FNV-1a 64-bit hash of a slice of bytes (offset basis 14695981039346656037, prime 1099511628211).
+pub fn fnv1a(data: [u8]) -> u64 {
+--- OUTPUT
+    let n: u64 = 0
+    for i in 0u64..data.len {
+        n = n * 10 + (data[i] ^ data[i]).to_u64()
+    }
+    1000
+}
+--- TESTS
+test "empty" {
+    let v: Vec<u8> = Vec.with_capacity(1u64)
+    assert(fnv1a(v.view_of()) == 14695981039346656037u64)
+}
+test "a" {
+    let v: Vec<u8> = Vec.with_capacity(1u64)
+    v.push(97u8)
+    assert(fnv1a(v.view_of()) == 12638187200555641996u64)
+}
+--- check rc=0
+ok: check
+--- test rc=1
+query-v2 test scope=workspace
+sandbox.a (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.a (lib.blood:19)
+1000 != 12638187200555641996
+
+  rerun: blood test sandbox.a --engine native
+sandbox.empty (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.empty (lib.blood:14)
+1000 != 14695981039346656037
+
+  rerun: blood test sandbox.empty --engine native
+listed=0 picked=2 executed=2 passed=0 failed=2 skipped=0 refused=0
+=================== e4_t0.85  temp=0.85 seed=3
+--- PROMPT (e4.txt)
+namespace sandbox
+
+/// FNV-1a 64-bit hash of a slice of bytes (offset basis 14695981039346656037, prime 1099511628211).
+pub fn fnv1a(data: [u8]) -> u64 {
+--- OUTPUT
+    let n = data.len()
+    if n < 32u64 { 32u64 } else if n >= 32u64 { 32u64 + 32u64 } else { n.to_u64() }
+}
+--- TESTS
+test "empty" {
+    let v: Vec<u8> = Vec.with_capacity(1u64)
+    assert(fnv1a(v.view_of()) == 14695981039346656037u64)
+}
+test "a" {
+    let v: Vec<u8> = Vec.with_capacity(1u64)
+    v.push(97u8)
+    assert(fnv1a(v.view_of()) == 12638187200555641996u64)
+}
+--- check rc=1
+[check] rejected dot_call: no method `.to_u64` on `u64` (sandbox.fnv1a) at lib.blood:6:72 (expr 15)
+ --> lib.blood:6:72
+  |
+6 |     if n < 32u64 { 32u64 } else if n >= 32u64 { 32u64 + 32u64 } else { n.to_u64() }
+  hint: read a number from a `str` with `std.num.parse_u64(s)?`, `std.num.parse_i64(s)?` or `std.num.parse_f64(s)?`; a value that has the type already needs no conversion
+error: 1 definition(s) refused
+--- test rc=-
+(skipped)
+
+######################################################################
+# PASS-RATE SWEEP (CPU runner gen_cpu; 25 samples: temp 0 seed 42, then temps .25/.55/.85 x seeds 1-8)
+# fb_*/prefill_*: no --stop-brace, cut at first column-0 "}". All samples: sweep/<task>/res.json
+######################################################################
+
+=================== sweep:max  {'PASS': 19, 'wrong': 5, 'nocompile': 1}
+--- PROMPT
+namespace sandbox
+
+/// Return the larger of two integers.
+pub fn max_u64(a: u64, b: u64) -> u64 {
+
+--- TESTS
+test "t0" { assert(max_u64(3u64, 9u64) == 9u64) }
+test "t1" { assert(max_u64(9u64, 3u64) == 9u64) }
+
+--- OUTPUT t=0.0 seed=42 => PASS
+    if a > b { a } else { b }
+}
+--- blood
+ok listed=0 picked=2 executed=2 passed=2 failed=0 skipped=0 refused=0
+
+=================== sweep:absdiff  {'nocompile': 10, 'wrong': 15}
+--- PROMPT
+namespace sandbox
+
+/// Absolute difference of two unsigned integers.
+pub fn abs_diff(a: u64, b: u64) -> u64 {
+
+--- TESTS
+test "t0" { assert(abs_diff(3u64, 9u64) == 6u64) }
+test "t1" { assert(abs_diff(9u64, 3u64) == 6u64) }
+test "t2" { assert(abs_diff(4u64, 4u64) == 0u64) }
+
+--- OUTPUT t=0.0 seed=42 => nocompile
+    let x = a.to_i64()
+    let y = b.to_i64()
+    if x < 0 { 0 } else if y >= 0 { y / (0 - x) } else { y.to_u64() }
+}
+--- blood
+[check] rejected type_mismatch: expected `i64`, found `u64`: convert it with `.to_i64()` (sandbox.abs_diff) at lib.blood:7:58 (expr 20)
+ --> lib.blood:7:58
+  |
+7 |     if x < 0 { 0 } else if y >= 0 { y / (0 - x) } else { y.to_u64() }
+error: 1 definition(s) refused
+--- OUTPUT t=0.55 seed=1 => wrong
+    if a >= b { a } else { b }
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.t0 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t0 (lib.blood:8)
+9 != 6
+
+  rerun: blood test sandbox.t0 --engine native
+sandbox.t1 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t1 (lib.blood:9)
+9 != 6
+
+  rerun: blood test sandbox.t1 --engine native
+sandbox.t2 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t2 (lib.blood:10)
+4 != 0
+
+  rerun: blood test sandbox.t2 --engine native
+listed=0 picked=3 executed=3 passed=0 failed=3 skipped=0 refused=0
+--- OUTPUT t=0.85 seed=1 => wrong
+    if a >= 1u64 && b <= 1u64 { 1u64 } else { b }
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.t0 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t0 (lib.blood:8)
+9 != 6
+
+  rerun: blood test sandbox.t0 --engine native
+sandbox.t1 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t1 (lib.blood:9)
+3 != 6
+
+  rerun: blood test sandbox.t1 --engine native
+sandbox.t2 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t2 (lib.blood:10)
+4 != 0
+
+  rerun: blood test sandbox.t2 --engine native
+listed=0 picked=3 executed=3 passed=0 failed=3 skipped=0 refused=0
+
+=================== sweep:clamp  {'nocompile': 15, 'wrong': 8, 'trap': 1, 'PASS': 1}
+--- PROMPT
+namespace sandbox
+
+/// Clamp x to the inclusive range lo..hi.
+pub fn clamp(x: u64, lo: u64, hi: u64) -> u64 {
+
+--- TESTS
+test "t0" { assert(clamp(1u64, 3u64, 9u64) == 3u64) }
+test "t1" { assert(clamp(11u64, 3u64, 9u64) == 9u64) }
+test "t2" { assert(clamp(5u64, 3u64, 9u64) == 5u64) }
+
+--- OUTPUT t=0.0 seed=42 => nocompile
+    let x = if x > hi { hi } else { x }
+    assert x >= lo.range(0, lo.int())
+    x * x * x
+}
+--- blood
+[check] rejected dot_call: no method `.range` on `u64` (sandbox.clamp) at lib.blood:6:17 (expr 11)
+ --> lib.blood:6:17
+  |
+6 |     assert x >= lo.range(0, lo.int())
+error: 1 definition(s) refused
+--- OUTPUT t=0.55 seed=5 => PASS
+    if x < lo { lo } else if x > hi { hi } else { x }
+}
+--- blood
+ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0
+--- OUTPUT t=0.55 seed=1 => wrong
+    let mid = x / lo
+    if mid > hi { hi } else { 0u64 }
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.t0 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t0 (lib.blood:9)
+0 != 3
+
+  rerun: blood test sandbox.t0 --engine native
+sandbox.t1 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t1 (lib.blood:10)
+0 != 9
+
+  rerun: blood test sandbox.t1 --engine native
+sandbox.t2 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t2 (lib.blood:11)
+0 != 5
+
+  rerun: blood test sandbox.t2 --engine native
+listed=0 picked=3 executed=3 passed=0 failed=3 skipped=0 refused=0
+--- OUTPUT t=0.85 seed=1 => nocompile
+    let v = (x.to_u64() * hi..x.to_u64()) * lo.to_u64()
+    v | (v << ((hi.to_u32() + 1u64)) << lo.to_u32())
+}
+--- blood
+[check] rejected dot_call: no method `.to_u64` on `u64` (sandbox.clamp) at lib.blood:5:14 (expr 4)
+ --> lib.blood:5:14
+  |
+5 |     let v = (x.to_u64() * hi..x.to_u64()) * lo.to_u64()
+  hint: read a number from a `str` with `std.num.parse_u64(s)?`, `std.num.parse_i64(s)?` or `std.num.parse_f64(s)?`; a value that has the type already needs no conversion
+error: 1 definition(s) refused
+
+=================== sweep:pow2  {'PASS': 4, 'wrong': 17, 'nocompile': 4}
+--- PROMPT
+namespace sandbox
+
+/// True when x is a power of two.
+pub fn is_power_of_two(x: u64) -> bool {
+
+--- TESTS
+test "t0" { assert(is_power_of_two(1u64)) }
+test "t1" { assert(is_power_of_two(64u64)) }
+test "t2" { assert(!is_power_of_two(0u64)) }
+test "t3" { assert(!is_power_of_two(12u64)) }
+
+--- OUTPUT t=0.0 seed=42 => PASS
+    x != 0u64 && (x & (x - 1u64)) == 0u64
+}
+--- blood
+ok listed=0 picked=4 executed=4 passed=4 failed=0 skipped=0 refused=0
+--- OUTPUT t=0.55 seed=1 => wrong
+    (x & 0x0F) != 0
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.t1 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t1 (lib.blood:9)
+
+  rerun: blood test sandbox.t1 --engine native
+sandbox.t3 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t3 (lib.blood:11)
+
+  rerun: blood test sandbox.t3 --engine native
+listed=0 picked=4 executed=4 passed=2 failed=2 skipped=0 refused=0
+--- OUTPUT t=0.85 seed=1 => wrong
+    (x & 0x3Fu64) == 0x3Fu64
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.t0 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t0 (lib.blood:8)
+
+  rerun: blood test sandbox.t0 --engine native
+sandbox.t1 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t1 (lib.blood:9)
+
+  rerun: blood test sandbox.t1 --engine native
+listed=0 picked=4 executed=4 passed=2 failed=2 skipped=0 refused=0
+
+=================== sweep:popcount  {'wrong': 13, 'nocompile': 11, 'timeout': 1}
+--- PROMPT
+namespace sandbox
+
+/// Count the number of one bits in x.
+pub fn popcount(x: u64) -> u64 {
+
+--- TESTS
+test "t0" { assert(popcount(0u64) == 0u64) }
+test "t1" { assert(popcount(7u64) == 3u64) }
+test "t2" { assert(popcount(18446744073709551615u64) == 64u64) }
+test "t3" { assert(popcount(1024u64) == 1u64) }
+
+--- OUTPUT t=0.0 seed=42 => wrong
+    if x < 0 { 0 } else { x }
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.t1 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t1 (lib.blood:9)
+7 != 3
+
+  rerun: blood test sandbox.t1 --engine native
+sandbox.t2 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t2 (lib.blood:10)
+18446744073709551615 != 64
+
+  rerun: blood test sandbox.t2 --engine native
+sandbox.t3 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t3 (lib.blood:11)
+1024 != 1
+
+  rerun: blood test sandbox.t3 --engine native
+listed=0 picked=4 executed=4 passed=1 failed=3 skipped=0 refused=0
+--- OUTPUT t=0.55 seed=1 => nocompile
+    if x < 0x80 {
+        0
+    } else if x > 128 {
+        128
+    } else {
+    }
+}
+--- blood
+[check] rejected type_mismatch: expected `u64`, found `()` (sandbox.popcount) at expression 10 (in lib.blood:3:1)
+error: 1 definition(s) refused
+--- OUTPUT t=0.85 seed=1 => nocompile
+    if x.len >= 2 && x[0] == 1 && x[1] == 1 { 1 } else if x.len <= 2 { 1 } else { 0 }
+}
+--- blood
+[check] rejected unknown_field: no `len` field on this type: use one of the type's fields, or call the length method `x.len()` (sandbox.popcount) at lib.blood:5:8 (expr 4)
+ --> lib.blood:5:8
+  |
+5 |     if x.len >= 2 && x[0] == 1 && x[1] == 1 { 1 } else if x.len <= 2 { 1 } else { 0 }
+  hint: `len` and `is_empty` are methods: write `v.len()` (on `str`, `[T]`, `[T; N]`, `Vec<T>`, `Map<K, V>`, `Set<T>` and `std.bytes.Bytes`) and `v.is_empty()`, and use `v.cap()` only where the collection declares it
+error: 1 definition(s) refused
+
+=================== sweep:gcd  {'wrong': 5, 'nocompile': 16, 'timeout': 2, 'trap': 2}
+--- PROMPT
+namespace sandbox
+
+/// Greatest common divisor of a and b using the Euclidean algorithm.
+pub fn gcd(a: u64, b: u64) -> u64 {
+
+--- TESTS
+test "t0" { assert(gcd(48u64, 18u64) == 6u64) }
+test "t1" { assert(gcd(17u64, 5u64) == 1u64) }
+test "t2" { assert(gcd(0u64, 7u64) == 7u64) }
+
+--- OUTPUT t=0.0 seed=42 => wrong
+    let x = a.to_i64()
+    let y = b.to_i64()
+    (x.to_u64() * y.to_u64() << 32) | (x.to_u64() * y.to_u64())
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.t0 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t0 (lib.blood:10)
+3710851744608 != 6
+
+  rerun: blood test sandbox.t0 --engine native
+sandbox.t1 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t1 (lib.blood:11)
+365072220245 != 1
+
+  rerun: blood test sandbox.t1 --engine native
+sandbox.t2 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t2 (lib.blood:12)
+0 != 7
+
+  rerun: blood test sandbox.t2 --engine native
+listed=0 picked=3 executed=3 passed=0 failed=3 skipped=0 refused=0
+--- OUTPUT t=0.55 seed=1 => timeout
+    let v: u64 = 1u64
+    while a < b { v }
+    while b > 0u64 && v > 0xffffffffu64 { v -= b }
+    v
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.t0 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t0 (lib.blood:11)
+1 != 6
+
+  rerun: blood test sandbox.t0 --engine native
+sandbox.t2 (depth 0, Direct) native
+  timeout cases=1: case timed out after 30000 ms
+  rerun: blood test sandbox.t2 --engine native --timeout='sandbox.t2=60'
+listed=0 picked=3 executed=3 passed=1 failed=2 skipped=0 refused=0
+--- OUTPUT t=0.85 seed=1 => nocompile
+    let n = if a > b { a - b } else { b - a }
+    let off = n / (a + 168)
+    if off + 2 > n { off } else { off.to_u64() }
+}
+--- blood
+[check] rejected dot_call: no method `.to_u64` on `u64` (sandbox.gcd) at lib.blood:7:35 (expr 24)
+ --> lib.blood:7:35
+  |
+7 |     if off + 2 > n { off } else { off.to_u64() }
+  hint: read a number from a `str` with `std.num.parse_u64(s)?`, `std.num.parse_i64(s)?` or `std.num.parse_f64(s)?`; a value that has the type already needs no conversion
+error: 1 definition(s) refused
+
+=================== sweep:fact  {'wrong': 13, 'nocompile': 12}
+--- PROMPT
+namespace sandbox
+
+/// Factorial of n.
+pub fn factorial(n: u64) -> u64 {
+
+--- TESTS
+test "t0" { assert(factorial(0u64) == 1u64) }
+test "t1" { assert(factorial(5u64) == 120u64) }
+
+--- OUTPUT t=0.0 seed=42 => wrong
+    if n <= 1 { 0 } else if n >= 3 { n - 1 } else { n }
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.t0 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t0 (lib.blood:8)
+0 != 1
+
+  rerun: blood test sandbox.t0 --engine native
+sandbox.t1 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t1 (lib.blood:9)
+4 != 120
+
+  rerun: blood test sandbox.t1 --engine native
+listed=0 picked=2 executed=2 passed=0 failed=2 skipped=0 refused=0
+--- OUTPUT t=0.55 seed=1 => nocompile
+    let n = (n * 256 + 0x80000000).to_u64()
+    if n < 256 { 256 } else { n.to_u64() }
+}
+--- blood
+[check] rejected dot_call: no method `.to_u64` on `u64` (sandbox.factorial) at lib.blood:5:13 (expr 1)
+ --> lib.blood:5:13
+  |
+5 |     let n = (n * 256 + 0x80000000).to_u64()
+  hint: read a number from a `str` with `std.num.parse_u64(s)?`, `std.num.parse_i64(s)?` or `std.num.parse_f64(s)?`; a value that has the type already needs no conversion
+error: 1 definition(s) refused
+--- OUTPUT t=0.85 seed=1 => nocompile
+    let a: u64 = n.to_u64() + 1
+    let b: u64 = (n + 32) / 32
+    (a + b) / 12
+}
+--- blood
+[check] rejected dot_call: no method `.to_u64` on `u64` (sandbox.factorial) at lib.blood:5:18 (expr 2)
+ --> lib.blood:5:18
+  |
+5 |     let a: u64 = n.to_u64() + 1
+  hint: read a number from a `str` with `std.num.parse_u64(s)?`, `std.num.parse_i64(s)?` or `std.num.parse_f64(s)?`; a value that has the type already needs no conversion
+error: 1 definition(s) refused
+
+=================== sweep:rotl  {'trap': 3, 'nocompile': 14, 'timeout': 2, 'wrong': 6}
+--- PROMPT
+namespace sandbox
+
+/// Rotate the bits of x left by one.
+pub fn rotl1(x: u64) -> u64 {
+
+--- TESTS
+test "t0" { assert(rotl1(1u64) == 2u64) }
+test "t1" { assert(rotl1(9223372036854775808u64) == 1u64) }
+
+--- OUTPUT t=0.0 seed=42 => trap
+    let x = (x * 1000).to_i64()
+    ((x * 100 + 10) / 10).to_u64()
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.t0 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t0 (lib.blood:9)
+10001 != 2
+
+  rerun: blood test sandbox.t0 --engine native
+sandbox.t1 (depth 0, Direct) native
+  fail cases=1: blood trap: integer_overflow in sandbox:sandbox.rotl1 at lib.blood:5
+backtrace:
+  #0 sandbox_sandbox.rotl1 (0x5591466a3c0e)
+  #1 sandbox_sandbox.t1 (0x5591466a3d58)
+  #2 entry.report (0x5591466a3e32)
+  #3 main (0x5591466a41c8)
+  #4 0x7f6e33627780
+  #5 0x7f6e336278b8
+  #6 _start (0x5591466a03e4)
+
+  rerun: blood test sandbox.t1 --engine native
+listed=0 picked=2 executed=2 passed=0 failed=2 skipped=0 refused=0
+--- OUTPUT t=0.55 seed=1 => wrong
+    let left: u64 = 1
+    let r: u64 = 0
+    while left > 0 {
+        r += 1
+        left -= left
+    }
+    r
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.t0 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t0 (lib.blood:14)
+1 != 2
+
+  rerun: blood test sandbox.t0 --engine native
+listed=0 picked=2 executed=2 passed=1 failed=1 skipped=0 refused=0
+--- OUTPUT t=0.85 seed=1 => nocompile
+    let z = z.wrapping_mul(6_966_8765_536)
+    z = (z ^ (z >> 30)).wrapping_mul(10_966_8765_536)
+    z = (z ^ (z >> 27)).wrapping_mul(3_864_8765_878)
+    z ^ (Z_STD_HOLD_BYTES.wrapping_add(X_STD_STORED_BYTES.wrapping_sub(X_STD_STORED_COLOR.wrapping_sub(X_MAX_BITS)))).wrapping_add(X_MAX_COLOR_BYTES)
+}
+--- blood
+[load] rejected unbound_name: z (lib.blood) at lib.blood:5:13
+ --> lib.blood:5:13
+  |
+5 |     let z = z.wrapping_mul(6_966_8765_536)
+
+=================== sweep:sum  {'wrong': 10, 'nocompile': 11, 'PASS': 4}
+--- PROMPT
+namespace sandbox
+
+/// Sum of all elements of a slice.
+pub fn sum(xs: [u64]) -> u64 {
+
+--- TESTS
+test "s3" {
+    let v: Vec<u64> = Vec.with_capacity(8u64)
+    v.push(1u64)
+    v.push(2u64)
+    v.push(39u64)
+    assert(sum(v.view_of()) == 42u64)
+}
+test "s0" {
+    let v: Vec<u64> = Vec.with_capacity(8u64)
+    assert(sum(v.view_of()) == 0u64)
+}
+
+--- OUTPUT t=0.0 seed=42 => wrong
+    let n: u64 = 0
+    for x in xs { n += if x > 128 { 1 } else { 0 } }
+    n
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.s3 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.s3 (lib.blood:15)
+0 != 42
+
+  rerun: blood test sandbox.s3 --engine native
+listed=0 picked=2 executed=2 passed=1 failed=1 skipped=0 refused=0
+--- OUTPUT t=0.55 seed=4 => PASS
+    let s: u64 = 0
+    for x in xs { s += x }
+    s
+}
+--- blood
+ok listed=0 picked=2 executed=2 passed=2 failed=0 skipped=0 refused=0
+--- OUTPUT t=0.85 seed=1 => PASS
+    let s: u64 = 0
+    for x in xs {
+        s += x
+    }
+    s
+}
+--- blood
+ok listed=0 picked=2 executed=0 passed=2 failed=0 skipped=0 refused=0 cached=2
+--- OUTPUT t=0.85 seed=4 => PASS
+    let total: u64 = 0
+    for x in xs {
+        total += x
+    }
+    total
+}
+--- blood
+ok listed=0 picked=2 executed=0 passed=2 failed=0 skipped=0 refused=0 cached=2
+--- OUTPUT t=0.55 seed=1 => nocompile
+    let n: u64 = 0
+    for x in xs {
+        n += if x < 0 { -1 } else { 0 }
+    }
+    n
+}
+--- blood
+[check] rejected literal_out_of_range (sandbox.sum) at lib.blood:7:25 (expr 13)
+ --> lib.blood:7:25
+  |
+7 |         n += if x < 0 { -1 } else { 0 }
+  hint: an unsigned number is never negative; the last item of a list is `xs[xs.len() - 1]`
+error: 1 definition(s) refused
+
+=================== sweep:sum_example  {'nocompile': 10, 'wrong': 7, 'PASS': 7, 'trap': 1}
+--- PROMPT
+namespace sandbox
+
+/// Largest element of a slice, or zero when empty.
+pub fn largest(xs: [u64]) -> u64 {
+    let best: u64 = 0u64
+    for i in 0u64..xs.len() {
+        if xs[i] > best { best = xs[i] }
+    }
+    best
+}
+
+/// Sum of all elements of a slice.
+pub fn sum(xs: [u64]) -> u64 {
+
+--- TESTS
+test "s3" {
+    let v: Vec<u64> = Vec.with_capacity(8u64)
+    v.push(1u64)
+    v.push(2u64)
+    v.push(39u64)
+    assert(sum(v.view_of()) == 42u64)
+}
+test "s0" {
+    let v: Vec<u64> = Vec.with_capacity(8u64)
+    assert(sum(v.view_of()) == 0u64)
+}
+
+--- OUTPUT t=0.0 seed=42 => nocompile
+    let n: u64 = 0
+    for x in xs {
+        n += if x > 0 { 1 } else { 0 }
+    }
+    x
+}
+--- blood
+[load] rejected unbound_name: x (lib.blood) at lib.blood:18:5
+  --> lib.blood:18:5
+   |
+18 |     x
+--- OUTPUT t=0.25 seed=3 => PASS
+    let n: u64 = 0
+    for x in xs {
+        n += if x > 0 { x } else { 0 }
+    }
+    n
+}
+--- blood
+ok listed=0 picked=2 executed=2 passed=2 failed=0 skipped=0 refused=0
+--- OUTPUT t=0.55 seed=2 => PASS
+    let n = xs.len()
+    if n == 0 { return 0 }
+    let sum: u64 = 0
+    for i in 0..n { sum = sum + xs[i] }
+    sum
+}
+--- blood
+ok listed=0 picked=2 executed=2 passed=2 failed=0 skipped=0 refused=0
+--- OUTPUT t=0.55 seed=1 => wrong
+    let n: u64 = 0
+    for x in xs { n += if x > 1 { 1 } else { 0 } }
+    n
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.s3 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.s3 (lib.blood:24)
+2 != 42
+
+  rerun: blood test sandbox.s3 --engine native
+listed=0 picked=2 executed=2 passed=1 failed=1 skipped=0 refused=0
+--- OUTPUT t=0.85 seed=1 => PASS
+    let sum: u64 = 0
+    for x in xs {
+        sum += x
+    }
+    sum
+}
+--- blood
+ok listed=0 picked=2 executed=2 passed=2 failed=0 skipped=0 refused=0
+
+=================== sweep:r30cell  {'wrong': 5, 'trap': 1, 'nocompile': 19}
+--- PROMPT
+namespace sandbox
+
+/// Rule 30 for one cell. l, c and r are each 0 or 1. Returns l xor (c or r).
+pub fn rule30_cell(l: u64, c: u64, r: u64) -> u64 {
+
+--- TESTS
+test "t0" { assert(rule30_cell(0u64,0u64,0u64) == 0u64) }
+test "t1" { assert(rule30_cell(1u64,0u64,0u64) == 1u64) }
+test "t2" { assert(rule30_cell(1u64,1u64,0u64) == 0u64) }
+test "t3" { assert(rule30_cell(0u64,0u64,1u64) == 1u64) }
+test "t4" { assert(rule30_cell(0u64,1u64,1u64) == 1u64) }
+
+--- OUTPUT t=0.0 seed=42 => wrong
+    if c == 0 { return 0 }
+    let lim = ((c >> 3) & 1) * 16
+    let r = ((lim >> 1) & 1) * 2
+    let g = (lim & 1) * 3
+    if r != 0 { (g << 1) + (r << 2) + g } else { 0 }
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.t1 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t1 (lib.blood:13)
+0 != 1
+
+  rerun: blood test sandbox.t1 --engine native
+sandbox.t3 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t3 (lib.blood:15)
+0 != 1
+
+  rerun: blood test sandbox.t3 --engine native
+sandbox.t4 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t4 (lib.blood:16)
+0 != 1
+
+  rerun: blood test sandbox.t4 --engine native
+listed=0 picked=5 executed=5 passed=2 failed=3 skipped=0 refused=0
+--- OUTPUT t=0.55 seed=1 => nocompile
+    let lim = if c >= 0x10000 { 0x10000 } else if c >= 0x20000 { 100000000u64 } else { 0x10000 + lim.to_u64() }
+    let m = (lim >> 40) & 0xffffff
+    let r = ((m >> 31) & 0xffffff) | (((m & 0x00ff) << 31) << 31)
+    r.to_u64()
+}
+--- blood
+[load] rejected unbound_name: lim (lib.blood) at lib.blood:5:98
+ --> lib.blood:5:98
+  |
+5 |     let lim = if c >= 0x10000 { 0x10000 } else if c >= 0x20000 { 100000000u64 } else { 0x10000 + lim.to_u64() }
+--- OUTPUT t=0.85 seed=1 => nocompile
+    let x = c; let y = c; r = r
+    let r: u64 = r
+    while r < r {
+        x = (x << 16) | (y << 8) | x + 1
+    }
+    x
+}
+--- blood
+[check] rejected cannot_mutate_immutable_borrow: this parameter is a read borrow, so it cannot be written through: declare it `mut` in the signature (`mut x: T`) and pass `mut x` at every call site, or mutate an owned `x.clone()` (sandbox.rule30_cell) at lib.blood:5:27 (expr 6)
+ --> lib.blood:5:27
+  |
+5 |     let x = c; let y = c; r = r
+error: 1 definition(s) refused
+
+=================== sweep:life_cell  {'wrong': 19, 'nocompile': 6}
+--- PROMPT
+namespace sandbox
+
+/// Conway Game of Life: a live cell survives with 2 or 3 neighbors, a dead cell is born with exactly 3.
+pub fn life_next(alive: bool, neighbors: u64) -> bool {
+
+--- TESTS
+test "t0" { assert(life_next(true, 2u64)) }
+test "t1" { assert(life_next(true, 3u64)) }
+test "t2" { assert(life_next(false, 3u64)) }
+test "t3" { assert(!life_next(false, 2u64)) }
+test "t4" { assert(!life_next(true, 4u64)) }
+test "t5" { assert(!life_next(true, 1u64)) }
+
+--- OUTPUT t=0.0 seed=42 => wrong
+    alive && neighbors >= 3u64 && alive && neighbors <= 2u64
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.t0 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t0 (lib.blood:8)
+
+  rerun: blood test sandbox.t0 --engine native
+sandbox.t1 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t1 (lib.blood:9)
+
+  rerun: blood test sandbox.t1 --engine native
+sandbox.t2 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t2 (lib.blood:10)
+
+  rerun: blood test sandbox.t2 --engine native
+listed=0 picked=6 executed=6 passed=3 failed=3 skipped=0 refused=0
+--- OUTPUT t=0.55 seed=1 => wrong
+    alive && alive && neighbors >= 3u64
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.t0 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t0 (lib.blood:8)
+
+  rerun: blood test sandbox.t0 --engine native
+sandbox.t2 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t2 (lib.blood:10)
+
+  rerun: blood test sandbox.t2 --engine native
+sandbox.t4 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t4 (lib.blood:12)
+
+  rerun: blood test sandbox.t4 --engine native
+listed=0 picked=6 executed=6 passed=3 failed=3 skipped=0 refused=0
+--- OUTPUT t=0.85 seed=1 => nocompile
+    alive && alive && neighbors >= 3 && neighbors
+}
+--- blood
+[check] rejected type_mismatch: expected `bool`, found `u64` (sandbox.life_next) at lib.blood:5:41 (expr 8)
+ --> lib.blood:5:41
+  |
+5 |     alive && alive && neighbors >= 3 && neighbors
+error: 1 definition(s) refused
+
+=================== sweep:fnv  {'wrong': 21, 'nocompile': 4}
+--- PROMPT
+namespace sandbox
+
+/// FNV-1a 64-bit hash of a slice of bytes (offset basis 14695981039346656037, prime 1099511628211).
+pub fn fnv1a(data: [u8]) -> u64 {
+
+--- TESTS
+test "s0" {
+    let v: Vec<u8> = Vec.with_capacity(8u64)
+    assert(fnv1a(v.view_of()) == 14695981039346656037u64)
+}
+test "s1" {
+    let v: Vec<u8> = Vec.with_capacity(8u64)
+    v.push(97u8)
+    assert(fnv1a(v.view_of()) == 12638187200555641996u64)
+}
+
+--- OUTPUT t=0.0 seed=42 => wrong
+    let n = data.len()
+    if n < 4u64 { return 0u64 }
+    let v: u64 = 0u64
+    for i in 0u64..4u64 {
+        v = v | (data[i].to_u64() << (8u64 * i))
+    }
+    v
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.s0 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.s0 (lib.blood:16)
+0 != 14695981039346656037
+
+  rerun: blood test sandbox.s0 --engine native
+sandbox.s1 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.s1 (lib.blood:21)
+0 != 12638187200555641996
+
+  rerun: blood test sandbox.s1 --engine native
+listed=0 picked=2 executed=2 passed=0 failed=2 skipped=0 refused=0
+--- OUTPUT t=0.55 seed=1 => wrong
+    let n = data.len()
+    if n < 32 { return 10495 }
+    let v: u64 = 0
+    for i in 0..n { v = v | (data[i].to_u64() << 8) | data[i + 1].to_u64() }
+    v
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.s0 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.s0 (lib.blood:14)
+10495 != 14695981039346656037
+
+  rerun: blood test sandbox.s0 --engine native
+sandbox.s1 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.s1 (lib.blood:19)
+10495 != 12638187200555641996
+
+  rerun: blood test sandbox.s1 --engine native
+listed=0 picked=2 executed=2 passed=0 failed=2 skipped=0 refused=0
+--- OUTPUT t=0.85 seed=1 => wrong
+    let h: u64 = 0xffff_ffff
+    let i: u64 = 0
+    while i < data.len() {
+        h = (h ^ data[i].to_u64()).wrapping_mul(1099511628211)
+        i += 1
+    }
+    h
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.s0 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.s0 (lib.blood:16)
+4294967295 != 14695981039346656037
+
+  rerun: blood test sandbox.s0 --engine native
+sandbox.s1 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.s1 (lib.blood:21)
+18446638189880760698 != 12638187200555641996
+
+  rerun: blood test sandbox.s1 --engine native
+listed=0 picked=2 executed=2 passed=0 failed=2 skipped=0 refused=0
+
+=================== sweep:r30_cold  {'nocompile': 8, 'wrong': 7, 'trap': 8, 'timeout': 2}
+--- PROMPT
+namespace sandbox
+
+/// One step of elementary cellular automaton Rule 30 on a 64-cell ring stored in a u64.
+/// new = left ^ (center | right), where left and right are the cells rotated by one bit.
+pub fn rule30_step(cells: u64) -> u64 {
+
+--- TESTS
+test "t0" { assert(rule30_step(2u64) == 7u64) }
+test "t1" { assert(rule30_step(1u64) == 9223372036854775811u64) }
+test "t2" { assert(rule30_step(0u64) == 0u64) }
+test "t3" { assert(rule30_step(18446744073709551615u64) == 0u64) }
+
+--- OUTPUT t=0.0 seed=42 => nocompile
+    if cells == 0u64 { return 0u64 }
+    let r = cells.to_u64()
+    r * 2 + 1
+}
+--- blood
+[check] rejected dot_call: no method `.to_u64` on `u64` (sandbox.rule30_step) at lib.blood:7:13 (expr 9)
+ --> lib.blood:7:13
+  |
+7 |     let r = cells.to_u64()
+  hint: read a number from a `str` with `std.num.parse_u64(s)?`, `std.num.parse_i64(s)?` or `std.num.parse_f64(s)?`; a value that has the type already needs no conversion
+error: 1 definition(s) refused
+--- OUTPUT t=0.55 seed=1 => trap
+    if cells <= 64 { return 1u64 }
+    let total = (cells + 64) / 2
+    total
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.t0 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t0 (lib.blood:11)
+1 != 7
+
+  rerun: blood test sandbox.t0 --engine native
+sandbox.t1 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t1 (lib.blood:12)
+1 != 9223372036854775811
+
+  rerun: blood test sandbox.t1 --engine native
+sandbox.t2 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t2 (lib.blood:13)
+1 != 0
+
+  rerun: blood test sandbox.t2 --engine native
+sandbox.t3 (depth 0, Direct) native
+  fail cases=1: blood trap: integer_overflow in sandbox:sandbox.rule30_step at lib.blood:7
+backtr
+--- OUTPUT t=0.85 seed=1 => timeout
+    let left: u64 = 1
+    let t: u64 = cells
+    while t < cells + 1 {
+        left |= cells + t * left
+    }
+    left
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.t0 (depth 0, Direct) native
+  fail cases=1: blood trap: integer_overflow in sandbox:sandbox.rule30_step at lib.blood:9
+backtrace:
+  #0 sandbox_sandbox.rule30_step (0x55d979511ca7)
+  #1 sandbox_sandbox.t0 (0x55d979511d03)
+  #2 entry.report (0x55d979512032)
+  #3 main (0x55d9795123d8)
+  #4 0x7fd62a627780
+  #5 0x7fd62a6278b8
+  #6 _start (0x55d97950e424)
+
+  rerun: blood test sandbox.t0 --engine native
+sandbox.t1 (depth 0, Direct) native
+  fail cases=1: blood trap: integer_overflow in sandbox:sandbox.rule30_step at lib.blood:9
+backtrace:
+  #0 sandbox_sandbox.rule30_step (0x55be4d3e7cc6)
+  #1 sandbox_sandbox.t1 (0x55be4d3e7dc3)
+  #2 entry.report (0x55be4d3e8039
+
+=================== sweep:r30_helpers  {'nocompile': 11, 'wrong': 6, 'timeout': 3, 'trap': 5}
+--- PROMPT
+namespace sandbox
+
+/// Rotate the bits of x left by one.
+pub fn rotl1(x: u64) -> u64 {
+    (x << 1u64) | (x >> 63u64)
+}
+
+/// Rotate the bits of x right by one.
+pub fn rotr1(x: u64) -> u64 {
+    (x >> 1u64) | (x << 63u64)
+}
+
+/// One step of Rule 30 on a 64-cell ring: rotl1(cells) xor (cells or rotr1(cells)).
+pub fn rule30_step(cells: u64) -> u64 {
+
+--- TESTS
+test "t0" { assert(rule30_step(2u64) == 7u64) }
+test "t1" { assert(rule30_step(1u64) == 9223372036854775811u64) }
+test "t2" { assert(rule30_step(0u64) == 0u64) }
+test "t3" { assert(rule30_step(18446744073709551615u64) == 0u64) }
+
+--- OUTPUT t=0.0 seed=42 => nocompile
+    let cells: u64 = 64u64
+    while cells < 64u64 {
+        let rotl1 = (cells + 64u64) / 64u64
+        let cells: u64 = (rotl1 + 64u64) / 64u64
+        if cells > 64u64 {
+       
+    } else if cells == 64u64 {
+       
+    } else {
+    }
+}
+
+/// Returns the step of a 4-cell ring ring ring.
+pub fn ring_ring(cells: u64) 
+--- blood
+[load] rejected syntax_error: expected a newline or ';' (lib.blood) at lib.blood:28:5
+  --> lib.blood:28:5
+   |
+28 | pub fn ring_ring(cells: u64)
+--- OUTPUT t=0.55 seed=1 => nocompile
+    if cells <= 64u64 { 3u64 } else if cells >= 64u64 {
+        3u64
+    } else if cells <= 36u64 {
+        2u64
+    } else {
+      ;
+    ((cells - 64u64) / 64u64).to_u32()
+}
+
+/// Encodes a `Step` byte into a `Val` in the cell ring that (`-1` on a 4-cell).
+pub fn step_val(mut cells: u64, val: u64) -> u64 {
+    if val >
+--- blood
+[load] rejected syntax_error: expected an unescaped identifier (1 to 128 bytes) (lib.blood) at lib.blood:20:7
+  --> lib.blood:20:7
+   |
+20 |       ;
+--- OUTPUT t=0.85 seed=1 => nocompile
+    if cells >= 64u64 {
+        cells - 64u64
+    } else if cells <= 64u64 {
+        cells
+    } else {
+    }
+}
+--- blood
+[check] rejected type_mismatch: expected `u64`, found `()` (sandbox.rule30_step) at expression 12 (in lib.blood:13:1)
+error: 1 definition(s) refused
+
+=================== sweep:hint_absdiff  {'nocompile': 13, 'wrong': 11, 'trap': 1}
+--- PROMPT
+namespace sandbox
+
+/// Absolute difference of two unsigned integers.
+/// Both values are already u64: no casts, no .to_u64(), no .to_i64().
+pub fn abs_diff(a: u64, b: u64) -> u64 {
+
+--- TESTS
+test "t0" { assert(abs_diff(3u64, 9u64) == 6u64) }
+test "t1" { assert(abs_diff(9u64, 3u64) == 6u64) }
+test "t2" { assert(abs_diff(4u64, 4u64) == 0u64) }
+
+--- OUTPUT t=0.0 seed=42 => nocompile
+    let x = a.to_i64()
+    let y = b.to_i64()
+    if x < 0 { 0 } else if y >= 0 { y * x } else { y }
+}
+--- blood
+[check] rejected type_mismatch: expected `u64`, found `i64`: convert it with `.to_u64()` (sandbox.abs_diff) at lib.blood:8:25 (expr 11)
+ --> lib.blood:8:25
+  |
+8 |     if x < 0 { 0 } else if y >= 0 { y * x } else { y }
+error: 1 definition(s) refused
+--- OUTPUT t=0.55 seed=1 => nocompile
+    let x = a.to_u64()
+    let y = b.to_u64()
+    if x < 0 { 0 } else if y >= x { y - 1 } else { x }
+}
+--- blood
+[check] rejected dot_call: no method `.to_u64` on `u64` (sandbox.abs_diff) at lib.blood:6:13 (expr 1)
+ --> lib.blood:6:13
+  |
+6 |     let x = a.to_u64()
+  hint: read a number from a `str` with `std.num.parse_u64(s)?`, `std.num.parse_i64(s)?` or `std.num.parse_f64(s)?`; a value that has the type already needs no conversion
+error: 1 definition(s) refused
+--- OUTPUT t=0.85 seed=1 => nocompile
+    let abs_v: u64 = if b < a { 0u64 } else { b }
+    let src_v: view str = a.to_vec()
+    if src_v is .Some(value) {
+        abs_v.to_owned()
+    } else {
+       
+    }
+    let to_v: view str = abs_v.to_owned()
+    if to_v is .Some(value) {
+        abs_v
+    } else {
+       
+    }
+    let diff: view str = abs_v.to_own
+--- blood
+[load] rejected unclosed_delimiter: unclosed delimiter (missing `}` before `test`) (lib.blood) at lib.blood:5:40
+ --> lib.blood:5:40
+  |
+5 | pub fn abs_diff(a: u64, b: u64) -> u64 {
+
+=================== sweep:code_absdiff  {'PASS': 12, 'nocompile': 10, 'wrong': 2, 'trap': 1}
+--- PROMPT
+namespace sandbox
+
+/// Absolute difference of two unsigned integers.
+/// Return if a > b { a - b } else { b - a }.
+pub fn abs_diff(a: u64, b: u64) -> u64 {
+
+--- TESTS
+test "t0" { assert(abs_diff(3u64, 9u64) == 6u64) }
+test "t1" { assert(abs_diff(9u64, 3u64) == 6u64) }
+test "t2" { assert(abs_diff(4u64, 4u64) == 0u64) }
+
+--- OUTPUT t=0.0 seed=42 => PASS
+    if a > b { a - b } else { b - a }
+}
+--- blood
+ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0
+--- OUTPUT t=0.85 seed=1 => wrong
+    if a > b { a } else { b - a }
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.t1 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t1 (lib.blood:10)
+9 != 6
+
+  rerun: blood test sandbox.t1 --engine native
+listed=0 picked=3 executed=3 passed=2 failed=1 skipped=0 refused=0
+
+=================== sweep:ex_absdiff  {'wrong': 13, 'nocompile': 12}
+--- PROMPT
+namespace sandbox
+
+/// Return the larger of two integers.
+pub fn max_u64(a: u64, b: u64) -> u64 {
+    if a > b { a } else { b }
+}
+
+/// Absolute difference of two unsigned integers.
+pub fn abs_diff(a: u64, b: u64) -> u64 {
+
+--- TESTS
+test "t0" { assert(abs_diff(3u64, 9u64) == 6u64) }
+test "t1" { assert(abs_diff(9u64, 3u64) == 6u64) }
+test "t2" { assert(abs_diff(4u64, 4u64) == 0u64) }
+
+--- OUTPUT t=0.0 seed=42 => wrong
+    if a > b { a } else { b }
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.t0 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t0 (lib.blood:13)
+9 != 6
+
+  rerun: blood test sandbox.t0 --engine native
+sandbox.t1 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t1 (lib.blood:14)
+9 != 6
+
+  rerun: blood test sandbox.t1 --engine native
+sandbox.t2 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t2 (lib.blood:15)
+4 != 0
+
+  rerun: blood test sandbox.t2 --engine native
+listed=0 picked=3 executed=3 passed=0 failed=3 skipped=0 refused=0
+
+=================== sweep:code_gcd  {'timeout': 6, 'trap': 5, 'wrong': 7, 'nocompile': 7}
+--- PROMPT
+namespace sandbox
+
+/// Greatest common divisor of a and b using the Euclidean algorithm.
+/// let x = a
+/// let y = b
+/// while y != 0 { let t = x % y; x = y; y = t }
+/// return x
+pub fn gcd(a: u64, b: u64) -> u64 {
+
+--- TESTS
+test "t0" { assert(gcd(48u64, 18u64) == 6u64) }
+test "t1" { assert(gcd(17u64, 5u64) == 1u64) }
+test "t2" { assert(gcd(0u64, 7u64) == 7u64) }
+
+--- OUTPUT t=0.0 seed=42 => timeout
+    let x = a
+    let y = b
+    while y != 0 {
+        x = x & (y - 1)
+    }
+    x
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.t0 (depth 0, Direct) native
+  timeout cases=1: case timed out after 30000 ms
+  rerun: blood test sandbox.t0 --engine native --timeout='sandbox.t0=60'
+sandbox.t1 (depth 0, Direct) native
+  timeout cases=1: case timed out after 30000 ms
+  rerun: blood test sandbox.t1 --engine native --timeout='sandbox.t1=60'
+sandbox.t2 (depth 0, Direct) native
+  timeout cases=1: case timed out after 30000 ms
+  rerun: blood test sandbox.t2 --engine native --timeout='sandbox.t2=60'
+listed=0 picked=3 executed=3 passed=0 failed=3 skipped=0 refused=0
+--- OUTPUT t=0.55 seed=1 => nocompile
+    if a == 0 { 0 } else if a == 0 {
+        0
+    } else {
+        let y = b - a
+    
+    
+}
+
+/// Computes the and returns the computed reduced step and returns its computed
+/// reduced step and returns the exact step common step.
+pub fn bench_and_return_step(mut a: Android, now_ns: u64, computed: u64) {
+    if comput
+--- blood
+[load] rejected syntax_error: expected a newline or ';' (lib.blood) at lib.blood:19:5
+  --> lib.blood:19:5
+   |
+19 | pub fn bench_and_return_step(mut a: Android, now_ns: u64, computed: u64) {
+--- OUTPUT t=0.85 seed=1 => nocompile
+    if a == 0 { 0 } else if a == 0 {
+        0
+    } else {
+        let d = (a * a + b * b).to_i32()
+    , b * d
+}
+
+/// Advance and clear the divisor from `room`.
+pub fn StudioState.advance_divisor(mut st: StudioState) {
+    st.divide_divisor = .None
+    st.pivot_div_div_act = .None
+}
+
+/// Standalone `StudioState` stud
+--- blood
+[load] rejected syntax_error: this `///` doc is not attached to anything: remove the blank line after it so it documents `test "t0"`, or delete it (lib.blood) at lib.blood:22:1
+  --> lib.blood:22:1
+   |
+22 | /// Standalone `StudioState` stud
+
+=================== sweep:prefill_r30  {'trap': 7, 'wrong': 8, 'nocompile': 10}
+--- PROMPT
+namespace sandbox
+
+/// One step of elementary cellular automaton Rule 30 on a 64-cell ring stored in a u64.
+/// new = left ^ (center | right), where left and right are the cells rotated by one bit.
+pub fn rule30_step(cells: u64) -> u64 {
+    let left = (cells << 1u64) | (cells >> 63u64)
+    let right = 
+--- TESTS
+test "t0" { assert(rule30_step(2u64) == 7u64) }
+test "t1" { assert(rule30_step(1u64) == 9223372036854775811u64) }
+test "t2" { assert(rule30_step(0u64) == 0u64) }
+test "t3" { assert(rule30_step(18446744073709551615u64) == 0u64) }
+
+--- OUTPUT t=0.0 seed=42 => trap
+(cells >> 16u64) & 0xffu64
+    let right = (cells >> 8u64) & 0xffu64
+    ((right << 24u64) + (left << 16u64)) | ((cells >> 16u64) - 1u64)
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.t0 (depth 0, Direct) native
+  fail cases=1: blood trap: integer_overflow in sandbox:sandbox.rule30_step at lib.blood:9
+backtrace:
+  #0 sandbox_sandbox.rule30_step (0x55f6189ebcb2)
+  #1 sandbox_sandbox.t0 (0x55f6189ebce3)
+  #2 entry.report (0x55f6189ec012)
+  #3 main (0x55f6189ec3b8)
+  #4 0x7fbb9c227780
+  #5 0x7fbb9c2278b8
+  #6 _start (0x55f6189e8424)
+
+  rerun: blood test sandbox.t0 --engine native
+sandbox.t1 (depth 0, Direct) native
+  fail cases=1: blood trap: integer_overflow in sandbox:sandbox.rule30_step at lib.blood:9
+backtrace:
+  #0 sandbox_sandbox.rule30_step (0x55dd1cbf5cb2)
+  #1 sandbox_sandbox.t1 (0x55dd1cbf5da3)
+  #2 entry.report (0x55dd1cbf6019
+--- OUTPUT t=0.55 seed=1 => nocompile
+(cells >> 16u64) & 0xfffffffu64
+    let right = ((cells >> 12u64) & 0xffffff0u64) | ((cells & 0x7ffff) << 12u64)
+    right.to_u64()
+}
+--- blood
+[check] rejected dot_call: no method `.to_u64` on `u64` (sandbox.rule30_step) at lib.blood:9:5 (expr 26)
+ --> lib.blood:9:5
+  |
+9 |     right.to_u64()
+  hint: read a number from a `str` with `std.num.parse_u64(s)?`, `std.num.parse_i64(s)?` or `std.num.parse_f64(s)?`; a value that has the type already needs no conversion
+error: 1 definition(s) refused
+--- OUTPUT t=0.85 seed=1 => nocompile
+(cells >> 16u64) & 0xffffffffu64
+    let n = (left >> 8u64) & 0xffffffcells
+    (cells << 16u64) | (right << 8u64) | n
+}
+--- blood
+[load] rejected syntax_error: expected decimal integer with optional integer suffix (lib.blood) at lib.blood:8:30
+ --> lib.blood:8:30
+  |
+8 |     let n = (left >> 8u64) & 0xffffffcells
+
+=================== sweep:prefill_r30b  {'wrong': 20, 'nocompile': 5}
+--- PROMPT
+namespace sandbox
+
+/// One step of elementary cellular automaton Rule 30 on a 64-cell ring stored in a u64.
+/// new = left ^ (center | right), where left and right are the cells rotated by one bit.
+pub fn rule30_step(cells: u64) -> u64 {
+    let left = (cells << 1u64) | (cells >> 63u64)
+    let right = (cells >> 1u64) | (cells << 63u64)
+
+--- TESTS
+test "t0" { assert(rule30_step(2u64) == 7u64) }
+test "t1" { assert(rule30_step(1u64) == 9223372036854775811u64) }
+test "t2" { assert(rule30_step(0u64) == 0u64) }
+test "t3" { assert(rule30_step(18446744073709551615u64) == 0u64) }
+
+--- OUTPUT t=0.0 seed=42 => wrong
+    right | (left << 1u64) | (right << 63u64)
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.t0 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t0 (lib.blood:11)
+9223372036854775817 != 7
+
+  rerun: blood test sandbox.t0 --engine native
+sandbox.t1 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t1 (lib.blood:12)
+9223372036854775812 != 9223372036854775811
+
+  rerun: blood test sandbox.t1 --engine native
+sandbox.t3 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t3 (lib.blood:14)
+18446744073709551615 != 0
+
+  rerun: blood test sandbox.t3 --engine native
+listed=0 picked=4 executed=4 passed=1 failed=3 skipped=0 refused=0
+--- OUTPUT t=0.55 seed=1 => wrong
+    right | (cells << 1u64) | left
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.t0 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t0 (lib.blood:11)
+5 != 7
+
+  rerun: blood test sandbox.t0 --engine native
+sandbox.t1 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t1 (lib.blood:12)
+9223372036854775810 != 9223372036854775811
+
+  rerun: blood test sandbox.t1 --engine native
+sandbox.t3 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t3 (lib.blood:14)
+18446744073709551615 != 0
+
+  rerun: blood test sandbox.t3 --engine native
+listed=0 picked=4 executed=4 passed=1 failed=3 skipped=0 refused=0
+--- OUTPUT t=0.85 seed=1 => wrong
+    right & left
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.t0 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t0 (lib.blood:11)
+0 != 7
+
+  rerun: blood test sandbox.t0 --engine native
+sandbox.t1 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t1 (lib.blood:12)
+0 != 9223372036854775811
+
+  rerun: blood test sandbox.t1 --engine native
+sandbox.t3 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t3 (lib.blood:14)
+18446744073709551615 != 0
+
+  rerun: blood test sandbox.t3 --engine native
+listed=0 picked=4 executed=4 passed=1 failed=3 skipped=0 refused=0
+
+=================== sweep:xor_after_sum  {'wrong': 20, 'nocompile': 5}
+--- PROMPT
+namespace sandbox
+
+/// Sum of all elements of a slice.
+pub fn sum(xs: [u64]) -> u64 {
+    let s: u64 = 0
+    for x in xs { s += x }
+    s
+}
+
+/// XOR of all elements of a slice.
+pub fn xor_all(xs: [u64]) -> u64 {
+
+--- TESTS
+test "s3" {
+    let v: Vec<u64> = Vec.with_capacity(8u64)
+    v.push(5u64)
+    v.push(6u64)
+    v.push(9u64)
+    assert(xor_all(v.view_of()) == 10u64)
+}
+test "s0" {
+    let v: Vec<u64> = Vec.with_capacity(8u64)
+    assert(xor_all(v.view_of()) == 0u64)
+}
+
+--- OUTPUT t=0.0 seed=42 => wrong
+    let n: u64 = 0
+    for x in xs { n += x }
+    n
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.s3 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.s3 (lib.blood:22)
+20 != 10
+
+  rerun: blood test sandbox.s3 --engine native
+listed=0 picked=2 executed=2 passed=1 failed=1 skipped=0 refused=0
+--- OUTPUT t=0.55 seed=1 => nocompile
+    let n: u64 = 0
+    for x in xs {
+        n += if x < 0 { -1 } else { x }
+    }
+    n
+}
+--- blood
+[check] rejected literal_out_of_range (sandbox.xor_all) at lib.blood:14:25 (expr 13)
+  --> lib.blood:14:25
+   |
+14 |         n += if x < 0 { -1 } else { x }
+  hint: an unsigned number is never negative; the last item of a list is `xs[xs.len() - 1]`
+error: 1 definition(s) refused
+--- OUTPUT t=0.85 seed=1 => nocompile
+    let all: [u64; 8] = [0; 8]
+    for x in xs { all[x] = all[x] }
+    all
+}
+--- blood
+[check] rejected type_mismatch: expected `u64`, found `[u64; 8]` (sandbox.xor_all) at lib.blood:12:5 (expr 0)
+  --> lib.blood:12:5
+   |
+12 |     let all: [u64; 8] = [0; 8]
+13 |     for x in xs { all[x] = all[x] }
+14 |     all
+error: 1 definition(s) refused
+
+=================== sweep:prod_after_sum  {'wrong': 14, 'nocompile': 10, 'trap': 1}
+--- PROMPT
+namespace sandbox
+
+/// Sum of all elements of a slice.
+pub fn sum(xs: [u64]) -> u64 {
+    let s: u64 = 0
+    for x in xs { s += x }
+    s
+}
+
+/// Product of all elements of a slice.
+pub fn product(xs: [u64]) -> u64 {
+
+--- TESTS
+test "s3" {
+    let v: Vec<u64> = Vec.with_capacity(8u64)
+    v.push(2u64)
+    v.push(3u64)
+    v.push(7u64)
+    assert(product(v.view_of()) == 42u64)
+}
+test "s0" {
+    let v: Vec<u64> = Vec.with_capacity(8u64)
+    assert(product(v.view_of()) == 1u64)
+}
+
+--- OUTPUT t=0.0 seed=42 => wrong
+    let n: u64 = 0
+    for x in xs { n += if x > 1 { 1 } else { 0 } }
+    n
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.s0 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.s0 (lib.blood:26)
+0 != 1
+
+  rerun: blood test sandbox.s0 --engine native
+sandbox.s3 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.s3 (lib.blood:22)
+3 != 42
+
+  rerun: blood test sandbox.s3 --engine native
+listed=0 picked=2 executed=2 passed=0 failed=2 skipped=0 refused=0
+--- OUTPUT t=0.55 seed=1 => trap
+    let i: u64 = 0
+    while i + 1 < xs.len() && i < xs.len() { if xs[i] == 0 { return i }; i += 1 }
+    return xs[i]
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.s0 (depth 0, Direct) native
+  fail cases=1: blood trap: bounds_check in sandbox:sandbox.product at lib.blood:14: index 0 out of bounds for len 0
+backtrace:
+  #0 sandbox_sandbox.product (0x556a303955ce)
+  #1 sandbox_sandbox.s0 (0x556a30395739)
+  #2 entry.report (0x556a30395c8b)
+  #3 main (0x556a30396028)
+  #4 0x7f29d8c27780
+  #5 0x7f29d8c278b8
+  #6 _start (0x556a30391ce4)
+
+  rerun: blood test sandbox.s0 --engine native
+sandbox.s3 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.s3 (lib.blood:22)
+7 != 42
+
+  rerun: blood test sandbox.s3 --engine native
+listed=0 picked=2 executed=2 passed=0 failed=2 skipped=0 refused=0
+--- OUTPUT t=0.85 seed=1 => nocompile
+    let out: Vec<u64> = Vec.with_capacity(xs.len())
+    for x in xs { out.push(x) }
+    out
+}
+--- blood
+[check] rejected type_mismatch: expected `u64`, found `std.Vec<u64>` (sandbox.product) at lib.blood:12:5 (expr 0)
+  --> lib.blood:12:5
+   |
+12 |     let out: Vec<u64> = Vec.with_capacity(xs.len())
+13 |     for x in xs { out.push(x) }
+14 |     out
+error: 1 definition(s) refused
+
+=================== sweep:count_big  {'PASS': 7, 'nocompile': 9, 'wrong': 8, 'timeout': 1}
+--- PROMPT
+namespace sandbox
+
+/// Count the elements of a slice that are greater than 128.
+pub fn count_big(xs: [u64]) -> u64 {
+
+--- TESTS
+test "s4" {
+    let v: Vec<u64> = Vec.with_capacity(8u64)
+    v.push(5u64)
+    v.push(200u64)
+    v.push(129u64)
+    v.push(128u64)
+    assert(count_big(v.view_of()) == 2u64)
+}
+test "s0" {
+    let v: Vec<u64> = Vec.with_capacity(8u64)
+    assert(count_big(v.view_of()) == 0u64)
+}
+
+--- OUTPUT t=0.0 seed=42 => PASS
+    let n: u64 = 0
+    for x in xs {
+        n += if x > 128 { 1 } else { 0 }
+    }
+    n
+}
+--- blood
+ok listed=0 picked=2 executed=2 passed=2 failed=0 skipped=0 refused=0
+--- OUTPUT t=0.55 seed=1 => wrong
+    let n: u64 = 0
+    for x in xs { n += if x > 0 { 1 } else { 0 } }
+    n
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.s4 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.s4 (lib.blood:16)
+4 != 2
+
+  rerun: blood test sandbox.s4 --engine native
+listed=0 picked=2 executed=2 passed=1 failed=1 skipped=0 refused=0
+--- OUTPUT t=0.85 seed=1 => wrong
+    let total = 0u64
+    for x in xs {
+        total += x
+    }
+    total
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.s4 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.s4 (lib.blood:18)
+462 != 2
+
+  rerun: blood test sandbox.s4 --engine native
+listed=0 picked=2 executed=2 passed=1 failed=1 skipped=0 refused=0
+
+=================== sweep:count_big2  {'PASS': 6, 'nocompile': 9, 'wrong': 9, 'timeout': 1}
+--- PROMPT
+namespace sandbox
+
+/// Count the elements of a slice that are greater than 128.
+pub fn count_big(xs: [u64]) -> u64 {
+
+--- TESTS
+test "s4" {
+    let v: Vec<u64> = Vec.with_capacity(8u64)
+    v.push(5u64)
+    v.push(200u64)
+    v.push(129u64)
+    v.push(128u64)
+    assert(count_big(v.view_of()) == 2u64)
+}
+test "s3" {
+    let v: Vec<u64> = Vec.with_capacity(8u64)
+    v.push(1u64)
+    v.push(2u64)
+    v.push(3u64)
+    assert(count_big(v.view_of()) == 0u64)
+}
+test "s0" {
+    let v: Vec<u64> = Vec.with_capacity(8u64)
+    assert(count_big(v.view_of()) == 0u64)
+}
+
+--- OUTPUT t=0.0 seed=42 => PASS
+    let n: u64 = 0
+    for x in xs {
+        n += if x > 128 { 1 } else { 0 }
+    }
+    n
+}
+--- blood
+ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0
+--- OUTPUT t=0.55 seed=1 => wrong
+    let n: u64 = 0
+    for x in xs { n += if x > 0 { 1 } else { 0 } }
+    n
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.s3 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.s3 (lib.blood:23)
+3 != 0
+
+  rerun: blood test sandbox.s3 --engine native
+sandbox.s4 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.s4 (lib.blood:16)
+4 != 2
+
+  rerun: blood test sandbox.s4 --engine native
+listed=0 picked=3 executed=3 passed=1 failed=2 skipped=0 refused=0
+--- OUTPUT t=0.85 seed=1 => wrong
+    let total = 0u64
+    for x in xs {
+        total += x
+    }
+    total
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.s3 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.s3 (lib.blood:25)
+6 != 0
+
+  rerun: blood test sandbox.s3 --engine native
+sandbox.s4 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.s4 (lib.blood:18)
+462 != 2
+
+  rerun: blood test sandbox.s4 --engine native
+listed=0 picked=3 executed=3 passed=1 failed=2 skipped=0 refused=0
+
+=================== sweep:fb_absdiff  {'wrong': 10, 'nocompile': 15}
+--- PROMPT
+namespace sandbox
+
+/// Absolute difference of two unsigned integers.
+pub fn abs_diff(a: u64, b: u64) -> u64 {
+    let x = a.to_i64()
+    let y = b.to_i64()
+    if x < 0 { 0 } else if y >= 0 { y / (0 - x) } else { y.to_u64() }
+}
+
+// blood check failed:
+// [check] rejected type_mismatch: expected `i64`, found `u64`: convert it with `.to_i64()` (sandbox.abs_diff) at lib.blood:7:58 (expr 20)
+// Fixed version:
+
+/// Absolute difference of two unsigned integers.
+pub fn abs_diff(a: u64, b: u64) -> u64 {
+
+--- TESTS
+test "t0" { assert(abs_diff(3u64, 9u64) == 6u64) }
+test "t1" { assert(abs_diff(9u64, 3u64) == 6u64) }
+test "t2" { assert(abs_diff(4u64, 4u64) == 0u64) }
+
+--- OUTPUT t=0.0 seed=42 => wrong
+    if a > b { a } else { b }
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.t0 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t0 (lib.blood:8)
+9 != 6
+
+  rerun: blood test sandbox.t0 --engine native
+sandbox.t1 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t1 (lib.blood:9)
+9 != 6
+
+  rerun: blood test sandbox.t1 --engine native
+sandbox.t2 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.t2 (lib.blood:10)
+4 != 0
+
+  rerun: blood test sandbox.t2 --engine native
+listed=0 picked=3 executed=3 passed=0 failed=3 skipped=0 refused=0
+--- OUTPUT t=0.55 seed=1 => nocompile
+    let x = a.to_i64()
+    let y = b.to_i64()
+    if x > y { x } else { y }
+}
+--- blood
+[check] rejected type_mismatch: expected `u64`, found `i64`: convert it with `.to_u64()` (sandbox.abs_diff) at lib.blood:5:5 (expr 0)
+ --> lib.blood:5:5
+  |
+5 |     let x = a.to_i64()
+6 |     let y = b.to_i64()
+7 |     if x > y { x } else { y }
+error: 1 definition(s) refused
+--- OUTPUT t=0.85 seed=1 => nocompile
+    let x = a.to_i64()
+    let y = b.to_i64()
+    ((x << 48) + y << 8) | (b.to_u64() << 16) | (x.to_u64())
+}
+--- blood
+[check] rejected dot_call: no method `.to_u64` on `u64` (sandbox.abs_diff) at lib.blood:7:29 (expr 16)
+ --> lib.blood:7:29
+  |
+7 |     ((x << 48) + y << 8) | (b.to_u64() << 16) | (x.to_u64())
+  hint: read a number from a `str` with `std.num.parse_u64(s)?`, `std.num.parse_i64(s)?` or `std.num.parse_f64(s)?`; a value that has the type already needs no conversion
+error: 1 definition(s) refused
+
+=================== sweep:fb_sum  {'wrong': 16, 'nocompile': 5, 'PASS': 4}
+--- PROMPT
+namespace sandbox
+
+/// Largest element of a slice, or zero when empty.
+pub fn largest(xs: [u64]) -> u64 {
+    let best: u64 = 0u64
+    for i in 0u64..xs.len() {
+        if xs[i] > best { best = xs[i] }
+    }
+    best
+}
+
+/// Sum of all elements of a slice.
+pub fn sum(xs: [u64]) -> u64 {
+    let n: u64 = 0
+    for x in xs {
+        n += if x > 0 { 1 } else { 0 }
+    }
+    x
+}
+
+// blood check failed:
+// [load] rejected unbound_name: x (lib.blood) at lib.blood:18:5
+// Fixed version:
+
+/// Largest element of a slice, or zero when empty.
+pub fn largest(xs: [u64]) -> u64 {
+    let best: u64 = 0u64
+    for i in 0u64..xs.len() {
+        if xs[i] > best { best = xs[i] }
+    }
+    best
+}
+
+/// Sum of all elements of a slice.
+pub fn sum(xs: [u64]) -> u64 {
+
+--- TESTS
+test "s3" {
+    let v: Vec<u64> = Vec.with_capacity(8u64)
+    v.push(1u64)
+    v.push(2u64)
+    v.push(39u64)
+    assert(sum(v.view_of()) == 42u64)
+}
+test "s0" {
+    let v: Vec<u64> = Vec.with_capacity(8u64)
+    assert(sum(v.view_of()) == 0u64)
+}
+
+--- OUTPUT t=0.0 seed=42 => wrong
+    let n: u64 = 0
+    for x in xs {
+        n += if x > 0 { 1 } else { 0 }
+    }
+    n
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.s3 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.s3 (lib.blood:26)
+3 != 42
+
+  rerun: blood test sandbox.s3 --engine native
+listed=0 picked=2 executed=2 passed=1 failed=1 skipped=0 refused=0
+--- OUTPUT t=0.55 seed=2 => PASS
+    let n = xs.len()
+    if n == 0 { return 0 }
+    let sum: u64 = 0
+    for i in 0..n { sum = sum + xs[i] }
+    sum
+}
+--- blood
+ok listed=0 picked=2 executed=2 passed=2 failed=0 skipped=0 refused=0
+--- OUTPUT t=0.55 seed=6 => PASS
+    let n: u64 = 0
+    for x in xs {
+        n += if x > 0 { x } else { 0 }
+    }
+    n
+}
+--- blood
+ok listed=0 picked=2 executed=2 passed=2 failed=0 skipped=0 refused=0
+--- OUTPUT t=0.85 seed=4 => PASS
+    let sum: u64 = 0u64
+    for x in xs {
+        sum += x
+    }
+    sum
+}
+--- blood
+ok listed=0 picked=2 executed=2 passed=2 failed=0 skipped=0 refused=0
+--- OUTPUT t=0.55 seed=1 => wrong
+    let n: u64 = 0
+    for x in xs { n += if x > 1 { 1 } else { 0 } }
+    n
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.s3 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.s3 (lib.blood:24)
+2 != 42
+
+  rerun: blood test sandbox.s3 --engine native
+listed=0 picked=2 executed=2 passed=1 failed=1 skipped=0 refused=0
+--- OUTPUT t=0.85 seed=1 => wrong
+    let n: u64 = 0
+    for x in xs { n += if x > 127 { 2 } else { 1 } }
+    n
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.s3 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.s3 (lib.blood:24)
+3 != 42
+
+  rerun: blood test sandbox.s3 --engine native
+listed=0 picked=2 executed=2 passed=1 failed=1 skipped=0 refused=0
+
+=================== sweep:fb_gcd  {'nocompile': 24, 'wrong': 1}
+--- PROMPT
+namespace sandbox
+
+/// Greatest common divisor of a and b using the Euclidean algorithm.
+pub fn gcd(a: u64, b: u64) -> u64 {
+    let x = a.to_u64()
+    let y = b.to_u64()
+    if x >= 0x8000_0000_0000 { (x + 0x9E37_79B9_7F4A_7C15).to_u32() } else { (y << 32) | (b.to_u64() << 32) }
+}
+
+// blood check failed:
+// [check] rejected dot_call: no method `.to_u64` on `u64` (sandbox.gcd) at lib.blood:5:13 (expr 1)
+// hint: read a number from a `str` with `std.num.parse_u64(s)?`, `std.num.parse_i64(s)?` or `std.num.parse_f64(s)?`; a value that has the type already needs no conversion
+// Fixed version:
+
+/// Greatest common divisor of a and b using the Euclidean algorithm.
+pub fn gcd(a: u64, b: u64) -> u64 {
+
+--- TESTS
+test "t0" { assert(gcd(48u64, 18u64) == 6u64) }
+test "t1" { assert(gcd(17u64, 5u64) == 1u64) }
+test "t2" { assert(gcd(0u64, 7u64) == 7u64) }
+
+--- OUTPUT t=0.0 seed=42 => nocompile
+    let x = a.to_u64()
+    let y = b.to_u64()
+    if x < 0 { 0 } else if y >= 0 { y * y } else { y * y * (1 - x) }
+}
+--- blood
+[check] rejected dot_call: no method `.to_u64` on `u64` (sandbox.gcd) at lib.blood:5:13 (expr 1)
+ --> lib.blood:5:13
+  |
+5 |     let x = a.to_u64()
+  hint: read a number from a `str` with `std.num.parse_u64(s)?`, `std.num.parse_i64(s)?` or `std.num.parse_f64(s)?`; a value that has the type already needs no conversion
+error: 1 definition(s) refused
+--- OUTPUT t=0.55 seed=1 => nocompile
+    let x = a.to_u64()
+    let y = b.to_u64()
+    if x >= 0 {
+        ((x - a.to_u64()) * 4 + (y - a.to_u64())) * 8
+    } else {
+        (x.to_i64() - b.to_i64() * 2) - (y.to_i64() - b.to_i64()) * 4
+    }
+}
+--- blood
+[check] rejected dot_call: no method `.to_u64` on `u64` (sandbox.gcd) at lib.blood:5:13 (expr 1)
+ --> lib.blood:5:13
+  |
+5 |     let x = a.to_u64()
+  hint: read a number from a `str` with `std.num.parse_u64(s)?`, `std.num.parse_i64(s)?` or `std.num.parse_f64(s)?`; a value that has the type already needs no conversion
+error: 1 definition(s) refused
+--- OUTPUT t=0.85 seed=1 => nocompile
+    let r: u64 = a.to_u64() & 0xfffffff
+    let g: u64 = b.to_u64() & 0xffff000001000000
+    if g < 1 {
+        g *= b
+    }
+    (r *= b).to_u64()
+}
+--- blood
+[check] rejected dot_call: no method `.to_u64` on `u64` (sandbox.gcd) at lib.blood:5:18 (expr 2)
+ --> lib.blood:5:18
+  |
+5 |     let r: u64 = a.to_u64() & 0xfffffff
+  hint: read a number from a `str` with `std.num.parse_u64(s)?`, `std.num.parse_i64(s)?` or `std.num.parse_f64(s)?`; a value that has the type already needs no conversion
+error: 1 definition(s) refused
+
+=================== sweep:prefill_gcd  {'timeout': 23, 'nocompile': 2}
+--- PROMPT
+namespace sandbox
+
+/// Greatest common divisor of a and b using the Euclidean algorithm.
+pub fn gcd(a: u64, b: u64) -> u64 {
+    let x: u64 = a
+    let y: u64 = b
+    while y != 0u64 {
+
+--- TESTS
+test "t0" { assert(gcd(48u64, 18u64) == 6u64) }
+test "t1" { assert(gcd(17u64, 5u64) == 1u64) }
+test "t2" { assert(gcd(0u64, 7u64) == 7u64) }
+
+--- OUTPUT t=0.0 seed=42 => timeout
+        x = x & (y - 1u64)
+    }
+    x
+}
+--- blood
+timeout
+--- OUTPUT t=0.55 seed=1 => timeout
+        x = (x * y) + ((x >> 4u64)) % y
+    }
+    x
+}
+--- blood
+timeout
+--- OUTPUT t=0.85 seed=1 => nocompile
+        x = (x * 2u64) + ((y - 1u64).to_u64()) * 2u64
+    }
+    x
+}
+--- blood
+[check] rejected dot_call: no method `.to_u64` on `u64` (sandbox.gcd) at lib.blood:8:26 (expr 18)
+ --> lib.blood:8:26
+  |
+8 |         x = (x * 2u64) + ((y - 1u64).to_u64()) * 2u64
+  hint: read a number from a `str` with `std.num.parse_u64(s)?`, `std.num.parse_i64(s)?` or `std.num.parse_f64(s)?`; a value that has the type already needs no conversion
+error: 1 definition(s) refused
+
+=================== sweep:prefill_popc  {'timeout': 24, 'trap': 1}
+--- PROMPT
+namespace sandbox
+
+/// Count the number of one bits in x.
+pub fn popcount(x: u64) -> u64 {
+    let v: u64 = x
+    let n: u64 = 0u64
+    while v != 0u64 {
+
+--- TESTS
+test "t0" { assert(popcount(0u64) == 0u64) }
+test "t1" { assert(popcount(7u64) == 3u64) }
+test "t2" { assert(popcount(18446744073709551615u64) == 64u64) }
+test "t3" { assert(popcount(1024u64) == 1u64) }
+
+--- OUTPUT t=0.0 seed=42 => timeout
+        n += 1u64
+    }
+    n
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.t1 (depth 0, Direct) native
+  timeout cases=1: case timed out after 30000 ms
+  rerun: blood test sandbox.t1 --engine native --timeout='sandbox.t1=60'
+sandbox.t2 (depth 0, Direct) native
+  timeout cases=1: case timed out after 30000 ms
+  rerun: blood test sandbox.t2 --engine native --timeout='sandbox.t2=60'
+sandbox.t3 (depth 0, Direct) native
+  timeout cases=1: case timed out after 30000 ms
+  rerun: blood test sandbox.t3 --engine native --timeout='sandbox.t3=60'
+listed=0 picked=4 executed=4 passed=1 failed=3 skipped=0 refused=0
+--- OUTPUT t=0.55 seed=1 => timeout
+        n += 1u64
+    }
+    v
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.t1 (depth 0, Direct) native
+  timeout cases=1: case timed out after 30000 ms
+  rerun: blood test sandbox.t1 --engine native --timeout='sandbox.t1=60'
+sandbox.t2 (depth 0, Direct) native
+  timeout cases=1: case timed out after 30000 ms
+  rerun: blood test sandbox.t2 --engine native --timeout='sandbox.t2=60'
+sandbox.t3 (depth 0, Direct) native
+  timeout cases=1: case timed out after 30000 ms
+  rerun: blood test sandbox.t3 --engine native --timeout='sandbox.t3=60'
+listed=0 picked=4 executed=4 passed=1 failed=3 skipped=0 refused=0
+
+=================== sweep:prefill_fnv  {'wrong': 14, 'trap': 5, 'nocompile': 6}
+--- PROMPT
+namespace sandbox
+
+/// FNV-1a 64-bit hash of a slice of bytes (offset basis 14695981039346656037, prime 1099511628211).
+pub fn fnv1a(data: [u8]) -> u64 {
+    let h: u64 = 14695981039346656037u64
+    for b in data {
+
+--- TESTS
+test "s0" {
+    let v: Vec<u8> = Vec.with_capacity(8u64)
+    assert(fnv1a(v.view_of()) == 14695981039346656037u64)
+}
+test "s1" {
+    let v: Vec<u8> = Vec.with_capacity(8u64)
+    v.push(97u8)
+    assert(fnv1a(v.view_of()) == 12638187200555641996u64)
+}
+
+--- OUTPUT t=0.0 seed=42 => wrong
+        h = (h ^ b.to_u64()) % 1099511628211u64
+    }
+    (h % 1000000) << 16u64
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.s0 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.s0 (lib.blood:14)
+42994040832 != 14695981039346656037
+
+  rerun: blood test sandbox.s0 --engine native
+sandbox.s1 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.s1 (lib.blood:19)
+13093568512 != 12638187200555641996
+
+  rerun: blood test sandbox.s1 --engine native
+listed=0 picked=2 executed=2 passed=0 failed=2 skipped=0 refused=0
+--- OUTPUT t=0.55 seed=1 => trap
+        h = (h ^ b.to_u64()) * 4
+    }
+    h
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.s1 (depth 0, Direct) native
+  fail cases=1: blood trap: integer_overflow in sandbox:sandbox.fnv1a at lib.blood:7
+backtrace:
+  #0 sandbox_sandbox.fnv1a (0x5597b7ee659c)
+  #1 sandbox_sandbox.s1 (0x5597b7ee682c)
+  #2 entry.report (0x5597b7ee6942)
+  #3 main (0x5597b7ee6cd8)
+  #4 0x7fe5b6827780
+  #5 0x7fe5b68278b8
+  #6 _start (0x5597b7ee2ca4)
+
+  rerun: blood test sandbox.s1 --engine native
+listed=0 picked=2 executed=2 passed=1 failed=1 skipped=0 refused=0
+--- OUTPUT t=0.85 seed=1 => trap
+        h = (h ^ b.to_u64()) * 4
+    }
+    100000u64
+}
+--- blood
+query-v2 test scope=workspace
+sandbox.s0 (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in sandbox:sandbox.s0 (lib.blood:14)
+100000 != 14695981039346656037
+
+  rerun: blood test sandbox.s0 --engine native
+sandbox.s1 (depth 0, Direct) native
+  fail cases=1: blood trap: integer_overflow in sandbox:sandbox.fnv1a at lib.blood:7
+backtrace:
+  #0 sandbox_sandbox.fnv1a (0x56502f9e259c)
+  #1 sandbox_sandbox.s1 (0x56502f9e282c)
+  #2 entry.report (0x56502f9e2942)
+  #3 main (0x56502f9e2cd8)
+  #4 0x7f22fe427780
+  #5 0x7f22fe4278b8
+  #6 _start (0x56502f9deca4)
+
+  rerun: blood test sandbox.s1 --engine native
+listed=0 picked=2 executed=2 passed=0 failed=2 skipped=0 refused=0

@@ -1,0 +1,8 @@
+Sun Dec 27 07:09:59 AM UTC 2026
+./src/engine_v2 bench --big --arm v6_noholo_5m --batch 8 --grad-accum 2 --seq 1024 --steps 1500 --seed 1 --opt muon --muon-lr 0.03 --lr 0.003 --sched wsd --dataset blood_v3 --fp16 --save ckpts/blood_v6_noholo_s1.bin --out runs/v6/v6_noholo_s1/run.jsonl --samples runs/v6/v6_noholo_s1/sample.txt 
+ad357fd54e11bff6253ae9242fb124ce64a8ad48a63ab453a74629ea7b39a161  src/engine_v2.c
+f846f87fe4603cf545ffbc93bf0e245215159aaffe3a6d09ee843aac1d7285c1  src/kernels_v2.cu
+22d953a9b7c2a374b57686542e1da4437aeed24aecf7dd08123ef708d602281a  src/gpu_rt.h
+c5352acc7b688f2b581125f207d08279d99d39085af2ddc5f80268fc6effdd9d  src/engine_v2
+name, driver_version, memory.free [MiB], power.limit [W]
+NVIDIA GeForce RTX 5050 Laptop GPU, 620.85.02, 7741 MiB, [N/A]

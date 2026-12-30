@@ -1,0 +1,72 @@
+neural norm_31337 cal 1.830 s
+  gradient abs 1.78e-11 hessian abs 1.24e-10
+  fit calibration steps=3 regularized_nats=1.202416193 maxgrad=5.6e-13
+  fit order steps=3 regularized_nats=1.199278050 maxgrad=1.86e-09
+  fit complete steps=3 regularized_nats=1.198970739 maxgrad=1.7e-13
+panel norm_31337 cal labels=256000 core=1.735055987 pack=1.729725998 elapsed=3.757
+neural norm_31337 val 1.090 s
+panel norm_31337 val labels=137984 core=1.962886661 pack=1.961064966 elapsed=1.092
+neural mean_31337 cal 1.814 s
+  gradient abs 5.34e-11 hessian abs 8.79e-11
+  fit calibration steps=3 regularized_nats=1.200796087 maxgrad=1.99e-12
+  fit order steps=3 regularized_nats=1.197459197 maxgrad=2.17e-09
+  fit complete steps=3 regularized_nats=1.197273327 maxgrad=2.46e-14
+panel mean_31337 cal labels=256000 core=1.732850475 pack=1.727276202 elapsed=3.771
+neural mean_31337 val 1.096 s
+panel mean_31337 val labels=137984 core=1.958117846 pack=1.956481871 elapsed=1.097
+neural mean_44321 cal 1.825 s
+  gradient abs 3.68e-11 hessian abs 1.29e-10
+  fit calibration steps=3 regularized_nats=1.199001052 maxgrad=8.3e-13
+  fit order steps=3 regularized_nats=1.195971535 maxgrad=1.43e-09
+  fit complete steps=3 regularized_nats=1.195705761 maxgrad=7.43e-14
+panel mean_44321 cal labels=256000 core=1.730163503 pack=1.725013334 elapsed=3.764
+neural mean_44321 val 1.083 s
+panel mean_44321 val labels=137984 core=1.955448863 pack=1.953632546 elapsed=1.085
+neural short_fixed_42 cal 1.852 s
+  gradient abs 5.22e-11 hessian abs 1.63e-10
+  fit calibration steps=3 regularized_nats=1.430702189 maxgrad=1.56e-10
+  fit order steps=4 regularized_nats=1.412583928 maxgrad=4.52e-14
+  fit complete steps=3 regularized_nats=1.410379645 maxgrad=3.27e-10
+panel short_fixed_42 cal labels=256000 core=2.065699826 pack=2.034661303 elapsed=3.996
+neural short_fixed_42 val 1.102 s
+panel short_fixed_42 val labels=137984 core=2.276423127 pack=2.256081317 elapsed=1.103
+neural short_fixed_137 cal 1.831 s
+  gradient abs 2.89e-11 hessian abs 1.67e-10
+  fit calibration steps=3 regularized_nats=1.432800071 maxgrad=6.32e-11
+  fit order steps=4 regularized_nats=1.413763155 maxgrad=4.48e-14
+  fit complete steps=3 regularized_nats=1.411635375 maxgrad=4.39e-10
+panel short_fixed_137 cal labels=256000 core=2.068472549 pack=2.036485809 elapsed=4.087
+neural short_fixed_137 val 1.115 s
+panel short_fixed_137 val labels=137984 core=2.278766410 pack=2.258255279 elapsed=1.117
+neural short_detached_42 cal 1.824 s
+  gradient abs 3.6e-11 hessian abs 1.42e-10
+  fit calibration steps=3 regularized_nats=1.439413593 maxgrad=1.16e-10
+  fit order steps=4 regularized_nats=1.421480506 maxgrad=4.64e-14
+  fit complete steps=3 regularized_nats=1.419036669 maxgrad=5.87e-10
+panel short_detached_42 cal labels=256000 core=2.078168653 pack=2.047147068 elapsed=3.907
+neural short_detached_42 val 1.094 s
+panel short_detached_42 val labels=137984 core=2.288212953 pack=2.268321716 elapsed=1.096
+neural short_detached_137 cal 1.803 s
+  gradient abs 4.85e-11 hessian abs 1.45e-10
+  fit calibration steps=3 regularized_nats=1.443424125 maxgrad=6.34e-11
+  fit order steps=4 regularized_nats=1.424637607 maxgrad=4.13e-14
+  fit complete steps=3 regularized_nats=1.421919244 maxgrad=9.67e-10
+panel short_detached_137 cal labels=256000 core=2.083722104 pack=2.051309871 elapsed=3.925
+neural short_detached_137 val 1.094 s
+panel short_detached_137 val labels=137984 core=2.291496704 pack=2.270447261 elapsed=1.095
+neural short_pilot_42 cal 1.828 s
+  gradient abs 2.12e-11 hessian abs 1.33e-10
+  fit calibration steps=3 regularized_nats=1.427163794 maxgrad=9.03e-12
+  fit order steps=4 regularized_nats=1.409930270 maxgrad=3e-14
+  fit complete steps=3 regularized_nats=1.407806758 maxgrad=6.15e-10
+panel short_pilot_42 cal labels=256000 core=2.059858606 pack=2.030966716 elapsed=3.914
+neural short_pilot_42 val 1.085 s
+panel short_pilot_42 val labels=137984 core=2.273381147 pack=2.253721761 elapsed=1.087
+neural short_pilot_137 cal 1.813 s
+  gradient abs 4.16e-11 hessian abs 1.55e-10
+  fit calibration steps=3 regularized_nats=1.432469624 maxgrad=9.93e-12
+  fit order steps=4 regularized_nats=1.414078320 maxgrad=3.32e-14
+  fit complete steps=3 regularized_nats=1.411712938 maxgrad=8.05e-10
+panel short_pilot_137 cal labels=256000 core=2.067550462 pack=2.036591031 elapsed=3.941
+neural short_pilot_137 val 1.073 s
+panel short_pilot_137 val labels=137984 core=2.280942392 pack=2.259837465 elapsed=1.075

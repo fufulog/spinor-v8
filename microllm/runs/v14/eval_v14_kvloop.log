@@ -1,0 +1,45 @@
+
+==================== 16-TASK REAL-BLOOD LIVE KV-LOOP: V14_KVLoop_41M ====================
+  sp  task                       | 1-shot     | KV-greedy(3r)   | KV-4x3           | saved_B
+  R1  max_run_byte               | TRUE       | TRUE(r0)        | TRUE(kv_br0_rd0) |     0
+  R1  count_leading_spaces       | -          | -               | -                |  4368
+  R1  strip_prefix_or_same       | -          | -               | TRUE(kv_br3_rd1) |  4407
+  R1  filter_gt                  | -          | -               | -                |  4604
+  R1  find_first_eq              | OVF        | OVF             | OVF              |     0
+  R1  parse_u64_or               | TRUE       | TRUE(r0)        | TRUE(kv_br0_rd0) |     0
+  R1  fnv1a_byte                 | TRUE       | TRUE(r0)        | TRUE(kv_br0_rd0) |     0
+  R1  hamming_u64                | TRUE       | TRUE(r0)        | TRUE(kv_br0_rd0) |     0
+  R2  count_trailing_zeros_byte  | -          | -               | -                |  4198
+  R2  after_colon_or_empty       | TRUE       | TRUE(r0)        | TRUE(kv_br0_rd0) |     0
+  R2  dedup_sorted_u64           | -          | -               | -                |  4272
+  R2  find_last_lt               | -          | -               | -                |  4803
+  R2  parse_i64_or               | TRUE       | TRUE(r0)        | TRUE(kv_br0_rd0) |     0
+  R2  djb2_step                  | TRUE       | TRUE(r0)        | TRUE(kv_br0_rd0) |     0
+  R2  map_add_scaled             | TRUE       | TRUE(r0)        | TRUE(kv_br0_rd0) |     0
+  R2  sum_between_sentinels      | -          | -               | -                |  5332
+
+  SUMMARY [V14_KVLoop_41M] (43.1s | KV saved=31,984 B | blood_ms=16891 ms):
+    Greedy 1-shot               : R1=4/8  R2=4/8  TRUE_PASS=8/16  (hidden_overfit=1)
+    Live KV Greedy (3 rounds)   : R1=4/8  R2=4/8  TRUE_PASS=8/16  (hidden_overfit=1)
+    Live KV 4-branch x 3-round  : R1=5/8  R2=4/8  TRUE_PASS=9/16  (hidden_overfit=1)
+
+==================== BLIND EVE 31-TASK LIVE KV-LOOP: V14_KVLoop_41M ====================
+  PASS binary_search    [bare ] | 1-shot=PASS | KV-g3=r0   | KV-4x3=kv_br0_rd0     | strong=-
+  PASS evens            [bare ] | 1-shot=PASS | KV-g3=r0   | KV-4x3=kv_br0_rd0     | strong=-
+  PASS gcd              [bare ] | 1-shot=PASS | KV-g3=r0   | KV-4x3=kv_br0_rd0     | strong=-
+  PASS index_of         [bare ] | 1-shot=PASS | KV-g3=r0   | KV-4x3=kv_br0_rd0     | strong=PASS
+  PASS is_palindrome    [bare ] | 1-shot=PASS | KV-g3=r0   | KV-4x3=kv_br0_rd0     | strong=-
+  PASS popcount         [bare ] | 1-shot=-    | KV-g3=r1   | KV-4x3=kv_br0_rd1     | strong=-
+  PASS product_h        [sib  ] | 1-shot=PASS | KV-g3=r0   | KV-4x3=kv_br0_rd0     | strong=-
+  PASS safe_div         [two  ] | 1-shot=PASS | KV-g3=r0   | KV-4x3=kv_br0_rd0     | strong=-
+  PASS sub_h            [sib  ] | 1-shot=PASS | KV-g3=r0   | KV-4x3=helper:spec_diff | strong=-
+  PASS sum_even         [bare ] | 1-shot=PASS | KV-g3=r0   | KV-4x3=kv_br0_rd0     | strong=-
+  PASS unwrap_sum       [two  ] | 1-shot=-    | KV-g3=r2   | KV-4x3=kv_br0_rd2     | strong=-
+
+  SUMMARY [V14_KVLoop_41M] (64.1s | KV saved=88,628 B):
+    1-shot greedy=9/31 | Live KV Greedy (3r)=11/31 | Live KV 4x3=11/31 (strong_verified=1/6)
+  PURE GREEDY KV SELF-REPAIRS ON BLIND EVE TASKS: [('popcount', 1, 'assertion_failed: 0 != 1'), ('unwrap_sum', 2, 'assertion_failed: 1 != 5')]
+
+  V11 BPB [V14_KVLoop_41M]: form_macro=0.105896  form_micro=0.157690  eng_macro=0.900544  rule30_form=0.338811
+
+Saved /home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/microllm/runs/v14/eval_v14_kvloop.json

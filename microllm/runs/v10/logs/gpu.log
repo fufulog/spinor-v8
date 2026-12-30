@@ -1,0 +1,9 @@
+2026-12-28T17:23:02.407901+00:00
+0000:01:00.0 runtime_status active
+name, pstate, memory.free [MiB], memory.total [MiB]
+NVIDIA GeForce RTX 5050 Laptop GPU, P4, 7352 MiB, 8151 MiB
+nvidia-smi status 0
+driver library 13050
+devices 1
+VRAM MiB free/total 7259 7767
+CUDA context, allocation and transfer passed

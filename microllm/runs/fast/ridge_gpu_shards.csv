@@ -1,0 +1,5 @@
+mode,K,bpb,delta_bpb,compile_ms,eval_bps
+cold_base,4,0.848140,0.000000,65.43,32217.7
+same_file_shard,4,0.838269,-0.009871,65.43,31799.0
+wrong_file_shard,4,0.850139,0.001999,65.43,31915.3
+merged_2shard,4,0.841889,-0.006251,65.43,31908.7

@@ -1,0 +1,71 @@
+{
+ "alg": "quaternion",
+ "C": 8,
+ "D": 32,
+ "params": 4546,
+ "train_loops_max": 3,
+ "secs": 736,
+ "curve": [
+  [
+   0,
+   0.6937
+  ],
+  [
+   200,
+   0.68872
+  ],
+  [
+   400,
+   0.54432
+  ],
+  [
+   600,
+   0.49085
+  ],
+  [
+   800,
+   0.45656
+  ],
+  [
+   1000,
+   0.4775
+  ]
+ ],
+ "by_loops": {
+  "1": {
+   "test_bce": 0.64882,
+   "sign_acc": 0.852,
+   "move_match": 0.204
+  },
+  "2": {
+   "test_bce": 0.49046,
+   "sign_acc": 0.8833,
+   "move_match": 0.176
+  },
+  "3": {
+   "test_bce": 0.47497,
+   "sign_acc": 0.8998,
+   "move_match": 0.17
+  },
+  "4": {
+   "test_bce": 0.49357,
+   "sign_acc": 0.8883,
+   "move_match": 0.168
+  },
+  "5": {
+   "test_bce": 0.52388,
+   "sign_acc": 0.8833,
+   "move_match": 0.17
+  },
+  "6": {
+   "test_bce": 0.55565,
+   "sign_acc": 0.8784,
+   "move_match": 0.173
+  },
+  "8": {
+   "test_bce": 0.61641,
+   "sign_acc": 0.8756,
+   "move_match": 0.174
+  }
+ }
+}

@@ -1,0 +1,56 @@
+=== 1. Independent Native `blood test` Audit of Eve's Saved Passes & Exhaustive Checks ===
+  Eve traces.jsonl claimed unique passes: 14 | independently verified PASS: 14/14
+  Eve strong.jsonl exhaustive rows: 11 | independent verdict agreement: 11/11
+  Post-fix helper checks on Eve's adversarial probes:
+    ('helper_probe', 'DECLINED', 'no sibling function with matching typed signature')
+    ('helper_probe', 'ACCEPTED', 'a >= b\n}')
+    ('helper_probe', 'ACCEPTED', 'a || b\n}')
+    ('helper_probe', 'DECLINED', 'heading does not expose exactly two legal operators')
+    ('helper_probe', 'DECLINED', 'heading does not expose exactly two legal operators')
+
+Extracted 31 canonical blind Eve tasks (styles: {'bare': 18, 'sib': 5, 'spec': 2, 'two': 6})
+
+==================== BLIND EVE 31-TASK TRANSFER: V12_bal_s17 ====================
+  PASS binary_search    [bare   ] | greedy=nocompile (strong=-) | daughter=PASS (strong=-) | neural:sample_T0.65
+  PASS count_odd_h      [sib    ] | greedy=wrong     (strong=-) | daughter=PASS (strong=-) | mutate:op_0_==_to_!=
+  PASS index_of         [bare   ] | greedy=nocompile (strong=-) | daughter=PASS (strong=PASS) | neural:sample_T0.65
+  PASS sub_h            [sib    ] | greedy=wrong     (strong=-) | daughter=PASS (strong=-) | daughter:spec_diff
+  TOTAL [V12_bal_s17] (131.9s): greedy=0/31  Spinor+Daughter=4/31
+
+==================== BLIND EVE 31-TASK TRANSFER: V13_Grok_41M ====================
+  PASS binary_search    [bare   ] | greedy=nocompile (strong=-) | daughter=PASS (strong=-) | neural:sample_T0.45
+  PASS clamp            [two    ] | greedy=nocompile (strong=-) | daughter=PASS (strong=PASS) | neural:sample_T0.3
+  PASS count_odd_h      [sib    ] | greedy=wrong     (strong=-) | daughter=PASS (strong=-) | mutate:op_0_==_to_!=
+  PASS index_of         [bare   ] | greedy=wrong     (strong=-) | daughter=PASS (strong=PASS) | neural:sample_T0.3
+  PASS is_pow2          [bare   ] | greedy=PASS      (strong=PASS) | daughter=PASS (strong=PASS) | neural:greedy
+  PASS sub_h            [sib    ] | greedy=PASS      (strong=-) | daughter=PASS (strong=-) | daughter:spec_diff
+  TOTAL [V13_Grok_41M] (126.9s): greedy=2/31  Spinor+Daughter=6/31
+
+==================== BLIND EVE 31-TASK TRANSFER: V13_2_Grok_41M ====================
+  PASS binary_search    [bare   ] | greedy=wrong     (strong=-) | daughter=PASS (strong=-) | neural:sample_T0.3
+  PASS clamp            [two    ] | greedy=PASS      (strong=PASS) | daughter=PASS (strong=PASS) | neural:greedy
+  PASS count_odd_h      [sib    ] | greedy=wrong     (strong=-) | daughter=PASS (strong=-) | neural:sample_T0.65
+  PASS index_of         [bare   ] | greedy=wrong     (strong=-) | daughter=PASS (strong=PASS) | mutate:op_0_>_to_==
+  PASS is_pow2          [bare   ] | greedy=PASS      (strong=PASS) | daughter=PASS (strong=PASS) | neural:greedy
+  PASS sub_h            [sib    ] | greedy=nocompile (strong=-) | daughter=PASS (strong=-) | daughter:spec_diff
+  TOTAL [V13_2_Grok_41M] (136.7s): greedy=2/31  Spinor+Daughter=6/31
+
+Saved /home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/microllm/runs/v13_play/eve_31_blind_transfer.json
+
+=== MANUAL BUG AUDIT OF NEWLY SOLVED BLIND EVE TASKS (V13 / V13.2 vs V12) ===
+
+--- V13_Grok_41M newly solved (not solved by V12_bal_s17) ---
+  [clamp | two | neural:sample_T0.3]
+        if x < lo { lo } else if x > hi { hi } else { x }
+    }
+  [is_pow2 | bare | neural:greedy]
+        x != 0u64 && (x & (x - 1u64)) == 0u64
+    }
+
+--- V13_2_Grok_41M newly solved (not solved by V12_bal_s17) ---
+  [clamp | two | neural:greedy]
+        if x < lo { lo } else if x > hi { hi } else { x }
+    }
+  [is_pow2 | bare | neural:greedy]
+        x != 0u64 && (x & (x - 1u64)) == 0u64
+    }

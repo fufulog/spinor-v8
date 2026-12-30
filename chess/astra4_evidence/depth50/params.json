@@ -1,0 +1,15 @@
+{
+  "time": 1.0,
+  "nodes": 0,
+  "pairs": [
+    "resp3:astra3",
+    "resp3:mat3",
+    "fourth3:third3",
+    "resp3:one3"
+  ],
+  "openings": "fresh",
+  "threads": 1,
+  "hash": 64,
+  "skill": 20,
+  "limit": false
+}

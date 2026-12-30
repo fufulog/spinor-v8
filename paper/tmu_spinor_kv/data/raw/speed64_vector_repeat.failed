@@ -1,0 +1,2 @@
+2026-12-29T21:37:13Z GPU before process (name, MiB, load %, temp C, driver) NVIDIA GeForce RTX 5050 Laptop GPU, 1130, 5, 63.84, 620.85.02 command ['./inference', 'speed', '65536', '7', '1', '0']
+Busy GPU. No launch.

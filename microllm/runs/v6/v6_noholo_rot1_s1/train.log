@@ -1,0 +1,23 @@
+arm=v6_noholo_rot1_5m seed=1 data=blood_v3 B=8 T=1024 accumulation=2 steps=1500 lr=0.003 muon=0.03 wsd=1 GEMM=fp16 loss_scale=128
+[v6_noholo_rot1_5m  s=1] step    1/1500  train_bpb=8.1587    20.9k tok/s    0.8s
+[v6_noholo_rot1_5m  s=1] step   20/1500  train_bpb=4.1646    35.3k tok/s    9.3s
+[v6_noholo_rot1_5m  s=1] step  100/1500  train_bpb=2.1256    36.2k tok/s   45.2s
+[v6_noholo_rot1_5m  s=1] step  300/1500  train_bpb=1.7645    36.2k tok/s  135.8s
+    [ckpt] saved 38734046 params -> ckpts/blood_v6_noholo_rot1_s1.bin
+[v6_noholo_rot1_5m  s=1] step  600/1500  train_bpb=1.1549    36.3k tok/s  271.0s
+    [ckpt] saved 38734046 params -> ckpts/blood_v6_noholo_rot1_s1.bin
+[v6_noholo_rot1_5m  s=1] step  900/1500  train_bpb=1.1929    36.3k tok/s  406.5s
+    [ckpt] saved 38734046 params -> ckpts/blood_v6_noholo_rot1_s1.bin
+[v6_noholo_rot1_5m  s=1] step 1200/1500  train_bpb=1.0578    36.3k tok/s  541.0s
+    [ckpt] saved 38734046 params -> ckpts/blood_v6_noholo_rot1_s1.bin
+[v6_noholo_rot1_5m  s=1] step 1500/1500  train_bpb=0.9422    36.5k tok/s  673.1s
+    [ckpt] saved 38734046 params -> ckpts/blood_v6_noholo_rot1_s1.bin
+==> v6_noholo_rot1_5m  s=1 params=38734046 | val=1.0337 (q1=1.305->q4=0.893) | 2T_tail=0.9344 4T_tail=0.8718 | ood=2.393 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 673.2s (37k/s)
+    B1_Fn (greedy):     let sum: u64 = 0
+    let sum: u64 = 0
+    while sum < sum {
+        let sum: u64 = 0
+        while sum < sum {
+            let sum: u64 = 0
+            whil
+Sun Dec 27 09:36:50 AM UTC 2026

@@ -1,0 +1,15 @@
+training objective=ordinary law=norm seed=137 rows=16000
+train norm 137 100 4.9092184 7.043
+train norm 137 200 3.1215046 14.366
+train norm 137 300 2.7081222 21.180
+train norm 137 400 2.5000073 28.113
+train norm 137 500 2.3903771 36.350
+train norm 137 600 2.3120315 43.356
+train norm 137 700 2.2837320 50.275
+train norm 137 800 2.2352417 57.243
+train norm 137 900 2.1826535 64.240
+train norm 137 1000 2.0696347 71.167
+fit norm 137 rows=16000 active=237581 wall=71.16778 tps=28777
+validation ordinary n=1078 bpb=2.252323364
+validation fixed n=1078 bpb=2.241172559
+validation pilot n=1078 bpb=2.232984441

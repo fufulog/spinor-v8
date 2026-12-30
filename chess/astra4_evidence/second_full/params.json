@@ -1,0 +1,14 @@
+{
+  "time": 1.0,
+  "nodes": 0,
+  "pairs": [
+    "resp3:Stockfish",
+    "mid-search:Stockfish",
+    "mid-search:h16-search"
+  ],
+  "openings": "legacy",
+  "threads": 1,
+  "hash": 64,
+  "skill": 20,
+  "limit": false
+}

@@ -1,0 +1,222 @@
+[
+  {
+    "pair": "h12-search:astra-search",
+    "ix": 1,
+    "white": true,
+    "score": 0.0,
+    "plies": 110,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 16,
+    "opp_d": 18
+  },
+  {
+    "pair": "h12-search:astra-search",
+    "ix": 1,
+    "white": false,
+    "score": 0.0,
+    "plies": 77,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 16.5,
+    "opp_d": 19
+  },
+  {
+    "pair": "h12-search:astra-search",
+    "ix": 2,
+    "white": true,
+    "score": 0.0,
+    "plies": 75,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 14,
+    "opp_d": 18.5
+  },
+  {
+    "pair": "h12-search:astra-search",
+    "ix": 2,
+    "white": false,
+    "score": 0.0,
+    "plies": 142,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 15,
+    "opp_d": 17
+  },
+  {
+    "pair": "h12-search:astra-search",
+    "ix": 3,
+    "white": true,
+    "score": 0.0,
+    "plies": 64,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 16.0,
+    "opp_d": 19.0
+  },
+  {
+    "pair": "h12-search:astra-search",
+    "ix": 3,
+    "white": false,
+    "score": 0.0,
+    "plies": 99,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 15,
+    "opp_d": 17.0
+  },
+  {
+    "pair": "h12-search:astra-search",
+    "ix": 4,
+    "white": true,
+    "score": 0.0,
+    "plies": 105,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 17.5,
+    "opp_d": 20
+  },
+  {
+    "pair": "h12-search:astra-search",
+    "ix": 4,
+    "white": false,
+    "score": 0.0,
+    "plies": 76,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 14.0,
+    "opp_d": 19.0
+  },
+  {
+    "pair": "h12-search:astra-search",
+    "ix": 5,
+    "white": true,
+    "score": 0.0,
+    "plies": 72,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 14.5,
+    "opp_d": 19.5
+  },
+  {
+    "pair": "h12-search:astra-search",
+    "ix": 5,
+    "white": false,
+    "score": 0.0,
+    "plies": 77,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 15.0,
+    "opp_d": 19
+  },
+  {
+    "pair": "h12-search:astra-search",
+    "ix": 6,
+    "white": true,
+    "score": 1.0,
+    "plies": 59,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 16.0,
+    "opp_d": 15
+  },
+  {
+    "pair": "h12-search:astra-search",
+    "ix": 6,
+    "white": false,
+    "score": 0.5,
+    "plies": 193,
+    "term": "THREEFOLD_REPETITION",
+    "cp": null,
+    "cand_d": 20.0,
+    "opp_d": 21
+  },
+  {
+    "pair": "h12-search:astra-search",
+    "ix": 7,
+    "white": true,
+    "score": 0.0,
+    "plies": 159,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 16,
+    "opp_d": 18.0
+  },
+  {
+    "pair": "h12-search:astra-search",
+    "ix": 7,
+    "white": false,
+    "score": 0.5,
+    "plies": 191,
+    "term": "ADJUDICATED",
+    "cp": 0,
+    "cand_d": 17.0,
+    "opp_d": 18
+  },
+  {
+    "pair": "h12-search:astra-search",
+    "ix": 8,
+    "white": true,
+    "score": 0.0,
+    "plies": 69,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 14.5,
+    "opp_d": 19
+  },
+  {
+    "pair": "h12-search:astra-search",
+    "ix": 8,
+    "white": false,
+    "score": 0.0,
+    "plies": 70,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 14,
+    "opp_d": 18
+  },
+  {
+    "pair": "h12-search:astra-search",
+    "ix": 9,
+    "white": true,
+    "score": 0.0,
+    "plies": 68,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 13.0,
+    "opp_d": 18.5
+  },
+  {
+    "pair": "h12-search:astra-search",
+    "ix": 9,
+    "white": false,
+    "score": 0.0,
+    "plies": 79,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 15,
+    "opp_d": 20.0
+  },
+  {
+    "pair": "h12-search:astra-search",
+    "ix": 10,
+    "white": true,
+    "score": 0.0,
+    "plies": 74,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 15,
+    "opp_d": 17
+  },
+  {
+    "pair": "h12-search:astra-search",
+    "ix": 10,
+    "white": false,
+    "score": 0.0,
+    "plies": 87,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 16,
+    "opp_d": 19.0
+  }
+]

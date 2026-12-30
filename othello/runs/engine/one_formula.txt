@@ -1,0 +1,9 @@
+least squares: mP 16.7118  mO 10.4098  fr 8.3532  corner 0.2807  anch 0.9728  Xo 0.1720  Co 0.1000  acc 0.0765  disc 0.0085  error 3.944 (133 numbers: 3.690)
+   133 solved constants           error 3.690
+   formula, least-squares         error 4.100
+   formula, round numbers         error 4.213
+   theory + corner quarter law    error 5.084
+133 solved constants         vs Edax level 8              31.5% ± 5.0  (W 29.5 D 4.0 L 66.5, 200 games)  3.15 / 0.81 ms/move
+formula, least-squares       vs Edax level 8              39.2% ± 4.3  (W 36.5 D 5.5 L 58.0, 200 games)  3.04 / 0.87 ms/move
+formula, round numbers       vs Edax level 8              33.5% ± 5.4  (W 32.0 D 3.0 L 65.0, 200 games)  3.26 / 0.96 ms/move
+theory + corner quarter law  vs Edax level 8              23.8% ± 4.8  (W 23.0 D 1.5 L 75.5, 200 games)  3.27 / 0.89 ms/move

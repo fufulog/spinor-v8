@@ -1,0 +1,7 @@
+
+=== EQUAL-BUDGET TEST-TIME COMPUTE (N=32 draws/task, ckpt=ckpts/blood_v7_6l_10k.bin, seed=42) ===
+arm                  checked   passed  tasks_chk  tasks_pass  solved_tasks
+round0_16            80/288    1/288   12/18        1/18      [('binary_search', 1)]
+round1_16            85/288    0/288    8/18        0/18      []
+unguided_32         163/576    3/576   14/18        2/18      [('clamp_u64', 1), ('binary_search', 2)]
+repair_16+16        165/576    1/576   13/18        1/18      [('binary_search', 1)]

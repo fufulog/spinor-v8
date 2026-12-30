@@ -1,0 +1,9 @@
+[GPU] NVIDIA GeForce RTX 5050 Laptop GPU (SM 12.0)
+[PROBE] fmt=0x9a nch=2 -> out[0]=(-0.803,+0.701) out[15]=(+0.803,-0.701) max_err=0.1098
+[VERIFIED] Hardware SM 12.0 BC5_SNORM confirmed: Format=0x9a NumChannels=2
+
+T (ctx) | 12L VRAM FP16->BC5 | Enc K+V (us) | D2A K+V (us) | Attn FP16 (us) | Attn BC5-SW (us) | Attn BC5-TMU (us) | SW vs TMU maxErr | TMU vs FP16 RelL2
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+   8192 |  192.0 ->  48.0 MiB |       37.2 us |       71.0 us |        248.5 us |          405.3 us |           103.1 us |         0.001328 |         0.14778
+  32768 |  768.0 -> 192.0 MiB |      290.8 us |      289.5 us |       2512.6 us |         1615.4 us |           411.1 us |         0.000500 |         0.13222
+  65536 | 1536.0 -> 384.0 MiB |      642.3 us |      589.5 us |       5002.2 us |         3409.2 us |           869.5 us |         0.000234 |         0.05781

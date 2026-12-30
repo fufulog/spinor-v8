@@ -1,0 +1,15 @@
+transfer decoded in 49.6s
+transfer greedy contrast operators mentioned literal 65 grades
+cell_copy 9 9 9 9 9 9 gained [] lost []
+cell_switch 18 15 17 17 17 18 gained ['||^', '^|&'] lost []
+ring_copy 9 9 9 9 9 9 gained [] lost []
+ring_switch 18 10 11 10 10 18 gained [] lost []
+development decoded in 85.9s
+development greedy contrast operators mentioned 123 grades
+copy 9 9 9 9 9 gained [] lost []
+edited 6 3 4 4 3 gained ['cayley_cos'] lost []
+eve 15 2 1 2 2 gained [] lost []
+formula 6 4 4 4 4 gained [] lost []
+rule 24 1 2 2 1 gained ['helpers_code_1_0'] lost []
+switch 18 14 15 15 15 gained ['^|&'] lost []
+worked 6 6 4 6 6 gained [] lost []

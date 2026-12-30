@@ -1,0 +1,32 @@
+arm=v6_prior_rot1_5m seed=0 data=blood_v5 B=8 T=1024 accumulation=2 steps=6000 lr=0.003 muon=0.03 wsd=1 GEMM=fp16 loss_scale=128
+[v6_prior_rot1_5m   s=0] step     1/6000  lr=7.50e-06  train=7.4941  val=7.6183 (q4=7.604)   19.7k tok/s     0.8s
+[v6_prior_rot1_5m   s=0] step    20/6000  lr=1.50e-04  train=5.6294  val=5.7934 (q4=5.783)   32.7k tok/s    10.0s
+[v6_prior_rot1_5m   s=0] step   100/6000  lr=7.50e-04  train=2.5010  val=2.7750 (q4=2.749)   33.5k tok/s    48.8s
+[v6_prior_rot1_5m   s=0] step   500/6000  lr=3.00e-03  train=1.2201  val=1.5765 (q4=1.474)   33.0k tok/s   248.3s
+[v6_prior_rot1_5m   s=0] step  1000/6000  lr=3.00e-03  train=1.5577  val=1.2031 (q4=1.078)   32.7k tok/s   500.9s
+[v6_prior_rot1_5m   s=0] step  1500/6000  lr=3.00e-03  train=1.1386  val=1.1467 (q4=1.030)   32.7k tok/s   751.8s
+[v6_prior_rot1_5m   s=0] step  2000/6000  lr=3.00e-03  train=0.9311  val=1.0979 (q4=0.970)   32.8k tok/s  1000.1s
+    [ckpt] saved 38750446 params -> ckpts/blood_v65_full_6k.bin
+[v6_prior_rot1_5m   s=0] step  2500/6000  lr=3.00e-03  train=0.7417  val=1.0727 (q4=0.946)   32.9k tok/s  1246.0s
+[v6_prior_rot1_5m   s=0] step  3000/6000  lr=3.00e-03  train=0.8517  val=1.0558 (q4=0.937)   32.9k tok/s  1494.7s
+[v6_prior_rot1_5m   s=0] step  3500/6000  lr=3.00e-03  train=0.8692  val=1.0505 (q4=0.931)   32.9k tok/s  1745.2s
+[v6_prior_rot1_5m   s=0] step  4000/6000  lr=3.00e-03  train=0.8261  val=1.0309 (q4=0.898)   32.8k tok/s  1995.9s
+    [ckpt] saved 38750446 params -> ckpts/blood_v65_full_6k.bin
+[v6_prior_rot1_5m   s=0] step  4500/6000  lr=3.00e-03  train=0.9038  val=1.0187 (q4=0.893)   32.9k tok/s  2241.9s
+[v6_prior_rot1_5m   s=0] step  5000/6000  lr=1.84e-03  train=0.8517  val=0.9870 (q4=0.865)   33.0k tok/s  2484.6s
+    [ckpt] saved 38750446 params -> ckpts/blood_v65_full_6k.bin.soup1
+[v6_prior_rot1_5m   s=0] step  5500/6000  lr=8.23e-04  train=1.0897  val=0.9555 (q4=0.835)   32.9k tok/s  2737.9s
+    [ckpt] saved 38750446 params -> ckpts/blood_v65_full_6k.bin.soup2
+    [ckpt] saved 38750446 params -> ckpts/blood_v65_full_6k.bin.soup3
+[v6_prior_rot1_5m   s=0] step  6000/6000  lr=1.50e-04  train=0.7587  val=0.9351 (q4=0.809)   32.9k tok/s  2988.0s
+    [ckpt] saved 38750446 params -> ckpts/blood_v65_full_6k.bin
+    [ckpt] saved 38750446 params -> ckpts/blood_v65_full_6k.bin.soup4
+==> v6_prior_rot1_5m   s=0 params=38750446 | val=0.9362 (q1=1.211->q4=0.794) | 2T_tail=0.8299 4T_tail=0.7734 | ood=2.182 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 2988.5s (33k/s)
+    B1_Fn (greedy):     let sum: u64 = 0
+    for i in 0..xs.len() {
+        let x = xs[i]
+        let y = xs[i]
+        let z = x + 1
+        let size = y + 1
+        let size = z 
+Sun Dec 27 08:46:54 AM UTC 2026

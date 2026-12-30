@@ -1,0 +1,9 @@
+{
+  "jobs": 2016,
+  "unique": 504,
+  "counts": {
+    "PASS": 252,
+    "wrong": 252
+  },
+  "failures": []
+}

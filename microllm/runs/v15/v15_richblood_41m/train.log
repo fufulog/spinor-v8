@@ -1,0 +1,29 @@
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_coder_v3_gpu_iid.bin
+arm=v7_6l_base_8m seed=15 data=blood_coder_v3 B=8 T=1024 loc_w=1024 accumulation=2 steps=1000 lr=0.00012 muon=0.0012 wsd=1 GEMM=fp16 loss_scale=128
+[v7_6l_base_8m      s=15] step     0/1000  prim_tr=10151 prim_va=256  val=0.8977 (q4=0.778)  prim_val=0.5067
+[v7_6l_base_8m      s=15] step     1/1000  lr=1.82e-06  train=0.2230  val=0.8977 (q4=0.778)  prim_val=0.5068    3.3k tok/s     5.0s
+[v7_6l_base_8m      s=15] step    20/1000  lr=3.64e-05  train=0.5115  val=0.8967 (q4=0.777)  prim_val=0.5041   14.6k tok/s    22.4s
+[v7_6l_base_8m      s=15] step   100/1000  lr=1.20e-04  train=0.5126  val=0.8967 (q4=0.779)  prim_val=0.5153   20.1k tok/s    81.5s
+[v7_6l_base_8m      s=15] step   200/1000  lr=1.20e-04  train=0.4519  val=0.9006 (q4=0.783)  prim_val=0.5224   21.2k tok/s   154.3s
+    [ckpt] saved 41225428 params -> runs/v15/v15_richblood_41m/model.bin
+[v7_6l_base_8m      s=15] step   300/1000  lr=1.20e-04  train=0.5263  val=0.9023 (q4=0.785)  prim_val=0.5313   21.5k tok/s   229.0s
+[v7_6l_base_8m      s=15] step   400/1000  lr=1.20e-04  train=0.4261  val=0.9016 (q4=0.784)  prim_val=0.5342   21.5k tok/s   304.2s
+    [ckpt] saved 41225428 params -> runs/v15/v15_richblood_41m/model.bin
+[v7_6l_base_8m      s=15] step   500/1000  lr=1.20e-04  train=0.3779  val=0.9009 (q4=0.785)  prim_val=0.5379   21.6k tok/s   378.9s
+[v7_6l_base_8m      s=15] step   600/1000  lr=1.20e-04  train=0.2986  val=0.8996 (q4=0.781)  prim_val=0.5373   21.7k tok/s   453.9s
+    [ckpt] saved 41225428 params -> runs/v15/v15_richblood_41m/model.bin
+[v7_6l_base_8m      s=15] step   700/1000  lr=1.20e-04  train=0.4007  val=0.9013 (q4=0.785)  prim_val=0.5455   21.7k tok/s   529.3s
+[v7_6l_base_8m      s=15] step   800/1000  lr=1.20e-04  train=0.3150  val=0.9015 (q4=0.783)  prim_val=0.5469   21.7k tok/s   603.1s
+    [ckpt] saved 41225428 params -> runs/v15/v15_richblood_41m/model.bin
+[v7_6l_base_8m      s=15] step   900/1000  lr=3.94e-05  train=0.5118  val=0.8996 (q4=0.782)  prim_val=0.5466   21.8k tok/s   677.7s
+[v7_6l_base_8m      s=15] step  1000/1000  lr=6.00e-06  train=0.3552  val=0.8995 (q4=0.781)  prim_val=0.5459   21.8k tok/s   752.2s
+    [ckpt] saved 41225428 params -> runs/v15/v15_richblood_41m/model.bin
+==> v7_6l_base_8m      s=15 params=41225428 | val=0.9042 (q1=1.176->q4=0.764) | 2T_tail=0.8020 4T_tail=0.7545 | ood=2.151 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 756.1s (22k/s)
+    B1_Fn (greedy):     let acc: u64 = 0
+    for x in xs {
+        acc += x
+    }
+    acc
+}
+
+/// The sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of 

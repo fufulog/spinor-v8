@@ -1,0 +1,10 @@
+suite,arm,tasks,draws_each,balanced,checked,passed,check_first,pass_first,check_brace,check_balanced,pass_balanced,any_check,any_pass
+all,base,18,8,82,40,0,3,0,6,6,0,13,0
+all,copy,18,8,85,45,0,4,0,6,6,0,13,0
+all,daughter,18,8,98,49,0,6,0,7,8,0,14,0
+core,base,14,8,65,40,0,3,0,6,6,0,13,0
+core,copy,14,8,65,39,0,3,0,5,5,0,12,0
+core,daughter,14,8,71,40,0,5,0,6,7,0,11,0
+kernel,base,4,8,17,0,0,0,0,0,0,0,0,0
+kernel,copy,4,8,20,6,0,1,0,1,1,0,1,0
+kernel,daughter,4,8,27,9,0,1,0,1,1,0,3,0

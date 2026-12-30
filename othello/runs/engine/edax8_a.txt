@@ -1,0 +1,16 @@
+a, 0.1M nodes                vs Edax level 8               9.0% ± 5.4  (W 9.0 D 0.0 L 91.0, 100 games)  1.33 / 4.99 ms/move
+      0.05M nodes per move, mean search depth 8.1, 17 s
+a, 0.4M nodes                vs Edax level 8              13.0% ± 5.8  (W 11.0 D 4.0 L 85.0, 100 games)  2.97 / 4.70 ms/move
+      0.17M nodes per move, mean search depth 9.4, 20 s
+a, 2M nodes                  vs Edax level 8              25.0% ± 7.7  (W 22.0 D 6.0 L 72.0, 100 games)  11.06 / 3.96 ms/move
+      0.79M nodes per move, mean search depth 11.2, 39 s
+a, 10M nodes                 vs Edax level 8              32.5% ± 7.4  (W 30.0 D 5.0 L 65.0, 100 games)  38.04 / 2.31 ms/move
+      3.85M nodes per move, mean search depth 12.9, 104 s
+a, 2M nodes, cut 1           vs Edax level 8              29.0% ± 7.5  (W 27.0 D 4.0 L 69.0, 100 games)  5.29 / 2.78 ms/move
+      0.69M nodes per move, mean search depth 14.3, 21 s
+a, 2M nodes, cut 1.5         vs Edax level 8              29.0% ± 8.1  (W 28.0 D 2.0 L 70.0, 100 games)  5.01 / 2.50 ms/move
+      0.71M nodes per move, mean search depth 13.3, 19 s
+a, 10M nodes, cut 1          vs Edax level 8              32.5% ± 7.6  (W 31.0 D 3.0 L 66.0, 100 games)  27.37 / 2.73 ms/move
+      3.50M nodes per move, mean search depth 16.5, 77 s
+a, 10M nodes, cut 1.5        vs Edax level 8              32.0% ± 7.7  (W 29.0 D 6.0 L 65.0, 100 games)  27.44 / 2.22 ms/move
+      3.64M nodes per move, mean search depth 15.2, 76 s

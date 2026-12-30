@@ -1,0 +1,16 @@
+true odds against the closed form, random play: slope and correlation
+  independent squares    slope 0.48 (1 = honest)  corr 0.917
+  propagated noise       slope 0.19 (1 = honest)  corr 0.904
+mean predicted sd of the final count: 4.0 discs
+independent noise, 0 sweeps, damping 1.0     loss  3.75 ±0.22  win% lost  5.91  best-move 47.7%  early  3.20 mid  4.23 late  3.86 
+independent noise, 1 sweeps, damping 1.0     loss  3.64 ±0.22  win% lost  5.60  best-move 48.8%  early  2.85 mid  4.28 late  3.85 
+independent noise, 2 sweeps, damping 1.0     loss  3.69 ±0.23  win% lost  5.67  best-move 48.1%  early  2.93 mid  4.15 late  4.09 
+independent noise, 4 sweeps, damping 1.0     loss  4.54 ±0.24  win% lost  6.78  best-move 42.2%  early  3.80 mid  4.93 late  4.98 
+independent noise, 4 sweeps, damping 0.5     loss  3.66 ±0.22  win% lost  5.61  best-move 48.4%  early  2.86 mid  4.13 late  4.08 
+independent noise, 8 sweeps, damping 0.5     loss  3.92 ±0.24  win% lost  5.77  best-move 47.3%  early  2.91 mid  4.27 late  4.74 
+propagated  noise, 0 sweeps, damping 1.0     loss  4.21 ±0.24  win% lost  6.44  best-move 45.3%  early  3.23 mid  4.78 late  4.74 
+propagated  noise, 1 sweeps, damping 1.0     loss  3.96 ±0.24  win% lost  5.94  best-move 47.0%  early  3.01 mid  4.45 late  4.52 
+propagated  noise, 2 sweeps, damping 1.0     loss  3.99 ±0.23  win% lost  5.94  best-move 46.0%  early  2.95 mid  4.67 late  4.46 
+propagated  noise, 4 sweeps, damping 1.0     loss  4.52 ±0.25  win% lost  6.82  best-move 42.8%  early  3.28 mid  5.32 late  5.09 
+propagated  noise, 4 sweeps, damping 0.5     loss  3.70 ±0.23  win% lost  5.65  best-move 49.0%  early  2.93 mid  4.32 late  3.92 
+propagated  noise, 8 sweeps, damping 0.5     loss  3.75 ±0.23  win% lost  5.56  best-move 47.6%  early  2.96 mid  4.25 late  4.11 

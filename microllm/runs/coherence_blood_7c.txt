@@ -1,0 +1,84 @@
+
+========================================================================
+ARM=tri_r32_boltz  seed=0  params=1455347  steps=2000  K=4  ds=blood
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let sum = sum.block_sum.block_sum.block_sum.block_sum.block_sum.block_sum.block_sum.block_sum.block_sum.block_sum.block_sum.block_sum.block_sum.block_sum.block_sum.block_sum.block_sum.block_sum.block_sum.block_sum.bl
+  sample:
+    let sum = xs
+    let sum = xs
+    let sum = xs
+    let sum = xs
+    let sum = xs
+    let sum = xs
+    let sum = xs
+    let sum = xs
+    let sum = xs
+    let sum = xs
+    let sum = xs
+    let sum = xs
+    let sum = xs
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+    pub stack: u64
+}
+
+/// A stack to `stack` in `stack` in `stack` in `stack` in `stack` in `stack` in `stack` in `stack` in `stack` in `stack` in `stack` in `stac
+  sample:
+    priv stack: Vec<Stack>
+    priv stack: Vec<Stack>
+    priv stack: Vec<Stack>
+    priv stack: Vec<Stack>
+    priv stack: Vec<Stack>
+    priv stack: Vec<Stack>
+    priv stack: Vec<Stack>
+    priv stack: Vec<Stack>
+    
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        Option.Some(s.in_empty())
+    } else {
+        Option.None
+    }
+    Option.None
+}
+
+/// Returns `s.in_empty()` in `s.in_empty()` in `s.in_empty()` in `s.in_empty()` in `s.in_empty()` in `s.in_empty()` in `s.in_em
+  sample:
+        Option.Some(s)
+    } else {
+        Option.None
+    }
+}
+
+/// Whether a struct of `s` options an explicit stay option and explicit stay optional `s` optionally or `s` optional or
+/// reads the optional or `s` opti
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let search = "${search}/search"
+    let search = "${search}/search"
+    let search = "${search}/search"
+    let search = "${search}/search"
+    let search = "${search}/search"
+    let search = "${search}/search"
+    
+  sample:
+    let buf = blood.drive_core.blood
+    let files = blood.drive_core.blood
+    let search = blood.drive_core.Blood
+    let files = blood.drive_core.Blood
+    let files = blood.drive_core.system_disk()
+    let files = bl

@@ -1,0 +1,96 @@
+
+========================================================================
+ARM=v7_6l_base_8m  seed=17  params=41225428  steps=200  K=6  ds=blood_coder_v3
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let n: u64 = 0
+    for x in xs {
+        if x > 0 { n += 1 }
+        if x > 0 { n += 1 }
+    }
+    n
+}
+
+/// The sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum o
+  sample:
+    let n: u64 = 0u64
+    for i in 0u64..xs.len() {
+        if xs[i] > xs[0u64] { n += 1u64 }
+    }
+    n
+}
+
+/// Computes `completed` with a completed `Sum` (`0..=15`) for a completed `Sum` (`0..=15`) for a
+/// `Sum` (`0
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub stack: Vec<Stack<T>>
+    pub stack: Vec<Stack<T>>
+    pub stack: Vec<Stack<T>>
+    pub stack: Vec<Stack<T>>
+    pub stack: Vec<Stack<T>>
+    pub stack: Vec<Stack<T>>
+    pub stack: Vec<Stack<T>>
+    pub stack: Ve
+  sample:
+    pub stack: Vec<str> = []
+    pub end: u64 = 0
+    pub state: Stack<T> = Stack {}
+    pub dir: str = ""
+    pub detail: str = ""
+    pub command: str = ""
+    pub state: State = State {}
+    pub command_keywords: Vec<
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    for i in 0..s.len() {
+        let b = s.byte(i)
+        if b == '\n' {
+            if i > 0 && (s.byte(i - 1) == '\r' || s.byte(i - 1) == '\n') { return .None }
+            return .Some(i +
+  sample:
+        return .None
+    }
+    let i: u64 = 0
+    while i < s.len() {
+        let b = s.byte(i)
+        if b == ' ' || b == '\n' || b == '\r' { return .Some(i) }
+        i += 1
+    }
+    .None
+}
+
+/// The start of a part 
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let s = Search.new()
+    let _ = s.search_tests.blood
+s.search_tests.blood
+s.search_tests.blood
+s.search_tests.blood
+s.search_tests.blood
+s.search_tests.blood
+s.search_tests.blood
+s.search_tests.blood
+s.search_tests.
+  sample:
+    let search = SearchTests.new()
+    search.find("/", "/")?
+    search.find("/", "/")?
+    search.find("/", "/")?
+    search.find("/", "/")?
+    search.find("/", "/")?
+    search.find("/", "/")?
+    search.find("/", "/

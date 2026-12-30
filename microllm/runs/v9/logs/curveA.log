@@ -1,0 +1,64 @@
+classes rows=2000 avg=6.2520 peak=162 sec=0.203
+classes rows=1078 avg=6.0422 peak=153 sec=0.110
+fit persistent=0 steps=120 bpb=1.965201598 delta=0.01585 sec=0.960
+fit persistent=1 steps=120 bpb=1.952624326 delta=0.042715 sec=0.958
+runs/v9/scores/graph_all_498_pack_v85_42 val parent=2.23055700 restart=2.18404407 persist=2.17166003 guard=2.17387304 wrong=2.60535034 wrong_guard=2.23836922 cut=2.18870113
+fit persistent=0 steps=120 bpb=1.963470168 delta=0.020673 sec=0.963
+fit persistent=1 steps=120 bpb=1.950682375 delta=0.046698 sec=0.883
+runs/v9/scores/graph_all_498_pack_v85_137 val parent=2.22716316 restart=2.18059965 persist=2.16846163 guard=2.17067843 wrong=2.60829295 wrong_guard=2.23497503 cut=2.18583163
+classes rows=2000 avg=11.6846 peak=178 sec=1.311
+classes rows=1078 avg=10.1878 peak=157 sec=0.652
+fit persistent=0 steps=120 bpb=1.592845855 delta=0.0022673 sec=1.277
+fit persistent=1 steps=120 bpb=1.565404523 delta=0.097781 sec=1.326
+runs/v9/scores/graph_all_128000_pack_v85_42 val parent=2.23055700 restart=1.87854028 persist=1.84968535 guard=1.85698470 wrong=4.35111844 wrong_guard=2.23836950 cut=1.90360003
+fit persistent=0 steps=120 bpb=1.592665911 delta=0.0021648 sec=1.356
+fit persistent=1 steps=120 bpb=1.565344445 delta=0.092872 sec=1.360
+runs/v9/scores/graph_all_128000_pack_v85_137 val parent=2.22716316 restart=1.87753071 persist=1.84917231 guard=1.85638503 wrong=4.35054398 wrong_guard=2.23497566 cut=1.90212761
+classes rows=2000 avg=9.1826 peak=174 sec=0.502
+classes rows=1078 avg=8.5026 peak=157 sec=0.241
+fit persistent=0 steps=120 bpb=1.775296049 delta=0.0014873 sec=1.250
+fit persistent=1 steps=120 bpb=1.750634368 delta=0.039008 sec=1.311
+runs/v9/scores/graph_all_16000_bare_v85_42 val parent=2.25417716 restart=2.02607195 persist=2.00057684 guard=2.00750189 wrong=3.61961658 wrong_guard=2.26198966 cut=2.04601435
+fit persistent=0 steps=120 bpb=1.774146514 delta=0.001829 sec=1.276
+fit persistent=1 steps=120 bpb=1.749591245 delta=0.040776 sec=1.267
+runs/v9/scores/graph_all_16000_bare_v85_137 val parent=2.25233052 restart=2.02466739 persist=1.99962352 guard=2.00657933 wrong=3.62195360 wrong_guard=2.26014302 cut=2.04450661
+classes rows=2000 avg=9.1826 peak=174 sec=0.512
+classes rows=1078 avg=8.5026 peak=157 sec=0.247
+fit persistent=0 steps=120 bpb=1.769672322 delta=0.0021234 sec=1.161
+fit persistent=1 steps=120 bpb=1.742189281 delta=0.053081 sec=1.140
+runs/v9/scores/graph_all_16000_pack_short_fixed_42 val parent=2.25608132 restart=2.02209087 persist=1.99419125 guard=2.00081212 wrong=3.55306236 wrong_guard=2.26389382 cut=2.04534481
+fit persistent=0 steps=120 bpb=1.771226130 delta=0.0030862 sec=1.107
+fit persistent=1 steps=120 bpb=1.744539094 delta=0.053003 sec=1.155
+runs/v9/scores/graph_all_16000_pack_short_fixed_137 val parent=2.25825528 restart=2.02412275 persist=1.99726104 guard=2.00396598 wrong=3.57343064 wrong_guard=2.26606778 cut=2.04693582
+fit persistent=0 steps=120 bpb=1.770243868 delta=0.0016942 sec=1.171
+fit persistent=1 steps=120 bpb=1.742650876 delta=0.047119 sec=1.146
+runs/v9/scores/graph_all_16000_pack_short_detached_42 val parent=2.26832172 restart=2.02345177 persist=1.99520437 guard=2.00173010 wrong=3.58793909 wrong_guard=2.27613422 cut=2.04675113
+fit persistent=0 steps=120 bpb=1.771389588 delta=0.0027185 sec=1.161
+fit persistent=1 steps=120 bpb=1.744230329 delta=0.050738 sec=1.129
+runs/v9/scores/graph_all_16000_pack_short_detached_137 val parent=2.27044726 restart=2.02290694 persist=1.99546090 guard=2.00191731 wrong=3.60040083 wrong_guard=2.27825976 cut=2.04643208
+fit persistent=0 steps=120 bpb=1.771754603 delta=0.0020571 sec=1.101
+fit persistent=1 steps=120 bpb=1.744649472 delta=0.049899 sec=1.151
+runs/v9/scores/graph_all_16000_pack_short_pilot_42 val parent=2.25372176 restart=2.02468063 persist=1.99713796 guard=2.00387724 wrong=3.55663004 wrong_guard=2.26153426 cut=2.04628050
+fit persistent=0 steps=120 bpb=1.771157385 delta=0.0024628 sec=1.119
+fit persistent=1 steps=120 bpb=1.743715792 delta=0.045843 sec=1.242
+runs/v9/scores/graph_all_16000_pack_short_pilot_137 val parent=2.25983747 restart=2.02545938 persist=1.99679843 guard=2.00350486 wrong=3.58420978 wrong_guard=2.26764997 cut=2.04716088
+classes rows=2000 avg=0.7391 peak=1 sec=0.016
+classes rows=1078 avg=0.7396 peak=1 sec=0.012
+fit persistent=0 steps=120 bpb=1.985706781 delta=4.0856e-05 sec=0.407
+fit persistent=1 steps=120 bpb=1.980238659 delta=0.0079293 sec=0.411
+runs/v9/scores/graph_local_0_pack_short_fixed_42 val parent=2.25608132 restart=2.19552192 persist=2.19002424 guard=2.19097103 wrong=2.43590011 wrong_guard=2.26370956 cut=2.20727876
+fit persistent=0 steps=120 bpb=1.989987981 delta=0.00048028 sec=0.382
+fit persistent=1 steps=120 bpb=1.985183198 delta=0.0041835 sec=0.428
+runs/v9/scores/graph_local_0_pack_short_fixed_137 val parent=2.25825528 restart=2.19989534 persist=2.19523120 guard=2.19635378 wrong=2.43843255 wrong_guard=2.26581867 cut=2.21045090
+fit persistent=0 steps=120 bpb=1.986467049 delta=8.8734e-06 sec=0.423
+fit persistent=1 steps=120 bpb=1.980760010 delta=0.00018411 sec=0.411
+runs/v9/scores/graph_local_0_pack_short_detached_42 val parent=2.26832172 restart=2.19589902 persist=2.19054523 guard=2.19160375 wrong=2.46667657 wrong_guard=2.27595430 cut=2.20748546
+fit persistent=0 steps=120 bpb=1.990730468 delta=0.00014738 sec=0.426
+fit persistent=1 steps=120 bpb=1.985478041 delta=0.00071547 sec=0.436
+runs/v9/scores/graph_local_0_pack_short_detached_137 val parent=2.27044726 restart=2.19801567 persist=2.19315585 guard=2.19424729 wrong=2.47029010 wrong_guard=2.27806168 cut=2.20980904
+fit persistent=0 steps=120 bpb=1.990217275 delta=0.00011437 sec=0.429
+fit persistent=1 steps=120 bpb=1.984916725 delta=0.00031373 sec=0.466
+runs/v9/scores/graph_local_0_pack_short_pilot_42 val parent=2.25372176 restart=2.20084197 persist=2.19564688 guard=2.19663562 wrong=2.41903297 wrong_guard=2.26136548 cut=2.20930768
+fit persistent=0 steps=120 bpb=1.992248871 delta=0.00028909 sec=0.441
+fit persistent=1 steps=120 bpb=1.986130956 delta=0.00038682 sec=0.439
+runs/v9/scores/graph_local_0_pack_short_pilot_137 val parent=2.25983747 restart=2.20319852 persist=2.19727023 guard=2.19801235 wrong=2.43391057 wrong_guard=2.26745238 cut=2.21234618

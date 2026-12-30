@@ -1,0 +1,6 @@
+[ckpt] loaded 9965511 params <- ckpts/blood_10m_m3.bin
+[M3 frozen | 48 x 3 = 36864 B | 288 exact] LSI=11890.5 B/s (sng=4611 sp=3765 meanA=8.57) -> TransDraft=11869.1 B/s (sng=4296 sp=3846 meanA=8.47 td_hits=339)  delta=-0.18%
+[M3 online | 48 x 3 = 36864 B | 288 exact] LSI=11582.8 B/s (sng=3936 sp=3924 meanA=8.39) -> TransDraft=11568.0 B/s (sng=3735 sp=3981 meanA=8.32 td_hits=267)  delta=-0.13%
+[ckpt] loaded 1455347 params <- ckpts/blood_1p5m_boltz256.bin
+[S15 frozen | 48 x 3 = 36864 B | 288 exact] LSI=42959.9 B/s (sng=2652 sp=3027 meanA=11.30) -> TransDraft=42639.5 B/s (sng=2553 sp=3093 meanA=11.09 td_hits=123)  delta=-0.75%
+[S15 online | 48 x 3 = 36864 B | 288 exact] LSI=42984.2 B/s (sng=2406 sp=2940 meanA=11.72) -> TransDraft=42743.6 B/s (sng=2319 sp=2994 meanA=11.54 td_hits=99)  delta=-0.56%

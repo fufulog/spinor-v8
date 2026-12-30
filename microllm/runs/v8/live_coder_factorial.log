@@ -1,0 +1,42 @@
+code_v8_mem mode=0 pen=1.18 seed=42 tasks=18 draws=8 bytes=17731 time=9.44s (1879.0 B/s)
+OK PARITY: mode=0 pen=1.18 is 100% bit-identical to Coder-v2 baseline!
+code_v8_mem mode=1 pen=1.18 seed=42 tasks=18 draws=8 bytes=17021 time=9.36s (1818.9 B/s)
+code_v8_mem mode=2 pen=1.18 seed=42 tasks=18 draws=8 bytes=16963 time=9.14s (1856.4 B/s)
+code_v8_mem mode=0 pen=1.00 seed=42 tasks=18 draws=8 bytes=19871 time=9.84s (2019.9 B/s)
+code_v8_mem mode=1 pen=1.00 seed=42 tasks=18 draws=8 bytes=19294 time=9.61s (2008.4 B/s)
+code_v8_mem mode=2 pen=1.00 seed=42 tasks=18 draws=8 bytes=19823 time=9.81s (2021.4 B/s)
+code_v8_mem mode=1 pen=1.18 seed=43 tasks=18 draws=8 bytes=16817 time=8.70s (1932.0 B/s)
+code_v8_mem mode=2 pen=1.18 seed=43 tasks=18 draws=8 bytes=17014 time=9.17s (1854.7 B/s)
+code_v8_mem mode=0 pen=1.00 seed=43 tasks=18 draws=8 bytes=18972 time=9.65s (1965.1 B/s)
+code_v8_mem mode=1 pen=1.00 seed=43 tasks=18 draws=8 bytes=18601 time=10.05s (1850.2 B/s)
+code_v8_mem mode=2 pen=1.00 seed=43 tasks=18 draws=8 bytes=18511 time=9.74s (1899.8 B/s)
+code_v8_mem mode=1 pen=1.18 seed=44 tasks=18 draws=8 bytes=17330 time=9.57s (1810.3 B/s)
+code_v8_mem mode=2 pen=1.18 seed=44 tasks=18 draws=8 bytes=17526 time=10.04s (1744.8 B/s)
+code_v8_mem mode=0 pen=1.00 seed=44 tasks=18 draws=8 bytes=19826 time=10.10s (1962.5 B/s)
+code_v8_mem mode=1 pen=1.00 seed=44 tasks=18 draws=8 bytes=19531 time=10.16s (1923.3 B/s)
+code_v8_mem mode=2 pen=1.00 seed=44 tasks=18 draws=8 bytes=19746 time=10.68s (1848.0 B/s)
+  graded s42 p118_m1  (24.6s oom=[])
+  graded s42 p118_m2  (24.5s oom=[])
+  graded s42 p100_m0  (19.1s oom=[])
+  graded s42 p100_m1  (19.5s oom=[])
+  graded s42 p100_m2  (18.1s oom=[])
+  graded s43 p118_m1  (156.2s oom=[('reverse_vec', 2)])
+  graded s43 p118_m2  (156.0s oom=[('reverse_vec', 2)])
+  graded s43 p100_m0  (21.8s oom=[])
+  graded s43 p100_m1  (21.8s oom=[])
+  graded s43 p100_m2  (21.8s oom=[])
+  graded s44 p118_m1  (152.6s oom=[('reverse_vec', 4)])
+  graded s44 p118_m2  (25.7s oom=[])
+  graded s44 p100_m0  (18.7s oom=[])
+  graded s44 p100_m1  (19.6s oom=[])
+  graded s44 p100_m2  (19.4s oom=[])
+All 15 arm-seed gradings finished in 211.6s
+
+=== ZERO-CONFOUNDER 2x3 FACTORIAL: 41.2M CODER-V2 (3 LOCKED SEEDS = 432 DRAWS/ARM) ===
+arm                        checked   passed   chk_d0  pass_d0  any_chk  any_pass  oom  solved_tasks
+p1.18 m0_base (locked)    168/432   26/432   27/54     3/54    16/18      5/18      0  {'binary_search': 3, 'clamp_u64': 8, 'count_byte': 4, 'dot_f32': 3, 'sum_slice': 8}
+p1.18 m1_live_lex         176/432   24/432   27/54     3/54    17/18      4/18      2  {'binary_search': 3, 'clamp_u64': 8, 'count_byte': 4, 'sum_slice': 9}
+p1.18 m2_std64_over26     162/432   23/432   21/54     3/54    17/18      4/18      1  {'binary_search': 2, 'clamp_u64': 8, 'count_byte': 4, 'sum_slice': 9}
+p1.00 m0_base (no pen)    174/432   39/432   21/54     6/54    15/18      5/18      0  {'binary_search': 9, 'clamp_u64': 8, 'count_byte': 8, 'dot_f32': 3, 'sum_slice': 11}
+p1.00 m1_live_lex         179/432   38/432   21/54     6/54    17/18      5/18      0  {'binary_search': 9, 'clamp_u64': 8, 'count_byte': 7, 'dot_f32': 4, 'sum_slice': 10}
+p1.00 m2_std64_over26     177/432   44/432   18/54     9/54    16/18      5/18      0  {'binary_search': 11, 'clamp_u64': 8, 'count_byte': 14, 'dot_f32': 2, 'sum_slice': 9}

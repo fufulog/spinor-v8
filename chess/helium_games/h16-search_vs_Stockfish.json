@@ -1,0 +1,222 @@
+[
+  {
+    "pair": "h16-search:Stockfish",
+    "ix": 1,
+    "white": true,
+    "score": 0.0,
+    "plies": 120,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 19.0,
+    "opp_d": 25.0
+  },
+  {
+    "pair": "h16-search:Stockfish",
+    "ix": 1,
+    "white": false,
+    "score": 0.0,
+    "plies": 65,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 20.0,
+    "opp_d": 25
+  },
+  {
+    "pair": "h16-search:Stockfish",
+    "ix": 2,
+    "white": true,
+    "score": 0.0,
+    "plies": 79,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 18,
+    "opp_d": 23.0
+  },
+  {
+    "pair": "h16-search:Stockfish",
+    "ix": 2,
+    "white": false,
+    "score": 0.0,
+    "plies": 76,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 18.0,
+    "opp_d": 22.0
+  },
+  {
+    "pair": "h16-search:Stockfish",
+    "ix": 3,
+    "white": true,
+    "score": 0.0,
+    "plies": 98,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 20,
+    "opp_d": 24
+  },
+  {
+    "pair": "h16-search:Stockfish",
+    "ix": 3,
+    "white": false,
+    "score": 0.0,
+    "plies": 65,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 17.0,
+    "opp_d": 25
+  },
+  {
+    "pair": "h16-search:Stockfish",
+    "ix": 4,
+    "white": true,
+    "score": 0.0,
+    "plies": 77,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 19.0,
+    "opp_d": 22
+  },
+  {
+    "pair": "h16-search:Stockfish",
+    "ix": 4,
+    "white": false,
+    "score": 0.0,
+    "plies": 72,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 17.5,
+    "opp_d": 22.5
+  },
+  {
+    "pair": "h16-search:Stockfish",
+    "ix": 5,
+    "white": true,
+    "score": 0.0,
+    "plies": 66,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 17,
+    "opp_d": 25
+  },
+  {
+    "pair": "h16-search:Stockfish",
+    "ix": 5,
+    "white": false,
+    "score": 0.0,
+    "plies": 63,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 17,
+    "opp_d": 23.5
+  },
+  {
+    "pair": "h16-search:Stockfish",
+    "ix": 6,
+    "white": true,
+    "score": 0.0,
+    "plies": 102,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 18,
+    "opp_d": 24
+  },
+  {
+    "pair": "h16-search:Stockfish",
+    "ix": 6,
+    "white": false,
+    "score": 0.0,
+    "plies": 71,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 18,
+    "opp_d": 25.5
+  },
+  {
+    "pair": "h16-search:Stockfish",
+    "ix": 7,
+    "white": true,
+    "score": 0.0,
+    "plies": 81,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 17.0,
+    "opp_d": 22
+  },
+  {
+    "pair": "h16-search:Stockfish",
+    "ix": 7,
+    "white": false,
+    "score": 0.0,
+    "plies": 66,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 18,
+    "opp_d": 23
+  },
+  {
+    "pair": "h16-search:Stockfish",
+    "ix": 8,
+    "white": true,
+    "score": 0.0,
+    "plies": 101,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 18.0,
+    "opp_d": 22
+  },
+  {
+    "pair": "h16-search:Stockfish",
+    "ix": 8,
+    "white": false,
+    "score": 0.0,
+    "plies": 98,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 22,
+    "opp_d": 28
+  },
+  {
+    "pair": "h16-search:Stockfish",
+    "ix": 9,
+    "white": true,
+    "score": 0.0,
+    "plies": 96,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 19.0,
+    "opp_d": 26.0
+  },
+  {
+    "pair": "h16-search:Stockfish",
+    "ix": 9,
+    "white": false,
+    "score": 0.0,
+    "plies": 77,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 17.5,
+    "opp_d": 23
+  },
+  {
+    "pair": "h16-search:Stockfish",
+    "ix": 10,
+    "white": true,
+    "score": 0.5,
+    "plies": 20,
+    "term": "THREEFOLD_REPETITION",
+    "cp": null,
+    "cand_d": 18.0,
+    "opp_d": 25.0
+  },
+  {
+    "pair": "h16-search:Stockfish",
+    "ix": 10,
+    "white": false,
+    "score": 0.0,
+    "plies": 95,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 19,
+    "opp_d": 25.5
+  }
+]

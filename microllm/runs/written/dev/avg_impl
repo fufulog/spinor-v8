@@ -1,0 +1,16 @@
+        unsigned epochs=getenv("W_EPOCHS")?number(getenv("W_EPOCHS"),8):1;
+        if(!epochs) die("invalid epochs");
+        unsigned warm=(epochs==1?count/4:count*(epochs-1));
+        double *sum=alloc(W_ROWS*W_WIDTH,sizeof(*sum));
+        for (unsigned pass=0;pass<epochs;pass++) {
+            for (size_t i=0;i<count;i++) {
+                rows[i]=score_file(init,m,data.data,in,parent,docs+i,rate,src);
+                if (pass*count+i>=warm) {
+                    for(unsigned a=0;a<W_ROWS;a++)
+                        for(unsigned j=0;j<W_WIDTH;j++) sum[a*W_WIDTH+j]+=init->w[a][j];
+                }
+            }
+        }
+        for(unsigned a=0;a<W_ROWS;a++) for(unsigned j=0;j<W_WIDTH;j++)
+            init->w[a][j]=(float)(sum[a*W_WIDTH+j]/(count*epochs-warm));
+        free(sum);

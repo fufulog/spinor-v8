@@ -1,0 +1,181 @@
+{
+  "phase3_vs_astra3": {
+    "n": 20,
+    "wdl": [
+      1,
+      1,
+      18
+    ],
+    "points": 1.5,
+    "median": 60.5,
+    "max": 113,
+    "endings": {
+      "CHECKMATE": 19,
+      "THREEFOLD_REPETITION": 1
+    },
+    "castles": {
+      "astra3": 1,
+      "phase3": 1
+    },
+    "king_early": {
+      "phase3": 11,
+      "astra3": 5
+    },
+    "pair_points": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.5,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "clock": {},
+    "pair_interval": [
+      0.0,
+      0.175
+    ]
+  },
+  "phase3_vs_mat3": {
+    "n": 20,
+    "wdl": [
+      3,
+      4,
+      13
+    ],
+    "points": 5.0,
+    "median": 82.0,
+    "max": 191,
+    "endings": {
+      "CHECKMATE": 15,
+      "FIFTY_MOVES": 1,
+      "ADJUDICATED": 1,
+      "THREEFOLD_REPETITION": 3
+    },
+    "castles": {
+      "mat3": 1
+    },
+    "king_early": {
+      "mat3": 5,
+      "phase3": 10
+    },
+    "pair_points": [
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.5,
+      0.5,
+      1.5,
+      1.0,
+      0.5
+    ],
+    "clock": {},
+    "pair_interval": [
+      0.1,
+      0.4
+    ]
+  },
+  "phase3_vs_Stockfish": {
+    "n": 20,
+    "wdl": [
+      0,
+      0,
+      20
+    ],
+    "points": 0.0,
+    "median": 47.0,
+    "max": 66,
+    "endings": {
+      "CHECKMATE": 20
+    },
+    "castles": {
+      "Stockfish": 5,
+      "phase3": 1
+    },
+    "king_early": {
+      "phase3": 9,
+      "Stockfish": 2
+    },
+    "pair_points": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "clock": {
+      "Stockfish": {
+        "time": 1.0,
+        "depth": 21.0,
+        "nps": 706826.0,
+        "elapsed": 1.001525986008346
+      }
+    },
+    "pair_interval": [
+      0.0,
+      0.0
+    ]
+  },
+  "phase-search_vs_Stockfish": {
+    "n": 20,
+    "wdl": [
+      0,
+      0,
+      20
+    ],
+    "points": 0.0,
+    "median": 66.0,
+    "max": 86,
+    "endings": {
+      "CHECKMATE": 20
+    },
+    "castles": {
+      "Stockfish": 11,
+      "phase-search": 7
+    },
+    "king_early": {
+      "phase-search": 7,
+      "Stockfish": 2
+    },
+    "pair_points": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "clock": {
+      "Stockfish": {
+        "time": 1.0,
+        "depth": 21.0,
+        "nps": 713950.0,
+        "elapsed": 1.0014684164780192
+      },
+      "phase-search": {
+        "time": 1.001,
+        "depth": 13.0,
+        "nps": 163762.5,
+        "elapsed": 1.0030988315411378
+      }
+    },
+    "pair_interval": [
+      0.0,
+      0.0
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+rscf_cf4:h16-search        60-17-23 (68.5/100,  68.5%) d=20.8/20.6 nps=938k/863k med=108.0
+rscf_cf4_p:h16-search      42-16-42 (50.0/100,  50.0%) d=20.3/20.2 nps=1251k/1179k med=116.0
+rscf_cf4_p:rscf_cf4        26-26-48 (39.0/100,  39.0%) d=19.0/19.4 nps=1216k/1262k med=109.5
+rscf_cf4_p:emean-search    44-13-43 (50.5/100,  50.5%) d=20.7/20.9 nps=1257k/1304k med=109.5
+blend_he:rscf_cf4_p        53-14-33 (60.0/100,  60.0%) d=20.3/20.1 nps=935k/1268k med=117.0
+Done in 387.1s -> /home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/chess/astra4_evidence/h2_confirm

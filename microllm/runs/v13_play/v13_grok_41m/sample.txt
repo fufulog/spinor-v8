@@ -1,0 +1,107 @@
+
+========================================================================
+ARM=v7_6l_base_8m  seed=13  params=41225428  steps=400  K=6  ds=blood_coder_v3
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let n: u64 = 0
+    for x in xs {
+        if x > 0 {
+            n += 1
+        }
+    }
+    n
+}
+
+/// The sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum 
+  sample:
+    let n: u64 = 0
+    for x in xs {
+        if x == 0 {
+            n += 1
+        }
+    }
+    n
+}
+
+/// Returns the first record of a `Summary` record.
+pub fn Summary.record(mut s: Summary) {
+    s.record_record()
+}
+
+//
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub stack: Vec<Stack<T>>
+    pub stack: Vec<Stack<T>>
+    pub stack: Vec<Stack<T>>
+    pub stack: Vec<Stack<T>>
+    pub stack: Vec<Stack<T>>
+    pub stack: Vec<Stack<T>>
+    pub stack: Vec<Stack<T>>
+    pub stack: Ve
+  sample:
+    pub stack: Vec<u64>
+    pub stack: Vec<u64>
+    pub count: u64
+    pub stack_ids: Vec<u64>
+    pub count_off: u64
+    pub stack_ids: Vec<u64>
+    pub count_off: u64
+    pub stack_ids: Vec<u64>
+    pub count_off: u64
+
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    let first = s.find("\n") ?? return .None
+    let i = first
+    while i < .len() {
+        let b = s.byte(i)
+        if b < 32 || b > 127 {
+            return .None
+        }
+        i += 1
+
+  sample:
+        return .None
+    }
+    for i in 0..s.len() {
+        let b = s.byte(i)
+        if b >= 48u8 && b <= 57u8 {
+            return .Some(b - 48u8)
+        }
+    }
+    .None
+}
+
+/// A parsed string of the parser that is
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let s = Search.new()
+    let _ = s.search_tests.blood
+s.binary_search_tests.blood
+s.binary_search_tests.blood
+s.binary_search_tests.blood
+s.binary_search_tests.blood
+s.binary_search_tests.blood
+s.binary_search_tests.
+  sample:
+    let search = SearchTests.new()
+    search.add("/a", "/a")?
+    search.add("/a", "/a")?
+    search.add("/a", "/a")?
+    search.add("/a", "/a")?
+    search.add("/a", "/a")?
+    search.add("/a", "/a")?
+    search.add("/

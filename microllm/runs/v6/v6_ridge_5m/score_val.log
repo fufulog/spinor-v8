@@ -1,0 +1,11 @@
+v6_ridge_5m val, 1017 windows, 35.23s
+  native     1.0279722 BPB
+  muted      1.0516239 BPB
+  rls32      1.0279722 BPB
+  rls16      1.0279723 BPB
+  online16   1.0287527 BPB
+  pcg2       1.0290917 BPB
+  pcg3       1.0282857 BPB
+  pcg4       1.0280146 BPB
+  pcg8       1.0279704 BPB
+  pcg16      1.0279721 BPB

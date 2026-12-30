@@ -1,0 +1,12 @@
+arm=v6_noholo_rot1_5m seed=0 data=blood_v3 B=8 T=1024 accumulation=2 steps=1500 lr=0.003 muon=0.03 wsd=1 GEMM=fp16 loss_scale=128
+[v6_noholo_rot1_5m  s=0] step    1/1500  train_bpb=7.4764    20.4k tok/s    0.8s
+[v6_noholo_rot1_5m  s=0] step   20/1500  train_bpb=4.2041    35.9k tok/s    9.1s
+[v6_noholo_rot1_5m  s=0] step  100/1500  train_bpb=1.9778    36.7k tok/s   44.6s
+[v6_noholo_rot1_5m  s=0] step  300/1500  train_bpb=2.0900    36.6k tok/s  134.4s
+    [ckpt] saved 38734046 params -> ckpts/blood_v6_noholo_rot1_5m.bin
+[v6_noholo_rot1_5m  s=0] step  600/1500  train_bpb=1.1917    36.4k tok/s  269.9s
+    [ckpt] saved 38734046 params -> ckpts/blood_v6_noholo_rot1_5m.bin
+[v6_noholo_rot1_5m  s=0] step  900/1500  train_bpb=1.1390    36.5k tok/s  404.1s
+    [ckpt] saved 38734046 params -> ckpts/blood_v6_noholo_rot1_5m.bin
+Incomplete run, skipping evaluation.
+[v6_noholo_rot1_5m s=0] NaN/Inf at step 1197!

@@ -1,0 +1,504 @@
+/// Mathematical invariant, causality, U(1) gauge equivariance, spectral contraction,
+/// SO(64) orthogonality, Complex Unitary Polar Muon, External Spinor Memory, and
+/// central finite-difference adjoint gradient tests for `spinor`.
+namespace spinor
+
+/// Deterministic pseudo-random signal generator in `[-1, 1]` for reproducible tests.
+@overflow(wrap)
+priv fn det_val(seed: u64, i: u64) -> f32 {
+    let x = seed * 6364136223846793005u64 + i * 1442695040888963407u64 + 1u64
+    let mixed = (x ^ (x >> 33u64)) * 0xff51afd7ed558ccdu64
+    let u = ((mixed >> 40u64) & 0x00ff_ffffu64).to_f32() / 16777216.0f32
+    2.0f32 * u - 1.0f32
+}
+
+/// Fills a length-`n` vector with deterministic values scaled by `scale`.
+priv fn det_vec(seed: u64, n: u64, scale: f32) -> Vec<f32> {
+    let v = zeros_f32(n)
+    for i in 0u64..n {
+        v[i] = det_val(seed, i) * scale
+    }
+    v
+}
+
+/// Generates `seq_len` unit-normalized 32D complex spinors on `S^63`.
+priv fn det_unit_spinors(seed: u64, seq_len: u64) -> (Vec<f32>, Vec<f32>) {
+    let r = det_vec(seed, seq_len * 32u64, 1.0f32)
+    let im = det_vec(seed + 101u64, seq_len * 32u64, 1.0f32)
+    for t in 0u64..seq_len {
+        let off = t * 32u64
+        let inv = 1.0f32 / (norm_sq_32(r, im, off) + EPS).sqrt()
+        for d in 0u64..32u64 {
+            r[off + d] = r[off + d] * inv
+            im[off + d] = im[off + d] * inv
+        }
+    }
+    (r, im)
+}
+
+test "test_u1_equivariance_sharp_unitnorm" {
+    let zr = det_vec(11u64, 32u64, 1.0f32)
+    let zi = det_vec(12u64, 32u64, 1.0f32)
+    let raw_alpha: f32 = 0.75f32
+    let yr1 = zeros_f32(32u64)
+    let yi1 = zeros_f32(32u64)
+    let _ = sharp_unitnorm_32_fwd(zr, zi, 0u64, raw_alpha, mut yr1, mut yi1, 0u64)
+
+    // Verify exact unit norm on S^63.
+    let n1 = norm_sq_32(yr1, yi1, 0u64).sqrt()
+    assert((n1 - 1.0f32).abs() < 1.0e-5f32)
+
+    // Rotate input by global U(1) phase `exp(i * theta)` -> output must rotate identically.
+    let ph = Cx.phase(1.37f32)
+    let rot_zr = zeros_f32(32u64)
+    let rot_zi = zeros_f32(32u64)
+    for d in 0u64..32u64 {
+        let z = Cx.new(zr[d], zi[d]).mul(ph)
+        rot_zr[d] = z.re
+        rot_zi[d] = z.im
+    }
+    let yr2 = zeros_f32(32u64)
+    let yi2 = zeros_f32(32u64)
+    let _ = sharp_unitnorm_32_fwd(rot_zr, rot_zi, 0u64, raw_alpha, mut yr2, mut yi2, 0u64)
+
+    let max_err: f32 = 0.0f32
+    for d in 0u64..32u64 {
+        let exp_y = Cx.new(yr1[d], yi1[d]).mul(ph)
+        let er = (yr2[d] - exp_y.re).abs()
+        let ei = (yi2[d] - exp_y.im).abs()
+        if er > max_err { max_err = er }
+        if ei > max_err { max_err = ei }
+    }
+    assert(max_err < 1.0e-5f32)
+}
+
+test "test_finite_diff_sharp_unitnorm_bwd" {
+    let zr = det_vec(21u64, 32u64, 0.8f32)
+    let zi = det_vec(22u64, 32u64, 0.8f32)
+    let dyr = det_vec(23u64, 32u64, 1.0f32)
+    let dyi = det_vec(24u64, 32u64, 1.0f32)
+    let raw_alpha: f32 = 0.4f32
+
+    let yr = zeros_f32(32u64)
+    let yi = zeros_f32(32u64)
+    let inv = sharp_unitnorm_32_fwd(zr, zi, 0u64, raw_alpha, mut yr, mut yi, 0u64)
+
+    let dzr = zeros_f32(32u64)
+    let dzi = zeros_f32(32u64)
+    let d_alpha = sharp_unitnorm_32_bwd(
+        zr, zi, 0u64, yr, yi, 0u64, dyr, dyi, 0u64, raw_alpha, inv, mut dzr, mut dzi, 0u64,
+    )
+
+    // Central finite difference check on `raw_alpha` and first 8 complex components.
+    let h: f32 = 1.0e-3f32
+    let yp_r = zeros_f32(32u64)
+    let yp_i = zeros_f32(32u64)
+    let ym_r = zeros_f32(32u64)
+    let ym_i = zeros_f32(32u64)
+    let _ = sharp_unitnorm_32_fwd(zr, zi, 0u64, raw_alpha + h, mut yp_r, mut yp_i, 0u64)
+    let _ = sharp_unitnorm_32_fwd(zr, zi, 0u64, raw_alpha - h, mut ym_r, mut ym_i, 0u64)
+    let lp = dot_cx_32(dyr, dyi, 0u64, yp_r, yp_i, 0u64).re
+    let lm = dot_cx_32(dyr, dyi, 0u64, ym_r, ym_i, 0u64).re
+    let fd_alpha = (lp - lm) / (2.0f32 * h)
+    assert((d_alpha - fd_alpha).abs() < 3.0e-3f32)
+
+    for d in 0u64..8u64 {
+        let orig = zr[d]
+        zr[d] = orig + h
+        let _ = sharp_unitnorm_32_fwd(zr, zi, 0u64, raw_alpha, mut yp_r, mut yp_i, 0u64)
+        zr[d] = orig - h
+        let _ = sharp_unitnorm_32_fwd(zr, zi, 0u64, raw_alpha, mut ym_r, mut ym_i, 0u64)
+        zr[d] = orig
+        let fd = (dot_cx_32(dyr, dyi, 0u64, yp_r, yp_i, 0u64).re - dot_cx_32(dyr, dyi, 0u64, ym_r, ym_i, 0u64).re) / (2.0f32 * h)
+        assert((dzr[d] - fd).abs() < 3.0e-3f32)
+    }
+}
+
+test "test_ortho_r32_spectral_contraction_and_causality" {
+    let seq: u64 = 48u64
+    let (kr, ki) = det_unit_spinors(31u64, seq)
+    let (vr, vi) = det_unit_spinors(32u64, seq)
+    let (qr, qi) = det_unit_spinors(33u64, seq)
+    let s_gates = zeros_f32(seq)
+    for t in 0u64..seq {
+        s_gates[t] = 0.25f32 + 0.65f32 * sigmoid(det_val(34u64, t))
+    }
+    let rotors = default_loxo_bank(0.05f32)
+
+    // Verify `||M_t||_op <= 1.0005` on BOTH timeless (`R = I`) and rotating (`SL(2,C)`) heads!
+    let st_slow = OrthoState32.zeros()
+    let st_fast = OrthoState32.zeros()
+    let out_r = zeros_f32(32u64)
+    let out_i = zeros_f32(32u64)
+    for t in 0u64..seq {
+        let off = t * 32u64
+        ortho_r32_step(mut st_slow, kr, ki, off, vr, vi, off, qr, qi, off, s_gates[t], 0.0f32, rotors, true, mut out_r, mut out_i, 0u64)
+        ortho_r32_step(mut st_fast, kr, ki, off, vr, vi, off, qr, qi, off, s_gates[t], 0.2f32, rotors, false, mut out_r, mut out_i, 0u64)
+    }
+    let sn_slow = spectral_norm_32(st_slow.mr, st_slow.mi, 24u64)
+    let sn_fast = spectral_norm_32(st_fast.mr, st_fast.mi, 24u64)
+    assert(sn_slow > 0.5f32 && sn_slow <= 1.001f32)
+    assert(sn_fast > 0.2f32 && sn_fast <= 1.001f32)
+
+    // Exact associative recall test on timeless head (`s = 1.0`, `beta = 0`): `M_t |k_t> == |v_t>`!
+    let st_rec = OrthoState32.zeros()
+    ortho_r32_step(mut st_rec, kr, ki, 0u64, vr, vi, 0u64, kr, ki, 0u64, 1.0f32, 0.0f32, rotors, true, mut out_r, mut out_i, 0u64)
+    let rec_err: f32 = 0.0f32
+    for d in 0u64..32u64 {
+        let e = (out_r[d] - vr[d]).abs() + (out_i[d] - vi[d]).abs()
+        if e > rec_err { rec_err = e }
+    }
+    assert(rec_err < 1.0e-5f32)
+}
+
+test "test_finite_diff_ortho_r32_seq_bwd" {
+    let seq: u64 = 4u64
+    let (kr, ki) = det_unit_spinors(41u64, seq)
+    let (vr, vi) = det_unit_spinors(42u64, seq)
+    let (qr, qi) = det_unit_spinors(43u64, seq)
+    let s_gates = zeros_f32(seq)
+    for t in 0u64..seq { s_gates[t] = 0.3f32 + 0.12f32 * t.to_f32() }
+    let rotors = default_loxo_bank(0.03f32)
+
+    let out_r = zeros_f32(seq * 32u64)
+    let out_i = zeros_f32(seq * 32u64)
+    let mh_r = zeros_f32(seq * 1024u64)
+    let mh_i = zeros_f32(seq * 1024u64)
+    ortho_r32_seq_fwd(kr, ki, vr, vi, qr, qi, s_gates, rotors, false, mut out_r, mut out_i, mut mh_r, mut mh_i, seq)
+
+    let dout_r = det_vec(44u64, seq * 32u64, 1.0f32)
+    let dout_i = det_vec(45u64, seq * 32u64, 1.0f32)
+    let dkr = zeros_f32(seq * 32u64)
+    let dki = zeros_f32(seq * 32u64)
+    let dvr = zeros_f32(seq * 32u64)
+    let dvi = zeros_f32(seq * 32u64)
+    let dqr = zeros_f32(seq * 32u64)
+    let dqi = zeros_f32(seq * 32u64)
+    let ds = zeros_f32(seq)
+
+    ortho_r32_seq_bwd(
+        kr, ki, vr, vi, qr, qi, s_gates, rotors, false,
+        mh_r, mh_i, dout_r, dout_i,
+        mut dkr, mut dki, mut dvr, mut dvi, mut dqr, mut dqi, mut ds,
+        seq,
+    )
+
+    let h: f32 = 2.0e-3f32
+    let op_r = zeros_f32(seq * 32u64)
+    let op_i = zeros_f32(seq * 32u64)
+    let om_r = zeros_f32(seq * 32u64)
+    let om_i = zeros_f32(seq * 32u64)
+    let tm_r = zeros_f32(seq * 1024u64)
+    let tm_i = zeros_f32(seq * 1024u64)
+
+    // Check `ds` for all steps!
+    for t in 0u64..seq {
+        let orig = s_gates[t]
+        s_gates[t] = orig + h
+        ortho_r32_seq_fwd(kr, ki, vr, vi, qr, qi, s_gates, rotors, false, mut op_r, mut op_i, mut tm_r, mut tm_i, seq)
+        s_gates[t] = orig - h
+        ortho_r32_seq_fwd(kr, ki, vr, vi, qr, qi, s_gates, rotors, false, mut om_r, mut om_i, mut tm_r, mut tm_i, seq)
+        s_gates[t] = orig
+        let lp: f32 = 0.0f32
+        let lm: f32 = 0.0f32
+        for i in 0u64..(seq * 32u64) {
+            lp += dout_r[i] * op_r[i] + dout_i[i] * op_i[i]
+            lm += dout_r[i] * om_r[i] + dout_i[i] * om_i[i]
+        }
+        let fd = (lp - lm) / (2.0f32 * h)
+        assert((ds[t] - fd).abs() < 4.0e-3f32)
+    }
+
+    // Check `dkr[t=1, d=3]` and `dvr[t=1, d=5]` through multi-step recurrence!
+    let k_idx = 32u64 + 3u64
+    let ok = kr[k_idx]
+    kr[k_idx] = ok + h
+    ortho_r32_seq_fwd(kr, ki, vr, vi, qr, qi, s_gates, rotors, false, mut op_r, mut op_i, mut tm_r, mut tm_i, seq)
+    kr[k_idx] = ok - h
+    ortho_r32_seq_fwd(kr, ki, vr, vi, qr, qi, s_gates, rotors, false, mut om_r, mut om_i, mut tm_r, mut tm_i, seq)
+    kr[k_idx] = ok
+    let lkp: f32 = 0.0f32
+    let lkm: f32 = 0.0f32
+    for i in 0u64..(seq * 32u64) {
+        lkp += dout_r[i] * op_r[i] + dout_i[i] * op_i[i]
+        lkm += dout_r[i] * om_r[i] + dout_i[i] * om_i[i]
+    }
+    assert((dkr[k_idx] - (lkp - lkm) / (2.0f32 * h)).abs() < 4.0e-3f32)
+
+    let v_idx = 32u64 + 5u64
+    let ov = vr[v_idx]
+    vr[v_idx] = ov + h
+    ortho_r32_seq_fwd(kr, ki, vr, vi, qr, qi, s_gates, rotors, false, mut op_r, mut op_i, mut tm_r, mut tm_i, seq)
+    vr[v_idx] = ov - h
+    ortho_r32_seq_fwd(kr, ki, vr, vi, qr, qi, s_gates, rotors, false, mut om_r, mut om_i, mut tm_r, mut tm_i, seq)
+    vr[v_idx] = ov
+    let lvp: f32 = 0.0f32
+    let lvm: f32 = 0.0f32
+    for i in 0u64..(seq * 32u64) {
+        lvp += dout_r[i] * op_r[i] + dout_i[i] * op_i[i]
+        lvm += dout_r[i] * om_r[i] + dout_i[i] * om_i[i]
+    }
+    assert((dvr[v_idx] - (lvp - lvm) / (2.0f32 * h)).abs() < 4.0e-3f32)
+}
+
+test "test_cayley_so64_orthogonality_and_adjoint" {
+    let x = det_vec(51u64, 64u64, 0.5f32)
+    let a = det_vec(52u64, 64u64, 0.4f32)
+    let b = det_vec(53u64, 64u64, 0.4f32)
+    let dy = det_vec(54u64, 64u64, 0.7f32)
+    let tau: f32 = 0.35f32
+
+    let y = zeros_f32(64u64)
+    cayley_so64_fwd(x, 0u64, a, 0u64, b, 0u64, tau, mut y, 0u64)
+
+    // Exact SO(64) norm preservation `||C x||_2 == ||x||_2`.
+    let nx = dot_r64(x, 0u64, x, 0u64).sqrt()
+    let ny = dot_r64(y, 0u64, y, 0u64).sqrt()
+    assert((nx - ny).abs() < 1.0e-5f32)
+
+    // Exact 4-line Lie-group adjoint check vs central finite differences.
+    let dx = zeros_f32(64u64)
+    let da = zeros_f32(64u64)
+    let db = zeros_f32(64u64)
+    let d_tau = cayley_so64_bwd(x, 0u64, y, 0u64, a, 0u64, b, 0u64, tau, dy, 0u64, mut dx, 0u64, mut da, 0u64, mut db, 0u64)
+
+    let h: f32 = 1.0e-3f32
+    let yp = zeros_f32(64u64)
+    let ym = zeros_f32(64u64)
+    cayley_so64_fwd(x, 0u64, a, 0u64, b, 0u64, tau + h, mut yp, 0u64)
+    cayley_so64_fwd(x, 0u64, a, 0u64, b, 0u64, tau - h, mut ym, 0u64)
+    let fd_tau = (dot_r64(dy, 0u64, yp, 0u64) - dot_r64(dy, 0u64, ym, 0u64)) / (2.0f32 * h)
+    assert((d_tau - fd_tau).abs() < 3.0e-3f32)
+
+    for d in 0u64..4u64 {
+        let oa = a[d]
+        a[d] = oa + h
+        cayley_so64_fwd(x, 0u64, a, 0u64, b, 0u64, tau, mut yp, 0u64)
+        a[d] = oa - h
+        cayley_so64_fwd(x, 0u64, a, 0u64, b, 0u64, tau, mut ym, 0u64)
+        a[d] = oa
+        let fd_a = (dot_r64(dy, 0u64, yp, 0u64) - dot_r64(dy, 0u64, ym, 0u64)) / (2.0f32 * h)
+        assert((da[d] - fd_a).abs() < 3.0e-3f32)
+    }
+}
+
+test "test_loc_boltz32_causality_and_adjoint" {
+    let seq: u64 = 12u64
+    let (qr, qi) = det_unit_spinors(61u64, seq)
+    let (kr, ki) = det_unit_spinors(62u64, seq)
+    let (vr, vi) = det_unit_spinors(63u64, seq)
+    let beta: f32 = 3.5f32
+    let gamma: f32 = 0.08f32
+    let win: u64 = 6u64
+
+    let out_r = zeros_f32(seq * 32u64)
+    let out_i = zeros_f32(seq * 32u64)
+    let lse = zeros_f32(seq)
+    loc_boltz32_fwd(qr, qi, kr, ki, vr, vi, beta, gamma, win, mut out_r, mut out_i, mut lse, seq)
+
+    // Strict causality: mutating future step `t = 8` must NOT alter outputs at `t < 8`!
+    let kr_pert = zeros_f32(seq * 32u64)
+    for i in 0u64..(seq * 32u64) { kr_pert[i] = kr[i] }
+    kr_pert[8u64 * 32u64] += 5.0f32
+    let out2_r = zeros_f32(seq * 32u64)
+    let out2_i = zeros_f32(seq * 32u64)
+    let lse2 = zeros_f32(seq)
+    loc_boltz32_fwd(qr, qi, kr_pert, ki, vr, vi, beta, gamma, win, mut out2_r, mut out2_i, mut lse2, seq)
+    for i in 0u64..(8u64 * 32u64) {
+        assert(out_r[i] == out2_r[i] && out_i[i] == out2_i[i])
+    }
+
+    // Adjoint finite-difference verification for `(d_beta, d_gamma)` and `dq`, `dk`.
+    let dout_r = det_vec(64u64, seq * 32u64, 1.0f32)
+    let dout_i = det_vec(65u64, seq * 32u64, 1.0f32)
+    let dqr = zeros_f32(seq * 32u64)
+    let dqi = zeros_f32(seq * 32u64)
+    let dkr = zeros_f32(seq * 32u64)
+    let dki = zeros_f32(seq * 32u64)
+    let dvr = zeros_f32(seq * 32u64)
+    let dvi = zeros_f32(seq * 32u64)
+    let (d_beta, d_gamma) = loc_boltz32_bwd(
+        qr, qi, kr, ki, vr, vi, out_r, out_i, lse, dout_r, dout_i,
+        beta, gamma, win, mut dqr, mut dqi, mut dkr, mut dki, mut dvr, mut dvi, seq,
+    )
+
+    let h: f32 = 1.0e-3f32
+    let op_r = zeros_f32(seq * 32u64)
+    let op_i = zeros_f32(seq * 32u64)
+    let om_r = zeros_f32(seq * 32u64)
+    let om_i = zeros_f32(seq * 32u64)
+    loc_boltz32_fwd(qr, qi, kr, ki, vr, vi, beta + h, gamma, win, mut op_r, mut op_i, mut lse2, seq)
+    loc_boltz32_fwd(qr, qi, kr, ki, vr, vi, beta - h, gamma, win, mut om_r, mut om_i, mut lse2, seq)
+    let lp: f32 = 0.0f32
+    let lm: f32 = 0.0f32
+    for i in 0u64..(seq * 32u64) {
+        lp += dout_r[i] * op_r[i] + dout_i[i] * op_i[i]
+        lm += dout_r[i] * om_r[i] + dout_i[i] * om_i[i]
+    }
+    assert((d_beta - (lp - lm) / (2.0f32 * h)).abs() < 5.0e-3f32)
+
+    loc_boltz32_fwd(qr, qi, kr, ki, vr, vi, beta, gamma + h, win, mut op_r, mut op_i, mut lse2, seq)
+    loc_boltz32_fwd(qr, qi, kr, ki, vr, vi, beta, gamma - h, win, mut om_r, mut om_i, mut lse2, seq)
+    let gp: f32 = 0.0f32
+    let gm: f32 = 0.0f32
+    for i in 0u64..(seq * 32u64) {
+        gp += dout_r[i] * op_r[i] + dout_i[i] * op_i[i]
+        gm += dout_r[i] * om_r[i] + dout_i[i] * om_i[i]
+    }
+    assert((d_gamma - (gp - gm) / (2.0f32 * h)).abs() < 5.0e-3f32)
+}
+
+test "test_complex_muon_ns5_unitarity" {
+    let m: u64 = 8u64
+    let n: u64 = 12u64
+    let xr = det_vec(71u64, m * n, 1.0f32)
+    let xi = det_vec(72u64, m * n, 1.0f32)
+    let xr2 = det_vec(71u64, m * n, 1.0f32)
+    let xi2 = det_vec(72u64, m * n, 1.0f32)
+
+    // Fast quintic Muon NS-5 maps singular values tightly into ~[0.7, 1.15].
+    let init_fnorm = complex_muon_ns5(mut xr, mut xi, m, n, 5u64)
+    assert(init_fnorm > 0.1f32)
+    let ns5_err = unitarity_error(xr, xi, m, n)
+    assert(ns5_err < 0.40f32)
+
+    // Exact cubic complex Newton-Schulz converges to machine-precision unitarity `X X^H == I`.
+    let _ = complex_polar_exact(mut xr2, mut xi2, m, n, 16u64)
+    let exact_err = unitarity_error(xr2, xi2, m, n)
+    assert(exact_err < 1.0e-4f32)
+}
+
+test "test_external_spinor_bank_and_state_roundtrip" {
+    let bank = SpinorBank.new(0.95f32)
+    let (kr, ki) = det_unit_spinors(81u64, 4u64)
+    let (vr, vi) = det_unit_spinors(82u64, 4u64)
+
+    // Append 4 distinct spinors -> all 4 create new slots.
+    for s in 0u64..4u64 {
+        let added = bank.append_or_consolidate(kr, ki, s * 32u64, vr, vi, s * 32u64, 1.0f32, s)
+        assert(added)
+    }
+    assert(bank.len() == 4u64)
+
+    // Re-appending slot 2 with rotated global U(1) phase must consolidate, NOT duplicate!
+    let ph = Cx.phase(0.9f32)
+    let rk = zeros_f32(32u64)
+    let ik = zeros_f32(32u64)
+    let rv = zeros_f32(32u64)
+    let iv = zeros_f32(32u64)
+    for d in 0u64..32u64 {
+        let zk = Cx.new(kr[64u64 + d], ki[64u64 + d]).mul(ph)
+        let zv = Cx.new(vr[64u64 + d], vi[64u64 + d]).mul(ph)
+        rk[d] = zk.re
+        ik[d] = zk.im
+        rv[d] = zv.re
+        iv[d] = zv.im
+    }
+    let added_dup = bank.append_or_consolidate(rk, ik, 0u64, rv, iv, 0u64, 2.0f32, 99u64)
+    assert(!added_dup)
+    assert(bank.len() == 4u64)
+
+    // Query with high inverse temperature `beta = 20` should sharply recover slot 2!
+    let out_r = zeros_f32(32u64)
+    let out_i = zeros_f32(32u64)
+    bank.query(kr, ki, 64u64, 20.0f32, mut out_r, mut out_i, 0u64)
+    let sim = dot_cx_32(vr, vi, 64u64, out_r, out_i, 0u64).re
+    assert(sim > 0.98f32)
+
+    // Tier A RepoState binary pack/unpack exact bit round-trip.
+    let ortho = OrthoState32.zeros()
+    ortho.mr[7u64] = 0.42f32
+    ortho.mi[513u64] = -0.77f32
+    let holo = HolonomyState64.init(zeros_f32(64u64))
+    holo.k_mat[9u64] = 1.25f32
+    let ema = BoltzEmaState32.zeros()
+    ema.sr[12u64] = -0.33f32
+    let blob = pack_head_state(ortho, holo, ema)
+    assert(blob.len() == 10768u64)
+    match unpack_head_state(blob) {
+        .Some((o2, h2, e2)) => {
+            assert(o2.mr[7u64] == 0.42f32)
+            assert(o2.mi[513u64] == -0.77f32)
+            assert(h2.k_mat[9u64] == 1.25f32)
+            assert(e2.sr[12u64] == -0.33f32)
+        }
+        .None => assert(false),
+    }
+}
+
+test "test_ptx_emit_nonempty" {
+    let p1 = emit_v0_blend_ptx("sm_120")
+    let p2 = emit_split_swiglu_ptx("sm_120")
+    let p3 = emit_sharp_unitnorm_32_ptx("sm_120")
+    let p4 = emit_cx_rmsnorm_32_ptx("sm_120")
+    let p5 = emit_loc_phase_rot_32_ptx("sm_120")
+    assert(p1.len() > 200u64 && p1[p1.len() - 1u64] == 0u8)
+    assert(p2.len() > 300u64 && p2[p2.len() - 1u64] == 0u8)
+    assert(p3.len() > 400u64 && p3[p3.len() - 1u64] == 0u8)
+    assert(p4.len() > 400u64 && p4[p4.len() - 1u64] == 0u8)
+    assert(p5.len() > 400u64 && p5[p5.len() - 1u64] == 0u8)
+}
+
+test "test_unified_4compartment_head_streaming_and_bank" {
+    let k_init = det_vec(90u64, 64u64, 0.05f32)
+    let state = UnifiedHeadState.new(16u64, k_init)
+    let anchors_64 = det_vec(91u64, ANCHORS * 64u64, 0.25f32)
+    let raw_c = det_vec(92u64, 64u64, 0.2f32)
+    let inv_r = zeros_f32(64u64)
+    for i in 0u64..64u64 { inv_r[i] = 0.25f32 }
+    let (ema_zr, ema_zi) = det_unit_spinors(93u64, ANCHORS)
+    let ema_lambdas = zeros_f32(ANCHORS)
+    for a in 0u64..ANCHORS { ema_lambdas[a] = 0.6f32 + 0.045f32 * a.to_f32() }
+    let loc_omega = zeros_f32(32u64)
+    for d in 0u64..32u64 { loc_omega[d] = (-(d.to_f32() / 32.0f32 * 4.0f32)).exp() }
+
+    let cfg = UnifiedHeadConfig {
+        rotors: default_loxo_bank(0.02f32),
+        timeless: true,
+        raw_alpha_q: 0.3f32,
+        raw_alpha_k: 0.3f32,
+        anchors_64: anchors_64,
+        raw_c: raw_c,
+        inv_r: inv_r,
+        bessel_eta: 0.08f32,
+        bessel_kappa: 1.5f32,
+        holo_tau: 0.15f32,
+        geo_gamma: 0.2f32,
+        ema_zr: ema_zr,
+        ema_zi: ema_zi,
+        ema_lambdas: ema_lambdas,
+        ema_beta: 2.5f32,
+        loc_omega: loc_omega,
+        loc_beta: 4.0f32,
+        loc_gamma: 0.02f32,
+        w_ortho: 0.4f32,
+        w_ema: 0.15f32,
+        w_loc: 0.35f32,
+        w_bank: 0.10f32,
+    }
+
+    let bank = SpinorBank.new(0.95f32)
+    let (bkr, bki) = det_unit_spinors(94u64, 2u64)
+    let (bvr, bvi) = det_unit_spinors(95u64, 2u64)
+    let _ = bank.append_or_consolidate(bkr, bki, 0u64, bvr, bvi, 0u64, 1.0f32, 1u64)
+    let _ = bank.append_or_consolidate(bkr, bki, 32u64, bvr, bvi, 32u64, 1.0f32, 2u64)
+
+    let out_r = zeros_f32(32u64)
+    let out_i = zeros_f32(32u64)
+    for step in 0u64..24u64 {
+        let q_r = det_vec(100u64 + step, 32u64, 1.0f32)
+        let q_i = det_vec(200u64 + step, 32u64, 1.0f32)
+        let k_r = det_vec(300u64 + step, 32u64, 1.0f32)
+        let k_i = det_vec(400u64 + step, 32u64, 1.0f32)
+        let v_r = det_vec(500u64 + step, 32u64, 1.0f32)
+        let v_i = det_vec(600u64 + step, 32u64, 1.0f32)
+        unified_head_step(mut state, cfg, q_r, q_i, k_r, k_i, v_r, v_i, 0.5f32, bank, mut out_r, mut out_i)
+        let n_out = norm_sq_32(out_r, out_i, 0u64).sqrt()
+        assert(n_out.is_finite() && n_out > 0.0f32 && n_out < 5.0f32)
+    }
+    assert(state.pos == 24u64)
+    let sn = spectral_norm_32(state.ortho.mr, state.ortho.mi, 20u64)
+    assert(sn <= 1.001f32)
+    let holo_n = dot_r64(state.holo.psi, 0u64, state.holo.psi, 0u64).sqrt()
+    assert((holo_n - 1.0f32).abs() < 1.0e-4f32)
+}

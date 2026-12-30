@@ -1,0 +1,91 @@
+
+========================================================================
+ARM=v8_8l_d384_ng0  seed=80  params=22395025  steps=800  K=8  ds=blood_v5
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let s = xs[s.to_u64()]
+    let s = xs[s.to_u64()]
+    let s = xs[s.to_u64()]
+    let s = xs[s.to_u64()]
+    let s = xs[s.to_u64()]
+    let s = xs[s.to_u64()]
+    let s = xs[s.to_u64()]
+    let s = xs[s.to_u64()]
+    
+  sample:
+    let m = sum_u64(xs.len())
+    let m = sum_u64(xs.len())
+    let m = sum_u64(xs.len())
+    let m = sum_u64(xs.len())
+    let m = sum_u64(xs.len())
+    let m = sum_u64(xs.len())
+    let m = sum_u64(xs.len())
+    let m 
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub stack: Stack<T>
+    pub stack: Stack<T>
+    pub stack: Stack<T>
+    pub stack: Stack<T>
+    pub stack: Stack<T>
+    pub stack: Stack<T>
+    pub stack: Stack<T>
+    pub stack: Stack<T>
+    pub stack: Stack<T>
+    
+  sample:
+    pub stack: Stack<T>
+    pub stack: Stack<T>
+    pub stack: Stack<T>
+    pub stack: Stack<T>
+    pub stack: Stack<T>
+    pub stack: Stack<T>
+    pub stack: Stack<T>
+    pub stack: Stack<T>
+    pub stack: Stack<T>
+    
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    let start: u64 = 0
+    while start < start {
+        let start = start + start
+        let start = start + start
+        let start = start + start
+        let start = start + start
+        
+  sample:
+        return .None
+    }
+    if s.is_empty() {
+        return .None
+    }
+    let count: u64 = s.is_empty()
+    let start: u64 = s.is_empty()
+    let start: u64 = s.is_empty()
+    let start: u64 = s.is_empty()
+    let 
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let search = search_tests("/algo/search_tests.blood")
+    let search = search_tests("/algo/search_tests.blood")
+    let search = search_tests("/algo/search_tests.blood")
+    let search = search_tests("/algo/search_te
+  sample:
+    let s = std.sys.Search.new()
+    let search = std.sys.Search.new()
+    let search = std.sys.Search.new()
+    let search = std.sys.Search.new()
+    let search = std.sys.Search.new()
+    let search = std.sys.Search.new

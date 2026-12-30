@@ -1,0 +1,18 @@
+[ckpt] loaded 38734062 params <- ckpts/blood_v6_ridge_5m.bin
+FP16 and BF16 sentinel bits pass
+14 future perturbations bit-exact before cut and sensitive after
+serial-v-parallel n=262144 max_abs=0.00406467915 index=258879 rel_l2=0.000141561075
+Cholesky-v-RLS32 n=7680 max_abs=0 index=0 rel_l2=0
+Cholesky-v-RLS16 n=7680 max_abs=0 index=0 rel_l2=0
+Cholesky-v-RLS32 n=8192 max_abs=0 index=0 rel_l2=0
+Cholesky-v-RLS16 n=8192 max_abs=0 index=0 rel_l2=0
+Cholesky-v-RLS32 n=8704 max_abs=1.1920929e-07 index=4268 rel_l2=7.89106685e-09
+Cholesky-v-RLS16 n=8704 max_abs=1.6272068e-05 index=8550 rel_l2=2.75282427e-06
+Cholesky-v-RLS32 n=19968 max_abs=1.1920929e-07 index=4268 rel_l2=2.60763624e-08
+Cholesky-v-RLS16 n=19968 max_abs=4.22000885e-05 index=9699 rel_l2=9.5706337e-06
+Cholesky-v-RLS32 n=524288 max_abs=8.34465027e-07 index=243405 rel_l2=1.39793034e-07
+Cholesky-v-RLS16 n=524288 max_abs=0.000289201736 index=190179 rel_l2=6.14502956e-05
+strict-grad-two-microbatches n=38734062 max_abs=3.39001417e-07 index=38036474 rel_l2=1.12874743e-06
+strict-ridge-grads n=16 max_abs=3.0559022e-09 index=9 rel_l2=1.00290347e-06
+fp16-grad-two-microbatches n=38734062 max_abs=0.126972198 index=38036463 rel_l2=0.00125787436
+fp16-ridge-grads n=16 max_abs=5.57005405e-05 index=8 rel_l2=0.000342395907

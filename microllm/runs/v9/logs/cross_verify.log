@@ -1,0 +1,13 @@
+cross-fold banks exact 128000 rows of 129. No own archive.
+verify r8bus_spin4_kr    active=237581 zero_shock=0 causal=19/19 max_rel=1.204e-03
+weight block=0 analytic=-0.02212164 fd=-0.022081331 error=0.0009119
+weight block=1 analytic=0.00087074575 fd=0.00086300867 error=0.003869
+weight block=2 analytic=-0.0062344363 fd=-0.0062241506 error=0.0008256
+weight block=3 analytic=0.0042755753 fd=0.0042830329 error=0.0008714
+weight block=4 analytic=-0.0028987676 fd=-0.002902872 error=0.0007075
+verify r8bus_spin4_kr    active=237581 zero_shock=0 causal=19/19 max_rel=3.511e-03
+weight block=0 analytic=-0.10171615 fd=-0.10179425 error=0.0003838
+weight block=1 analytic=-0.005127382 fd=-0.0051634755 error=0.003507
+weight block=2 analytic=-0.031480249 fd=-0.031505527 error=0.0004013
+weight block=3 analytic=0.022248179 fd=0.02225094 error=6.206e-05
+weight block=4 analytic=0.015137585 fd=0.015176266 error=0.001276

@@ -1,0 +1,4 @@
+guided paths x2000, 1 sweeps vs 64MB net, raw policy      79.0% ± 4.0  (W 77.2 D 3.5 L 19.2, 400 games)  5.96 / 0.17 ms/move
+guided paths x2000, 1 sweeps vs 64MB net + 50-sim MCTS    69.4% ± 4.4  (W 67.8 D 3.2 L 29.0, 400 games)  5.20 / 1.41 ms/move
+guided paths x2000, 1 sweeps vs 64MB net + 200-sim MCTS   52.5% ± 4.7  (W 50.0 D 5.0 L 45.0, 400 games)  3.20 / 5.13 ms/move
+guided paths x2000, 1 sweeps vs 64MB net + 800-sim MCTS   45.8% ± 6.2  (W 43.0 D 5.5 L 51.5, 200 games)  4.49 / 23.16 ms/move

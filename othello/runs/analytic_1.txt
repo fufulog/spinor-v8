@@ -1,0 +1,10 @@
+random playouts x100, mean discs             loss  6.52 ±0.30  best-move 33.2%   early  8.58 mid  6.68 late  3.72 6 us/pos (16 threads)
+random playouts x100, win rate               loss  7.04 ±0.30  best-move 26.5%   early  8.53 mid  7.09 late  5.10 
+random playouts x1000, mean discs            loss  6.11 ±0.27  best-move 34.9%   early  8.19 mid  6.39 late  3.16 58 us/pos (16 threads)
+random playouts x1000, win rate              loss  6.49 ±0.29  best-move 31.9%   early  8.26 mid  6.53 late  4.20 
+random playouts x4000, mean discs            loss  6.20 ±0.28  best-move 35.4%   early  8.42 mid  6.36 late  3.20 271 us/pos (16 threads)
+random playouts x4000, win rate              loss  6.49 ±0.30  best-move 32.3%   early  8.35 mid  6.70 late  3.90 
+kinetic equation (mean field), 1 ply         loss  7.00 ±0.32  best-move 33.0%   early  8.62 mid  6.84 late  5.16 4.5 us/pos (16 threads)
+kinetic vs true random-play expectation: correlation 0.9167
+mobility difference, 1 ply                   loss  5.87 ±0.28  best-move 29.9%   early  6.74 mid  6.11 late  4.47 
+log mobility ratio, 1 ply                    loss  5.61 ±0.30  best-move 36.5%   early  6.44 mid  5.76 late  4.36 

@@ -1,0 +1,81 @@
+=== 0. Verifying all 8 hand-written Blood 0.0.25 reference tasks ===
+  REF PASS: max_run_byte
+  REF PASS: count_leading_spaces
+  REF PASS: strip_prefix_or_same
+  REF PASS: filter_gt
+  REF PASS: find_first_eq
+  REF PASS: parse_u64_or
+  REF PASS: fnv1a_byte
+  REF PASS: hamming_u64
+
+=== 1. Running 320 live play generations (8 threads CPU) ===
+Completed 320 play runs + native Blood grades in 121.8s
+
+=== MODEL: V12_bal_s17 ===
+  task                   | prose         | tdd_tests     | std_hint      | sibling_adapt
+  max_run_byte           |   0/5 c4      |   0/5 c5      |   0/5 c5      |   0/5 c5     
+  count_leading_spaces   |   0/5 c5      |   0/5 c5      |   0/5 c5      |   0/5 c5     
+  strip_prefix_or_same   |   0/5 c1      |   0/5 c2      |   0/5 c3      |   0/5 c2     
+  filter_gt              |   0/5 c0      |   0/5 c1      |   0/5 c3      |   0/5 c3     
+  find_first_eq          | G!2/5 c5      | G!1/5 c3      |   0/5 c3      |   0/5 c1     
+  parse_u64_or           |   0/5 c4      |   0/5 c3      |   0/5 c1      |   0/5 c1     
+  fnv1a_byte             |   0/5 c1      |   0/5 c0      | G!2/5 c3      |   0/5 c0     
+  hamming_u64            |   0/5 c5      |   0/5 c5      |   0/5 c4      |   0/5 c3     
+  ------------------------------------------------------------------------------------
+  TOTAL (greedy/any5/p)  | g1 a1  2/40 | g1 a1  1/40 | g1 a1  2/40 | g0 a0  0/40
+
+=== MODEL: Coder_v3 ===
+  task                   | prose         | tdd_tests     | std_hint      | sibling_adapt
+  max_run_byte           |   0/5 c5      |   0/5 c4      |   0/5 c3      |   0/5 c4     
+  count_leading_spaces   |   0/5 c5      |   0/5 c5      |   0/5 c5      |   0/5 c5     
+  strip_prefix_or_same   |   0/5 c0      |   0/5 c3      |   0/5 c0      |   0/5 c3     
+  filter_gt              |   0/5 c2      |   0/5 c0      |   0/5 c0      |   0/5 c3     
+  find_first_eq          | G!3/5 c4      | G!3/5 c5      |   0/5 c4      |   1/5 c3     
+  parse_u64_or           |   0/5 c2      |   0/5 c2      |   0/5 c1      |   0/5 c2     
+  fnv1a_byte             |   0/5 c0      |   0/5 c2      |   0/5 c1      |   0/5 c2     
+  hamming_u64            |   0/5 c5      |   0/5 c5      |   0/5 c3      |   0/5 c1     
+  ------------------------------------------------------------------------------------
+  TOTAL (greedy/any5/p)  | g1 a1  3/40 | g1 a1  3/40 | g0 a0  0/40 | g0 a1  1/40
+
+=== 2. Failure Mode & Dream Taxonomy (greedy failures across both models) ===
+  compiles_wrong_semantics    : 171
+  other:nocompile             :  90
+  syntax_error                :  33
+  wrong_method_or_api         :  11
+  runtime_trap                :   2
+  type_mismatch               :   1
+
+=== 3. Sample Dreams (V12_bal_s17 greedy on prose vs sibling_adapt) ===
+  [max_run_byte         prose        ] wrong     | let n: u64 = 0u64 \n     for i in 0u64..xs.len() { \n         if xs[i] > target { n = n + 1u64 } \n     } \n     n \n }
+      err: fail cases=1: blood failure: assert failed in sandbox:sandbox.max_run (lib.blood:15)
+  [max_run_byte         sibling_adapt] wrong     | let n: u64 = 0 \n     for i in 0..xs.len() { \n         if xs[i] > target { \n             n += 1 \n         } \n     } \n     n \
+      err: fail cases=1: blood failure: assert failed in sandbox:sandbox.max_run (lib.blood:28)
+  [count_leading_spaces prose        ] wrong     | let n: u64 = 0 \n     for i in 0..s.len() { \n         if s.byte(i) == 10u8 { n += 1u64 } \n     } \n     n \n }
+      err: fail cases=1: blood failure: assert failed in sandbox:sandbox.leading_spaces (lib.blood:16)
+  [count_leading_spaces sibling_adapt] wrong     | let n: u64 = 0 \n     for i in 0..s.len() { \n         if s.byte(i) == 10u8 { n += 1 } \n         if i > 0 && n > 0xffffu64 { n +=
+      err: fail cases=1: blood failure: assert failed in sandbox:sandbox.leading_spaces (lib.blood:28)
+  [strip_prefix_or_same prose        ] nocompile | let p: str = s[0..prefix.len() - 1].clone() \n     if p.len() == 0 || p.len() > 1 { \n         return p.clone() \n     } \n     le
+      err: listed=0 picked=0 executed=0 passed=0 failed=0 skipped=0 refused=1
+  [strip_prefix_or_same sibling_adapt] nocompile | let prefix = s.clone() \n     let prefix_str = "" \n     let prefix = "" \n     let i: u64 = 0 \n     while i < prefix.len() { \n 
+      err: listed=0 picked=0 executed=0 passed=0 failed=0 skipped=0 refused=1
+  [filter_gt            prose        ] nocompile | let out: Vec<u64> = Vec.new() \n     let i: u64 = 0u64 \n     while i < xs.len() { \n         let idx: u64 = xs[i] \n         if t
+      err: listed=0 picked=0 executed=0 passed=0 failed=0 skipped=0 refused=1
+  [filter_gt            sibling_adapt] wrong     | let out: Vec<u64> = [] \n     for i in 0..xs.len() { \n         if xs[i] > thresh { \n             out.push(i) \n         } \n    
+      err: fail cases=1: blood failure: assert failed in sandbox:sandbox.t_filter_gt (lib.blood:30)
+  [find_first_eq        prose        ] PASS      | let n = xs.len() \n     if n == 0 { return .None } \n     let i: u64 = 0 \n     let lim = n - 1 \n     while i < lim { \n         
+  [find_first_eq        sibling_adapt] nocompile | let found: Option<u64> = .None \n     for i in 0..xs.len() { \n         if xs[i] > want { \n             found = .Some(i) \n      
+      err: listed=0 picked=0 executed=0 passed=0 failed=0 skipped=0 refused=1
+  [parse_u64_or         prose        ] wrong     | let n: u64 = 0u64 \n     for i in 0u64..s.len() { \n         if s.byte(i) == 10u8 { n += 1u64 } \n     } \n     n \n }
+      err: fail cases=1: blood failure: assert failed in sandbox:sandbox.t_parse_u64_or (lib.blood:14)
+  [parse_u64_or         sibling_adapt] nocompile | let n = s.len() \n     let u64_ty: u64 = if fallback >= n { n } else { fallback } \n     let i: u64 = u64_ty.to_u64() \n     while
+      err: listed=0 picked=1 executed=0 passed=0 failed=0 skipped=0 refused=1
+  [fnv1a_byte           prose        ] wrong     | if byte == 0x100000001b3u64 { return hash } \n     let b = (hash >> 10) & 0x7fff_ffff \n     let b = (hash >> 8) & 0x7fff_ffff \n 
+      err: fail cases=1: blood failure: assert failed in sandbox:sandbox.fnv1a (lib.blood:17)
+  [fnv1a_byte           sibling_adapt] nocompile | (hash ^ byte).to_u64() \n }
+      err: refused sandbox.fnv1a: [check] rejected type_mismatch: expected `u64`, found `u8`: convert it with `.to_u64()` (sandbox.fnv1a_byte) at lib.b
+  [hamming_u64          prose        ] wrong     | if a > b { a } else { b } \n }
+      err: fail cases=1: blood failure: assert failed in sandbox:sandbox.hamming (lib.blood:22)
+  [hamming_u64          sibling_adapt] wrong     | popcount_u64(a & b) \n }
+      err: fail cases=1: blood failure: assert failed in sandbox:sandbox.hamming (lib.blood:28)
+
+Saved /home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/microllm/runs/v13_play/round1_results.json

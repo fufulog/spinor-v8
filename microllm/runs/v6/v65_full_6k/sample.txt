@@ -1,0 +1,88 @@
+
+========================================================================
+ARM=v6_prior_rot1_5m  seed=0  params=38750446  steps=6000  K=4  ds=blood_v5
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let sum: u64 = 0
+    for i in 0..xs.len() {
+        let x = xs[i]
+        let y = xs[i]
+        let z = x + 1
+        let size = y + 1
+        let size = z + 1
+        let size = z + 1
+        let size = z + 1
+      
+  sample:
+    let xs: [u64] = [0u64]
+    let n: u64 = xs.len()
+    let i: u64 = 0u64
+    while i < n {
+        let b: u8 = xs[i]
+        if b == '\n' || b == '\n' || b == '\n' || b == '\r' || b == '\n' || b == '\r' || b == '\r' ||
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub state: str
+    pub state: str
+    pub state: str
+    pub state: str
+    pub state: str
+    pub state: str
+    pub state: str
+    pub state: str
+    pub state: str
+    pub state: str
+    pub state: str
+    pub sta
+  sample:
+    pub state: str
+    pub state: str
+    pub data: Vec<Data>
+    pub state: str
+    pub state: str
+    pub state: str
+    pub tags: Vec<str>
+    pub state: str
+    pub state: str
+    pub content: str
+    pub state: str
+
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    let out: Vec<u8> = Vec.with_capacity(s.len())
+    for i in 0..s.len() {
+        out.push(s[i].clone())
+    }
+    out
+}
+
+/// Returns the start of a `.` or `..` start of a `.` or `..` start o
+  sample:
+        return .None
+    }
+    if s.is_empty() {
+        return .None
+    }
+    if s.is_empty() {
+        return .None
+    }
+    let out: Vec<u8> = Vec.with_capacity(s.len())
+    for i in 0..s.len() {
+        out.push(s[
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let text = "{\"type\":\"search_tests.blood\",\"search_tests\":[{\"type\":\"search_tests.blood\",\"search_tests\":[{\"type\":\"search_tests.blood\",\"search_tests\":[{\"type\":\"search_tests.blood\",\"search_tests\":[
+  sample:
+    let text = "{\"type\":\"search\",\"required\":[\"a\"],\"properties\":{\"type\":\"search\",\"required\":[\"a\"],\"properties\":{\"type\":\"search\",\"required\":[\"a\"],\"properties\":{\"type\":\"search\",\"required\"

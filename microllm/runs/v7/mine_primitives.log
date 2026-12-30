@@ -1,0 +1,9 @@
+Loaded 8064 unique pure-primitive candidates (0 benchmark/val/test overlap).
+Checking 252 unique-name batches with 4 CPU workers...
+  batch 50/252: verified=786
+  batch 100/252: verified=1567
+  batch 150/252: verified=2374
+  batch 200/252: verified=3163
+  batch 250/252: verified=4014
+  batch 252/252: verified=4046
+DONE: wrote microllm/data/blood_prim_sft.bin: 4046/8064 compiler-verified pure-primitive functions (1.41 MB), sha256=21ac4e88244d771101086366aa9e02405920db703678626f50ffa32115934556

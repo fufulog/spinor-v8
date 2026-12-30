@@ -1,0 +1,86 @@
+
+========================================================================
+ARM=v6_prior_rot1_5m  seed=0  params=38750446  steps=1000  K=4  ds=blood_sft_clean
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let n: u64 = 0
+    for i in 0..xs.len() {
+        let x: u64 = xs[i]
+        if x < 0 || x >= n { break }
+        n += 1
+    }
+    n
+}
+
+  sample:
+    let n: u64 = 0
+    for i in 0..xs.len() {
+        if xs[i] == xs[i] {
+            n += 1
+        }
+    }
+    n
+}
+
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub state: Stack<T>,
+    pub state: State,
+    pub state: State,
+    pub state: State,
+    pub state: State,
+    pub state: State,
+    pub state: State,
+    pub state: State,
+    pub state: State,
+    pub state: Stat
+  sample:
+    pub state: Stack<T>,
+    pub content: str,
+    pub message: str,
+    pub status: u16,
+    pub title: str,
+    pub status: u16,
+    pub status: u16,
+    pub status: u16,
+    pub title: str,
+    pub status: u16,
+    pu
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    let out: str = ""
+    let i: u64 = 0
+    while i < s.len() {
+        let c: u8 = s.byte(i)
+        if c == '\n' {
+            if c == '\n' {
+                if c == '\n' {
+                 
+  sample:
+        return .None
+    }
+    if s.starts_with("/") {
+        let b: [u8] = s
+        let n: u64 = b.len()
+        if n > 0 {
+            let n: u64 = b.len()
+            if n > 0 {
+                let n: u64 = b.len()
+
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let search = search_search("algo", "algo", "algo", "algo", "algo", "algo", "algo", "algo", "algo", "algo", "algo", "algo", "algo", "algo", "algo", "algo", "algo", "algo", "algo", "algo", "algo", "algo", "algo", "algo
+  sample:
+    let s = SearchSearch.new("a", "b", "a", "b", "a", "b", "a", "a", "b", "a", "a", "a", "b", "a", "b", "a", "b", "a", "a", "b", "a", "b", "a", "a", "b", "a", "b", "a", "b", "a", "b", "a", "b", "a", "b", "a", "b", "a", "

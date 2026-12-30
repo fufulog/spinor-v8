@@ -1,0 +1,12 @@
+code_v8_mem mode=0 seed=42 tasks=18 draws=8 bytes=17731 time=9.87s (1797.0 B/s)
+OK PARITY: mem-mode=0 is 100% bit-identical to Coder-v2 baseline!
+code_v8_mem mode=1 seed=42 tasks=18 draws=8 bytes=17021 time=9.59s (1774.6 B/s)
+code_v8_mem mode=2 seed=42 tasks=18 draws=8 bytes=19260 time=9.95s (1935.7 B/s)
+code_v8_mem mode=1 seed=43 tasks=18 draws=8 bytes=16817 time=9.42s (1785.5 B/s)
+code_v8_mem mode=2 seed=43 tasks=18 draws=8 bytes=18326 time=10.73s (1707.6 B/s)
+Terminated                 systemd-run --user --scope --collect --quiet -p MemoryMax=3G -p MemorySwapMax=0 "$GRADER" daughter-grade "$SD/sandbox" "$SD/triad.bin" "$DRAWS" > "$SD/graded.csv" 2> "$SD/grade.log"
+Seed 43 hit OOM on a candidate; running per-draw isolated grading fallback...
+code_v8_mem mode=1 seed=44 tasks=18 draws=8 bytes=17330 time=9.40s (1843.9 B/s)
+code_v8_mem mode=2 seed=44 tasks=18 draws=8 bytes=18785 time=9.78s (1919.8 B/s)
+Terminated                 systemd-run --user --scope --collect --quiet -p MemoryMax=3G -p MemorySwapMax=0 "$GRADER" daughter-grade "$SD/sandbox" "$SD/triad.bin" "$DRAWS" > "$SD/graded.csv" 2> "$SD/grade.log"
+Seed 44 hit OOM on a candidate; running per-draw isolated grading fallback...

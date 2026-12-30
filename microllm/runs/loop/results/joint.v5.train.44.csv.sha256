@@ -1,0 +1,8 @@
+v5 train 44 32 16383 2 .00075 3 0 32
+89d75bac8a033fbf06c9ca8aee082fe6de7e1ba3a120d7b7007a273a25eb5604  runs/loop/build/score
+4602ed1b800e387b2d7180be50075a96b480910bde8a68b803b92e4cba808f08  runs/loop/cache/v5.train.44.sha256
+24d601551ba9d5eb8b9d33e6f484307aa9b01cb7f37a607cd27cdae823a90131  runs/loop/cache/query.train.32.b2
+803e0efc3f26ece0109fb1d1cabbe577cfcc46bd4077bbf701485ed784f51f9b  runs/loop/lock.sha256
+2be787f5de5dc4ad45619ea0235ce1ea81de21f8208599569ddc46fa0b13b8ab  runs/loop/cache/field.v5.train.sha256
+770f22c7b2468b8444cbf51e2f3ec3fdd5bfa8e3ccc67c2d329ad2e66ecdcce5  runs/loop/models/joint.v5.44.bin
+477552cbed1569ba2bb43c6597637a85cc3ea1fc81f636cd86807161f704e16f  runs/loop/results/joint.v5.train.44.csv

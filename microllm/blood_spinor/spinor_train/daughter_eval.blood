@@ -1,0 +1,112 @@
+/// Paired code benchmark. Only prompts are passed to the generator.
+namespace spinor_train
+
+priv fn daughter_tasks() -> Vec<BloodTask> {
+    let tasks = benchmark_tasks()
+    let probes = research_kernel_tasks()
+    for probe in probes.view_of() {
+        tasks.push(probe.clone())
+    }
+    tasks
+}
+
+priv fn emit_daughter_prompts() -> u8 needs { std.sys.Stdio } {
+    let tasks = daughter_tasks()
+    let data = std.bytes.Bytes.new()
+    for task in tasks.view_of() {
+        data.push_str(task.prompt)
+        data.push_byte(0u8)
+    }
+    try {
+        std.sys.Stdio.write_out(data.view_of())?
+        0u8
+    } catch {
+        std.sys.IoError { .. } => 1u8
+    }
+}
+
+priv fn valid_frames(data: [u8], count: u64) -> bool {
+    let pos: u64 = 0u64
+    for i in 0u64..count {
+        let end = std.bytes.find_byte(data, pos, data.len(), 0u8)
+        if end == data.len() || end - pos > 180u64 { return false }
+        pos = end + 1u64
+    }
+    pos == data.len()
+}
+
+priv fn verify_body(dir: str, task: BloodTask, body: str) -> VerifyRes needs { std.sys.Fs, std.sys.Process } {
+    let src = task.prompt.clone()
+    src.push(body)
+    src.push("\n")
+    src.push(task.tests)
+    verify_blood_in(src, dir)
+}
+
+priv struct GradedBody {
+    body: str
+    result: VerifyRes
+}
+
+// Identical outputs often recur across the three arms. Cache by exact
+// extracted text within one task only, keeping every draw in the output.
+priv fn grade_once(dir: str, task: BloodTask, body: str, mut seen: Vec<GradedBody>) -> VerifyRes needs { std.sys.Fs, std.sys.Process } {
+    for row in seen.view_of() {
+        if row.body == body { return row.result.clone() }
+    }
+    let result = verify_body(dir, task, body)
+    seen.push(GradedBody { body: body.clone(), result: result.clone() })
+    result
+}
+
+priv fn grade_daughter(dir: str, responses: str, draws: u64) -> u8 needs { std.sys.Fs, std.sys.Process, std.sys.Stdio } {
+    let fresh = try {
+        !std.sys.Fs.exists("$dir/lib.blood")? && std.sys.Fs.exists("$dir/package.blood")?
+    } catch {
+        std.sys.IoError { .. } => false
+    }
+    if draws == 0u64 || draws > 32u64 || !fresh {
+        std.sys.Stdio.eprintln("Provide a fresh sandbox package and 1 to 32 draws.")
+        return 1u8
+    }
+    let raw = try {
+        std.sys.Fs.read(responses)?
+    } catch {
+        std.sys.IoError { .. } => { return 1u8 }
+    }
+    let data: [u8] = raw.view_of()
+    let tasks = daughter_tasks()
+    let modes: Vec<str> = ["base", "copy", "daughter"]
+    if !valid_frames(data, tasks.len() * modes.len() * draws) {
+        std.sys.Stdio.eprintln("Incomplete or malformed completion batch.")
+        return 1u8
+    }
+    let pos: u64 = 0u64
+    out_print("task,arm,draw,checked,passed\n")
+    for task in tasks.view_of() {
+        let tid = task.id.clone()
+        let reference = verify_body(dir, task, task.ref_body)
+        if !reference.passed {
+            let diag = reference.diag.clone()
+            std.sys.Stdio.eprintln("Reference failure in $tid ($diag)")
+            return 1u8
+        }
+        let seen: Vec<GradedBody> = []
+        for arm in modes.view_of() {
+            for draw in 0u64..draws {
+                let end = std.bytes.find_byte(data, pos, data.len(), 0u8)
+                let result = try {
+                    let text = std.text.from_utf8_slice(data[pos..end])?
+                    grade_once(dir, task, extract_fn_body(text), mut seen)
+                } catch {
+                    std.Malformed { .. } => VerifyRes { checked: false, passed: false, diag: "invalid UTF-8" }
+                }
+                pos = end + 1u64
+                let check = if result.checked { "1" } else { "0" }
+                let passed = if result.passed { "1" } else { "0" }
+                out_print("$tid,$arm,$draw,$check,$passed\n")
+            }
+        }
+    }
+    0u8
+}

@@ -1,0 +1,13 @@
+bash daughter/rebuild.sh regrade
+data/blood_train.bin: OK
+data/blood_val.bin: OK
+data/blood_test.bin: OK
+ckpts/blood_10m_m3.bin: OK
+ckpts/blood_v5_w1024_memory.bin: OK
+runs/daughter/test/completions.csv: OK
+runs/daughter/test/prompts.bin: OK
+runs/daughter/test/responses.bin: OK
+runs/daughter/test/compiled.csv: OK
+runs/daughter/models/m3.spinor.42.bin: OK
+runs/daughter/models/v5.spinor.42.bin: OK
+All reference tests and candidate verdicts reproduced.

@@ -1,0 +1,7 @@
+closed form, X depth 1, 0 sweeps damp 1.0    loss  3.75 ±0.22  win% lost  5.91  best-move 47.7%  early  3.20 mid  4.23 late  3.86 0s
+closed form, X depth 1, 1 sweeps damp 1.0    loss  3.64 ±0.22  win% lost  5.60  best-move 48.8%  early  2.85 mid  4.28 late  3.85 0s
+closed form, X depth 1, 2 sweeps damp 0.5    loss  3.67 ±0.23  win% lost  5.78  best-move 48.4%  early  2.93 mid  4.21 late  3.95 1s
+closed form, X depth 2, 0 sweeps damp 1.0    loss  3.08 ±0.19  win% lost  4.90  best-move 51.5%  early  2.51 mid  3.55 late  3.22 2s
+closed form, X depth 2, 1 sweeps damp 1.0    loss  3.01 ±0.18  win% lost  4.77  best-move 51.9%  early  2.35 mid  3.47 late  3.26 7s
+closed form, X depth 2, 2 sweeps damp 0.5    loss  2.99 ±0.18  win% lost  4.85  best-move 51.9%  early  2.36 mid  3.49 late  3.18 13s
+closed form, X depth 3, 0 sweeps damp 1.0    loss  2.74 ±0.17  win% lost  4.46  best-move 53.7%  early  2.38 mid  3.23 late  2.58 26s

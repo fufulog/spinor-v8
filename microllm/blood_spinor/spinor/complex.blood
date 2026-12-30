@@ -1,0 +1,530 @@
+/// Complex spinor algebra, SIMD-accelerated 32D head primitives, U(1)-equivariant
+/// wavepacket sharpness, causal wave dispersion (`cx_conv8`), value-field V0 skip,
+/// complex RMSNorm, and signed Split-SwiGLU activations with exact reverse-mode
+/// adjoint backward passes.
+namespace spinor
+
+/// Standard complex spinor head dimension (`D_h = 32` complex = 64 real floats = 4 x AVX2 `f32x8`).
+pub const HEAD_DIM: u64 = 32u64
+
+/// Causal complex wave dispersion kernel tap length.
+pub const CONV_TAPS: u64 = 8u64
+
+/// Numerical stability floor for norms and wavepacket magnitudes.
+pub const EPS: f32 = 1.0e-6f32
+
+/// Complex spinor scalar `z = re + i * im`.
+@derive(Copy, Eq)
+pub struct Cx {
+    pub re: f32
+    pub im: f32
+}
+
+/// Constructs a complex scalar `re + i * im`.
+@inline(always)
+pub fn Cx.new(re: f32, im: f32) -> Cx {
+    Cx { re: re, im: im }
+}
+
+/// Complex zero `0 + 0i`.
+@inline(always)
+pub fn Cx.zero() -> Cx {
+    Cx { re: 0.0f32, im: 0.0f32 }
+}
+
+/// Complex unit `1 + 0i`.
+@inline(always)
+pub fn Cx.one() -> Cx {
+    Cx { re: 1.0f32, im: 0.0f32 }
+}
+
+/// Unit-modulus U(1) phase rotor `exp(i * theta) = cos(theta) + i * sin(theta)`.
+@inline(always)
+pub fn Cx.phase(theta: f32) -> Cx {
+    let (s, c) = theta.sin_cos()
+    Cx { re: c, im: s }
+}
+
+/// Complex addition `a + b`.
+@inline(always)
+pub fn Cx.add(z: Cx, rhs: Cx) -> Cx {
+    Cx { re: z.re + rhs.re, im: z.im + rhs.im }
+}
+
+/// Complex subtraction `a - b`.
+@inline(always)
+pub fn Cx.sub(z: Cx, rhs: Cx) -> Cx {
+    Cx { re: z.re - rhs.re, im: z.im - rhs.im }
+}
+
+/// Complex product `a * b`.
+@inline(always)
+pub fn Cx.mul(z: Cx, rhs: Cx) -> Cx {
+    Cx {
+        re: z.re * rhs.re - z.im * rhs.im,
+        im: z.re * rhs.im + z.im * rhs.re,
+    }
+}
+
+/// Complex conjugate `a* = re - i * im`.
+@inline(always)
+pub fn Cx.conj(z: Cx) -> Cx {
+    Cx { re: z.re, im: -z.im }
+}
+
+/// Hermitian product `a* * b`.
+@inline(always)
+pub fn Cx.conj_mul(z: Cx, rhs: Cx) -> Cx {
+    Cx {
+        re: z.re * rhs.re + z.im * rhs.im,
+        im: z.re * rhs.im - z.im * rhs.re,
+    }
+}
+
+/// Scalar multiplication `s * z`.
+@inline(always)
+pub fn Cx.scale(z: Cx, s: f32) -> Cx {
+    Cx { re: z.re * s, im: z.im * s }
+}
+
+/// Squared modulus `|z|^2 = re^2 + im^2`.
+@inline(always)
+pub fn Cx.norm_sq(z: Cx) -> f32 {
+    z.re * z.re + z.im * z.im
+}
+
+/// Modulus `|z| = sqrt(re^2 + im^2)`.
+@inline(always)
+pub fn Cx.abs(z: Cx) -> f32 {
+    z.norm_sq().sqrt()
+}
+
+/// Allocates a zero-initialized `Vec<f32>` of length `n`.
+pub fn zeros_f32(n: u64) -> Vec<f32> {
+    let out: Vec<f32> = Vec.with_capacity<f32>(n)
+    for _ in 0u64..n {
+        out.push(0.0f32)
+    }
+    out
+}
+
+/// Stable `sigmoid(x) = 1 / (1 + exp(-x))`.
+@inline(always)
+pub fn sigmoid(x: f32) -> f32 {
+    if x >= 0.0f32 {
+        1.0f32 / (1.0f32 + (-x).exp())
+    } else {
+        let e = x.exp()
+        e / (1.0f32 + e)
+    }
+}
+
+/// Stable `softplus(x) = ln(1 + exp(x))`.
+@inline(always)
+pub fn softplus(x: f32) -> f32 {
+    if x > 20.0f32 {
+        x
+    } else if x < -20.0f32 {
+        x.exp()
+    } else {
+        (1.0f32 + x.exp()).ln()
+    }
+}
+
+/// SIMD-accelerated Hermitian inner product `<a | b> = sum_{d=0}^{31} conj(a_d) * b_d`
+/// over 32-complex-dimensional spinors stored in split real/imaginary arrays (`4 x f32x8` AVX2).
+@inline
+pub fn dot_cx_32(
+    ar: [f32],
+    ai: [f32],
+    ao: u64,
+    br: [f32],
+    bi: [f32],
+    bo: u64,
+) -> Cx
+requires ao + 32u64 <= ar.len() && ao + 32u64 <= ai.len() && bo + 32u64 <= br.len() && bo + 32u64 <= bi.len()
+{
+    let acc_r: simd<f32, 8> = std.simd.f32x8.splat(0.0f32)
+    let acc_i: simd<f32, 8> = std.simd.f32x8.splat(0.0f32)
+    let k: u64 = 0u64
+    while k < 32u64 {
+        let xr = std.simd.f32x8.load_slice(ar, ao + k)
+        let xi = std.simd.f32x8.load_slice(ai, ao + k)
+        let yr = std.simd.f32x8.load_slice(br, bo + k)
+        let yi = std.simd.f32x8.load_slice(bi, bo + k)
+        acc_r = std.simd.f32x8.fma(xr, yr, acc_r)
+        acc_r = std.simd.f32x8.fma(xi, yi, acc_r)
+        acc_i = std.simd.f32x8.fma(xr, yi, acc_i)
+        acc_i = std.simd.f32x8.fma(-xi, yr, acc_i)
+        k += 8u64
+    }
+    Cx {
+        re: std.simd.f32x8.reduce_add(acc_r),
+        im: std.simd.f32x8.reduce_add(acc_i),
+    }
+}
+
+/// SIMD-accelerated squared L2 norm `||a||^2 = sum_{d=0}^{31} (ar_d^2 + ai_d^2)`.
+@inline
+pub fn norm_sq_32(ar: [f32], ai: [f32], ao: u64) -> f32
+requires ao + 32u64 <= ar.len() && ao + 32u64 <= ai.len()
+{
+    let acc: simd<f32, 8> = std.simd.f32x8.splat(0.0f32)
+    let k: u64 = 0u64
+    while k < 32u64 {
+        let xr = std.simd.f32x8.load_slice(ar, ao + k)
+        let xi = std.simd.f32x8.load_slice(ai, ao + k)
+        acc = std.simd.f32x8.fma(xr, xr, acc)
+        acc = std.simd.f32x8.fma(xi, xi, acc)
+        k += 8u64
+    }
+    std.simd.f32x8.reduce_add(acc)
+}
+
+/// Complex RMSNorm forward on a `d_c`-dimensional complex spinor vector:
+/// `y_d = g_d * x_d / sqrt(mean(|x|^2) + eps)`.
+/// Strictly U(1)-equivariant: multiplying `x` by `exp(i * theta)` rotates `y` identically.
+pub fn cx_rmsnorm_fwd(
+    xr: [f32],
+    xi: [f32],
+    g: [f32],
+    mut yr: [f32],
+    mut yi: [f32],
+    d_c: u64,
+) -> f32
+requires d_c > 0u64 && d_c <= xr.len() && d_c <= xi.len() && d_c <= g.len() && d_c <= yr.len() && d_c <= yi.len()
+{
+    let ss: f32 = 0.0f32
+    for d in 0u64..d_c {
+        let r = xr[d]
+        let im = xi[d]
+        ss += r * r + im * im
+    }
+    let inv = 1.0f32 / (ss / d_c.to_f32() + EPS).sqrt()
+    for d in 0u64..d_c {
+        let s = g[d] * inv
+        yr[d] = xr[d] * s
+        yi[d] = xi[d] * s
+    }
+    inv
+}
+
+/// Exact reverse-mode adjoint for `cx_rmsnorm_fwd`.
+/// Accumulates into `dg` and writes `dxr`, `dxi`.
+pub fn cx_rmsnorm_bwd(
+    xr: [f32],
+    xi: [f32],
+    g: [f32],
+    dyr: [f32],
+    dyi: [f32],
+    inv: f32,
+    mut dxr: [f32],
+    mut dxi: [f32],
+    mut dg: [f32],
+    d_c: u64,
+)
+requires d_c > 0u64 && d_c <= xr.len() && d_c <= xi.len() && d_c <= g.len() && d_c <= dyr.len() && d_c <= dyi.len() && d_c <= dxr.len() && d_c <= dxi.len() && d_c <= dg.len()
+{
+    let dot: f32 = 0.0f32
+    for d in 0u64..d_c {
+        let g_d = g[d]
+        dot += (dyr[d] * xr[d] + dyi[d] * xi[d]) * g_d
+        dg[d] += (dyr[d] * xr[d] + dyi[d] * xi[d]) * inv
+    }
+    let scale = (inv * inv * inv) * dot / d_c.to_f32()
+    for d in 0u64..d_c {
+        let gi = g[d] * inv
+        dxr[d] = dyr[d] * gi - xr[d] * scale
+        dxi[d] = dyi[d] * gi - xi[d] * scale
+    }
+}
+
+/// U(1)-Equivariant Spinor Wavepacket Sharpness + S^63 Unit Normalization:
+/// `u_d = z_d * (|z_d|^2 + eps)^(alpha / 2)`, `y_d = u_d / ||u||_2`,
+/// where `alpha = softplus(raw_alpha) >= 0`.
+///
+/// Preserves exact component phases and global U(1) gauge equivariance while
+/// concentrating wavepacket amplitude onto the dominant channels to suppress
+/// linear associative cross-talk at long context lengths.
+/// Returns `inv_norm = 1 / sqrt(||u||^2 + eps)`.
+pub fn sharp_unitnorm_32_fwd(
+    zr: [f32],
+    zi: [f32],
+    zo: u64,
+    raw_alpha: f32,
+    mut yr: [f32],
+    mut yi: [f32],
+    yo: u64,
+) -> f32
+requires zo + 32u64 <= zr.len() && zo + 32u64 <= zi.len() && yo + 32u64 <= yr.len() && yo + 32u64 <= yi.len()
+{
+    let alpha = softplus(raw_alpha)
+    let half_a = 0.5f32 * alpha
+    let ss: f32 = 0.0f32
+    for d in 0u64..32u64 {
+        let r = zr[zo + d]
+        let im = zi[zo + d]
+        let mag2 = r * r + im * im + EPS
+        let mult = (half_a * mag2.ln()).exp()
+        let ur = r * mult
+        let ui = im * mult
+        yr[yo + d] = ur
+        yi[yo + d] = ui
+        ss += ur * ur + ui * ui
+    }
+    let inv = 1.0f32 / (ss + EPS).sqrt()
+    let v_inv = std.simd.f32x8.splat(inv)
+    let k: u64 = 0u64
+    while k < 32u64 {
+        let ur = std.simd.f32x8.load_slice(yr, yo + k) * v_inv
+        let ui = std.simd.f32x8.load_slice(yi, yo + k) * v_inv
+        std.simd.f32x8.store_slice(ur, mut yr, yo + k)
+        std.simd.f32x8.store_slice(ui, mut yi, yo + k)
+        k += 8u64
+    }
+    inv
+}
+
+/// Exact reverse-mode adjoint for `sharp_unitnorm_32_fwd`.
+/// Writes `dzr`, `dzi` and returns `d_raw_alpha`.
+pub fn sharp_unitnorm_32_bwd(
+    zr: [f32],
+    zi: [f32],
+    zo: u64,
+    yr: [f32],
+    yi: [f32],
+    yo: u64,
+    dyr: [f32],
+    dyi: [f32],
+    dyo: u64,
+    raw_alpha: f32,
+    inv_norm: f32,
+    mut dzr: [f32],
+    mut dzi: [f32],
+    dzo: u64,
+) -> f32
+requires zo + 32u64 <= zr.len() && zo + 32u64 <= zi.len() && yo + 32u64 <= yr.len() && yo + 32u64 <= yi.len() && dyo + 32u64 <= dyr.len() && dyo + 32u64 <= dyi.len() && dzo + 32u64 <= dzr.len() && dzo + 32u64 <= dzi.len()
+{
+    let alpha = softplus(raw_alpha)
+    let half_a = 0.5f32 * alpha
+    let sig_a = sigmoid(raw_alpha)
+
+    // Backprop through unit-sphere projection `y = u * inv_norm`:
+    // `du = inv_norm * (dy - (dy . y) * y)`.
+    let dot_dy_y: f32 = 0.0f32
+    for d in 0u64..32u64 {
+        dot_dy_y += dyr[dyo + d] * yr[yo + d] + dyi[dyo + d] * yi[yo + d]
+    }
+
+    let d_alpha: f32 = 0.0f32
+    for d in 0u64..32u64 {
+        let r = zr[zo + d]
+        let im = zi[zo + d]
+        let mag2 = r * r + im * im + EPS
+        let ln_m = mag2.ln()
+        let mult = (half_a * ln_m).exp()
+
+        let dur = inv_norm * (dyr[dyo + d] - dot_dy_y * yr[yo + d])
+        let dui = inv_norm * (dyi[dyo + d] - dot_dy_y * yi[yo + d])
+
+        // `u = z * mult` -> `du/dalpha = 0.5 * ln(mag2) * u`.
+        let proj = dur * r + dui * im
+        d_alpha += 0.5f32 * ln_m * mult * proj
+
+        // `du_d / dz_d = mult * (I + (alpha / mag2) * z_d z_d^T)`.
+        let radial = mult * alpha * proj / mag2
+        dzr[dzo + d] = mult * dur + radial * r
+        dzi[dzo + d] = mult * dui + radial * im
+    }
+    d_alpha * sig_a
+}
+
+/// Value-Field V0 Skip forward:
+/// `out_i = (1 - lambda) * vl_i + lambda * v0_i`, with `lambda = 0.5 * sigmoid(raw_lambda)`.
+pub fn v0_blend_fwd(
+    vl: [f32],
+    v0: [f32],
+    raw_lambda: f32,
+    mut out: [f32],
+    n: u64,
+)
+requires n <= vl.len() && n <= v0.len() && n <= out.len()
+{
+    let lam = 0.5f32 * sigmoid(raw_lambda)
+    let keep = 1.0f32 - lam
+    let v_keep = std.simd.f32x8.splat(keep)
+    let v_lam = std.simd.f32x8.splat(lam)
+    let i: u64 = 0u64
+    while i + 8u64 <= n {
+        let a = std.simd.f32x8.load_slice(vl, i)
+        let b = std.simd.f32x8.load_slice(v0, i)
+        let y = std.simd.f32x8.fma(v_lam, b, a * v_keep)
+        std.simd.f32x8.store_slice(y, mut out, i)
+        i += 8u64
+    }
+    while i < n {
+        out[i] = keep * vl[i] + lam * v0[i]
+        i += 1u64
+    }
+}
+
+/// Exact reverse-mode adjoint for `v0_blend_fwd`.
+/// Writes `dvl`, accumulates into `dv0`, and returns `d_raw_lambda`.
+pub fn v0_blend_bwd(
+    vl: [f32],
+    v0: [f32],
+    dout: [f32],
+    raw_lambda: f32,
+    mut dvl: [f32],
+    mut dv0: [f32],
+    n: u64,
+) -> f32
+requires n <= vl.len() && n <= v0.len() && n <= dout.len() && n <= dvl.len() && n <= dv0.len()
+{
+    let s = sigmoid(raw_lambda)
+    let lam = 0.5f32 * s
+    let keep = 1.0f32 - lam
+    let d_lam: f32 = 0.0f32
+    for i in 0u64..n {
+        let g = dout[i]
+        dvl[i] = keep * g
+        dv0[i] += lam * g
+        d_lam += g * (v0[i] - vl[i])
+    }
+    d_lam * 0.5f32 * s * (1.0f32 - s)
+}
+
+/// Causal 8-tap U(1)-equivariant complex wave dispersion (`cx_conv8`) forward:
+/// `y[t, d] = sum_{k=0}^{min(7, t)} w[k, d] * x[t - k, d]`,
+/// where `w[k, d]` is a complex tap (`wr`, `wi`), layout `[seq_len * d_c]`.
+pub fn cx_conv8_fwd(
+    xr: [f32],
+    xi: [f32],
+    wr: [f32],
+    wi: [f32],
+    mut yr: [f32],
+    mut yi: [f32],
+    seq_len: u64,
+    d_c: u64,
+)
+requires seq_len * d_c <= xr.len() && seq_len * d_c <= xi.len() && CONV_TAPS * d_c <= wr.len() && CONV_TAPS * d_c <= wi.len() && seq_len * d_c <= yr.len() && seq_len * d_c <= yi.len()
+{
+    for t in 0u64..seq_len {
+        let max_k = if t + 1u64 < CONV_TAPS { t + 1u64 } else { CONV_TAPS }
+        let out_off = t * d_c
+        for d in 0u64..d_c {
+            let sr: f32 = 0.0f32
+            let si: f32 = 0.0f32
+            for k in 0u64..max_k {
+                let x_idx = (t - k) * d_c + d
+                let w_idx = k * d_c + d
+                let a = xr[x_idx]
+                let b = xi[x_idx]
+                let c = wr[w_idx]
+                let e = wi[w_idx]
+                sr += a * c - b * e
+                si += a * e + b * c
+            }
+            yr[out_off + d] = sr
+            yi[out_off + d] = si
+        }
+    }
+}
+
+/// Exact reverse-mode adjoint for `cx_conv8_fwd`.
+pub fn cx_conv8_bwd(
+    xr: [f32],
+    xi: [f32],
+    wr: [f32],
+    wi: [f32],
+    dyr: [f32],
+    dyi: [f32],
+    mut dxr: [f32],
+    mut dxi: [f32],
+    mut dwr: [f32],
+    mut dwi: [f32],
+    seq_len: u64,
+    d_c: u64,
+)
+requires seq_len * d_c <= xr.len() && seq_len * d_c <= xi.len() && CONV_TAPS * d_c <= wr.len() && CONV_TAPS * d_c <= wi.len() && seq_len * d_c <= dyr.len() && seq_len * d_c <= dyi.len() && seq_len * d_c <= dxr.len() && seq_len * d_c <= dxi.len() && CONV_TAPS * d_c <= dwr.len() && CONV_TAPS * d_c <= dwi.len()
+{
+    for i in 0u64..(seq_len * d_c) {
+        dxr[i] = 0.0f32
+        dxi[i] = 0.0f32
+    }
+    for t in 0u64..seq_len {
+        let max_k = if t + 1u64 < CONV_TAPS { t + 1u64 } else { CONV_TAPS }
+        let y_off = t * d_c
+        for k in 0u64..max_k {
+            let x_off = (t - k) * d_c
+            let w_off = k * d_c
+            for d in 0u64..d_c {
+                let gr = dyr[y_off + d]
+                let gi = dyi[y_off + d]
+                let ar = xr[x_off + d]
+                let ai = xi[x_off + d]
+                let cr = wr[w_off + d]
+                let ci = wi[w_off + d]
+                // `dx += conj(w) * dy`, `dw += conj(x) * dy`
+                dxr[x_off + d] += gr * cr + gi * ci
+                dxi[x_off + d] += gi * cr - gr * ci
+                dwr[w_off + d] += gr * ar + gi * ai
+                dwi[w_off + d] += gi * ar - gr * ai
+            }
+        }
+    }
+}
+
+/// Signed Split-SwiGLU complex FFN nonlinearity forward:
+/// `yr = silu(ur) * vr`, `yi = silu(ui) * vi`, where `silu(x) = x * sigmoid(x)`.
+pub fn split_swiglu_fwd(
+    ur: [f32],
+    ui: [f32],
+    vr: [f32],
+    vi: [f32],
+    mut yr: [f32],
+    mut yi: [f32],
+    n: u64,
+)
+requires n <= ur.len() && n <= ui.len() && n <= vr.len() && n <= vi.len() && n <= yr.len() && n <= yi.len()
+{
+    for i in 0u64..n {
+        let a = ur[i]
+        let b = ui[i]
+        yr[i] = a * sigmoid(a) * vr[i]
+        yi[i] = b * sigmoid(b) * vi[i]
+    }
+}
+
+/// Exact reverse-mode adjoint for `split_swiglu_fwd`.
+pub fn split_swiglu_bwd(
+    ur: [f32],
+    ui: [f32],
+    vr: [f32],
+    vi: [f32],
+    dyr: [f32],
+    dyi: [f32],
+    mut dur: [f32],
+    mut dui: [f32],
+    mut dvr: [f32],
+    mut dvi: [f32],
+    n: u64,
+)
+requires n <= ur.len() && n <= ui.len() && n <= vr.len() && n <= vi.len() && n <= dyr.len() && n <= dyi.len() && n <= dur.len() && n <= dui.len() && n <= dvr.len() && n <= dvi.len()
+{
+    for i in 0u64..n {
+        let a = ur[i]
+        let sa = sigmoid(a)
+        let silu_a = a * sa
+        let dsilu_a = sa * (1.0f32 + a * (1.0f32 - sa))
+        dvr[i] = dyr[i] * silu_a
+        dur[i] = dyr[i] * vr[i] * dsilu_a
+
+        let b = ui[i]
+        let sb = sigmoid(b)
+        let silu_b = b * sb
+        let dsilu_b = sb * (1.0f32 + b * (1.0f32 - sb))
+        dvi[i] = dyi[i] * silu_b
+        dui[i] = dyi[i] * vi[i] * dsilu_b
+    }
+}

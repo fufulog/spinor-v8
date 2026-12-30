@@ -1,0 +1,6 @@
+3ecc5b6ac2b7620c3aae0b35b802faec5bb0f9a98724ba61c569df4fb5645e57  runs/daughter/test/completions.csv
+c07b4e319a436cd85a555f741d66234ea1a1674d9b36dd4fd4d79ddf9af08441  runs/daughter/test/prompts.bin
+993faf35075571ec6c1acbb481bdb526717eda24e2a3648860e2bd9f22a1b5ea  runs/daughter/test/responses.bin
+40d0f4f4d3b25d5d6283d29a4d75758d919137019755c2d34c022bc1efaac3f2  runs/daughter/test/compiled.csv
+5190f0a39c2f78435a99a6446e60c13a97de7ade8804c2f204f17044ac4b909b  runs/daughter/models/m3.spinor.42.bin
+1b6e8061e9ea667e1dedd590eb7d5ff8d38ced8681d2de6342436558286e3b94  runs/daughter/models/v5.spinor.42.bin

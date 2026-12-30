@@ -1,0 +1,6 @@
+train m3 nocopy 42 runs/daughter/models/m3.nocopy.42.bin 0.002 train
+2978ad956cd4e9dff9972cb3a297922c37e2de39fd22358dbca8326c399d5472  runs/daughter/build/bench
+e4705d49f7aee349c1dc21012196c1ceeee0ec0747189dcd4f3f555e83abec28  runs/daughter/paths/m3.train.sha256
+a1ba04615aa298b585731c2f22b5ec70108516bf34434170fb62fc6514c81772  runs/daughter/inputs.sha256
+7bcf62d46947d2a78c644e8e178794f84bf4a042f63e355c3c48350c0d6df00d  runs/daughter/train/m3.nocopy.42.csv
+86db8bc63e6c90ec93c08e58e9ffbf832ee38550038ac7e867e168461f4f3e09  runs/daughter/models/m3.nocopy.42.bin

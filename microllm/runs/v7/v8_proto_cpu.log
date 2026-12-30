@@ -1,0 +1,32 @@
+====================================================================================================
+  SPINOR-V8 SURGICAL FROM-SCRATCH PRETRAINING A/B (2L x Dc=64, H=4, Dh=16, F=128, T=128, B=16)
+  Train: blood_train_v5 (first 64MB, 3644 files) | Eval: 64 val / 64 locked test files (pos=0)
+====================================================================================================
+    [mismatch ema_er    ] ana=+0.0004141 num=+0.0004206 rel=0.00648
+    [mismatch ema_b     ] ana=-0.0000615 num=-0.0000683 rel=0.00682
+    [mismatch loc_bet   ] ana=-0.0018048 num=-0.0018305 rel=0.00708
+  VERIFY V7_full          | CausalErr=0.00e+00 | MaxGradRelErr=0.00708 (loc_bet ana=-0.001805 num=-0.001831) | PASS
+    [mismatch rot.rg    ] ana=-0.0012943 num=-0.0012735 rel=0.00812
+  VERIFY V8_ema_LTI       | CausalErr=0.00e+00 | MaxGradRelErr=0.00812 (rot.rg ana=-0.001294 num=-0.001273) | PASS
+    [mismatch ema_b     ] ana=+0.0001261 num=+0.0001317 rel=0.00559
+  VERIFY V8_lr4_ortho     | CausalErr=0.00e+00 | MaxGradRelErr=0.00559 (ema_b ana=0.000126 num=0.000132) | PASS
+  VERIFY V8_hyb_loc       | CausalErr=0.00e+00 | MaxGradRelErr=0.00429 (rot.th1 ana=0.001679 num=0.001693) | PASS
+  VERIFY V8_surgical_ALL  | CausalErr=0.00e+00 | MaxGradRelErr=0.00364 (ema_a ana=-0.001921 num=-0.001935) | PASS
+    [mismatch rot.rho   ] ana=+0.0050470 num=+0.0049955 rel=0.00514
+    [mismatch ctrl_b    ] ana=-0.0136740 num=-0.0134306 rel=0.00898
+    [mismatch loc_bet   ] ana=-0.0022400 num=-0.0021990 rel=0.00924
+    [mismatch rd_rl     ] ana=-0.0000294 num=-0.0000372 rel=0.00779
+  VERIFY V8_surgical_BUS  | CausalErr=0.00e+00 | MaxGradRelErr=0.00924 (loc_bet ana=-0.002240 num=-0.002199) | PASS
+
+  Arm                Params  StKB@1K  ms/step     tok/s    ValBPB   TestBPB      dTest    Sec
+  ----------------------------------------------------------------------------------------------
+  V7_full            200640   1036.0    55.24     37071   2.24662   2.22304   +0.00000   55.2
+  V8_ema_LTI         198640   1036.0    53.60     38211   2.22196   2.20521   +0.01783   53.6
+    [EMA-LTI L0 H0..3 sum|w|]: H0=0.625 H1=0.617 H2=0.702 H3=0.761 
+  V8_lr4_ortho       202400   1030.0    48.32     42386   2.27818   2.21708   +0.00597   48.3
+  V8_hyb_loc         200688    528.0    51.66     39641   2.21907   2.19769   +0.02535   51.7
+  V8_surgical_ALL    200448    522.0    44.97     45541   2.20872   2.21101   +0.01203   45.0
+    [EMA-LTI L0 H0..3 sum|w|]: H0=0.303 H1=0.418 H2=0.325 H3=0.772 
+  V8_surgical_BUS    200589    530.0    47.38     43229   2.15797   2.13772   +0.08532   47.4
+    [EMA-LTI L0 H0..3 sum|w|]: H0=0.247 H1=0.477 H2=0.372 H3=0.760 
+    [BUS Ridge alpha]: H0=1.618(lam=0.89) H1=1.399(lam=0.90) H2=1.492(lam=0.94) H3=1.529(lam=0.91)  | [Copy w]: 1.237 1.696 1.770 1.495

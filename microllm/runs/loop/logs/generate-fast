@@ -1,0 +1,6 @@
+make: 'runs/loop/build/live' is up to date.
+[ckpt] loaded 9965511 params <- ckpts/blood_10m_m3.bin
+18 prompts, 19559 decisions, 28.2s
+18 prompts, 19299 decisions, 27.8s
+18 prompts, 19538 decisions, 28.1s
+231 prompts, 29568 decisions, 38.8s

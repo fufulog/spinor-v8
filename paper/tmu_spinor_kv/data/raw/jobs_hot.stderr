@@ -1,0 +1,7 @@
+2026-12-29T21:30:18Z GPU before process (name, MiB, load %, temp C, driver) NVIDIA GeForce RTX 5050 Laptop GPU, 417, 5, 65.06, 620.85.02 command ['./inference', 'probe', '0', '18', '16', '-2']
+GPU after_init global_used_MiB=522.0625
+[ckpt] loaded 27504006 params <- ../../../microllm/runs/v8/v8_p1_multiast_8k/model.bin
+params=27504006 VW=1024 nl=12 VState=29962528 VWeights=55699120 VBuf=6723920 VTMUDev=216 kernel=batched.cu
+GPU after_vinit global_used_MiB=1068.0625
+GPU end global_used_MiB=1074.0625
+Elapsed 7.30s exit 0

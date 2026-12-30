@@ -1,0 +1,5 @@
+arm=v6_ridge_5m seed=0 data=blood_v5 B=8 T=1024 accumulation=2 steps=6000 lr=0.003 muon=0.03 wsd=1 GEMM=fp16 loss_scale=128
+[v6_ridge_5m        s=0] step     1/6000  lr=7.50e-06  train=7.5658  val=7.6441 (q4=7.639)   19.8k tok/s     0.8s
+[v6_ridge_5m        s=0] step    20/6000  lr=1.50e-04  train=5.5271  val=5.7110 (q4=5.661)   33.2k tok/s     9.9s
+[v6_ridge_5m        s=0] step   100/6000  lr=7.50e-04  train=2.4668  val=2.7671 (q4=2.725)   33.5k tok/s    48.9s
+[v6_ridge_5m        s=0] step   500/6000  lr=3.00e-03  train=1.2894  val=1.6615 (q4=1.563)   33.5k tok/s   244.4s

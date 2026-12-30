@@ -1,0 +1,6 @@
+train v5 real 44 runs/daughter/models/v5.real.44.bin 0.002 train
+2978ad956cd4e9dff9972cb3a297922c37e2de39fd22358dbca8326c399d5472  runs/daughter/build/bench
+a08821a539345c81804f8cef4f0c40c48c309c59fe299ed5ea69fa9726097d94  runs/daughter/paths/v5.train.sha256
+a1ba04615aa298b585731c2f22b5ec70108516bf34434170fb62fc6514c81772  runs/daughter/inputs.sha256
+03301869f112f4ee4fb5bbfa0975afb33241c8e20ddd7e3051937ce8cc862174  runs/daughter/train/v5.real.44.csv
+47df8bbee7d9bae501bb1f4507bfa89c256784959ef0ed1f921daae0a5f92622  runs/daughter/models/v5.real.44.bin

@@ -1,0 +1,26 @@
+2891 development positions
+random move                                  loss 10.18 ±0.26  best-move  1.6%   early 10.17 mid 10.96 late  9.26 
+64MB net, raw policy                         loss  4.86 ±0.32  best-move 42.2%   early  4.58 mid  5.06 late  4.97 
+64MB net, 1-ply value                        loss  6.95 ±0.32  best-move 29.4%   early  6.79 mid  7.51 late  6.48 
+64MB net + 50-sim MCTS                       loss  4.26 ±0.25  best-move 43.0%   early  3.77 mid  4.40 late  4.71 
+minimax d1 discs                             loss 13.25 ±0.45  best-move 15.2%   early 13.37 mid 14.76 late 11.27 
+minimax d1 mobility                          loss  5.60 ±0.31  best-move 41.3%   early  6.47 mid  5.77 late  4.29 
+minimax d1 squares                           loss  9.30 ±0.35  best-move 22.6%   early  9.58 mid 10.06 late  8.00 
+minimax d2 discs                             loss 11.90 ±0.43  best-move 19.5%   early 12.91 mid 13.27 late  8.97 
+minimax d2 mobility                          loss  4.39 ±0.26  best-move 46.8%   early  5.34 mid  4.03 late  3.65 
+minimax d2 squares                           loss  8.13 ±0.30  best-move 26.3%   early  9.04 mid  8.26 late  6.81 
+minimax d3 discs                             loss 11.34 ±0.42  best-move 22.3%   early 12.50 mid 12.80 late  8.10 
+minimax d3 mobility                          loss  3.91 ±0.23  best-move 48.8%   early  4.35 mid  3.86 late  3.42 
+minimax d3 squares                           loss  7.50 ±0.30  best-move 28.5%   early  8.23 mid  7.63 late  6.42 
+minimax d4 discs                             loss 10.14 ±0.40  best-move 25.5%   early 11.93 mid 11.65 late  6.05 
+minimax d4 mobility                          loss  3.49 ±0.21  best-move 51.5%   early  3.70 mid  3.29 late  3.47 
+minimax d4 squares                           loss  6.93 ±0.28  best-move 30.6%   early  7.89 mid  6.82 late  5.85 
+minimax d6 discs                             loss  8.40 ±0.36  best-move 31.1%   early 11.30 mid  9.08 late  3.91 
+minimax d6 mobility                          loss  2.95 ±0.19  best-move 54.9%   early  2.69 mid  2.68 late  3.62 
+minimax d6 squares                           loss  5.96 ±0.26  best-move 34.5%   early  7.04 mid  5.82 late  4.75 
+X = sum 1/X', depth 2                        loss  6.11 ±0.31  best-move 38.2%   early  7.36 mid  6.17 late  4.48 
+X = sum 1/X', depth 3                        loss  5.07 ±0.28  best-move 43.4%   early  5.81 mid  5.13 late  4.06 
+X = sum 1/X', depth 4                        loss  4.63 ±0.27  best-move 46.4%   early  5.66 mid  4.63 late  3.32 
+X = sum 1/X', depth 5                        loss  4.04 ±0.24  best-move 49.0%   early  4.70 mid  4.12 late  3.10 
+X = sum 1/X', depth 6                        loss  3.77 ±0.23  best-move 51.1%   early  4.51 mid  3.79 late  2.81 
+X = sum 1/X', depth 7                        loss  3.33 ±0.21  best-move 53.5%   early  3.85 mid  3.48 late  2.49 

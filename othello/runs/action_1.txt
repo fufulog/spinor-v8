@@ -1,0 +1,13 @@
+== messy positions 2891
+kinetic action, 1 plies                      loss  6.37 ±0.28  best-move 25.6%   early  7.68 mid  6.32 late  4.78 
+kinetic action, 2 plies                      loss  5.25 ±0.29  best-move 42.0%   early  5.92 mid  5.49 late  4.11 
+kinetic action, 3 plies                      loss  5.06 ±0.30  best-move 44.6%   early  6.19 mid  5.08 late  3.59 
+kinetic action, 4 plies                      loss  4.73 ±0.28  best-move 45.2%   early  5.39 mid  5.00 late  3.56 
+kinetic action, 6 plies                      loss  4.40 ±0.27  best-move 46.9%   early  4.99 mid  4.59 late  3.41 
+kinetic action, 8 plies                      loss  4.15 ±0.26  best-move 48.5%   early  4.78 mid  4.23 late  3.27 
+kinetic action, 12 plies                     loss  3.82 ±0.25  best-move 50.4%   early  4.05 mid  4.04 late  3.26 
+kinetic action, 20 plies                     loss  3.52 ±0.25  best-move 52.2%   early  3.65 mid  3.63 late  3.23 
+kinetic action, 130 plies                    loss  3.42 ±0.25  best-move 53.3%   early  3.43 mid  3.55 late  3.23 
+end-of-game log-odds only                    loss  7.00 ±0.32  best-move 33.1%   early  8.62 mid  6.85 late  5.13 
+full free energy (action + end)              loss  3.25 ±0.23  best-move 53.0%   early  3.19 mid  3.28 late  3.29 
+kinetic final discs                          loss  7.00 ±0.32  best-move 33.0%   early  8.62 mid  6.84 late  5.16 

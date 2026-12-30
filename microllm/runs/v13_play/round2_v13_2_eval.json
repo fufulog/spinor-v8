@@ -1,0 +1,570 @@
+[
+  {
+    "name": "V13_Grok_41M_d2",
+    "seconds": 94.9,
+    "g_r1": 3,
+    "g_r2": 2,
+    "d_r1": 5,
+    "d_r2": 3,
+    "d_pub": 12,
+    "d_overfit": 4,
+    "rows": [
+      {
+        "split": "R1",
+        "task": "max_run_byte",
+        "greedy": {
+          "pub": "wrong",
+          "hid": "SKIP",
+          "body": "    let cur: u64 = 0\n    let best: u64 = 0\n    for x in xs {\n        if x > target {\n            cur += 1\n            if cur > best {\n                best = cur\n            }\n        } else {\n            cur = 0\n        }\n    }\n    best\n}\n"
+        },
+        "daughter": {
+          "passed_public": true,
+          "body": "    let cur: u64 = 0\n    let best: u64 = 0\n    for x in xs {\n        if x <= target {\n            cur += 1\n            if cur > best {\n                best = cur\n            }\n        } else {\n            cur = 0\n        }\n    }\n    best\n}\n",
+          "route": "mutate_g:op_0_>_to_<=",
+          "attempts": 12,
+          "blood_calls": 12,
+          "hid": "wrong"
+        }
+      },
+      {
+        "split": "R1",
+        "task": "count_leading_spaces",
+        "greedy": {
+          "pub": "wrong",
+          "hid": "SKIP",
+          "body": "    let n: u64 = 0\n    for i in 0..s.len() {\n        if s.byte(i) == 32u8 {\n            n += 1\n        }\n    }\n    n\n}\n"
+        },
+        "daughter": {
+          "passed_public": true,
+          "body": "    let i: u64 = 0\n    while i < s.len() && s.byte(i) == 32u8 {\n        i += 1\n    }\n    i\n}\n",
+          "route": "neural:sample_T0.45",
+          "attempts": 12,
+          "blood_calls": 7,
+          "hid": "PASS"
+        }
+      },
+      {
+        "split": "R1",
+        "task": "strip_prefix_or_same",
+        "greedy": {
+          "pub": "PASS",
+          "hid": "PASS",
+          "body": "    if s.starts_with(prefix) {\n        s[prefix.len()..s.len()].clone()\n    } else {\n        s.clone()\n    }\n}\n"
+        },
+        "daughter": {
+          "passed_public": true,
+          "body": "    if s.starts_with(prefix) {\n        s[prefix.len()..s.len()].clone()\n    } else {\n        s.clone()\n    }\n}\n",
+          "route": "neural:greedy",
+          "attempts": 12,
+          "blood_calls": 6,
+          "hid": "PASS"
+        }
+      },
+      {
+        "split": "R1",
+        "task": "filter_gt",
+        "greedy": {
+          "pub": "PASS",
+          "hid": "PASS",
+          "body": "    let out: Vec<u64> = []\n    for x in xs {\n        if x > thresh {\n            out.push(x)\n        }\n    }\n    out\n}\n"
+        },
+        "daughter": {
+          "passed_public": true,
+          "body": "    let out: Vec<u64> = []\n    for x in xs {\n        if x > thresh {\n            out.push(x)\n        }\n    }\n    out\n}\n",
+          "route": "neural:greedy",
+          "attempts": 12,
+          "blood_calls": 3,
+          "hid": "PASS"
+        }
+      },
+      {
+        "split": "R1",
+        "task": "find_first_eq",
+        "greedy": {
+          "pub": "wrong",
+          "hid": "SKIP",
+          "body": "    for i in 0..xs.len() {\n        if xs[i] > want {\n            return .Some(i)\n        }\n    }\n    .None\n}\n"
+        },
+        "daughter": {
+          "passed_public": true,
+          "body": "    for i in 0..xs.len() {\n        if xs[i] >= want {\n            return .Some(i)\n        }\n    }\n    .None\n}\n",
+          "route": "neural:sample_T0.3",
+          "attempts": 12,
+          "blood_calls": 6,
+          "hid": "wrong"
+        }
+      },
+      {
+        "split": "R1",
+        "task": "parse_u64_or",
+        "greedy": {
+          "pub": "nocompile",
+          "hid": "SKIP",
+          "body": "    s.find(\":\") catch {\n        std.Malformed { .. } => fallback\n        std.Overflow { .. } => fallback\n    }\n}\n"
+        },
+        "daughter": {
+          "passed_public": true,
+          "body": "    std.num.parse_u64(s) catch {\n        std.Malformed { .. } => fallback\n        std.Overflow { .. } => fallback\n    }\n}\n",
+          "route": "neural:sample_T0.65",
+          "attempts": 12,
+          "blood_calls": 8,
+          "hid": "PASS"
+        }
+      },
+      {
+        "split": "R1",
+        "task": "fnv1a_byte",
+        "greedy": {
+          "pub": "PASS",
+          "hid": "PASS",
+          "body": "    (hash ^ byte.to_u64()) * 0x100000001b3u64\n}\n"
+        },
+        "daughter": {
+          "passed_public": true,
+          "body": "    (hash ^ byte.to_u64()) * 0x100000001b3u64\n}\n",
+          "route": "neural:greedy",
+          "attempts": 12,
+          "blood_calls": 1,
+          "hid": "PASS"
+        }
+      },
+      {
+        "split": "R1",
+        "task": "hamming_u64",
+        "greedy": {
+          "pub": "wrong",
+          "hid": "SKIP",
+          "body": "    if a ^ b ^ b != 0 {\n        a ^ b\n    } else {\n        a ^ b\n    }\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    if a ^ b ^ b != 0 {\n        a ^ b\n    } else {\n        a ^ b\n    }\n}\n",
+          "route": "failed",
+          "attempts": 16,
+          "blood_calls": 33,
+          "hid": "SKIP"
+        }
+      },
+      {
+        "split": "R2",
+        "task": "count_trailing_zeros_byte",
+        "greedy": {
+          "pub": "wrong",
+          "hid": "SKIP",
+          "body": "    let n: u64 = 0u64\n    for i in 0u64..xs.len() {\n        if xs[i] > xs[0u64] {\n            n += 1u64\n        }\n    }\n    n\n}\n"
+        },
+        "daughter": {
+          "passed_public": true,
+          "body": "    let n: u64 = 0u64\n    for i in 0u64..xs.len() {\n        if xs[i] < xs[0u64] {\n            n += 1u64\n        }\n    }\n    n\n}\n",
+          "route": "mutate_g:op_0_>_to_<",
+          "attempts": 12,
+          "blood_calls": 10,
+          "hid": "wrong"
+        }
+      },
+      {
+        "split": "R2",
+        "task": "after_colon_or_empty",
+        "greedy": {
+          "pub": "nocompile",
+          "hid": "SKIP",
+          "body": "    let i: u64 = 0\n    while i < s.len() && s.byte(i) == ':' {\n        i += 1\n        while i < s.len() && s.byte(i) == ':' {\n            i += 1\n        }\n        if i == 0 {\n            return s.clone()\n        }\n        i += 1\n    }\n    s\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let i: u64 = 0\n    while i < s.len() && s.byte(i) == ':' {\n        i += 1\n        while i < s.len() && s.byte(i) == ':' {\n            i += 1\n        }\n        if i == 0 { return s.clone() }\n    }\n    \"\"\n}\n",
+          "route": "failed",
+          "attempts": 16,
+          "blood_calls": 52,
+          "hid": "SKIP"
+        }
+      },
+      {
+        "split": "R2",
+        "task": "dedup_sorted_u64",
+        "greedy": {
+          "pub": "nocompile",
+          "hid": "SKIP",
+          "body": "    let out: Vec<u64> = []\n    for x in xs {\n        if x > out.push() {\n            out.push(x)\n        }\n    }\n    out\n}\n"
+        },
+        "daughter": {
+          "passed_public": true,
+          "body": "    let out: Vec<u64> = []\n    for x in xs {\n        if x > out.len() {\n            out.push(x)\n        }\n    }\n    out\n}\n",
+          "route": "tdd:T0.0",
+          "attempts": 16,
+          "blood_calls": 22,
+          "hid": "wrong"
+        }
+      },
+      {
+        "split": "R2",
+        "task": "find_last_lt",
+        "greedy": {
+          "pub": "wrong",
+          "hid": "SKIP",
+          "body": "    let found: Option<u64> = .None\n    for i in 0..xs.len() {\n        if xs[i] >= lim {\n            found = .Some(i)\n        }\n    }\n    found\n}\n"
+        },
+        "daughter": {
+          "passed_public": true,
+          "body": "    let found: Option<u64> = .None\n    for i in 0..xs.len() {\n        if xs[i] < lim {\n            found = .Some(i)\n        }\n    }\n    found\n}\n",
+          "route": "mutate_g:op_2_>=_to_<",
+          "attempts": 12,
+          "blood_calls": 17,
+          "hid": "PASS"
+        }
+      },
+      {
+        "split": "R2",
+        "task": "parse_i64_or",
+        "greedy": {
+          "pub": "PASS",
+          "hid": "PASS",
+          "body": "    std.num.parse_i64(s) catch {\n        std.Malformed { .. } => fallback\n        std.Overflow { .. } => fallback\n    }\n}\n"
+        },
+        "daughter": {
+          "passed_public": true,
+          "body": "    std.num.parse_i64(s) catch {\n        std.Malformed { .. } => fallback\n        std.Overflow { .. } => fallback\n    }\n}\n",
+          "route": "neural:greedy",
+          "attempts": 12,
+          "blood_calls": 4,
+          "hid": "PASS"
+        }
+      },
+      {
+        "split": "R2",
+        "task": "djb2_step",
+        "greedy": {
+          "pub": "PASS",
+          "hid": "PASS",
+          "body": "    (hash << 5u64) + hash + byte.to_u64()\n}\n"
+        },
+        "daughter": {
+          "passed_public": true,
+          "body": "    (hash << 5u64) + hash + byte.to_u64()\n}\n",
+          "route": "neural:greedy",
+          "attempts": 12,
+          "blood_calls": 1,
+          "hid": "PASS"
+        }
+      },
+      {
+        "split": "R2",
+        "task": "map_add_scaled",
+        "greedy": {
+          "pub": "wrong",
+          "hid": "SKIP",
+          "body": "    let out: Vec<u64> = []\n    for x in xs {\n        if x > bias {\n            out.push(x)\n        }\n    }\n    out\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let out: Vec<u64> = []\n    for x in xs {\n        if x > bias {\n            out.push(x)\n        }\n    }\n    out\n}\n",
+          "route": "failed",
+          "attempts": 16,
+          "blood_calls": 35,
+          "hid": "SKIP"
+        }
+      },
+      {
+        "split": "R2",
+        "task": "sum_between_sentinels",
+        "greedy": {
+          "pub": "wrong",
+          "hid": "SKIP",
+          "body": "    let sum: u64 = 0\n    for x in xs {\n        if x > sum {\n            sum += x\n        }\n    }\n    sum\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let sum: u64 = 0\n    for x in xs {\n        if x > sum {\n            sum += x\n        }\n    }\n    sum\n}\n",
+          "route": "failed",
+          "attempts": 16,
+          "blood_calls": 23,
+          "hid": "SKIP"
+        }
+      }
+    ]
+  },
+  {
+    "name": "V13_2_Grok_41M",
+    "seconds": 91.4,
+    "g_r1": 2,
+    "g_r2": 3,
+    "d_r1": 6,
+    "d_r2": 4,
+    "d_pub": 12,
+    "d_overfit": 2,
+    "rows": [
+      {
+        "split": "R1",
+        "task": "max_run_byte",
+        "greedy": {
+          "pub": "wrong",
+          "hid": "SKIP",
+          "body": "    let cur: u64 = 0\n    let best: u64 = 0\n    for x in xs {\n        if x > cur {\n            cur += 1\n            if cur > best {\n                best = cur\n            }\n        } else {\n            cur = 0\n        }\n    }\n    best\n}\n"
+        },
+        "daughter": {
+          "passed_public": true,
+          "body": "    let cur: u64 = 0\n    let best: u64 = 0\n    for x in xs {\n        if x == target {\n            cur += 1\n            if cur > best {\n                best = cur\n            }\n        } else {\n            cur = 0\n        }\n    }\n    best\n}\n",
+          "route": "mutate:op_0_>=_to_==",
+          "attempts": 12,
+          "blood_calls": 36,
+          "hid": "PASS"
+        }
+      },
+      {
+        "split": "R1",
+        "task": "count_leading_spaces",
+        "greedy": {
+          "pub": "wrong",
+          "hid": "SKIP",
+          "body": "    let n: u64 = 0\n    for i in 0..s.len() {\n        if s.byte(i) == 32u8 {\n            n += 1\n        }\n    }\n    n\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let n: u64 = 0\n    for i in 0..s.len() {\n        if s.byte(i) == 32u8 {\n            n += 1\n        }\n    }\n    n\n}\n",
+          "route": "failed",
+          "attempts": 16,
+          "blood_calls": 27,
+          "hid": "SKIP"
+        }
+      },
+      {
+        "split": "R1",
+        "task": "strip_prefix_or_same",
+        "greedy": {
+          "pub": "nocompile",
+          "hid": "SKIP",
+          "body": "    let p: str = s.trim()\n    if p.len() > 0u64 && p.len() > 1u64 && p[0u64..p.len()] == s {\n        return p.clone()\n    }\n    let parts: Vec<str> = p.split(\"/\")\n    for i in 0u64..parts.len() {\n        let part = parts[i].trim()\n        i\n"
+        },
+        "daughter": {
+          "passed_public": true,
+          "body": "    if s.starts_with(prefix) {\n        s[prefix.len()..s.len()].clone()\n    } else {\n        s.clone()\n    }\n}\n",
+          "route": "tdd:T0.35",
+          "attempts": 16,
+          "blood_calls": 21,
+          "hid": "PASS"
+        }
+      },
+      {
+        "split": "R1",
+        "task": "filter_gt",
+        "greedy": {
+          "pub": "PASS",
+          "hid": "PASS",
+          "body": "    let out: Vec<u64> = []\n    for x in xs {\n        if x > thresh {\n            out.push(x)\n        }\n    }\n    out\n}\n"
+        },
+        "daughter": {
+          "passed_public": true,
+          "body": "    let out: Vec<u64> = []\n    for x in xs {\n        if x > thresh {\n            out.push(x)\n        }\n    }\n    out\n}\n",
+          "route": "neural:greedy",
+          "attempts": 12,
+          "blood_calls": 4,
+          "hid": "PASS"
+        }
+      },
+      {
+        "split": "R1",
+        "task": "find_first_eq",
+        "greedy": {
+          "pub": "wrong",
+          "hid": "SKIP",
+          "body": "    let found: Option<u64> = .None\n    for i in 0..xs.len() {\n        if xs[i] > want {\n            found = .Some(i)\n        }\n    }\n    found\n}\n"
+        },
+        "daughter": {
+          "passed_public": true,
+          "body": "    let n = xs.len()\n    if n == 0 { return .None }\n    let i: u64 = 0\n    while i < n {\n        if xs[i] == want {\n            return .Some(i)\n        }\n        i += 1\n    }\n    .None\n}\n",
+          "route": "neural:sample_T0.65",
+          "attempts": 12,
+          "blood_calls": 22,
+          "hid": "PASS"
+        }
+      },
+      {
+        "split": "R1",
+        "task": "parse_u64_or",
+        "greedy": {
+          "pub": "wrong",
+          "hid": "SKIP",
+          "body": "    let end = s.len()\n    while end > 0 && s.byte(end - 1) == fallback {\n        end -= 1\n    }\n    s.len() - end\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let end = s.len()\n    while end > 0 && s.byte(end - 1) == fallback {\n        end -= 1\n    }\n    s.len() - end\n}\n",
+          "route": "failed",
+          "attempts": 16,
+          "blood_calls": 33,
+          "hid": "SKIP"
+        }
+      },
+      {
+        "split": "R1",
+        "task": "fnv1a_byte",
+        "greedy": {
+          "pub": "PASS",
+          "hid": "PASS",
+          "body": "    (hash ^ byte.to_u64()) * 0x100000001b3u64\n}\n"
+        },
+        "daughter": {
+          "passed_public": true,
+          "body": "    (hash ^ byte.to_u64()) * 0x100000001b3u64\n}\n",
+          "route": "neural:greedy",
+          "attempts": 12,
+          "blood_calls": 3,
+          "hid": "PASS"
+        }
+      },
+      {
+        "split": "R1",
+        "task": "hamming_u64",
+        "greedy": {
+          "pub": "wrong",
+          "hid": "SKIP",
+          "body": "    if a ^ b ^ b != 0 {\n        a ^ b\n    } else {\n        a ^ b\n    }\n}\n"
+        },
+        "daughter": {
+          "passed_public": true,
+          "body": "    popcount_u64(a ^ b)\n}\n",
+          "route": "neural:sample_T0.3",
+          "attempts": 12,
+          "blood_calls": 20,
+          "hid": "PASS"
+        }
+      },
+      {
+        "split": "R2",
+        "task": "count_trailing_zeros_byte",
+        "greedy": {
+          "pub": "wrong",
+          "hid": "SKIP",
+          "body": "    let n: u64 = 0u64\n    for i in 0u64..xs.len() {\n        if xs[i] > xs[0u64] {\n            n += 1u64\n        }\n    }\n    n\n}\n"
+        },
+        "daughter": {
+          "passed_public": true,
+          "body": "    let n: u64 = 0u64\n    for i in 0u64..xs.len() {\n        if xs[i] < xs[0u64] {\n            n += 1u64\n        }\n    }\n    n\n}\n",
+          "route": "neural:sample_T0.65",
+          "attempts": 12,
+          "blood_calls": 9,
+          "hid": "wrong"
+        }
+      },
+      {
+        "split": "R2",
+        "task": "after_colon_or_empty",
+        "greedy": {
+          "pub": "wrong",
+          "hid": "SKIP",
+          "body": "    let pos = s.find(\":\") catch {\n        NotFound { .. } => return \"\"\n    }\n    s[0..pos].clone()\n}\n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let pos = s.find(\":\") catch {\n        NotFound { .. } => return \"\"\n    }\n    s[0..pos].clone()\n}\n",
+          "route": "failed",
+          "attempts": 16,
+          "blood_calls": 22,
+          "hid": "SKIP"
+        }
+      },
+      {
+        "split": "R2",
+        "task": "dedup_sorted_u64",
+        "greedy": {
+          "pub": "nocompile",
+          "hid": "SKIP",
+          "body": "    let out: Vec<u64> = []\n    for x in xs {\n        if x > out.push(remove_dup_sorted_u64(x)) {\n            out.push(remove_dup_sorted_u64(x))\n        }\n    }\n    out\n}\n"
+        },
+        "daughter": {
+          "passed_public": true,
+          "body": "    let out: Vec<u64> = []\n    for x in xs {\n        if x > out.len() {\n            out.push(x)\n        }\n    }\n    out\n}\n",
+          "route": "tdd:T0.0",
+          "attempts": 16,
+          "blood_calls": 43,
+          "hid": "wrong"
+        }
+      },
+      {
+        "split": "R2",
+        "task": "find_last_lt",
+        "greedy": {
+          "pub": "trap",
+          "hid": "SKIP",
+          "body": "    let lim = xs.len() - 1\n    if lim > xs.len() {\n        return .None\n    }\n    let i = lim\n    while i < xs.len() {\n        if xs[i] > lim {\n            return .Some(i)\n        }\n        i += 1\n    }\n    .None\n}\n"
+        },
+        "daughter": {
+          "passed_public": true,
+          "body": "    let found: Option<u64> = .None\n    for i in 0..xs.len() {\n        if xs[i] < lim {\n            found = .Some(i)\n        }\n    }\n    found\n}\n",
+          "route": "mutate:op_2_>_to_<",
+          "attempts": 12,
+          "blood_calls": 37,
+          "hid": "PASS"
+        }
+      },
+      {
+        "split": "R2",
+        "task": "parse_i64_or",
+        "greedy": {
+          "pub": "PASS",
+          "hid": "PASS",
+          "body": "    std.num.parse_i64(s) catch {\n        std.Malformed { .. } => fallback\n        std.Overflow { .. } => fallback\n    }\n}\n"
+        },
+        "daughter": {
+          "passed_public": true,
+          "body": "    std.num.parse_i64(s) catch {\n        std.Malformed { .. } => fallback\n        std.Overflow { .. } => fallback\n    }\n}\n",
+          "route": "neural:greedy",
+          "attempts": 12,
+          "blood_calls": 4,
+          "hid": "PASS"
+        }
+      },
+      {
+        "split": "R2",
+        "task": "djb2_step",
+        "greedy": {
+          "pub": "PASS",
+          "hid": "PASS",
+          "body": "    (hash << 5u64) + hash + byte.to_u64()\n}\n"
+        },
+        "daughter": {
+          "passed_public": true,
+          "body": "    (hash << 5u64) + hash + byte.to_u64()\n}\n",
+          "route": "neural:greedy",
+          "attempts": 12,
+          "blood_calls": 2,
+          "hid": "PASS"
+        }
+      },
+      {
+        "split": "R2",
+        "task": "map_add_scaled",
+        "greedy": {
+          "pub": "PASS",
+          "hid": "PASS",
+          "body": "    let out: Vec<u64> = []\n    for x in xs {\n        out.push(x * 2u64 + bias)\n    }\n    out\n}\n"
+        },
+        "daughter": {
+          "passed_public": true,
+          "body": "    let out: Vec<u64> = []\n    for x in xs {\n        out.push(x * 2u64 + bias)\n    }\n    out\n}\n",
+          "route": "neural:greedy",
+          "attempts": 12,
+          "blood_calls": 5,
+          "hid": "PASS"
+        }
+      },
+      {
+        "split": "R2",
+        "task": "sum_between_sentinels",
+        "greedy": {
+          "pub": "nocompile",
+          "hid": "SKIP",
+          "body": "    let sum: u64 = 0\n    let sum: u64 = 0\n    let i: u64 = 0\n    while i < xs.len() {\n        let b = xs[i]\n        if b == 0 {\n            if sum > 0 { sum = sum + 1 }\n            i += 1\n        } else {\n            sum = 0\n        }\n     \n"
+        },
+        "daughter": {
+          "passed_public": false,
+          "body": "    let sum: u64 = 0\n    let sum: u64 = 0\n    let i: u64 = 0\n    while i < xs.len() {\n        sum += xs[i]\n        i += 1\n    }\n    sum\n}\n",
+          "route": "failed",
+          "attempts": 16,
+          "blood_calls": 26,
+          "hid": "SKIP"
+        }
+      }
+    ]
+  }
+]

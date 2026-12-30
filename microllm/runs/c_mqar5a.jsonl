@@ -1,0 +1,5 @@
+{"task":"mqar","arm":"loxo_sl2c_conv","seed":0,"params":792864,"T":128,"pairs":16,"steps":600,"sec":19.83,"acc_T":6.90,"acc_2T":0.67}
+{"task":"mqar","arm":"loxo_ortho","seed":0,"params":793848,"T":128,"pairs":16,"steps":600,"sec":30.96,"acc_T":11.00,"acc_2T":11.07}
+{"task":"mqar","arm":"loxo_sl2c_ortho","seed":0,"params":795192,"T":128,"pairs":16,"steps":600,"sec":31.88,"acc_T":5.93,"acc_2T":2.88}
+{"task":"mqar","arm":"loxo_sl2c_ortho_ema","seed":0,"params":801576,"T":128,"pairs":16,"steps":600,"sec":35.90,"acc_T":3.50,"acc_2T":1.32}
+{"task":"mqar","arm":"loxo_tri_holo","seed":0,"params":806232,"T":128,"pairs":16,"steps":600,"sec":45.48,"acc_T":84.67,"acc_2T":15.12}

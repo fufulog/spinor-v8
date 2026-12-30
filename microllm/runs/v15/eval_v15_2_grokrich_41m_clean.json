@@ -1,0 +1,294 @@
+{
+  "tag": "v15_2_grokrich_41m_clean",
+  "ckpt": "runs/v15_2/v15_2_grokrich_41m/model.bin",
+  "rich12": {
+    "g1": {
+      "pub": 5,
+      "hid": 5,
+      "names": [
+        "ledger_net_balance",
+        "set_disjoint_check",
+        "map_weighted_lookup",
+        "bytes_to_base4",
+        "stack_max_depth"
+      ],
+      "saved_bytes": 0
+    },
+    "g3": {
+      "pub": 5,
+      "hid": 5,
+      "names": [
+        "ledger_net_balance",
+        "set_disjoint_check",
+        "map_weighted_lookup",
+        "bytes_to_base4",
+        "stack_max_depth"
+      ],
+      "saved_bytes": 12774
+    },
+    "b8r2": {
+      "pub": 5,
+      "hid": 5,
+      "names": [
+        "ledger_net_balance",
+        "set_disjoint_check",
+        "map_weighted_lookup",
+        "bytes_to_base4",
+        "stack_max_depth"
+      ],
+      "saved_bytes": 46699
+    },
+    "b16r1": {
+      "pub": 6,
+      "hid": 6,
+      "names": [
+        "ledger_net_balance",
+        "set_disjoint_check",
+        "map_weighted_lookup",
+        "bytes_to_base4",
+        "bytes_invert_case",
+        "stack_max_depth"
+      ],
+      "saved_bytes": 22113
+    }
+  },
+  "suite16": {
+    "g1": {
+      "pub": 9,
+      "hid": 8,
+      "names": [
+        "max_run_byte",
+        "filter_gt",
+        "fnv1a_byte",
+        "after_colon_or_empty",
+        "dedup_sorted_u64",
+        "parse_i64_or",
+        "djb2_step",
+        "map_add_scaled"
+      ],
+      "saved_bytes": 0
+    },
+    "g3": {
+      "pub": 9,
+      "hid": 8,
+      "names": [
+        "max_run_byte",
+        "filter_gt",
+        "fnv1a_byte",
+        "after_colon_or_empty",
+        "dedup_sorted_u64",
+        "parse_i64_or",
+        "djb2_step",
+        "map_add_scaled"
+      ],
+      "saved_bytes": 8978
+    },
+    "b8r2": {
+      "pub": 11,
+      "hid": 10,
+      "names": [
+        "max_run_byte",
+        "strip_prefix_or_same",
+        "filter_gt",
+        "fnv1a_byte",
+        "hamming_u64",
+        "after_colon_or_empty",
+        "dedup_sorted_u64",
+        "parse_i64_or",
+        "djb2_step",
+        "map_add_scaled"
+      ],
+      "saved_bytes": 33024
+    },
+    "b16r1": {
+      "pub": 12,
+      "hid": 11,
+      "names": [
+        "max_run_byte",
+        "strip_prefix_or_same",
+        "filter_gt",
+        "parse_u64_or",
+        "fnv1a_byte",
+        "hamming_u64",
+        "after_colon_or_empty",
+        "dedup_sorted_u64",
+        "parse_i64_or",
+        "djb2_step",
+        "map_add_scaled"
+      ],
+      "saved_bytes": 14622
+    }
+  },
+  "eve31": {
+    "g1": {
+      "pass": 9,
+      "saved_bytes": 0,
+      "rescues": [],
+      "names": [
+        "sum_even",
+        "is_palindrome",
+        "dedup",
+        "evens",
+        "balanced",
+        "min_of_h",
+        "product_h",
+        "safe_div",
+        "unwrap_sum"
+      ]
+    },
+    "g3": {
+      "pass": 11,
+      "saved_bytes": 21191,
+      "rescues": [
+        [
+          "gcd",
+          0,
+          1
+        ],
+        [
+          "max_of",
+          0,
+          2
+        ]
+      ],
+      "names": [
+        "sum_even",
+        "is_palindrome",
+        "gcd",
+        "max_of",
+        "dedup",
+        "evens",
+        "balanced",
+        "min_of_h",
+        "product_h",
+        "safe_div",
+        "unwrap_sum"
+      ]
+    },
+    "b8r2": {
+      "pass": 20,
+      "saved_bytes": 71439,
+      "rescues": [
+        [
+          "popcount",
+          5,
+          1
+        ],
+        [
+          "gcd",
+          0,
+          1
+        ],
+        [
+          "count_odd_h",
+          2,
+          1
+        ]
+      ],
+      "names": [
+        "sum_even",
+        "is_palindrome",
+        "popcount",
+        "gcd",
+        "max_of",
+        "index_of",
+        "is_pow2",
+        "next_pow2",
+        "dedup",
+        "evens",
+        "parse_digits",
+        "balanced",
+        "count_byte",
+        "count_odd_h",
+        "min_of_h",
+        "product_h",
+        "sub_h",
+        "safe_div",
+        "unwrap_sum",
+        "sum_squares"
+      ]
+    },
+    "b16r1": {
+      "pass": 19,
+      "saved_bytes": 32608,
+      "rescues": [],
+      "names": [
+        "sum_even",
+        "is_palindrome",
+        "gcd",
+        "max_of",
+        "index_of",
+        "is_pow2",
+        "next_pow2",
+        "dedup",
+        "evens",
+        "parse_digits",
+        "balanced",
+        "count_byte",
+        "count_odd_h",
+        "min_of_h",
+        "product_h",
+        "sub_h",
+        "safe_div",
+        "unwrap_sum",
+        "sum_squares"
+      ]
+    },
+    "b4r4": {
+      "pass": 17,
+      "saved_bytes": 125829,
+      "rescues": [
+        [
+          "popcount",
+          2,
+          2
+        ],
+        [
+          "gcd",
+          0,
+          1
+        ],
+        [
+          "max_of",
+          0,
+          2
+        ],
+        [
+          "is_pow2",
+          3,
+          2
+        ],
+        [
+          "count_odd_h",
+          2,
+          1
+        ]
+      ],
+      "names": [
+        "sum_even",
+        "is_palindrome",
+        "popcount",
+        "gcd",
+        "max_of",
+        "index_of",
+        "is_pow2",
+        "next_pow2",
+        "dedup",
+        "evens",
+        "balanced",
+        "count_odd_h",
+        "min_of_h",
+        "product_h",
+        "sub_h",
+        "safe_div",
+        "unwrap_sum"
+      ]
+    }
+  },
+  "v11_bpb": {
+    "form_macro": 0.1234115,
+    "form_micro": 0.19447499754299755,
+    "eng_macro": 0.956988,
+    "rule30_form": 0.442219
+  }
+}

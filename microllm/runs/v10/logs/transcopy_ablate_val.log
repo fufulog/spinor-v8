@@ -1,0 +1,55 @@
+
+=== ARM 0: v9_g24_baseline (flags=0x00, dim=24) ===
+data fit  flags=0x00 rows=125 mean_dict=3.420 peak=45 rescues=0 trans_hits=0 max_id=4.330e-15 tc_us/B=0.00 wall=1.01s
+  grad/Hess finite-diff check dim=24: max|dg|=7.750e-11 max|dH|=1.473e-10
+  fit v9_g24_baseline steps=6 regularized_nats=0.393823615 maxgrad=1.63e-11
+data val  flags=0x00 rows=61 mean_dict=3.622 peak=37 rescues=0 trans_hits=0 max_id=4.441e-15 tc_us/B=0.00 wall=0.56s
+RESULT v9_g24_baseline  val: parent=0.666518 t=24=0.612270 g=24=0.612440 (BASELINE)
+
+=== ARM 1: edit_only (flags=0x01, dim=40) ===
+data fit  flags=0x01 rows=125 mean_dict=6.078 peak=49 rescues=23466 trans_hits=0 max_id=4.330e-15 tc_us/B=3.33 wall=1.13s
+  fit edit_only steps=6 regularized_nats=0.392536044 maxgrad=1.98e-11
+data val  flags=0x01 rows=61 mean_dict=6.248 peak=41 rescues=11223 trans_hits=0 max_id=4.441e-15 tc_us/B=3.26 wall=0.61s
+RESULT edit_only        val: parent=0.666518 t=40=0.611005 g=40=0.611152  delta_vs_g24=+0.001287  wins=44/61
+
+=== ARM 2: edit+tok (flags=0x03, dim=40) ===
+data fit  flags=0x03 rows=125 mean_dict=6.632 peak=49 rescues=36489 trans_hits=0 max_id=4.330e-15 tc_us/B=3.73 wall=1.14s
+  fit edit+tok steps=8 regularized_nats=0.390497232 maxgrad=1.29e-12
+data val  flags=0x03 rows=61 mean_dict=6.876 peak=41 rescues=17571 trans_hits=0 max_id=4.441e-15 tc_us/B=3.81 wall=0.65s
+RESULT edit+tok         val: parent=0.666518 t=40=0.609784 g=40=0.609990  delta_vs_g24=+0.002450  wins=47/61
+
+=== ARM 3: edit+tok+trans (flags=0x07, dim=40) ===
+data fit  flags=0x07 rows=125 mean_dict=6.635 peak=49 rescues=37012 trans_hits=2577 max_id=4.330e-15 tc_us/B=3.82 wall=1.15s
+  fit edit+tok+trans steps=7 regularized_nats=0.389929151 maxgrad=9.95e-09
+data val  flags=0x07 rows=61 mean_dict=6.879 peak=41 rescues=17696 trans_hits=936 max_id=4.441e-15 tc_us/B=3.75 wall=0.63s
+RESULT edit+tok+trans   val: parent=0.666518 t=40=0.609279 g=40=0.609499  delta_vs_g24=+0.002941  wins=49/61
+
+=== ARM 4: edit+tok+tr+dlt (flags=0x0f, dim=40) ===
+data fit  flags=0x0f rows=125 mean_dict=6.636 peak=49 rescues=37203 trans_hits=2838 max_id=4.330e-15 tc_us/B=3.89 wall=1.17s
+  fit edit+tok+tr+dlt steps=8 regularized_nats=0.389746691 maxgrad=3.34e-13
+data val  flags=0x0f rows=61 mean_dict=6.880 peak=41 rescues=17755 trans_hits=1012 max_id=4.441e-15 tc_us/B=3.86 wall=0.64s
+RESULT edit+tok+tr+dlt  val: parent=0.666518 t=40=0.609268 g=40=0.609481  delta_vs_g24=+0.002959  wins=49/61
+
+=== ARM 5: all_transcopy (flags=0x1f, dim=40) ===
+data fit  flags=0x1f rows=125 mean_dict=6.703 peak=49 rescues=37989 trans_hits=6289 max_id=4.330e-15 tc_us/B=5.56 wall=1.25s
+  grad/Hess finite-diff check dim=40: max|dg|=7.441e-11 max|dH|=1.275e-10
+  fit all_transcopy steps=8 regularized_nats=0.389390603 maxgrad=1.41e-09
+data val  flags=0x1f rows=61 mean_dict=6.943 peak=41 rescues=18064 trans_hits=2174 max_id=4.441e-15 tc_us/B=5.69 wall=0.67s
+RESULT all_transcopy    val: parent=0.666518 t=40=0.608887 g=40=0.609120  delta_vs_g24=+0.003320  wins=46/61
+  Fitted new weights b[24..39]:
+    b[24] G_bridge     = +0.32106
+    b[25] G_gap        = +0.03659
+    b[26] G_tok        = -0.02868
+    b[27] G_trans      = +0.41630
+    b[28] G_delta      = +0.45520
+    b[29] G_sticky     = +0.17763
+    b[30] alpha_tc     = -0.13241
+    b[31] alpha*logp   = +0.28454
+    b[32] alpha*top    = +0.03664
+    b[33] alpha*rescue = +0.14409
+    b[34] alpha*depth  = +1.05574
+    b[35] alpha*logw   = +0.40139
+    b[36] alpha*edits  = -0.42143
+    b[37] alpha*far    = -0.00393
+    b[38] alpha*ent    = -0.21504
+    b[39] stale_ovr    = -0.87893

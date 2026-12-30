@@ -1,0 +1,31 @@
+[choice10 @ sm_120] SASS identical: True
+  neutrll: ptxas-blackwell info    : Used 28 registers, used 0 barriers
+  cutlass: ptxas-blackwell info    : Used 28 registers, used 0 barriers
+[gemm_fp8_e4m3 @ sm_120a] SASS identical: False
+  neutrll: ptxas-blackwell info    : Used 30 registers, used 0 barriers
+  cutlass: ptxas-blackwell info    : Used 27 registers, used 0 barriers
+  SASS differing lines: 288 (first 8 shown):
+    L6: N=/*0000*/                   LDC R1, c[0x0][0x37c]                         &wr=0x0    ?trans1;           /* 0x0000df00ff017b82 */ | C=/*0000*/                   LDC R1, c[0x0][0x37c]                            &wr=0x0    ?trans1;           /* 0x0000df00ff017b82 */
+    L7: N=/* 0x000e220000000800 */ | C=/* 0x000e220000000800 */
+    L8: N=/*0010*/                   LDCU UR8, c[0x0][0x388]                       &wr=0x1    ?trans1;           /* 0x00007100ff0877ac */ | C=/*0010*/                   LDCU UR5, c[0x0][0x388]                          &wr=0x1    ?trans1;           /* 0x00007100ff0577ac */
+    L9: N=/* 0x000e620008000800 */ | C=/* 0x000e620008000800 */
+    L10: N=/*0020*/                   S2R R0, SR_TID.X                              &wr=0x2    ?trans6;           /* 0x0000000000007919 */ | C=/*0020*/                   S2R R0, SR_CTAID.X                               &wr=0x2    ?trans1;           /* 0x0000000000007919 */
+    L11: N=/* 0x000eac0000002100 */ | C=/* 0x000ea20000002500 */
+    L12: N=/*0030*/                   LDC.64 R26, c[0x0][0x380]                     &wr=0x3    ?trans1;           /* 0x0000e000ff1a7b82 */ | C=/*0030*/                   CS2R R4, SRZ                                                ?trans1;           /* 0x0000000000047805 */
+    L13: N=/* 0x000ee20000000a00 */ | C=/* 0x000fe2000001ff00 */
+[gemm_mxf4_e2m1 @ sm_120a] SASS identical: False
+  neutrll: ptxas-blackwell info    : Used 30 registers, used 0 barriers
+  cutlass: ptxas-blackwell info    : Used 28 registers, used 0 barriers
+  SASS differing lines: 305 (first 8 shown):
+    L6: N=/*0000*/                   LDC R1, c[0x0][0x37c]                                          &wr=0x0    ?trans1;           /* 0x0000df00ff017b82 */ | C=/*0000*/                   LDC R1, c[0x0][0x37c]                                                     &wr=0x0    ?trans1;           /* 0x0000df00ff017b82 */
+    L7: N=/* 0x000e220000000800 */ | C=/* 0x000e220000000800 */
+    L8: N=/*0010*/                   LDCU UR6, c[0x0][0x388]                                        &wr=0x1    ?trans1;           /* 0x00007100ff0677ac */ | C=/*0010*/                   LDCU UR5, c[0x0][0x388]                                                   &wr=0x1    ?trans1;           /* 0x00007100ff0577ac */
+    L9: N=/* 0x000e620008000800 */ | C=/* 0x000e620008000800 */
+    L10: N=/*0020*/                   S2R R0, SR_TID.X                                               &wr=0x2    ?trans6;           /* 0x0000000000007919 */ | C=/*0020*/                   S2R R24, SR_CTAID.X                                                       &wr=0x2    ?trans1;           /* 0x0000000000187919 */
+    L11: N=/* 0x000eac0000002100 */ | C=/* 0x000ea20000002500 */
+    L12: N=/*0030*/                   LDC.64 R26, c[0x0][0x380]                                      &wr=0x3    ?trans1;           /* 0x0000e000ff1a7b82 */ | C=/*0030*/                   CS2R R4, SRZ                                                                         ?trans1;           /* 0x0000000000047805 */
+    L13: N=/* 0x000ee20000000a00 */ | C=/* 0x000fe2000001ff00 */
+  [gemm_fp8_e4m3 ptxas-cubin] neutrll=  57.65 TFLOP/s  cutlass=  57.86 TFLOP/s  delta= +0.21 (+0.37%)
+  [gemm_fp8_e4m3 driver-JIT ] neutrll=  57.62 TFLOP/s  cutlass=  57.81 TFLOP/s  delta= +0.19 (+0.34%)
+  [gemm_mxf4_e2m1 ptxas-cubin] neutrll= 226.07 TFLOP/s  cutlass= 231.34 TFLOP/s  delta= +5.27 (+2.33%)
+  [gemm_mxf4_e2m1 driver-JIT ] neutrll= 211.54 TFLOP/s  cutlass= 218.22 TFLOP/s  delta= +6.68 (+3.16%)

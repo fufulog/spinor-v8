@@ -1,0 +1,21 @@
+Blood 48 distinct jobs, 0 new
+copy binding and description stay/change 24 0 24 0 {'PASS': 48, 'wrong': 48}
+edit binding and description stay/change 0 24 0 24 {'wrong': 48, 'PASS': 48}
+rule binding and description stay/change 24 24 24 0 {'PASS': 72, 'wrong': 24}
+relations binding and description stay/change 24 24 24 0 {'PASS': 72, 'wrong': 24}
+lexical binding and description stay/change 24 0 24 24 {'PASS': 72, 'wrong': 24}
+learned binding and description stay/change 24 24 24 24 {'PASS': 96}
+lookup_rule binding and description stay/change 24 24 24 24 {'PASS': 96}
+v11.parent_slot binding and description stay/change 22 2 22 2 {'PASS': 48, 'wrong': 48}
+v11.parent_plus binding and description stay/change 24 15 24 13 {'PASS': 76, 'wrong': 20}
+v11.abstain_greedy binding and description stay/change 24 24 24 24 {'PASS': 96}
+v11.abstain_slot binding and description stay/change 24 24 24 24 {'PASS': 96}
+balanced_s17.parent_slot binding and description stay/change 22 2 22 4 {'PASS': 50, 'wrong': 46}
+balanced_s17.parent_plus binding and description stay/change 24 20 24 20 {'PASS': 88, 'wrong': 8}
+balanced_s17.abstain_greedy binding and description stay/change 24 24 24 24 {'PASS': 96}
+balanced_s17.abstain_slot binding and description stay/change 24 24 24 24 {'PASS': 96}
+copy_s17.parent_slot binding and description stay/change 24 0 24 0 {'PASS': 48, 'wrong': 48}
+copy_s17.parent_plus binding and description stay/change 24 9 24 0 {'PASS': 57, 'wrong': 39}
+copy_s17.abstain_greedy binding and description stay/change 24 24 24 24 {'PASS': 96}
+copy_s17.abstain_slot binding and description stay/change 24 24 24 24 {'PASS': 96}
+confident 96 passed 96

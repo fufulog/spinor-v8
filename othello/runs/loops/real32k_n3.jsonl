@@ -1,0 +1,4 @@
+{"name": "real32k_n3", "weights": 32701, "bulk": null, "games": 53248, "minutes": 4.57, "loss": 0.0373, "n": 3, "play_s": 235.3, "train_s": 38.8, "vs_giant_raw": 43.0, "vs_mm3_squares": 54.8}
+{"name": "real32k_n3", "weights": 32701, "bulk": null, "games": 102400, "minutes": 10.03, "loss": 0.035, "n": 3, "play_s": 511.1, "train_s": 82.9, "vs_giant_raw": 57.9, "vs_mm3_squares": 56.8}
+{"name": "real32k_n3", "weights": 32701, "bulk": null, "games": 151552, "minutes": 14.78, "loss": 0.0348, "n": 3, "play_s": 744.3, "train_s": 123.9, "vs_giant_raw": 69.0, "vs_mm3_squares": 54.5}
+{"name": "real32k_n3", "weights": 32701, "bulk": null, "games": 200704, "minutes": 17.67, "loss": 0.0356, "n": 3, "play_s": 886.2, "train_s": 153.1, "vs_giant_raw": 69.8, "vs_mm3_squares": 62.6}

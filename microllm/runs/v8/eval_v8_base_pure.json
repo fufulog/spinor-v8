@@ -1,0 +1,103 @@
+{
+  "tag": "v8_base_pure",
+  "ckpt": "runs/v8/pretrain_12l_27m/v8_base_pure_10500.bin",
+  "rich12": {
+    "chk_1": 3,
+    "chk_16": 9,
+    "pub_1": 0,
+    "pub_16": 1,
+    "true_1": 0,
+    "true_16": 0,
+    "n": 12,
+    "D_all": 0.9139,
+    "D_correct": 0.0,
+    "n_dc": 0,
+    "uniq_ast_solved": 1.0,
+    "solved_16": [],
+    "kv8x2_pub": 1,
+    "kv8x2_true": 0,
+    "kv8x2_solved": []
+  },
+  "suite16": {
+    "chk_1": 6,
+    "chk_16": 14,
+    "pub_1": 2,
+    "pub_16": 3,
+    "true_1": 2,
+    "true_16": 2,
+    "n": 16,
+    "D_all": 0.8842,
+    "D_correct": 0.2091,
+    "n_dc": 2,
+    "uniq_ast_solved": 1.33,
+    "solved_16": [
+      "find_first_eq",
+      "hamming_u64"
+    ],
+    "kv8x2_pub": 2,
+    "kv8x2_true": 2
+  },
+  "eve31": {
+    "chk_1": 15,
+    "chk_16": 31,
+    "pub_1": 0,
+    "pub_16": 1,
+    "true_1": 0,
+    "true_16": 1,
+    "n": 31,
+    "D_all": 0.7998,
+    "D_correct": 0.6856,
+    "n_dc": 1,
+    "uniq_ast_solved": 3.0,
+    "solved_16": [
+      "binary_search"
+    ],
+    "kv8x2_pass": 2,
+    "kv8x2_rescues": 1
+  },
+  "eve_old88": {
+    "n": 88,
+    "g1_chk": 39,
+    "g1_dev": 4,
+    "g1_strong": 4,
+    "p16_dev": 11,
+    "p16_strong": 11,
+    "kv8x2_dev": 11,
+    "kv8x2_strong": 11,
+    "kv8x2_rescues_strong": 2,
+    "D_all": 0.7617,
+    "D_correct": 0.0979,
+    "n_dc": 7,
+    "uniq_ast_solved": 1.18,
+    "solved_8x2_strong": [
+      "abs_diff[dictate]",
+      "binary_search[bare]",
+      "clamp[dictate]",
+      "count_byte[shot]",
+      "count_byte[two]",
+      "evens[shot]",
+      "evens[two]",
+      "is_pow2[two]",
+      "sub_h[sib]",
+      "sum_even[shot]",
+      "sum_even[two]"
+    ]
+  },
+  "eve_hard32": {
+    "n": 32,
+    "g1_chk": 4,
+    "g1_dev": 0,
+    "g1_strong": 0,
+    "p16_dev": 0,
+    "p16_strong": 0,
+    "kv8x2_dev": 0,
+    "kv8x2_strong": 0,
+    "kv8x2_rescues_strong": 0,
+    "D_all": 0.8874,
+    "D_correct": 0.0,
+    "n_dc": 0,
+    "uniq_ast_solved": 0.0,
+    "solved_8x2_strong": []
+  },
+  "elapsed_s": 1064.4
+}

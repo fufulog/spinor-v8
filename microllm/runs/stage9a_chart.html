@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Stage 9A Complete: 19-Arm Pure-Spinor BPB Leaderboard</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans);
+    color: var(--foreground);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+  }
+  .kpi-label {
+    font-size: 11px;
+    color: var(--muted-foreground);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+  }
+  .kpi-val {
+    font-family: var(--font-mono);
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--foreground);
+  }
+  .kpi-val.good { color: var(--success); }
+  .kpi-val.info { color: var(--info); }
+  .kpi-sub {
+    font-size: 11px;
+    color: var(--muted-foreground);
+    margin-top: 3px;
+    font-family: var(--font-mono);
+  }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .panel-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--foreground);
+  }
+  .panel-meta {
+    font-size: 11px;
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+  }
+  .legend {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 11.5px;
+    color: var(--muted-foreground);
+    margin-bottom: 8px;
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .swatch {
+    width: 11px;
+    height: 11px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .foot {
+    margin-top: 10px;
+    font-size: 11.5px;
+    color: var(--muted-foreground);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  @media (max-width: 600px) {
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+  <div class="kpis">
+    <div class="kpi">
+      <div class="kpi-label">v2_full_all (1.46M + 65K)</div>
+      <div class="kpi-val good">1.2201 val</div>
+      <div class="kpi-sub">-0.110 val · -0.153 4T</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">v2_core_all (1.46M Pure)</div>
+      <div class="kpi-val good">1.2984 val</div>
+      <div class="kpi-sub">-0.032 val · -0.090 4T</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Blackwell Flash-Boltz</div>
+      <div class="kpi-val info">16.3x kernel</div>
+      <div class="kpi-sub">49.7k -> 72.2k tok/s</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">4T (2048B) Record</div>
+      <div class="kpi-val good">1.0371 bpb</div>
+      <div class="kpi-sub">0 tok · 24.6M bytes</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title">Stage 9A Complete: Pure-Spinor BPB Delta vs v2_base (1.3302 val / 1.1905 4T)</div>
+      <div class="panel-meta">19 arms · 1,500 steps (24.6M B) · blood_v3 -> blood_val · WSD + Complex Polar Muon</div>
+    </div>
+    <div class="legend">
+      <span class="legend-item"><span class="swatch" style="background: var(--success)"></span>val BPB improvement (&lt; 0)</span>
+      <span class="legend-item"><span class="swatch" style="background: var(--info)"></span>4T (2048B) improvement (&lt; 0)</span>
+      <span class="legend-item"><span class="swatch" style="background: var(--destructive)"></span>val BPB regression (&gt; 0, stripped in Stage 9B)</span>
+      <span class="legend-item"><span class="swatch" style="background: var(--warning)"></span>4T regression (&gt; 0)</span>
+    </div>
+    <svg id="chart" viewBox="0 0 696 520" height="520" role="img" aria-label="Stage 9A 19-arm BPB delta chart"></svg>
+    <div class="foot">
+      <span>Left = better (lower bits-per-byte). Note: v2_full_all &amp; v2_core_all still carried 4 losers (+0.022 drag) and lacked fconv/unet/tborn.</span>
+      <span>Now live on RTX 5050: Stage 9B (v3_core_champ, v3_full_champ, v3_ng_big + 7 new V3 physics arms)</span>
+    </div>
+  </div>
+
+<script>
+const rows = [
+  { arm: "v2_full_all", tag: "Combined (65K)", val: 1.22014, t4: 1.03705, dv: -0.11006, dt4: -0.15348, keep: true },
+  { arm: "v2_ngram_m",  tag: "L0 Holo Field",  val: 1.26380, t4: 1.12527, dv: -0.06640, dt4: -0.06526, keep: true },
+  { arm: "v2_ng_l1",    tag: "L0+L1 Field",    val: 1.26383, t4: 1.12856, dv: -0.06637, dt4: -0.06197, keep: false },
+  { arm: "v2_core_all", tag: "1.46M Combined", val: 1.29836, t4: 1.10082, dv: -0.03184, dt4: -0.08971, keep: true },
+  { arm: "v2_w512",     tag: "W=512 (+0p)",    val: 1.30270, t4: 1.11157, dv: -0.02750, dt4: -0.07896, keep: true },
+  { arm: "v2_fconv",    tag: "FFN 4-tap conv", val: 1.32037, t4: 1.17904, dv: -0.00983, dt4: -0.01149, keep: true },
+  { arm: "v2_bilin",    tag: "Kerr + Depth",   val: 1.32427, t4: 1.16844, dv: -0.00593, dt4: -0.02209, keep: true },
+  { arm: "v2_unet",     tag: "Cx U-Net (+8)",  val: 1.32818, t4: 1.19259, dv: -0.00202, dt4: +0.00206, keep: true },
+  { arm: "v2_dirac",    tag: "SU(2) (+96)",    val: 1.32844, t4: 1.18661, dv: -0.00176, dt4: -0.00392, keep: true },
+  { arm: "v2_born",     tag: "Born (untied)",  val: 1.33033, t4: 1.17875, dv: +0.00013, dt4: -0.01178, keep: true },
+  { arm: "v2_odecay",   tag: "Comp1 decay",    val: 1.33079, t4: 1.19502, dv: +0.00059, dt4: +0.00449, keep: false },
+  { arm: "v2_untied",   tag: "Untied head",    val: 1.33111, t4: 1.19156, dv: +0.00091, dt4: +0.00103, keep: false },
+  { arm: "v2_gsink",    tag: "Vacuum sink",    val: 1.33408, t4: 1.19236, dv: +0.00388, dt4: +0.00183, keep: false },
+  { arm: "v2_conv16",   tag: "16-tap conv",    val: 1.33671, t4: 1.19097, dv: +0.00651, dt4: +0.00044, keep: false },
+  { arm: "v2_gate",     tag: "Output gate",    val: 1.33745, t4: 1.19133, dv: +0.00725, dt4: +0.00080, keep: false },
+  { arm: "v2_phase",    tag: "Unsigned |<k|q>|", val: 1.34537, t4: 1.20363, dv: +0.01517, dt4: +0.01310, keep: false },
+  { arm: "v2_mtp",      tag: "Multi-byte aux", val: 1.34596, t4: 1.20465, dv: +0.01576, dt4: +0.01412, keep: false },
+  { arm: "v2_dyngam",   tag: "Dyn local damp", val: 1.35661, t4: 1.21057, dv: +0.02641, dt4: +0.02004, keep: false },
+];
+
+const svg = document.getElementById("chart");
+const ns = "http://www.w3.org/2000/svg";
+function el(tag, attrs, text) {
+  const n = document.createElementNS(ns, tag);
+  for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, String(v));
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+
+const leftLabelW = 186;
+const rightColW = 164;
+const plotL = leftLabelW;
+const plotR = 696 - rightColW;
+const plotW = plotR - plotL;
+const minX = -0.165;
+const maxX = +0.042;
+const xOf = v => plotL + ((v - minX) / (maxX - minX)) * plotW;
+const x0 = xOf(0);
+
+const topPad = 24;
+const rowH = 26.5;
+
+// Gridlines
+const ticks = [-0.15, -0.10, -0.05, 0.00, 0.03];
+ticks.forEach(t => {
+  const x = xOf(t);
+  svg.appendChild(el("line", {
+    x1: x, y1: topPad - 6, x2: x, y2: topPad + rows.length * rowH + 4,
+    stroke: t === 0 ? "var(--foreground)" : "var(--border)",
+    "stroke-width": t === 0 ? "1.3" : "1",
+    "stroke-dasharray": t === 0 ? "" : "2,3",
+    opacity: t === 0 ? "0.65" : "0.75"
+  }));
+  svg.appendChild(el("text", {
+    x: x, y: topPad - 11,
+    "text-anchor": "middle",
+    fill: "var(--muted-foreground)",
+    "font-family": "var(--font-mono)",
+    "font-size": "9.8"
+  }, (t > 0 ? "+" : "") + t.toFixed(2)));
+});
+
+// Column header for right numeric readout
+svg.appendChild(el("text", {
+  x: 692, y: topPad - 11,
+  "text-anchor": "end",
+  fill: "var(--muted-foreground)",
+  "font-family": "var(--font-mono)",
+  "font-size": "9.8"
+}, "val / 4T (Δval)"));
+
+// Divider between winners/keep and losers
+const splitY = topPad + 10 * rowH - 2;
+svg.appendChild(el("line", {
+  x1: 0, y1: splitY, x2: 696, y2: splitY,
+  stroke: "var(--border)", "stroke-width": "1", "stroke-dasharray": "4,3"
+}));
+
+rows.forEach((r, i) => {
+  const y = topPad + i * rowH;
+  if (i % 2 === 0) {
+    svg.appendChild(el("rect", {
+      x: 0, y: y, width: 696, height: rowH - 2, rx: 3,
+      fill: "var(--muted)", opacity: "0.22"
+    }));
+  }
+
+  // Arm name + short tag
+  svg.appendChild(el("text", {
+    x: 6, y: y + 16,
+    fill: r.keep ? "var(--foreground)" : "var(--muted-foreground)",
+    "font-family": "var(--font-mono)",
+    "font-size": "11",
+    "font-weight": (r.arm === "v2_full_all" || r.arm === "v2_core_all" || r.arm === "v2_w512" || r.arm === "v2_ngram_m") ? "700" : "500"
+  }, r.arm));
+
+  svg.appendChild(el("text", {
+    x: leftLabelW - 8, y: y + 16,
+    "text-anchor": "end",
+    fill: "var(--muted-foreground)",
+    "font-family": "var(--font-sans)",
+    "font-size": "10.2"
+  }, r.tag));
+
+  // val bar (top half)
+  const xv = xOf(r.dv);
+  const bxv = Math.min(x0, xv);
+  const bwv = Math.max(1.5, Math.abs(xv - x0));
+  svg.appendChild(el("rect", {
+    x: bxv, y: y + 4, width: bwv, height: 8, rx: 2,
+    fill: r.dv <= 0 ? "var(--success)" : "var(--destructive)",
+    opacity: r.keep ? "0.95" : "0.78"
+  }));
+
+  // 4T bar (bottom half)
+  const xt = xOf(r.dt4);
+  const bxt = Math.min(x0, xt);
+  const bwt = Math.max(1.5, Math.abs(xt - x0));
+  svg.appendChild(el("rect", {
+    x: bxt, y: y + 13.5, width: bwt, height: 7.5, rx: 2,
+    fill: r.dt4 <= 0 ? "var(--info)" : "var(--warning)",
+    opacity: r.keep ? "0.92" : "0.72"
+  }));
+
+  // Right exact values
+  const sgn = r.dv > 0 ? "+" : "";
+  svg.appendChild(el("text", {
+    x: 692, y: y + 16,
+    "text-anchor": "end",
+    fill: r.dv <= -0.005 ? "var(--success)" : (r.dv > 0.002 ? "var(--destructive)" : "var(--foreground)"),
+    "font-family": "var(--font-mono)",
+    "font-size": "9.8",
+    "font-weight": r.dv <= -0.02 ? "700" : "400"
+  }, `${r.val.toFixed(3)} / ${r.t4.toFixed(3)} (${sgn}${r.dv.toFixed(3)})`));
+});
+</script>
+</body>
+</html>

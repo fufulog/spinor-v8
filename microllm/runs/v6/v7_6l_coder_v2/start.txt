@@ -1,0 +1,6 @@
+Sun Dec 27 01:27:16 PM UTC 2026
+./src/engine_v2 bench --big --arm v7_6l_base_8m --load ckpts/blood_v7_6l_10k.bin --batch 8 --grad-accum 2 --seq 1024 --steps 1200 --seed 0 --opt muon --muon-lr 0.002 --lr 0.0002 --sched wsd --dataset blood_coder_v2 --fp16 --save ckpts/blood_v7_6l_coder_v2.bin --out runs/v6/v7_6l_coder_v2/run.jsonl --samples runs/v6/v7_6l_coder_v2/sample.txt 
+9d5859f68594e581898d373865ed1b8b8c003ee4ea5532a9e4a0832aa8129c0e  ckpts/blood_v7_6l_10k.bin
+12e660950a6e07ca86d191d989f1e50e024042b33e0ae1aa1d0baab0f67c182d  src/engine_v2.c
+2680a479d1c932a266c1960a96fe8f814cd863761b2302b842d76ed03191dd15  src/kernels_v2.cu
+7ba4611fa0e2b33ed1f287bacc17aa7a3e983dddccd525ce9011ef90c365e6f3  src/engine_v2

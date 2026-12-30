@@ -1,0 +1,17 @@
+[ckpt] loaded 41225428 params <- runs/v16/v16_rlvr_41m/round_3/model.bin
+[rlvr] loaded neg_tr=21 eps (alpha=0.120)
+arm=v7_6l_base_8m seed=165 data=blood_coder_v3 B=8 T=1024 loc_w=1024 accumulation=2 steps=80 lr=6e-05 muon=0.0006 wsd=1 GEMM=fp16 loss_scale=128
+[v7_6l_base_8m      s=165] step     0/80  prim_tr=128 prim_va=256  val=0.8939 (q4=0.776)  prim_val=0.5591
+[v7_6l_base_8m      s=165] step     1/80  lr=3.00e-06  train=0.0125  val=0.8939 (q4=0.776)  prim_val=0.5590    3.4k tok/s     4.8s
+[v7_6l_base_8m      s=165] step    20/80  lr=6.00e-05  train=0.5076  val=0.8935 (q4=0.775)  prim_val=0.5557   15.4k tok/s    21.3s
+[v7_6l_base_8m      s=165] step    80/80  lr=3.00e-06  train=0.3620  val=0.8936 (q4=0.775)  prim_val=0.5562   19.2k tok/s    68.1s
+    [ckpt] saved 41225428 params -> runs/v16/v16_rlvr_41m/round_4/model.bin
+==> v7_6l_base_8m      s=165 params=41225428 | val=0.8968 (q1=1.170->q4=0.757) | 2T_tail=0.7938 4T_tail=0.7438 | ood=2.143 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 72.3s (18k/s)
+    B1_Fn (greedy):     let acc: u64 = 0
+    for x in xs {
+        acc += x
+    }
+    acc
+}
+
+/// The sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of 

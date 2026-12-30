@@ -1,0 +1,11 @@
+All 24 positive and cross-negative controls behaved as expected.
+Coder-v3 named 0 exact 0 pass, failing ['lerp_f32', 'cayley_cos', 'cayley_sinh', 'spinor_energy', 'split_norm_sq', 'rule30_step']
+Coder-v3 english 0 exact 0 pass, failing ['lerp_f32', 'cayley_cos', 'cayley_sinh', 'spinor_energy', 'split_norm_sq', 'rule30_step']
+Coder-v3 math 0 exact 0 pass, failing ['lerp_f32', 'cayley_cos', 'cayley_sinh', 'spinor_energy', 'split_norm_sq', 'rule30_step']
+Coder-v3 formula 0 exact 0 pass, failing ['lerp_f32', 'cayley_cos', 'cayley_sinh', 'spinor_energy', 'split_norm_sq', 'rule30_step']
+Coder-v3 edited 0 exact 0 pass, failing ['lerp_f32', 'cayley_cos', 'cayley_sinh', 'spinor_energy', 'split_norm_sq', 'rule30_step']
+SpecGnd-41M named 0 exact 0 pass, failing ['lerp_f32', 'cayley_cos', 'cayley_sinh', 'spinor_energy', 'split_norm_sq', 'rule30_step']
+SpecGnd-41M english 0 exact 0 pass, failing ['lerp_f32', 'cayley_cos', 'cayley_sinh', 'spinor_energy', 'split_norm_sq', 'rule30_step']
+SpecGnd-41M math 0 exact 0 pass, failing ['lerp_f32', 'cayley_cos', 'cayley_sinh', 'spinor_energy', 'split_norm_sq', 'rule30_step']
+SpecGnd-41M formula 4 exact 4 pass, failing ['spinor_energy', 'rule30_step']
+SpecGnd-41M edited 3 exact 3 pass, failing ['cayley_cos', 'spinor_energy', 'rule30_step']

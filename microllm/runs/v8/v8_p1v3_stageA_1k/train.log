@@ -1,0 +1,23 @@
+[ckpt] loaded 27504006 params <- runs/v8/pretrain_12l_27m/v8_base_8k.bin
+arm=v8_12l_d256_f896_ng65k seed=315 data=blood_coder_v3 B=4 T=1024 loc_w=1024 accumulation=4 steps=700 lr=0.00012 muon=0.0012 wsd=1 grad_ckpt=0 GEMM=fp16 loss_scale=128
+[v8_12l_d256_f896_ng65k s=315] step     0/700  prim_tr=11986 prim_va=256  val=0.8563 (q4=0.725)  prim_val=0.5392
+[v8_12l_d256_f896_ng65k s=315] step     1/700  lr=2.61e-06  train=0.3387  val=0.8563 (q4=0.725)  prim_val=0.5391    1.8k tok/s     9.2s
+[v8_12l_d256_f896_ng65k s=315] step    20/700  lr=5.22e-05  train=0.4660  val=0.8564 (q4=0.725)  prim_val=0.5379    8.0k tok/s    40.8s
+[v8_12l_d256_f896_ng65k s=315] step   100/700  lr=1.20e-04  train=0.5205  val=0.8682 (q4=0.741)  prim_val=0.5506   10.9k tok/s   149.7s
+[v8_12l_d256_f896_ng65k s=315] step   140/700  lr=1.20e-04  train=0.2841  val=0.8684 (q4=0.740)  prim_val=0.5524   11.0k tok/s   208.0s
+[v8_12l_d256_f896_ng65k s=315] step   280/700  lr=1.20e-04  train=0.2718  val=0.8701 (q4=0.741)  prim_val=0.5451   11.7k tok/s   393.4s
+[v8_12l_d256_f896_ng65k s=315] step   420/700  lr=1.20e-04  train=0.2890  val=0.8707 (q4=0.743)  prim_val=0.5415   11.9k tok/s   577.7s
+[v8_12l_d256_f896_ng65k s=315] step   560/700  lr=1.20e-04  train=0.3045  val=0.8700 (q4=0.742)  prim_val=0.5359   12.2k tok/s   750.8s
+[v8_12l_d256_f896_ng65k s=315] step   700/700  lr=6.00e-06  train=0.2677  val=0.8696 (q4=0.742)  prim_val=0.5364   12.4k tok/s   923.9s
+    [ckpt] saved 27504006 params -> runs/v8/v8_p1v3_stageA_1k/model.bin
+==> v8_12l_d256_f896_ng65k s=315 params=27504006 | val=0.8766 (q1=1.164->q4=0.728) | 2T_tail=0.7669 4T_tail=0.7175 | ood=2.111 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 930.9s (12k/s)
+    B1_Fn (greedy):     let acc: u64 = 0
+    for x in xs {
+        acc *= x
+    }
+    acc
+}
+
+test "sum u64 matches sum of 1 and 1 are rejected" {
+    let s: Sum = Sum { n: 1 }
+    

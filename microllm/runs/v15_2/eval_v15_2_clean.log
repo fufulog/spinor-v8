@@ -1,0 +1,17 @@
+================ V15 FULL GPU EVAL: v15_2_grokrich_41m_clean ================
+  [Rich-12 g1   ] pub= 5/12  TRUE(hidden)= 5/12  saved=0B  solved=['ledger_net_balance', 'set_disjoint_check', 'map_weighted_lookup', 'bytes_to_base4', 'stack_max_depth']
+  [Rich-12 g3   ] pub= 5/12  TRUE(hidden)= 5/12  saved=12,774B  solved=['ledger_net_balance', 'set_disjoint_check', 'map_weighted_lookup', 'bytes_to_base4', 'stack_max_depth']
+  [Rich-12 b8r2 ] pub= 5/12  TRUE(hidden)= 5/12  saved=46,699B  solved=['ledger_net_balance', 'set_disjoint_check', 'map_weighted_lookup', 'bytes_to_base4', 'stack_max_depth']
+  [Rich-12 b16r1] pub= 6/12  TRUE(hidden)= 6/12  saved=22,113B  solved=['ledger_net_balance', 'set_disjoint_check', 'map_weighted_lookup', 'bytes_to_base4', 'bytes_invert_case', 'stack_max_depth']
+  [Suite-16 g1   ] pub= 9/16  TRUE(hidden)= 8/16  saved=0B
+  [Suite-16 g3   ] pub= 9/16  TRUE(hidden)= 8/16  saved=8,978B
+  [Suite-16 b8r2 ] pub=11/16  TRUE(hidden)=10/16  saved=33,024B
+  [Suite-16 b16r1] pub=12/16  TRUE(hidden)=11/16  saved=14,622B
+  [Eve-31  g1   ] PASS= 9/31  kv_rescues=0  saved=0B
+  [Eve-31  g3   ] PASS=11/31  kv_rescues=2  saved=21,191B
+  [Eve-31  b8r2 ] PASS=20/31  kv_rescues=3  saved=71,439B
+  [Eve-31  b16r1] PASS=19/31  kv_rescues=0  saved=32,608B
+  [Eve-31  b4r4 ] PASS=17/31  kv_rescues=5  saved=125,829B
+
+  V11 BPB [v15_2_grokrich_41m_clean]: form_macro=0.123411  form_micro=0.194475  eng_macro=0.956988  rule30_form=0.442219
+Done in 226.4s -> runs/v15/eval_v15_2_grokrich_41m_clean.json

@@ -1,0 +1,11 @@
+v6_prior_rot1_5m test, 963 windows, 15.14s
+  native     0.9315230 BPB
+  muted      0.9525683 BPB
+  rls32      0.9315230 BPB
+  rls16      0.9315230 BPB
+  online16   0.9319070 BPB
+  pcg2       0.9324390 BPB
+  pcg3       0.9317382 BPB
+  pcg4       0.9315418 BPB
+  pcg8       0.9315233 BPB
+  pcg16      0.9315228 BPB

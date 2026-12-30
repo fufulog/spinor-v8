@@ -1,0 +1,18 @@
+Fit V12.5 compositional daughter on 1536 train examples in 553.3 ms (48 weights, 43 vocab tokens, 2011 bytes)
+  V12 dev   (oov_guard=False): pass= 96/96  confident= 96/96  conf_pass= 96/96 (conf_err=0)  oov_mod=0
+  V12 dev   (oov_guard=True ): pass= 96/96  confident= 96/96  conf_pass= 96/96 (conf_err=0)  oov_mod=0
+  V12 final (oov_guard=False): pass=338/384  confident=312/384  conf_pass=304/312 (conf_err=8)  oov_mod=0
+  V12 final (oov_guard=True ): pass=344/384  confident=304/384  conf_pass=304/304 (conf_err=0)  oov_mod=28
+Blood 16 distinct jobs, 16 new
+
+  Tier 1 (64 multi-byte op + renamed params + unseen nonce binding): frozen_V12_accepted=0/64 | general_v2 Blood PASS=64/64 {'PASS': 64}
+Blood 54 distinct jobs, 54 new
+  Tier 2 (54 V11 Rule150->Rule30 multi-occurrence bitwise grid): frozen_V12_accepted=0/54 | v11_greedy=43/54 | v11_contrast=45/54 | general_v2 Blood PASS=54/54 (declined=0)
+Blood 6 distinct jobs, 6 new
+  Tier 3 (6 Hyperbolic Cayley / Lorentz / Spinor renamed multi-op kernels): frozen_V12_accepted=0/6 | general_v2 Blood PASS=6/6 {'PASS': 6}
+
+  Tier 4 (Ordinary Blood fail-closed audit):
+    blood_prim_sft_val     total=  224  accepted=  0  declined=  224 []
+    blood_prim_sft_tr      total= 5397  accepted=  0  declined= 5397 []
+    bench_18_tasks         total=   18  accepted=  0  declined=   18 []
+    eve_31_prompts         total=   31  accepted=  0  declined=   31 []

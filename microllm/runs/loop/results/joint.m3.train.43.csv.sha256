@@ -1,0 +1,8 @@
+m3 train 43 32 16383 2 .00075 3 0 32
+89d75bac8a033fbf06c9ca8aee082fe6de7e1ba3a120d7b7007a273a25eb5604  runs/loop/build/score
+18ed1a2027ba391a0e025cea4c956cd16c3d47e70ea9c8b3f19b899e60544a16  runs/loop/cache/m3.train.43.sha256
+24d601551ba9d5eb8b9d33e6f484307aa9b01cb7f37a607cd27cdae823a90131  runs/loop/cache/query.train.32.b2
+803e0efc3f26ece0109fb1d1cabbe577cfcc46bd4077bbf701485ed784f51f9b  runs/loop/lock.sha256
+3052e5675417e30e61df3745df3a4c7d16a6d06b34d61d4e46261b809b7d9602  runs/loop/cache/field.m3.train.sha256
+e0c1fab7efdad1fd3e62959f1ad42adb84e7b827e8dff2e12d207881df6b9633  runs/loop/models/joint.m3.43.bin
+5d11f3a1b337c1157762c2ccd426c7ba0e2d13ab6f1582419fc982457104e4b7  runs/loop/results/joint.m3.train.43.csv

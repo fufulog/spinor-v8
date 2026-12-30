@@ -1,0 +1,36 @@
+start score small_42_0_0
+result small val core 3.7882168 on 3.1696887 mix 3.1691928 wrong 4.1528077 wm 3.7952500 half_on 3.1696309 post64 3.1696887
+result small test core 3.7511489 on 3.1183344 mix 3.1202290 wrong 4.1118847 wm 3.7589161 half_on 3.1182776 post64 3.1183344
+start score small_42_64_100
+result small val core 4.6369196 on 2.8463958 mix 2.8541335 wrong 6.1061220 wm 4.6436055 half_on 2.8464154 post64 2.8470371
+result small test core 4.6142797 on 2.8046260 mix 2.8122754 wrong 6.0729143 wm 4.6220922 half_on 2.8046411 post64 2.8051217
+start score small_42_64_50
+result small val core 3.9355255 on 2.9711353 mix 2.9768960 wrong 4.5979400 wm 3.9424317 half_on 2.9711848 post64 2.9708956
+result small test core 3.9040054 on 2.9250075 mix 2.9308444 wrong 4.5583800 wm 3.9118040 half_on 2.9250443 post64 2.9248196
+start score small_137_0_0
+result small val core 3.7360964 on 3.1374747 mix 3.1377051 wrong 4.0566198 wm 3.7430996 half_on 3.1374398 post64 3.1374747
+result small test core 3.7029130 on 3.0902713 mix 3.0933653 wrong 4.0182407 wm 3.7106337 half_on 3.0902226 post64 3.0902713
+start score small_137_64_100
+result small val core 4.5647499 on 2.8102381 mix 2.8178647 wrong 5.9770815 wm 4.5716653 half_on 2.8102672 post64 2.8105817
+result small test core 4.5385914 on 2.7662301 mix 2.7740098 wrong 5.9397483 wm 4.5464039 half_on 2.7662569 post64 2.7664998
+start score small_137_64_50
+result small val core 3.8575262 on 2.9399378 mix 2.9456687 wrong 4.4409592 wm 3.8644441 half_on 2.9400326 post64 2.9398284
+result small test core 3.8287039 on 2.8939906 mix 2.9000212 wrong 4.4029016 wm 3.8364897 half_on 2.8940658 post64 2.8939055
+start score wide_42_0_0
+result wide val core 2.6592646 on 2.6262791 mix 2.6213723 wrong 2.6705567 wm 2.6613454 half_on 2.6262827 post64 2.6262791
+result wide test core 2.6215070 on 2.5823039 mix 2.5799320 wrong 2.6322881 wm 2.6235737 half_on 2.5823044 post64 2.5823039
+start score wide_42_64_100
+result wide val core 3.8059032 on 2.5486272 mix 2.5563269 wrong 4.6902789 wm 3.8134007 half_on 2.5486345 post64 2.5483244
+result wide test core 3.7748065 on 2.5047903 mix 2.5125419 wrong 4.6485037 wm 3.7826190 half_on 2.5047938 post64 2.5045533
+start score wide_42_64_50
+result wide val core 2.7426992 on 2.5919651 mix 2.5920541 wrong 2.7992984 wm 2.7487110 half_on 2.5919261 post64 2.5901929
+result wide test core 2.7076898 on 2.5455546 mix 2.5487442 wrong 2.7634629 wm 2.7140891 half_on 2.5455172 post64 2.5442194
+start score wide_137_0_0
+result wide val core 2.6542302 on 2.6221465 mix 2.6176875 wrong 2.6647120 wm 2.6561728 half_on 2.6221516 post64 2.6221465
+result wide test core 2.6195852 on 2.5814266 mix 2.5795923 wrong 2.6299323 wm 2.6216633 half_on 2.5814441 post64 2.5814266
+start score wide_137_64_100
+result wide val core 3.7969005 on 2.5482065 mix 2.5559940 wrong 4.6757032 wm 3.8039615 half_on 2.5481879 post64 2.5478926
+result wide test core 3.7660319 on 2.5050902 mix 2.5128874 wrong 4.6334140 wm 3.7738350 half_on 2.5050770 post64 2.5048438
+start score wide_137_64_50
+result wide val core 2.7332903 on 2.5872906 mix 2.5871553 wrong 2.7866598 wm 2.7391198 half_on 2.5872933 post64 2.5854015
+result wide test core 2.7005138 on 2.5432808 mix 2.5464261 wrong 2.7531989 wm 2.7068333 half_on 2.5432944 post64 2.5418588

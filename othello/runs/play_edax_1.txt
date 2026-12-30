@@ -1,0 +1,14 @@
+equation solved, 12000 games vs Edax level 1              67.5% ±10.2  (W 66.0 D 3.0 L 31.0, 100 games)  6.54 / 2.85 ms/move
+   24 s
+equation solved, 12000 games vs Edax level 2              34.0% ± 8.1  (W 34.0 D 0.0 L 66.0, 100 games)  7.20 / 2.92 ms/move
+   26 s
+equation solved, 12000 games vs Edax level 4               7.0% ± 4.7  (W 6.0 D 2.0 L 92.0, 100 games)  7.40 / 3.46 ms/move
+   28 s
+equation solved, 12000 games vs Edax level 6               3.5% ± 3.4  (W 3.0 D 1.0 L 96.0, 100 games)  5.76 / 2.40 ms/move
+   21 s
+equation solved, 12000 games vs Edax level 8               0.0% ± 0.0  (W 0.0 D 0.0 L 100.0, 100 games)  4.77 / 2.72 ms/move
+   19 s
+64MB net + 50-sim MCTS       vs Edax level 8               0.0% ± 0.0  (W 0.0 D 0.0 L 100.0, 100 games)  15.50 / 2.22 ms/move
+   43 s
+equation solved, 100000 games vs Edax level 8               3.5% ± 3.4  (W 3.0 D 1.0 L 96.0, 100 games)  59.38 / 5.27 ms/move
+   160 s

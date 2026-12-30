@@ -1,0 +1,100 @@
+
+========================================================================
+ARM=v7_6l_base_8m  seed=17  params=41225428  steps=400  K=6  ds=blood_coder_v3
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let n: u64 = 0
+    for x in xs {
+        n += 1
+    }
+    n
+}
+
+/// The sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a s
+  sample:
+    let n = xs.len()
+    if n < 1u64 { return 0u64 }
+    let sum: u64 = 0u64
+    for i in 0u64..n {
+        sum += xs[i]
+        n += 1u64
+    }
+    sum
+}
+
+/// Returns the current sum of a sum of a sum with `sum` (`0..=1
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack: Vec<u8>
+    pub stack
+  sample:
+    pub stack: Vec<str> = []
+    pub commands: Vec<str> = []
+    pub status: str = ""
+    pub tokens: Vec<str> = []
+    pub status_tokens: Vec<str> = []
+    pub status_tokens: Vec<str> = []
+    pub status_tokens_tokens: 
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    let i: u64 = 0
+    while i < s.len() {
+        let b = s.byte(i)
+        if b < '0' || b > '9' {
+            return .None
+        }
+        i += 1
+    }
+    .Some(i)
+}
+
+/// The parser a par
+  sample:
+        return .None
+    }
+    let i = s.floor_char_boundary(s.len())
+    while i > 0 {
+        i -= 1
+        if s.byte(i) == 10u8 { return .Some(i) }
+    }
+    .None
+}
+
+/// The parsed options a `std.text.parse_u64` is 
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let s = Search.new()
+    let _ = s.search_tests.blood
+    let _ = s.search_tests.blood
+    let _ = s.search_tests.blood
+    let _ = s.search_tests.blood
+    let _ = s.search_tests.blood
+    let _ = s.search_tests.blo
+  sample:
+    let search = SearchSearch.new()
+    let search = SearchSearch.new()
+    let body = search.body()
+    let search = SearchSearch.new()
+    let search = SearchSearch.new()
+    let search = SearchSearch.new()
+    let sea

@@ -1,0 +1,36 @@
+
+================ SPINOR-V8 FULL EVAL: --ckpt ================
+  [Rich-12] chk1=9/12  g1=4/12  16x1=6/12  8x2=5/12 | D_all=0.365  D_c=0.000 (n=5)  uAST=1.00 | solved=['ledger_net_balance', 'set_disjoint_check', 'map_weighted_lookup', 'bytes_to_base4', 'bytes_invert_case', 'helper_comp_tax']
+  [Suite16] chk1=14/16  g1=5/16  16x1=11/16  8x2=10/16 | D_all=0.442  D_c=0.142 (n=10)  uAST=1.64
+  [Eve-31 ] chk1=22/31  g1=4/31  16x1=13/31  8x2=12/31 (resc=3) | D_all=0.579  D_c=0.008 (n=9)  uAST=1.08
+  [old88    n=88] chk1=52  g1=13/13  16x1=35/33  8x2=39/38 (resc=12) | D_all=0.561  D_c=0.036 (n=26)  uAST=1.20
+  [hard32   n=32] chk1=14  g1=2/2  16x1=5/4  8x2=5/3 (resc=1) | D_all=0.659  D_c=0.000 (n=2)  uAST=1.00
+    hard32 solved 8x2 strong: ['first_duplicate[doc]', 'first_duplicate[spec]', 'rgb565[spec]']
+  Saved runs/v8/eval_--ckpt.json in 428.5s
+
+================ SPINOR-V8 FULL EVAL: --tag ================
+Traceback (most recent call last):
+  File "/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/microllm/v8/eval_v8_all.py", line 250, in <module>
+    eval_ckpt(args[i], Path(args[i + 1]), include_eve_archived=not fast)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/microllm/v8/eval_v8_all.py", line 191, in eval_ckpt
+    tr_r16 = run_batch(ckpt, rich_jobs, branches=16, rounds=1, temp=0.0, no_early_stop=True)
+  File "/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/microllm/v8/eval_v8_all.py", line 63, in run_batch
+    for idx, row in f.result():
+                    ~~~~~~~~^^
+  File "/usr/lib/python3.14/concurrent/futures/_base.py", line 447, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+    raise self._exception
+  File "/usr/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+    result = ctx.run(self.task)
+  File "/usr/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    return fn(*args, **kwargs)
+  File "/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/microllm/v8/eval_v8_all.py", line 46, in _run_shard
+    subprocess.run(cmd, check=True, stderr=subprocess.DEVNULL)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/microllm/runs/v8/build/kv_blood_gpu_v8', '--load', 'v8_p1v4_stageB_8k', '--micro-dir', '/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/microllm', '--batch-jsonl', '/tmp/tmp7wd9vyub/in.jsonl', '--out-jsonl', '/tmp/tmp7wd9vyub/out.jsonl', '--branches', '16', '--rounds', '1', '--temp', '0.0', '--max-tokens', '600', '--seed', '42', '--no-early-stop']' returned non-zero exit status 2.

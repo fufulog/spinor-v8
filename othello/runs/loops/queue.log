@@ -1,0 +1,1 @@
+Terminated                 .venv/bin/python src/selfplay.py $n --out runs/loops "$@" > runs/loops/$n.log 2>&1

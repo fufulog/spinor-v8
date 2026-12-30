@@ -1,0 +1,43 @@
+arm=v7_6l_base_8m seed=0 data=blood_v5 B=8 T=1024 accumulation=2 steps=10000 lr=0.003 muon=0.03 wsd=1 GEMM=fp16 loss_scale=128
+[v7_6l_base_8m      s=0] step     1/10000  lr=4.50e-06  train=7.8185  val=7.9211 (q4=7.916)   16.1k tok/s     1.0s
+[v7_6l_base_8m      s=0] step    20/10000  lr=9.01e-05  train=6.0764  val=6.2410 (q4=6.218)   23.4k tok/s    14.0s
+[v7_6l_base_8m      s=0] step   100/10000  lr=4.50e-04  train=2.6908  val=3.0564 (q4=3.038)   24.2k tok/s    67.7s
+[v7_6l_base_8m      s=0] step   500/10000  lr=2.25e-03  train=1.3403  val=1.8782 (q4=1.788)   23.0k tok/s   356.8s
+[v7_6l_base_8m      s=0] step  1000/10000  lr=3.00e-03  train=1.5711  val=1.2124 (q4=1.094)   22.8k tok/s   719.1s
+[v7_6l_base_8m      s=0] step  1500/10000  lr=3.00e-03  train=1.1440  val=1.1532 (q4=1.036)   22.9k tok/s  1074.0s
+[v7_6l_base_8m      s=0] step  2000/10000  lr=3.00e-03  train=0.9233  val=1.0960 (q4=0.964)   23.1k tok/s  1416.3s
+    [ckpt] saved 41225428 params -> ckpts/blood_v7_6l_10k.bin
+[v7_6l_base_8m      s=0] step  2500/10000  lr=3.00e-03  train=0.7376  val=1.0634 (q4=0.927)   23.2k tok/s  1764.8s
+[v7_6l_base_8m      s=0] step  3000/10000  lr=3.00e-03  train=0.8388  val=1.0261 (q4=0.911)   23.5k tok/s  2093.9s
+[v7_6l_base_8m      s=0] step  3500/10000  lr=3.00e-03  train=0.8508  val=1.0207 (q4=0.899)   23.7k tok/s  2423.0s
+[v7_6l_base_8m      s=0] step  4000/10000  lr=3.00e-03  train=0.8185  val=1.0097 (q4=0.887)   23.8k tok/s  2751.9s
+    [ckpt] saved 41225428 params -> ckpts/blood_v7_6l_10k.bin
+[v7_6l_base_8m      s=0] step  4500/10000  lr=3.00e-03  train=0.8907  val=0.9965 (q4=0.882)   23.9k tok/s  3081.5s
+[v7_6l_base_8m      s=0] step  5000/10000  lr=3.00e-03  train=0.8655  val=0.9950 (q4=0.876)   24.0k tok/s  3410.9s
+[v7_6l_base_8m      s=0] step  5500/10000  lr=3.00e-03  train=1.1238  val=0.9898 (q4=0.875)   24.1k tok/s  3739.7s
+[v7_6l_base_8m      s=0] step  6000/10000  lr=3.00e-03  train=0.8088  val=0.9790 (q4=0.851)   24.2k tok/s  4068.9s
+    [ckpt] saved 41225428 params -> ckpts/blood_v7_6l_10k.bin
+[v7_6l_base_8m      s=0] step  6500/10000  lr=3.00e-03  train=1.0001  val=0.9725 (q4=0.842)   24.2k tok/s  4397.8s
+[v7_6l_base_8m      s=0] step  7000/10000  lr=3.00e-03  train=0.7166  val=0.9737 (q4=0.848)   24.3k tok/s  4726.7s
+[v7_6l_base_8m      s=0] step  7500/10000  lr=3.00e-03  train=0.8422  val=0.9682 (q4=0.840)   24.3k tok/s  5056.0s
+[v7_6l_base_8m      s=0] step  8000/10000  lr=3.00e-03  train=0.8833  val=0.9637 (q4=0.845)   24.3k tok/s  5385.0s
+    [ckpt] saved 41225428 params -> ckpts/blood_v7_6l_10k.bin
+[v7_6l_base_8m      s=0] step  8500/10000  lr=1.57e-03  train=0.7378  val=0.9263 (q4=0.796)   24.4k tok/s  5714.2s
+    [ckpt] saved 41225428 params -> ckpts/blood_v7_6l_10k.bin.soup1
+[v7_6l_base_8m      s=0] step  9000/10000  lr=9.85e-04  train=0.7049  val=0.9022 (q4=0.782)   24.4k tok/s  6043.1s
+    [ckpt] saved 41225428 params -> ckpts/blood_v7_6l_10k.bin.soup2
+[v7_6l_base_8m      s=0] step  9500/10000  lr=5.32e-04  train=0.6728  val=0.8867 (q4=0.763)   24.4k tok/s  6372.0s
+    [ckpt] saved 41225428 params -> ckpts/blood_v7_6l_10k.bin.soup3
+[v7_6l_base_8m      s=0] step 10000/10000  lr=1.50e-04  train=0.6443  val=0.8750 (q4=0.750)   24.4k tok/s  6701.5s
+    [ckpt] saved 41225428 params -> ckpts/blood_v7_6l_10k.bin
+    [ckpt] saved 41225428 params -> ckpts/blood_v7_6l_10k.bin.soup4
+==> v7_6l_base_8m      s=0 params=41225428 | val=0.8769 (q1=1.151->q4=0.735) | 2T_tail=0.7717 4T_tail=0.7176 | ood=2.121 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 6702.1s (24k/s)
+    B1_Fn (greedy):     let n: u64 = 0
+    for i in 0..xs.len() {
+        if i > 0 { n += 1 }
+    }
+    n
+}
+
+/// The sum of a sum of a sum of a sum of a sum of a sum of a sum of a 
+Sun Dec 27 12:34:04 PM UTC 2026

@@ -1,0 +1,222 @@
+[
+  {
+    "pair": "h25-search:astra-search",
+    "ix": 1,
+    "white": true,
+    "score": 0.0,
+    "plies": 92,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 15.5,
+    "opp_d": 18.0
+  },
+  {
+    "pair": "h25-search:astra-search",
+    "ix": 1,
+    "white": false,
+    "score": 0.5,
+    "plies": 194,
+    "term": "ADJUDICATED",
+    "cp": -9,
+    "cand_d": 18,
+    "opp_d": 18
+  },
+  {
+    "pair": "h25-search:astra-search",
+    "ix": 2,
+    "white": true,
+    "score": 0.0,
+    "plies": 161,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 17.0,
+    "opp_d": 18
+  },
+  {
+    "pair": "h25-search:astra-search",
+    "ix": 2,
+    "white": false,
+    "score": 0.5,
+    "plies": 142,
+    "term": "THREEFOLD_REPETITION",
+    "cp": null,
+    "cand_d": 17,
+    "opp_d": 17
+  },
+  {
+    "pair": "h25-search:astra-search",
+    "ix": 3,
+    "white": true,
+    "score": 1.0,
+    "plies": 194,
+    "term": "ADJUDICATED",
+    "cp": 1234,
+    "cand_d": 16,
+    "opp_d": 17
+  },
+  {
+    "pair": "h25-search:astra-search",
+    "ix": 3,
+    "white": false,
+    "score": 1.0,
+    "plies": 146,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 16,
+    "opp_d": 18
+  },
+  {
+    "pair": "h25-search:astra-search",
+    "ix": 4,
+    "white": true,
+    "score": 0.0,
+    "plies": 77,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 16.0,
+    "opp_d": 18
+  },
+  {
+    "pair": "h25-search:astra-search",
+    "ix": 4,
+    "white": false,
+    "score": 0.0,
+    "plies": 182,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 16,
+    "opp_d": 17
+  },
+  {
+    "pair": "h25-search:astra-search",
+    "ix": 5,
+    "white": true,
+    "score": 0.5,
+    "plies": 146,
+    "term": "INSUFFICIENT_MATERIAL",
+    "cp": null,
+    "cand_d": 17,
+    "opp_d": 18
+  },
+  {
+    "pair": "h25-search:astra-search",
+    "ix": 5,
+    "white": false,
+    "score": 0.5,
+    "plies": 98,
+    "term": "THREEFOLD_REPETITION",
+    "cp": null,
+    "cand_d": 16,
+    "opp_d": 17
+  },
+  {
+    "pair": "h25-search:astra-search",
+    "ix": 6,
+    "white": true,
+    "score": 0.5,
+    "plies": 93,
+    "term": "THREEFOLD_REPETITION",
+    "cp": null,
+    "cand_d": 16,
+    "opp_d": 17.0
+  },
+  {
+    "pair": "h25-search:astra-search",
+    "ix": 6,
+    "white": false,
+    "score": 0.0,
+    "plies": 143,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 17,
+    "opp_d": 18.0
+  },
+  {
+    "pair": "h25-search:astra-search",
+    "ix": 7,
+    "white": true,
+    "score": 1.0,
+    "plies": 98,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 16,
+    "opp_d": 17
+  },
+  {
+    "pair": "h25-search:astra-search",
+    "ix": 7,
+    "white": false,
+    "score": 0.5,
+    "plies": 151,
+    "term": "THREEFOLD_REPETITION",
+    "cp": null,
+    "cand_d": 18.5,
+    "opp_d": 18
+  },
+  {
+    "pair": "h25-search:astra-search",
+    "ix": 8,
+    "white": true,
+    "score": 0.0,
+    "plies": 141,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 17.0,
+    "opp_d": 18
+  },
+  {
+    "pair": "h25-search:astra-search",
+    "ix": 8,
+    "white": false,
+    "score": 1.0,
+    "plies": 121,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 17,
+    "opp_d": 18.5
+  },
+  {
+    "pair": "h25-search:astra-search",
+    "ix": 9,
+    "white": true,
+    "score": 0.0,
+    "plies": 128,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 16.0,
+    "opp_d": 17.5
+  },
+  {
+    "pair": "h25-search:astra-search",
+    "ix": 9,
+    "white": false,
+    "score": 0.0,
+    "plies": 109,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 16.0,
+    "opp_d": 18
+  },
+  {
+    "pair": "h25-search:astra-search",
+    "ix": 10,
+    "white": true,
+    "score": 0.0,
+    "plies": 130,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 17,
+    "opp_d": 19
+  },
+  {
+    "pair": "h25-search:astra-search",
+    "ix": 10,
+    "white": false,
+    "score": 0.5,
+    "plies": 194,
+    "term": "ADJUDICATED",
+    "cp": 18,
+    "cand_d": 17,
+    "opp_d": 18
+  }
+]

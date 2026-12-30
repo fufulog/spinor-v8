@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kin-Inspired Spinor-V8.5 Campaign: Spin(4) Krohn-Rhodes, Repo Memory &amp; Expansion Audit</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+    color: var(--foreground, #111827);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .stack { display: flex; flex-direction: column; gap: 14px; }
+  .card {
+    background: var(--card, #ffffff);
+    border: 1px solid var(--border, #e5e7eb);
+    border-radius: var(--radius, 10px);
+    padding: 16px;
+  }
+  .card-title { font-size: 13.5px; font-weight: 650; letter-spacing: -0.01em; margin-bottom: 3px; }
+  .card-sub { font-size: 11.5px; color: var(--muted-foreground, #6b7280); margin-bottom: 10px; }
+  .kpi-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .kpi {
+    background: var(--card, #ffffff);
+    border: 1px solid var(--border, #e5e7eb);
+    border-radius: var(--radius, 10px);
+    padding: 11px 13px;
+  }
+  .kpi-label { font-size: 10.5px; color: var(--muted-foreground, #6b7280); text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi-val { font-family: var(--font-mono, ui-monospace, monospace); font-size: 18px; font-weight: 700; margin-top: 2px; }
+  .kpi-val.good { color: var(--success, #16a34a); }
+  .kpi-val.accent { color: var(--chart-1, #2563eb); }
+  .kpi-val.warn { color: var(--warning, #d97706); }
+  .kpi-note { font-size: 11px; color: var(--muted-foreground, #6b7280); margin-top: 2px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11px; color: var(--muted-foreground, #6b7280); margin-bottom: 8px; }
+  .leg-item { display: inline-flex; align-items: center; gap: 5px; }
+  .dot { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+  .chart-wrap { width: 100%; overflow-x: auto; }
+  svg { display: block; width: 100%; }
+  .axis-lbl { fill: var(--muted-foreground, #6b7280); font-size: 10.5px; font-family: var(--font-mono, monospace); }
+  .bar-lbl { fill: var(--foreground, #111827); font-size: 10.5px; font-family: var(--font-mono, monospace); font-weight: 600; }
+  .cat-lbl { fill: var(--foreground, #111827); font-size: 11.5px; font-weight: 550; }
+  .sub-lbl { fill: var(--muted-foreground, #6b7280); font-size: 10px; }
+  .grid-line { stroke: var(--border, #e5e7eb); stroke-width: 1; stroke-dasharray: 3 3; }
+  .zero-line { stroke: var(--muted-foreground, #6b7280); stroke-width: 1.2; }
+  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  th { text-align: left; font-weight: 600; color: var(--muted-foreground, #6b7280); border-bottom: 1px solid var(--border, #e5e7eb); padding: 5px; white-space: nowrap; }
+  td { padding: 5px; border-bottom: 1px solid var(--border, #e5e7eb); white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  .mono { font-family: var(--font-mono, ui-monospace, monospace); }
+  .pos { color: var(--success, #16a34a); font-weight: 600; }
+  .neg { color: var(--destructive, #dc2626); font-weight: 600; }
+  @media (max-width: 560px) { .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+</head>
+<body>
+<div class="stack">
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="kpi-label">Spin(4) S4&times;Z2 L=256</div>
+      <div class="kpi-val good">100.0%</div>
+      <div class="kpi-note">2.4K params, 0.3s (Ortho: 1.5%)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Spin(4)-KR on Blood</div>
+      <div class="kpi-val good">+0.0126 BPB</div>
+      <div class="kpi-note">vs larger Abelian U(1) (193/264)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">V7-4K File+Repo B64</div>
+      <div class="kpi-val accent">0.5895 BPB</div>
+      <div class="kpi-note">same_dir 0.5861 (177/179)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Expansion (Short Race)</div>
+      <div class="kpi-val warn">&minus;0.0979 BPB</div>
+      <div class="kpi-note">+31% steps, still behind scratch</div>
+    </div>
+  </div>
+
+  <!-- Chart 1: S4xZ2 Non-Abelian Extrapolation (2-seed mean) -->
+  <div class="card">
+    <div class="card-title">Track B1: Non-Abelian S<sub>4</sub> &times; Z<sub>2</sub> Zero-Shot Length Extrapolation (L<sub>train</sub> = 6 &rarr; L = 256, 2-seed mean)</div>
+    <div class="card-sub">Current V8 DeltaNet-Ortho (&beta;&isin;(0,1)) fails non-Abelian state tracking; 2-Householder drifts past L=64; exact Spin(4) = S&sup3;&times;S&sup3; bi-quaternions stay 100.0% to L=256 (from scratch or via 0-shock +2 graft).</div>
+    <div class="legend">
+      <span class="leg-item"><span class="dot" style="background:var(--success,#16a34a)"></span>Spin(4) H=4 (2.4K) &amp; +2 Graft onto Ortho (0-shock)</span>
+      <span class="leg-item"><span class="dot" style="background:var(--chart-1,#2563eb)"></span>V8 Ortho 2-Householder (10K)</span>
+      <span class="leg-item"><span class="dot" style="background:var(--chart-3,#f59e0b)"></span>V8 Ortho &beta;&isin;(0,2) (10K)</span>
+      <span class="leg-item"><span class="dot" style="background:var(--chart-5,#8b5cf6)"></span>Abelian U(1) (2.4K)</span>
+      <span class="leg-item"><span class="dot" style="background:var(--destructive,#dc2626)"></span>Current V8 Ortho &beta;&isin;(0,1) (10K)</span>
+    </div>
+    <div class="chart-wrap">
+      <svg viewBox="0 0 690 210" style="height:210px" role="img" aria-label="Line chart of S4xZ2 accuracy from L=6 to L=256">
+        <!-- x positions for L=[6,16,32,64,128,256]: 70, 185, 300, 415, 530, 645 -->
+        <!-- y(p) = 178 - (p/100)*156 -> 100%=22, 50%=100, 0%=178 -->
+        <line x1="60" y1="22" x2="660" y2="22" class="grid-line"/>
+        <line x1="60" y1="61" x2="660" y2="61" class="grid-line"/>
+        <line x1="60" y1="100" x2="660" y2="100" class="grid-line"/>
+        <line x1="60" y1="139" x2="660" y2="139" class="grid-line"/>
+        <line x1="60" y1="178" x2="660" y2="178" class="zero-line"/>
+        <text x="52" y="26" text-anchor="end" class="axis-lbl">100%</text>
+        <text x="52" y="65" text-anchor="end" class="axis-lbl">75%</text>
+        <text x="52" y="104" text-anchor="end" class="axis-lbl">50%</text>
+        <text x="52" y="143" text-anchor="end" class="axis-lbl">25%</text>
+        <text x="52" y="182" text-anchor="end" class="axis-lbl">0%</text>
+
+        <text x="70" y="196" text-anchor="middle" class="axis-lbl">L=6</text>
+        <text x="185" y="196" text-anchor="middle" class="axis-lbl">L=16</text>
+        <text x="300" y="196" text-anchor="middle" class="axis-lbl">L=32</text>
+        <text x="415" y="196" text-anchor="middle" class="axis-lbl">L=64</text>
+        <text x="530" y="196" text-anchor="middle" class="axis-lbl">L=128</text>
+        <text x="645" y="196" text-anchor="middle" class="axis-lbl">L=256</text>
+
+        <!-- Spin(4) & +2 graft: 100 across all -->
+        <polyline fill="none" stroke="var(--success,#16a34a)" stroke-width="3" points="70,22 185,22 300,22 415,22 530,22 645,22"/>
+        <circle cx="70" cy="22" r="4" fill="var(--success,#16a34a)"/><circle cx="185" cy="22" r="4" fill="var(--success,#16a34a)"/>
+        <circle cx="300" cy="22" r="4" fill="var(--success,#16a34a)"/><circle cx="415" cy="22" r="4" fill="var(--success,#16a34a)"/>
+        <circle cx="530" cy="22" r="4" fill="var(--success,#16a34a)"/><circle cx="645" cy="22" r="4" fill="var(--success,#16a34a)"/>
+        <text x="645" y="14" text-anchor="middle" class="bar-lbl" style="fill:var(--success,#16a34a)">100.0%</text>
+
+        <!-- 2-Householder mean: 100, 100, 100, 100, 98.0 (y=25.1), 46.9 (y=104.8) -->
+        <polyline fill="none" stroke="var(--chart-1,#2563eb)" stroke-width="2.3" stroke-dasharray="6 3" points="70,22 185,22 300,22 415,22 530,25.1 645,104.8"/>
+        <circle cx="530" cy="25.1" r="3.5" fill="var(--chart-1,#2563eb)"/><circle cx="645" cy="104.8" r="3.5" fill="var(--chart-1,#2563eb)"/>
+        <text x="645" y="96" text-anchor="middle" class="bar-lbl" style="fill:var(--chart-1,#2563eb)">46.9%</text>
+
+        <!-- Ortho beta2 mean: 14.6 (155.2), 6.4 (168.0), 5.3 (169.7), 2.7 (173.8), 2.7 (173.8), 2.2 (174.6) -->
+        <polyline fill="none" stroke="var(--chart-3,#f59e0b)" stroke-width="2" points="70,155.2 185,168.0 300,169.7 415,173.8 530,173.8 645,174.6"/>
+        <!-- Abelian U(1) mean: 12.4 (158.7), 6.3 (168.2), 0.0 (178), 7.5 (166.3), 0.8 (176.8), 4.2 (171.4) -->
+        <polyline fill="none" stroke="var(--chart-5,#8b5cf6)" stroke-width="2" points="70,158.7 185,168.2 300,178 415,166.3 530,176.8 645,171.4"/>
+        <!-- Current V8 Ortho beta1 mean: 1.9 (175.0), 2.2 (174.6), 2.2 (174.6), 2.9 (173.5), 2.1 (174.7), 1.5 (175.7) -->
+        <polyline fill="none" stroke="var(--destructive,#dc2626)" stroke-width="2.2" points="70,175.0 185,174.6 300,174.6 415,173.5 530,174.7 645,175.7"/>
+        <text x="645" y="166" text-anchor="middle" class="sub-lbl" style="fill:var(--destructive,#dc2626)">1.5–4.2%</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Chart 2: Krohn-Rhodes Blood Code Proof (delta BPB vs r8bus, 264 locked test files, 95% CIs) -->
+  <div class="card">
+    <div class="card-title">Track B2: Krohn-Rhodes Decomposition on Real Blood Code (Locked Test &Delta;BPB vs V8 r8bus, n = 264 files, 2 seeds)</div>
+    <div class="card-sub">Positive = better than r8bus (2.23573 BPB). Abelian U(1)+reset hurts even with MORE params &amp; state (H=24); pure unitary Spin(4) cannot re-anchor mid-file; ONLY Krohn-Rhodes Spin(4)+reset wins decisively on both seeds.</div>
+    <div class="chart-wrap">
+      <svg viewBox="0 0 690 194" style="height:194px" role="img" aria-label="Horizontal bar chart with 95% CI error bars comparing Abelian U(1), pure Spin(4), and Krohn-Rhodes Spin(4) against V8 r8bus">
+        <!-- x scale: -0.010 to +0.010 -> x=240 to 590 (width 350, 17500 px/BPB); zero at x = 415 -->
+        <line x1="240" y1="14" x2="240" y2="162" class="grid-line"/>
+        <line x1="327.5" y1="14" x2="327.5" y2="162" class="grid-line"/>
+        <line x1="415" y1="10" x2="415" y2="164" class="zero-line"/>
+        <line x1="502.5" y1="14" x2="502.5" y2="162" class="grid-line"/>
+        <line x1="590" y1="14" x2="590" y2="162" class="grid-line"/>
+
+        <text x="240" y="180" text-anchor="middle" class="axis-lbl">&minus;0.010</text>
+        <text x="327.5" y="180" text-anchor="middle" class="axis-lbl">&minus;0.005</text>
+        <text x="415" y="180" text-anchor="middle" class="axis-lbl">0 (r8bus)</text>
+        <text x="502.5" y="180" text-anchor="middle" class="axis-lbl">+0.005</text>
+        <text x="590" y="180" text-anchor="middle" class="axis-lbl">+0.010</text>
+
+        <!-- Row 1: Abelian U(1) H=24: -0.00580 [-0.00876, -0.00286] -> w=101.5, x=313.5; CI 261.7..365.0 -->
+        <text x="228" y="34" text-anchor="end" class="cat-lbl">Abelian U(1) H=24 + reset</text>
+        <text x="228" y="46" text-anchor="end" class="sub-lbl">239.6K p, 48f state (109/264)</text>
+        <rect x="313.5" y="25" width="101.5" height="16" rx="2" fill="var(--destructive,#dc2626)" opacity="0.82"/>
+        <line x1="261.7" y1="33" x2="365.0" y2="33" stroke="var(--foreground,#111827)" stroke-width="1.5"/>
+        <text x="682" y="37" text-anchor="end" class="bar-lbl" style="fill:var(--destructive,#dc2626)">&minus;0.0058</text>
+
+        <!-- Row 2: Abelian U(1) H=16: -0.00326 [-0.00602, -0.00057] -> w=57.1, x=357.9; CI 309.7..405.0 -->
+        <text x="228" y="71" text-anchor="end" class="cat-lbl">Abelian U(1) H=16 + reset</text>
+        <text x="228" y="83" text-anchor="end" class="sub-lbl">227.3K p, 32f state (116/264)</text>
+        <rect x="357.9" y="62" width="57.1" height="16" rx="2" fill="var(--destructive,#dc2626)" opacity="0.72"/>
+        <line x1="309.7" y1="70" x2="405.0" y2="70" stroke="var(--foreground,#111827)" stroke-width="1.5"/>
+        <text x="682" y="74" text-anchor="end" class="bar-lbl" style="fill:var(--destructive,#dc2626)">&minus;0.0033</text>
+
+        <!-- Row 3: Pure Unitary Spin(4) H=8: -0.00211 [-0.00503, +0.00069] -> w=36.9, x=378.1; CI 327.0..427.1 -->
+        <text x="228" y="108" text-anchor="end" class="cat-lbl">Pure Spin(4) H=8 (no reset)</text>
+        <text x="228" y="120" text-anchor="end" class="sub-lbl">227.3K p, 32f state (124/264)</text>
+        <rect x="378.1" y="99" width="36.9" height="16" rx="2" fill="var(--chart-3,#f59e0b)" opacity="0.82"/>
+        <line x1="327.0" y1="107" x2="427.1" y2="107" stroke="var(--foreground,#111827)" stroke-width="1.5"/>
+        <text x="682" y="111" text-anchor="end" class="bar-lbl">&minus;0.0021</text>
+
+        <!-- Row 4: Krohn-Rhodes Spin(4) H=8: +0.00682 [+0.00393, +0.00967] -> w=119.4, x=415; CI 483.8..584.2 -->
+        <text x="228" y="145" text-anchor="end" class="cat-lbl" style="font-weight:700">Krohn-Rhodes Spin(4) + reset</text>
+        <text x="228" y="157" text-anchor="end" class="sub-lbl">237.6K p, 32f state (161/264)</text>
+        <rect x="415" y="136" width="119.4" height="16" rx="2" fill="var(--success,#16a34a)"/>
+        <line x1="483.8" y1="144" x2="584.2" y2="144" stroke="var(--foreground,#111827)" stroke-width="1.5"/>
+        <text x="682" y="148" text-anchor="end" class="bar-lbl" style="fill:var(--success,#16a34a)">+0.0068</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Summary Scorecard Table: Tracks A, B, C -->
+  <div class="card">
+    <div class="card-title">Complete Kin-Inspired Campaign Scorecard (Locked Blood Test Regression)</div>
+    <div class="card-sub">Every arm pre-registered by SHA-256 with whole-file 10k-draw paired bootstrap 95% CIs and negative controls.</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Track &amp; Experiment</th>
+            <th>Base &rarr; New</th>
+            <th>&Delta;BPB [95% CI]</th>
+            <th>Wins</th>
+            <th>Verdict</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>A. V7-4K File+Repo B64</strong></td>
+            <td class="mono">0.6356 &rarr; 0.5895</td>
+            <td class="mono pos">+0.0462 [+0.0405,+0.0523]</td>
+            <td class="mono">177/179</td>
+            <td class="pos">Record</td>
+          </tr>
+          <tr>
+            <td>A. Sibling over File (same_dir)</td>
+            <td class="mono">0.5881 &rarr; 0.5861</td>
+            <td class="mono pos">+0.0020 [+0.0011,+0.0030]</td>
+            <td class="mono">55/105</td>
+            <td class="pos">Verified</td>
+          </tr>
+          <tr>
+            <td><strong>B2. Spin(4)-KR vs r8bus</strong></td>
+            <td class="mono">2.2357 &rarr; 2.2289</td>
+            <td class="mono pos">+0.0068 [+0.0039,+0.0097]</td>
+            <td class="mono">161/264</td>
+            <td class="pos">V8.5 win</td>
+          </tr>
+          <tr>
+            <td><strong>B2. Spin(4)-KR vs Abelian H=24</strong></td>
+            <td class="mono">2.2415 &rarr; 2.2289</td>
+            <td class="mono pos">+0.0126 [+0.0099,+0.0153]</td>
+            <td class="mono">193/264</td>
+            <td class="pos">Non-Abelian</td>
+          </tr>
+          <tr>
+            <td>C. Expand Trap 1 (freeze)</td>
+            <td class="mono">2.7482 &rarr; 3.3535</td>
+            <td class="mono neg">&minus;0.6053 [&minus;0.6193,&minus;0.5913]</td>
+            <td class="mono">0/264</td>
+            <td>Trap 1 hit</td>
+          </tr>
+          <tr>
+            <td>C. Expand Diff-LR (eq-time)</td>
+            <td class="mono">2.7482 &rarr; 2.8460</td>
+            <td class="mono neg">&minus;0.0979 [&minus;0.1039,&minus;0.0917]</td>
+            <td class="mono">7/264</td>
+            <td class="neg">Falsified</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</body>
+</html>

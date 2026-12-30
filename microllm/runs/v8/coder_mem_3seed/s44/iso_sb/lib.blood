@@ -1,0 +1,22 @@
+namespace sandbox
+
+/// Returns the maximum element in xs, or .None if empty.
+pub fn max_slice(xs: [u64]) -> Option<u64> {
+    if xs.len() == 0 {
+        return .None
+    }
+    let best: u64 = xs[0]
+    for i in 1..xs.len() {
+        if xs[i] > best {
+            best = xs[i]
+        }
+    }
+    .Some(best)
+}
+
+test "test_max_slice" {
+    let a: Vec<u64> = [3, 9, 2, 7]
+    assert max_slice(a.view_of()) == .Some(9)
+    let e: Vec<u64> = []
+    assert max_slice(e.view_of()) == .None
+}

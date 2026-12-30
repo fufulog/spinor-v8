@@ -1,0 +1,20 @@
+OK bank_verify: H=4096 exact match associative.h (4096q), H=65536 wrap brute-force exact (512q), sizes 16/64/256 KiB
+  verify26 grad=1.78e-12 hess=1.25e-12
+  fit b16 steps=7 regularized_nats=-0.028271148 maxgrad=8.46e-12
+  fitted b16 W=4096 nats=-0.02827115 evict=[-0.7298,+0.5386]
+  verify26 grad=2.16e-12 hess=1.4e-12
+  fit b64 steps=7 regularized_nats=-0.030312205 maxgrad=3.4e-11
+  fitted b64 W=4096 nats=-0.03031221 evict=[-0.7382,+0.5493]
+  verify26 grad=1.82e-12 hess=1.49e-12
+  fit far64 steps=6 regularized_nats=-0.023574088 maxgrad=5.4e-12
+  fitted far64 W=4096 nats=-0.02357409 evict=[-3.0415,+0.8074]
+result lp_val W4096 n=61 original=0.666518 live=0.661652 b4_pair=0.647748 b4_over=0.647507 b16_xfer_pair=0.628474 b16_xfer_over=0.628630 b16_fit_pair=0.626949 b16_fit_over=0.627050 b16_bad_over=0.661876 b64_xfer_pair=0.627191 b64_xfer_over=0.627367 b64_fit_pair=0.625383 b64_fit_over=0.625504 b64_bad_over=0.661894 far_xfer_pair=0.635130 far_xfer_over=0.634882 far_fit_pair=0.634130 far_fit_over=0.633881 far_bad_over=0.661858 dense_err=3.41e-14
+  coverage b4    (16 KiB): sites=58.0% exact_acc=77.6%
+  coverage b16   (64 KiB): sites=70.7% exact_acc=77.6%
+  coverage b64   (256 KiB): sites=72.2% exact_acc=77.3%
+  coverage far64 (256 KiB): sites=61.6% exact_acc=73.2%
+result lp_test W4096 n=179 original=0.635646 live=0.630570 b4_pair=0.615425 b4_over=0.615278 b16_xfer_pair=0.596302 b16_xfer_over=0.596366 b16_fit_pair=0.594913 b16_fit_over=0.594795 b16_bad_over=0.630040 b64_xfer_pair=0.592974 b64_xfer_over=0.593048 b64_fit_pair=0.591113 b64_fit_over=0.591011 b64_bad_over=0.629381 far_xfer_pair=0.602107 far_xfer_over=0.601880 far_fit_pair=0.600929 far_fit_over=0.600680 far_bad_over=0.629437 dense_err=2.35e-14
+  coverage b4    (16 KiB): sites=61.0% exact_acc=78.2%
+  coverage b16   (64 KiB): sites=72.2% exact_acc=78.4%
+  coverage b64   (256 KiB): sites=74.3% exact_acc=78.4%
+  coverage far64 (256 KiB): sites=62.6% exact_acc=75.2%

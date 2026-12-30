@@ -1,0 +1,70 @@
+
+========================================================================
+ARM=v8_12l_d256_ng65k  seed=80  params=19241094  steps=400  K=12  ds=blood_v5
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let s = s.state.state.state.state.state.state.state.state.state.state.state.state.state.state.state.state.state.state.state.state.state.state.state.state.state.state.state.state.state.state.state.state.state.state.st
+  sample:
+    let t: u64 = 0
+    let s: u64 = 0
+    let s: u64 = 0
+    let s: u64 = 0
+    while s < s.sleeps {
+        let s: u64 = s.selected + 1
+        let s: u64 = s.selected + 1
+        let s: u64 = s.selected + 1
+        let
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub status: str
+    pub status: str
+    pub status: str
+    pub status: str
+    pub status: str
+    pub status: str
+    pub status: str
+    pub status: str
+    pub status: str
+    pub status: str
+    pub status: str
+
+  sample:
+    pub status: str
+    pub status: str
+    pub status: str
+    pub status: str
+    pub status: str
+    pub status: str
+    pub status: str
+    pub status: str
+    pub status: str
+    pub status: str
+    pub status: str
+
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        let start = std.sys.Stdio.eprintln("/start")
+        let start = std.sys.Stdio.eprintln("/start")
+        let start = std.sys.Stdio.eprintln("/start")
+        let start = std.sys.Stdio.eprintln("/start")
+        
+  sample:
+        s.parse_open(s.parse_open(s.parse_open(s.parse_open(s.parse_open(s.parse_open(s.parse_open(s.parse_open(s.parse_open(s.parse_open(s.parse_open(s.parse_open(s.parse_open(s.parse_open(s.parse_open(s.parse_open(s.pa
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    provide { std.sys.Host, std.sys.Stdio.Stdio, std.sys.Stdio } {
+        let start = std.sys.Stdio.write_start(std.sys.Stdio.write_start(std.sys.Stdio.write_start(std.sys.Stdio.write_start(std.sys.Stdio.write_start(std
+  sample:
+    provide { std.sys.Host, std.sys.Stdio } {
+        let state = std.sys.Stdio.write_state(std.sys.Stdio.write_state(std.sys.Stdio.write_state_state(std.sys.Stdio.eprintln("state"))?
+        let state = std.sys.Stdio.ep

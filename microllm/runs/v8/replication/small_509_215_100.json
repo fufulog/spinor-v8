@@ -1,0 +1,23 @@
+{
+  "inputs": {
+    "runs/v8/build/challenge_a": "c7815b4ddb42153e4f76cd6ead8b898a5f524f367a03db6537c748c2d38b586a",
+    "runs/v8/data.sha256": "ba5ae170b079d0632b7deaf424445419ba0a7bd983777d55db8604dd4e1d3641",
+    "runs/v8/memory.sha256": "21707fc6fa99814c8dfd3b3f7e5a84db20b519eb950e00e8d97be48787a92bc7",
+    "runs/v8/challenge.sha256": "7a035e40710c72c6246fe7ab6c9f45fe8e2bac3ab41414609bc1c7eb292689b5",
+    "runs/v8/equal_input.sha256": "64a69871ca78ef3cb2b2d4939abcee789d3cdff01e97ba3fae31f24ec9d341ed",
+    "runs/v8/train/wide_509_0_0.f16": "93c4fe05f77f77c8fcda6c8e4dd0bcd71be7a8060fd2012d6a74bc541bfd48e7",
+    "runs/v8/train/small_509_64_100.f16": "6116161e33731a734c0dd79a3591f9e10763c038a6e9f3731a537ab20ab2cd96",
+    "runs/v8/train/small_509_215_100.f16": "6f7a633998797abaad2220055025b886d4980a85e50657bd39c106240dd9461c"
+  },
+  "outputs": {
+    "runs/v8/replication/small_509_215_100.csv": "a2d699102d94a8d06e471feee128777cb122cbbc7241b163c8b40b456c5cc1a7",
+    "runs/v8/replication/small_509_215_100.log": "7730c9e3848634e2112e89739eb1f264c39d939f6dcd202c00b3ccfe10fd197f"
+  },
+  "args": [
+    "small",
+    509,
+    215,
+    100
+  ],
+  "threads": "5"
+}

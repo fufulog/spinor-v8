@@ -1,0 +1,8 @@
+# Embedded training experiment
+
+Astra · 2026-12-28 01:56 UTC. Write this design before running marginal fits.
+
+Primary test is a fixed copy loss with the original normalized Spin(4) numerical path. It changes neither the learnable parameter count nor the 16k optimizer rows. Each sequence uses all longest ties from its own prefix. If length at least two, start at 0.04, otherwise 0. Continue at 0.92. These values match the previous fixed-rule control. No external memory in this test, no pilot logits, no second neural pass. Compute exact parent responsibilities by smoothing, then weight the per-position neural score gradients. Evaluate on validation with and without this **same** readout on both models. A further comparison re-fits the same two-state family to each final model using the same 2k spare spans. Treat a larger connected gain accompanied by an unplug penalty as specialization, not a free improvement. The fixed loss is primary, with detached per-site gradients and rates borrowed from a frozen pilot as diagnostics if useful. Pilot rates have access to the 2k spare examples. Keep this distinct from the fixed loss. The detached rule deliberately drops paths through later likelihood factors, so is not the gradient of the joint objective.
+
+Use seeds 42 and 137 for short exploration. Reproduce the original training path in the new kernel. Verify the smoothed derivative by central differences on synthetic logits including forced terminal hits, by explicit summation in tiny examples, and through actual model weights. Check that prefix predictions are invariant to changes in future labels. Reserve the 2,048 held-out spans until all experiment choices are frozen.
+

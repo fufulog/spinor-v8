@@ -1,0 +1,56 @@
+docs_dense	REVIEW_SOURCE=dense_mip.cu REVIEW_PTX=dense_mip.ptx inference doc 0 16 16 0 3 4
+docs_fp16	full doc 0 16 16 -1
+docs_frozen	inference doc 0 16 16 0 5 6
+docs_live	inference doc 0 16 16 0 3 4
+docs_q4	STOCK_Q4=1 inference doc 0 2 16 0
+docs_shuffled	inference doc 0 16 16 0 7 8
+docs_t1	inference doc 0 1 1 0 3 4
+docs_texvec	POINT=1 REVIEW_SOURCE=texvec_batch.cu REVIEW_PTX=texvec_batch.ptx inference doc 0 16 16 0
+docs_vector	RAW_KV=1 POINT=1 REVIEW_SOURCE=vector_batch.cu REVIEW_PTX=vector_batch.ptx inference doc 0 16 16 0
+jobs_fp16	REVIEW_CKPT=../../../microllm/runs/v8/v8_p1_multiast_8k/model.bin LIVE_JOBS=1 full probe 0 18 16 -1
+jobs_hot	REVIEW_CKPT=../../../microllm/runs/v8/v8_p1_multiast_8k/model.bin LIVE_JOBS=1 HOT_ONLY=1 inference probe 0 18 16 -2
+jobs_live	REVIEW_CKPT=../../../microllm/runs/v8/v8_p1_multiast_8k/model.bin LIVE_JOBS=1 inference probe 0 18 16 0 3 4
+legacy16	inference legacy 0 16 16 0 5 6
+legacy16_fp16	full legacy 0 16 16 -1
+legacy_bc5	POINT=1 STOCK_Q4=1 REVIEW_SOURCE=point.cu REVIEW_PTX=point.ptx inference legacy 0 4 16 0
+legacy_fp16	full legacy 0 4 16 -1
+legacy_frozen	inference legacy 0 2 16 0 5 6
+micro	micro
+micro_repeat	micro
+p1_fp16	REVIEW_CKPT=../../../microllm/runs/v8/v8_p1_multiast_8k/model.bin full probe 0 24 16 -1
+p1_hot	REVIEW_CKPT=../../../microllm/runs/v8/v8_p1_multiast_8k/model.bin HOT_ONLY=1 inference probe 0 24 16 -2
+p1_legacy	REVIEW_CKPT=../../../microllm/runs/v8/v8_p1_multiast_8k/model.bin full legacy 0 4 16 -1
+p1_live	REVIEW_CKPT=../../../microllm/runs/v8/v8_p1_multiast_8k/model.bin inference probe 0 24 16 0 3 4
+p1_nonce	REVIEW_CKPT=../../../microllm/runs/v8/v8_p1_multiast_8k/model.bin inference probe 24 48 16 0 3 4
+p1_nonce_fp16	REVIEW_CKPT=../../../microllm/runs/v8/v8_p1_multiast_8k/model.bin full probe 24 48 16 -1
+p1v2_fp16	REVIEW_CKPT=../../../microllm/runs/v8/v8_p1v2_balanced_8k/model.bin full probe 0 24 16 -1
+p1v3_fp16	REVIEW_CKPT=../../../microllm/runs/v8/v8_p1v3_stageB_8k/model.bin full probe 0 24 16 -1
+packed_fp16	REVIEW_CKPT=../../../microllm/runs/v8/v8_p1_multiast_8k/model.bin full padded 0 4 16 -1
+packed_live	REVIEW_CKPT=../../../microllm/runs/v8/v8_p1_multiast_8k/model.bin inference padded 0 4 16 0 3 4
+packed_sim	REVIEW_CKPT=../../../microllm/runs/v8/v8_p1_multiast_8k/model.bin SIM_HYBRID=1 full padded 0 4 1 -1
+probe_fp16	full probe 0 48 16 -1
+probe_frozen	inference probe 0 24 16 0 5 6
+probe_hot	HOT_ONLY=1 inference probe 0 48 16 -2
+probe_live	inference probe 0 24 16 0 3 4
+probe_nonce	inference probe 24 48 16 0 3 4
+raw_check	RAW_KV=1 POINT=1 STOCK_Q4=1 REVIEW_SOURCE=raw.cu REVIEW_PTX=raw.ptx inference doc 0 4 16 0
+speed32_point	POINT=1 REVIEW_SOURCE=point.cu REVIEW_PTX=point.ptx inference speed 32768 7 1 0
+speed32_raw	RAW_KV=1 POINT=1 REVIEW_SOURCE=raw.cu REVIEW_PTX=raw.ptx inference speed 32768 7 1 0
+speed32_texvec	POINT=1 STOCK_Q4=1 REVIEW_SOURCE=texvec.cu REVIEW_PTX=texvec.ptx inference speed 32768 7 1 0
+speed32_vector	RAW_KV=1 POINT=1 STOCK_Q4=1 REVIEW_SOURCE=vector.cu REVIEW_PTX=vector.ptx inference speed 32768 7 1 0
+speed64	inference speed 65536 5 1 0 1 2 3 4
+speed64_point	POINT=1 REVIEW_SOURCE=point.cu REVIEW_PTX=point.ptx inference speed 65536 7 1 0
+speed64_raw	RAW_KV=1 POINT=1 REVIEW_SOURCE=raw.cu REVIEW_PTX=raw.ptx inference speed 65536 7 1 0
+speed64_repeat	inference speed 65536 5 1 4 3 2 1 0
+speed64_swpool	POINT=1 REVIEW_SOURCE=swpool.cu REVIEW_PTX=swpool.ptx inference speed 65536 5 1 0 1 2 3 4
+speed64_texrow	POINT=1 STOCK_Q4=1 REVIEW_SOURCE=texrow.cu REVIEW_PTX=texrow.ptx inference speed 65536 7 1 0
+speed64_texvec	POINT=1 STOCK_Q4=1 REVIEW_SOURCE=texvec.cu REVIEW_PTX=texvec.ptx inference speed 65536 7 1 0
+speed64_texvec_repeat	POINT=1 STOCK_Q4=1 REVIEW_SOURCE=texvec.cu REVIEW_PTX=texvec.ptx inference speed 65536 7 1 0
+speed64_vector	RAW_KV=1 POINT=1 STOCK_Q4=1 REVIEW_SOURCE=vector.cu REVIEW_PTX=vector.ptx inference speed 65536 7 1 0
+speed8_full	full speed 8192 7 1 -1
+speed8_point	POINT=1 REVIEW_SOURCE=point.cu REVIEW_PTX=point.ptx inference speed 8192 7 1 0
+speed8_raw	RAW_KV=1 POINT=1 REVIEW_SOURCE=raw.cu REVIEW_PTX=raw.ptx inference speed 8192 7 1 0
+speed8_texvec	POINT=1 STOCK_Q4=1 REVIEW_SOURCE=texvec.cu REVIEW_PTX=texvec.ptx inference speed 8192 7 1 0
+speed8_vector	RAW_KV=1 POINT=1 STOCK_Q4=1 REVIEW_SOURCE=vector.cu REVIEW_PTX=vector.ptx inference speed 8192 7 1 0
+texvec_check	POINT=1 STOCK_Q4=1 REVIEW_SOURCE=texvec.cu REVIEW_PTX=texvec.ptx inference doc 0 1 1 0
+vector_check	RAW_KV=1 POINT=1 STOCK_Q4=1 REVIEW_SOURCE=vector.cu REVIEW_PTX=vector.ptx inference doc 0 1 1 0

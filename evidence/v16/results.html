@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>V16 — Multi-AST SFT, KL-Free Blood-Compiler GRPO &amp; Diversity-Collapse Audit</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; font-family: var(--font-sans, system-ui, sans-serif); font-size: 13px; line-height: 1.45; color: var(--foreground, #e8eef7); }
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .kpi { background: var(--card, #171d27); border: 1px solid var(--border, #2a3444); border-radius: var(--radius, 8px); padding: 12px; }
+  .kpi .lbl { color: var(--muted-foreground, #93a3b8); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi .val { font-size: 17px; font-weight: 700; margin: 3px 0 2px; font-variant-numeric: tabular-nums; }
+  .kpi .note { color: var(--muted-foreground, #93a3b8); font-size: 11px; line-height: 1.3; }
+  .stack { display: flex; flex-direction: column; gap: 12px; }
+  .box { background: var(--card, #171d27); border: 1px solid var(--border, #2a3444); border-radius: var(--radius, 8px); padding: 16px; }
+  .box h2 { margin: 0 0 2px; font-size: 13.5px; font-weight: 650; }
+  .cap { color: var(--muted-foreground, #93a3b8); font-size: 11.5px; margin: 0 0 10px; }
+  svg { width: 100%; display: block; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 11px; color: var(--muted-foreground, #93a3b8); margin-top: 8px; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  code { font-family: var(--font-mono, monospace); font-size: 0.9em; }
+  @media (max-width: 600px) {
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="kpis">
+    <div class="kpi">
+      <div class="lbl">Eve Old-88 (8×2 Strong)</div>
+      <div class="val" style="color:var(--chart-2, #3dd6b5)">55 / 88 (62.5%)</div>
+      <div class="note">V16 Multi-AST beats V15.2 (52/88); live KV rescues +50% (14→21)</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Unseen Rich-12 &amp; D_c</div>
+      <div class="val" style="color:var(--chart-1, #58a6ff)">7/12 · 7.7× D_c</div>
+      <div class="note">D_c 0.013→0.100, uniqAST 1.00→1.62; 0 hidden-test overfits</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">18-Task 3-Seed Record</div>
+      <div class="val" style="color:var(--chart-3, #f5b951)">60 / 432 Pass</div>
+      <div class="note">New 41.2M record (2.31× V2); Eve-31 12/31 g1, 21/31 8×2</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Fresh-Pool RL-Zero</div>
+      <div class="val" style="color:var(--chart-4, #a78bfa)">3% → 15% (5×)</div>
+      <div class="note">120 steps; keeps 88.9% diversity (D_c=0.330, uAST=1.53)</div>
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="box">
+      <h2>Multi-AST SFT vs Single-Style SFT Across All Held-Out Blood Benchmarks</h2>
+      <p class="cap"><code>V16_MultiAST_41M</code> (3 distinct ASTs/prompt) improves pass rate across 6 of 7 suites while reversing <code>V15.2</code>'s single-template collapse.</p>
+      <svg viewBox="0 0 680 250" height="250" role="img" aria-label="Grouped horizontal bar chart comparing V15.2 and V16_MultiAST across held-out Blood benchmarks">
+        <!-- Scale: x=205 (0%) to x=605 (75%) => 400px / 75 = 5.333px per pct -->
+        <g stroke="var(--border, #2a3444)" stroke-width="1" stroke-dasharray="2,3">
+          <line x1="205" y1="8" x2="205" y2="218"/>
+          <line x1="338" y1="8" x2="338" y2="218"/>
+          <line x1="472" y1="8" x2="472" y2="218"/>
+          <line x1="605" y1="8" x2="605" y2="218"/>
+        </g>
+        <g fill="var(--muted-foreground, #93a3b8)" font-size="10.5" text-anchor="middle">
+          <text x="205" y="234">0%</text>
+          <text x="338" y="234">25%</text>
+          <text x="472" y="234">50%</text>
+          <text x="605" y="234">75%</text>
+        </g>
+
+        <!-- Row 1: Unseen Rich-12 (16x1): V15.2 50.0% (6/12) vs V16_MA 58.3% (7/12) -->
+        <text x="197" y="26" fill="var(--foreground, #e8eef7)" font-size="11" text-anchor="end">Unseen Rich-12 (16×1)</text>
+        <rect x="205" y="11" width="267" height="11" rx="2" fill="var(--chart-1, #58a6ff)" opacity="0.45"/>
+        <text x="477" y="20" fill="var(--muted-foreground, #93a3b8)" font-size="10">6/12 (50.0%)</text>
+        <rect x="205" y="24" width="311" height="11" rx="2" fill="var(--chart-2, #3dd6b5)"/>
+        <text x="521" y="33" fill="var(--foreground, #e8eef7)" font-size="10.5" font-weight="600">7/12 (58.3%)</text>
+
+        <!-- Row 2: Suite-16 (8x2): V15.2 62.5% (10/16) vs V16_MA 68.8% (11/16) -->
+        <text x="197" y="61" fill="var(--foreground, #e8eef7)" font-size="11" text-anchor="end">Suite-16 Hidden (8×2)</text>
+        <rect x="205" y="46" width="333" height="11" rx="2" fill="var(--chart-1, #58a6ff)" opacity="0.45"/>
+        <text x="543" y="55" fill="var(--muted-foreground, #93a3b8)" font-size="10">10/16 (62.5%)</text>
+        <rect x="205" y="59" width="367" height="11" rx="2" fill="var(--chart-2, #3dd6b5)"/>
+        <text x="577" y="68" fill="var(--foreground, #e8eef7)" font-size="10.5" font-weight="600">11/16 (68.8%)</text>
+
+        <!-- Row 3: Eve-31 Greedy (1x): V15.2 29.0% (9/31) vs V16_MA 38.7% (12/31) -->
+        <text x="197" y="96" fill="var(--foreground, #e8eef7)" font-size="11" text-anchor="end">Eve-31 Greedy (1×)</text>
+        <rect x="205" y="81" width="155" height="11" rx="2" fill="var(--chart-1, #58a6ff)" opacity="0.45"/>
+        <text x="365" y="90" fill="var(--muted-foreground, #93a3b8)" font-size="10">9/31 (29.0%)</text>
+        <rect x="205" y="94" width="206" height="11" rx="2" fill="var(--chart-2, #3dd6b5)"/>
+        <text x="416" y="103" fill="var(--foreground, #e8eef7)" font-size="10.5" font-weight="600">12/31 (38.7%)</text>
+
+        <!-- Row 4: Eve-31 Live KV (8x2): V15.2 64.5% (20/31) vs V16_MA 67.7% (21/31) -->
+        <text x="197" y="131" fill="var(--foreground, #e8eef7)" font-size="11" text-anchor="end">Eve-31 Live KV (8×2)</text>
+        <rect x="205" y="116" width="344" height="11" rx="2" fill="var(--chart-1, #58a6ff)" opacity="0.45"/>
+        <text x="554" y="125" fill="var(--muted-foreground, #93a3b8)" font-size="10">20/31 (64.5%)</text>
+        <rect x="205" y="129" width="361" height="11" rx="2" fill="var(--chart-2, #3dd6b5)"/>
+        <text x="571" y="138" fill="var(--foreground, #e8eef7)" font-size="10.5" font-weight="600">21/31 (67.7%)</text>
+
+        <!-- Row 5: Eve Old-88 Live KV (8x2 strong): V15.2 59.1% (52/88) vs V16_MA 62.5% (55/88) -->
+        <text x="197" y="166" fill="var(--foreground, #e8eef7)" font-size="11" text-anchor="end">Eve Old-88 Strong (8×2)</text>
+        <rect x="205" y="151" width="315" height="11" rx="2" fill="var(--chart-1, #58a6ff)" opacity="0.45"/>
+        <text x="525" y="160" fill="var(--muted-foreground, #93a3b8)" font-size="10">52/88 (14 KV resc)</text>
+        <rect x="205" y="164" width="333" height="11" rx="2" fill="var(--chart-2, #3dd6b5)"/>
+        <text x="543" y="173" fill="var(--foreground, #e8eef7)" font-size="10.5" font-weight="600">55/88 (21 KV resc)</text>
+
+        <!-- Row 6: Eve Hard-32 Strong (8x2): V15.2 12.5% (4/32) vs V16_MA 6.3% (2/32) -->
+        <text x="197" y="201" fill="var(--muted-foreground, #93a3b8)" font-size="11" text-anchor="end">Eve Hard-32 Strong (8×2)</text>
+        <rect x="205" y="186" width="67" height="11" rx="2" fill="var(--chart-1, #58a6ff)" opacity="0.45"/>
+        <text x="277" y="195" fill="var(--muted-foreground, #93a3b8)" font-size="10">4/32 (12.5%)</text>
+        <rect x="205" y="199" width="33" height="11" rx="2" fill="var(--chart-3, #f5b951)"/>
+        <text x="243" y="208" fill="var(--muted-foreground, #93a3b8)" font-size="10">2/32 (6.3%, lost [spec] dupes)</text>
+      </svg>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--chart-1, #58a6ff); opacity:0.55"></span>V15.2 (1-AST Parametric SFT)</span>
+        <span><span class="dot" style="background:var(--chart-2, #3dd6b5)"></span>V16_MultiAST (3-AST Multi-Style SFT)</span>
+        <span><span class="dot" style="background:var(--chart-3, #f5b951)"></span>Regression / trade-off</span>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="box">
+        <h2>Karouzos et al. Diversity Audit (Rich-12)</h2>
+        <p class="cap"><code>D_all</code> (all 16 draws) vs quality-filtered <code>D_c</code> (passing draws only) &amp; unique passing ASTs.</p>
+        <svg viewBox="0 0 320 205" height="205" role="img" aria-label="Diversity metrics D_all and D_c across V16 checkpoints on Rich-12">
+          <!-- Scale: x=100 (0.0) to x=280 (0.90) => 200px per 1.0 -->
+          <g stroke="var(--border, #2a3444)" stroke-width="1" stroke-dasharray="2,3">
+            <line x1="100" y1="8" x2="100" y2="174"/>
+            <line x1="160" y1="8" x2="160" y2="174"/>
+            <line x1="220" y1="8" x2="220" y2="174"/>
+            <line x1="280" y1="8" x2="280" y2="174"/>
+          </g>
+          <g fill="var(--muted-foreground, #93a3b8)" font-size="9.5" text-anchor="middle">
+            <text x="100" y="190">0.0</text>
+            <text x="160" y="190">0.3</text>
+            <text x="220" y="190">0.6</text>
+            <text x="280" y="190">0.9</text>
+          </g>
+
+          <text x="94" y="25" fill="var(--muted-foreground, #93a3b8)" font-size="10" text-anchor="end">Coder-v3 (0/12)</text>
+          <rect x="100" y="14" width="176" height="9" rx="2" fill="var(--chart-4, #a78bfa)" opacity="0.55"/>
+          <text x="280" y="22" fill="var(--muted-foreground, #93a3b8)" font-size="9.5">.88</text>
+
+          <text x="94" y="58" fill="var(--foreground, #e8eef7)" font-size="10" text-anchor="end">V15.2 (6/12)</text>
+          <rect x="100" y="46" width="43" height="9" rx="2" fill="var(--chart-4, #a78bfa)" opacity="0.55"/>
+          <rect x="100" y="57" width="3" height="9" rx="1" fill="var(--chart-3, #f5b951)"/>
+          <text x="148" y="54" fill="var(--muted-foreground, #93a3b8)" font-size="9">D_all .215</text>
+          <text x="108" y="65" fill="var(--chart-3, #f5b951)" font-size="9.5" font-weight="600">D_c .013 · 1.00 AST</text>
+
+          <text x="94" y="94" fill="var(--foreground, #e8eef7)" font-size="10" font-weight="600" text-anchor="end">V16 MA (7/12)</text>
+          <rect x="100" y="82" width="62" height="9" rx="2" fill="var(--chart-4, #a78bfa)" opacity="0.55"/>
+          <rect x="100" y="93" width="20" height="9" rx="2" fill="var(--chart-2, #3dd6b5)"/>
+          <text x="167" y="90" fill="var(--muted-foreground, #93a3b8)" font-size="9">D_all .310</text>
+          <text x="125" y="101" fill="var(--chart-2, #3dd6b5)" font-size="9.5" font-weight="600">D_c .100 · 1.62 AST</text>
+
+          <text x="94" y="130" fill="var(--foreground, #e8eef7)" font-size="10" text-anchor="end">RLVR R4 (5/12)</text>
+          <rect x="100" y="118" width="51" height="9" rx="2" fill="var(--chart-4, #a78bfa)" opacity="0.55"/>
+          <rect x="100" y="129" width="41" height="9" rx="2" fill="var(--chart-1, #58a6ff)"/>
+          <text x="156" y="126" fill="var(--muted-foreground, #93a3b8)" font-size="9">D_all .253</text>
+          <text x="146" y="137" fill="var(--chart-1, #58a6ff)" font-size="9.5" font-weight="600">D_c .207 · 1.20 AST</text>
+
+          <text x="94" y="164" fill="var(--muted-foreground, #93a3b8)" font-size="10" text-anchor="end">RL-Zero (0/12)</text>
+          <rect x="100" y="153" width="156" height="9" rx="2" fill="var(--chart-4, #a78bfa)" opacity="0.55"/>
+          <text x="260" y="161" fill="var(--muted-foreground, #93a3b8)" font-size="9.5">.78</text>
+        </svg>
+        <div class="legend">
+          <span><span class="dot" style="background:var(--chart-4, #a78bfa); opacity:0.65"></span>D_all</span>
+          <span><span class="dot" style="background:var(--chart-2, #3dd6b5)"></span>D_c (V16 MA)</span>
+          <span><span class="dot" style="background:var(--chart-3, #f5b951)"></span>Collapsed D_c</span>
+        </div>
+      </div>
+
+      <div class="box">
+        <h2>KL-Free GRPO: Saturated vs Fresh Pool</h2>
+        <p class="cap">Training-pool <code>pass@16</code> &amp; <code>D_c</code> across RLVR rounds (<code>beta_KL = 0</code>, <code>G = 16</code>).</p>
+        <svg viewBox="0 0 320 205" height="205" role="img" aria-label="Line chart contrasting RLVR on saturated pool vs RL-Zero on fresh pool">
+          <!-- Y axis: 0% at y=170, 100% at y=34 => 1.36px per pct. X: R1=56, R2=134, R3=212, R4=290 -->
+          <g stroke="var(--border, #2a3444)" stroke-width="1" stroke-dasharray="2,3">
+            <line x1="40" y1="34" x2="306" y2="34"/>
+            <line x1="40" y1="102" x2="306" y2="102"/>
+            <line x1="40" y1="170" x2="306" y2="170"/>
+          </g>
+          <g fill="var(--muted-foreground, #93a3b8)" font-size="9.5" text-anchor="end">
+            <text x="34" y="37">100%</text>
+            <text x="34" y="105">50%</text>
+            <text x="34" y="173">0%</text>
+          </g>
+          <g fill="var(--muted-foreground, #93a3b8)" font-size="10" text-anchor="middle">
+            <text x="56" y="190">R1</text>
+            <text x="134" y="190">R2</text>
+            <text x="212" y="190">R3</text>
+            <text x="290" y="190">R4</text>
+          </g>
+
+          <!-- Saturated V16_RLVR pass@16: 97.5 -> 94.2 -> 94.2 -> 91.7 -->
+          <polyline fill="none" stroke="var(--chart-3, #f5b951)" stroke-width="2.2" points="56,37.4 134,41.9 212,41.9 290,45.3"/>
+          <circle cx="56" cy="37.4" r="3.4" fill="var(--chart-3, #f5b951)"/>
+          <circle cx="134" cy="41.9" r="3.4" fill="var(--chart-3, #f5b951)"/>
+          <circle cx="212" cy="41.9" r="3.4" fill="var(--chart-3, #f5b951)"/>
+          <circle cx="290" cy="45.3" r="3.4" fill="var(--chart-3, #f5b951)"/>
+          <text x="174" y="21" fill="var(--chart-3, #f5b951)" font-size="9.2" text-anchor="middle" font-weight="600">Sat-pool RLVR: 97.5%→91.7% (D_c .038→.005)</text>
+
+          <!-- Fresh RL-Zero D_all (scaled 0..100%): 87.2 -> 84.9 -> 77.5 -->
+          <polyline fill="none" stroke="var(--chart-4, #a78bfa)" stroke-width="1.8" stroke-dasharray="4,3" points="56,51.4 134,54.5 212,64.6"/>
+          <circle cx="56" cy="51.4" r="2.8" fill="var(--chart-4, #a78bfa)"/>
+          <circle cx="134" cy="54.5" r="2.8" fill="var(--chart-4, #a78bfa)"/>
+          <circle cx="212" cy="64.6" r="2.8" fill="var(--chart-4, #a78bfa)"/>
+          <text x="164" y="83" fill="var(--chart-4, #a78bfa)" font-size="9.2" text-anchor="middle">RL-Zero D_all: .872→.775 (88.9% kept)</text>
+
+          <!-- Fresh RL-Zero pass@16: 3.0 -> 9.0 -> 15.0 -->
+          <polyline fill="none" stroke="var(--chart-2, #3dd6b5)" stroke-width="2.5" points="56,165.9 134,157.8 212,149.6"/>
+          <circle cx="56" cy="165.9" r="3.6" fill="var(--chart-2, #3dd6b5)"/>
+          <circle cx="134" cy="157.8" r="3.6" fill="var(--chart-2, #3dd6b5)"/>
+          <circle cx="212" cy="149.6" r="3.6" fill="var(--chart-2, #3dd6b5)"/>
+          <text x="304" y="131" fill="var(--chart-2, #3dd6b5)" font-size="9.3" text-anchor="end" font-weight="600">RL-Zero pass@16: 3%→15% (5×)</text>
+          <text x="304" y="143" fill="var(--muted-foreground, #93a3b8)" font-size="8.8" text-anchor="end">D_c .330 · 1.53 uniqAST</text>
+        </svg>
+        <div class="legend">
+          <span><span class="dot" style="background:var(--chart-2, #3dd6b5)"></span>RL-Zero pass@16</span>
+          <span><span class="dot" style="background:var(--chart-3, #f5b951)"></span>Sat-pool RLVR pass@16</span>
+          <span><span class="dot" style="background:var(--chart-4, #a78bfa)"></span>RL-Zero D_all</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

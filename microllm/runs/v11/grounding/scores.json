@@ -1,0 +1,183 @@
+{
+  "training": {
+    "pack_bytes": 64749,
+    "special_rows": 312,
+    "mix_bytes": 779327,
+    "mix_rows": 2496,
+    "mix_unique": 1502,
+    "special_repeated": 1248,
+    "previous_rows": 1248,
+    "exact_bodies_in_mix": [],
+    "exact_docs_in_mix": []
+  },
+  "regression": {
+    "Coder-v3": {
+      "n": 432,
+      "checked": 174,
+      "passed": 50,
+      "by_task": {
+        "clamp_u64": 10,
+        "sum_slice": 7,
+        "count_byte": 13,
+        "binary_search": 6,
+        "dot_f32": 14
+      }
+    },
+    "Suffix-737K": {
+      "n": 432,
+      "checked": 238,
+      "passed": 26,
+      "by_task": {
+        "clamp_u64": 1,
+        "sum_slice": 23,
+        "count_byte": 2
+      }
+    },
+    "SpecGnd-41M": {
+      "n": 432,
+      "checked": 179,
+      "passed": 43,
+      "by_task": {
+        "sum_slice": 1,
+        "count_byte": 14,
+        "binary_search": 1,
+        "v0_blend_elem": 24,
+        "dot_f32": 3
+      }
+    }
+  },
+  "scores": {
+    "Coder-v3": {
+      "anonymous": {
+        "function_mean": 0.8646291666666667,
+        "byte_mean": 0.7688211867321867,
+        "bytes": 407,
+        "function_geom": 0.5491875530631469,
+        "byte_geom": 0.5868968269218029
+      },
+      "anon_english": {
+        "function_mean": 0.9346525,
+        "byte_mean": 0.8167509287469287,
+        "bytes": 407,
+        "function_geom": 0.5231684696014739,
+        "byte_geom": 0.5677190553546902
+      },
+      "anon_formula": {
+        "function_mean": 0.5165636666666666,
+        "byte_mean": 0.437093886977887,
+        "bytes": 407,
+        "function_geom": 0.6990348723152561,
+        "byte_geom": 0.7386209626259133
+      },
+      "named": {
+        "function_mean": 0.8295446666666667,
+        "byte_mean": 0.720299796068796,
+        "bytes": 407,
+        "function_geom": 0.56270681191545,
+        "byte_geom": 0.6069712987561999
+      },
+      "named_english": {
+        "function_mean": 0.9042304999999999,
+        "byte_mean": 0.7735426658476658,
+        "bytes": 407,
+        "function_geom": 0.5343176206320908,
+        "byte_geom": 0.5849792409852917
+      },
+      "named_formula": {
+        "function_mean": 0.4669586666666667,
+        "byte_mean": 0.3892656117936118,
+        "bytes": 407,
+        "function_geom": 0.7234881706348096,
+        "byte_geom": 0.7635181661867045
+      }
+    },
+    "Suffix-737K": {
+      "anonymous": {
+        "function_mean": 0.7229273333333333,
+        "byte_mean": 0.6590316879606879,
+        "bytes": 407,
+        "function_geom": 0.6058668461690492,
+        "byte_geom": 0.6333032165706222
+      },
+      "anon_english": {
+        "function_mean": 0.7427016666666667,
+        "byte_mean": 0.6691155356265356,
+        "bytes": 407,
+        "function_geom": 0.5976191706679005,
+        "byte_geom": 0.6288921202117783
+      },
+      "anon_formula": {
+        "function_mean": 0.26480766666666666,
+        "byte_mean": 0.27369385503685506,
+        "bytes": 407,
+        "function_geom": 0.8323096869375839,
+        "byte_geom": 0.827198884333442
+      },
+      "named": {
+        "function_mean": 0.6811763333333333,
+        "byte_mean": 0.6130945749385749,
+        "bytes": 407,
+        "function_geom": 0.6236565549054386,
+        "byte_geom": 0.6537928138992792
+      },
+      "named_english": {
+        "function_mean": 0.7169833333333333,
+        "byte_mean": 0.6418876830466831,
+        "bytes": 407,
+        "function_geom": 0.6083682074215665,
+        "byte_geom": 0.6408738535642887
+      },
+      "named_formula": {
+        "function_mean": 0.21966650000000001,
+        "byte_mean": 0.23744519164619163,
+        "bytes": 407,
+        "function_geom": 0.8587639293016963,
+        "byte_geom": 0.8482461067032163
+      }
+    },
+    "SpecGnd-41M": {
+      "anonymous": {
+        "function_mean": 0.7452703333333334,
+        "byte_mean": 0.6695889828009828,
+        "bytes": 407,
+        "function_geom": 0.5965560778943501,
+        "byte_geom": 0.6286857714418608
+      },
+      "anon_english": {
+        "function_mean": 0.8073928333333333,
+        "byte_mean": 0.7129349238329238,
+        "bytes": 407,
+        "function_geom": 0.5714135555722188,
+        "byte_geom": 0.6100777735142799
+      },
+      "anon_formula": {
+        "function_mean": 0.10414516666666666,
+        "byte_mean": 0.1522514103194103,
+        "bytes": 407,
+        "function_geom": 0.9303560388326385,
+        "byte_geom": 0.8998451052034261
+      },
+      "named": {
+        "function_mean": 0.7158565,
+        "byte_mean": 0.6350467764127764,
+        "bytes": 407,
+        "function_geom": 0.6088435659316248,
+        "byte_geom": 0.6439199366398596
+      },
+      "named_english": {
+        "function_mean": 0.7772663333333333,
+        "byte_mean": 0.6803302063882065,
+        "bytes": 407,
+        "function_geom": 0.583471327375249,
+        "byte_geom": 0.6240224308350433
+      },
+      "named_formula": {
+        "function_mean": 0.08002683333333332,
+        "byte_mean": 0.12649678378378376,
+        "bytes": 407,
+        "function_geom": 0.9460400507379565,
+        "byte_geom": 0.9160531526970775
+      }
+    }
+  }
+}

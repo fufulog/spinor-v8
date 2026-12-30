@@ -1,0 +1,162 @@
+/// Unit tests for `spinor_train` (JSONL parsing, leaderboard formatting, brace extraction).
+namespace spinor_train
+
+test "jsonl parsing and leaderboard delta formatting" {
+    let line1: str = "{\"arm\":\"v2_base\",\"params\":1455347,\"val_bpb\":1.21130,\"val_q1\":1.511,\"val_q4\":1.088,\"bpb_512_tail\":1.0847,\"bpb_1024_tail\":1.0772,\"tok_per_sec\":51500.0}"
+    let line2: str = "{\"arm\":\"v2_dirac\",\"params\":1455443,\"val_bpb\":1.18100,\"val_q1\":1.480,\"val_q4\":1.055,\"bpb_512_tail\":1.0500,\"bpb_1024_tail\":1.0412,\"tok_per_sec\":50200.0}"
+    let r1 = parse_run_line(line1)
+    let r2 = parse_run_line(line2)
+    assert r1 is .Some(_)
+    assert r2 is .Some(_)
+    let recs: Vec<RunRec> = []
+    if r1 is .Some(v1) { recs.push(move v1) }
+    if r2 is .Some(v2) { recs.push(move v2) }
+    let order: Vec<str> = ["v2_base", "v2_dirac"]
+    let tbl: str = format_leaderboard(recs.view_of(), order.view_of())
+    assert tbl.contains("v2_base")
+    assert tbl.contains("v2_dirac")
+    assert tbl.contains("-0.0303")
+    assert tbl.contains("-0.0360")
+}
+
+test "extract_fn_body handles nested braces and string literals" {
+    let raw: str = "    let s: str = \"}\"\n    if true {\n        return 1\n    }\n    0\n}\npub fn trailing() {}"
+    let body: str = extract_fn_body(raw)
+    assert !body.contains("trailing")
+    assert body.contains("return 1")
+    assert body.ends_with("}\n")
+}
+
+test "fixed decimal formatting signs and zero padding" {
+    assert fmt_fixed(1.005f64, 4u64, false) == "1.0050"
+    assert fmt_fixed(-0.0303f64, 4u64, true) == "-0.0303"
+    assert fmt_fixed(0.012f64, 4u64, true) == "+0.0120"
+}
+
+test "corpus header stripping and deterministic sha256 keys" {
+    let doc1: [u8] = b"// repo: x/y\n// file: a.blood\n  pub fn hi() -> u64 { 1u64 }\n\n"
+    let doc2: [u8] = b"// file: other.blood\npub fn hi() -> u64 { 1u64 }"
+    let b1: [u8] = strip_headers_and_trim(doc1)
+    let b2: [u8] = strip_headers_and_trim(doc2)
+    assert sha256_key(b1) == sha256_key(b2)
+}
+
+test "pi tool parser handles READ EDIT CHECK TEST" {
+    assert parse_pi_tool_call("READ spinor/ortho.blood:1-40") == PiToolCall.Read {
+        path: "spinor/ortho.blood",
+        l1: 1u64,
+        l2: 40u64,
+    }
+    assert parse_pi_tool_call("EDIT a.blood <<OLD\nx\n===\ny\n>>NEW") == PiToolCall.Edit {
+        path: "a.blood",
+        old_block: "x",
+        new_block: "y",
+    }
+    assert parse_pi_tool_call("CHECK") == PiToolCall.Check
+    assert parse_pi_tool_call("TEST spinor.test_u1") == PiToolCall.Test { filter: "spinor.test_u1" }
+}
+
+test "sft miner extracts documented blood function with paired unit test" {
+    let src: [u8] = b"namespace demo\n/// Doubles an integer.\npub fn double_u64(x: u64) -> u64 {\n    let y: u64 = x + x\n    y\n}\n"
+    let tests: std.Map<str, str> = std.Map.new()
+    let _ = tests.insert("double_u64", "test \"double\" {\n    assert double_u64(3u64) == 6u64\n}")
+    let seen: std.Set<ShaKey> = std.Set.new()
+    let eps: Vec<Vec<u8>> = []
+    let wt: u64 = mine_blood_source(src, "demo/a.blood", tests, mut seen, mut eps)
+    assert wt == 1u64
+    assert eps.len() == 1u64
+    let txt: str = std.text.from_utf8(eps[0])?
+    assert txt.contains("// task: implement double_u64 in demo/a.blood")
+    assert txt.contains("assert double_u64(3u64) == 6u64")
+    assert txt.contains("let y: u64 = x + x")
+}
+
+test "alpha_rename_blood renames locals safely while protecting fields and interpolations" {
+    let src: [u8] = b"pub fn compute(x: u64, msg: str) -> u64 {\n    let total: u64 = x + 1u64\n    let kept: u64 = total + 2u64\n    let s: str = \"val=$kept\"\n    total + kept + s.len()\n}\n"
+    let out: Vec<u8> = alpha_rename_blood(src, 42u64)
+    let txt: str = std.text.from_utf8(out)?
+    assert !txt.contains("let total:")
+    assert txt.contains("let kept:")
+    assert txt.contains("\"val=$$kept\"")
+    assert txt.contains("s.len()")
+}
+
+test "reorder_top_fns permutes functions while keeping preamble and tests" {
+    let src: [u8] = b"namespace demo\npub struct Box { pub v: u64 }\n/// First\npub fn alpha() -> u64 {\n    1u64\n}\n/// Second\npub fn beta() -> u64 {\n    2u64\n}\ntest \"keep\" {\n    assert alpha() == 1u64\n}\n"
+    let out: Vec<u8> = reorder_top_fns(src, 7u64)
+    let txt: str = std.text.from_utf8(out)?
+    assert txt.starts_with("namespace demo\npub struct Box")
+    assert txt.contains("test \"keep\"")
+    let pa: u64 = txt.find("pub fn alpha()")?
+    let pb: u64 = txt.find("pub fn beta()")?
+    assert pb < pa
+}
+
+test "soup_checkpoints averages SPN1 binary checkpoints accurately" {
+    provide { std.sys.Host } {
+    let p1: str = "/tmp/spinor_test_soup_1.bin"
+    let p2: str = "/tmp/spinor_test_soup_2.bin"
+    let po: str = "/tmp/spinor_test_soup_out.bin"
+    let b1: std.bytes.Bytes = std.bytes.Bytes.with_capacity(40u64)
+    let b2: std.bytes.Bytes = std.bytes.Bytes.with_capacity(40u64)
+    // 24-byte SPN1 header: magic 0x53504E31, kind=1, dim=128, layers=4, n_params=4u64
+    let hdr_words: Vec<u32> = [0x53504E31u32, 1u32, 128u32, 4u32, 4u32, 0u32]
+    for w in hdr_words.view_of() {
+        b1.push_byte((w & 0xffu32).to_u8())
+        b1.push_byte(((w >> 8u32) & 0xffu32).to_u8())
+        b1.push_byte(((w >> 16u32) & 0xffu32).to_u8())
+        b1.push_byte(((w >> 24u32) & 0xffu32).to_u8())
+        b2.push_byte((w & 0xffu32).to_u8())
+        b2.push_byte(((w >> 8u32) & 0xffu32).to_u8())
+        b2.push_byte(((w >> 16u32) & 0xffu32).to_u8())
+        b2.push_byte(((w >> 24u32) & 0xffu32).to_u8())
+    }
+    let v1: Vec<f32> = [1.0f32, -2.0f32, 3.5f32, 0.25f32]
+    let v2: Vec<f32> = [3.0f32, 6.0f32, -1.5f32, 0.75f32]
+    for f in v1.view_of() {
+        let bits: u32 = f.to_bits()
+        b1.push_byte((bits & 0xffu32).to_u8())
+        b1.push_byte(((bits >> 8u32) & 0xffu32).to_u8())
+        b1.push_byte(((bits >> 16u32) & 0xffu32).to_u8())
+        b1.push_byte(((bits >> 24u32) & 0xffu32).to_u8())
+    }
+    for f in v2.view_of() {
+        let bits: u32 = f.to_bits()
+        b2.push_byte((bits & 0xffu32).to_u8())
+        b2.push_byte(((bits >> 8u32) & 0xffu32).to_u8())
+        b2.push_byte(((bits >> 16u32) & 0xffu32).to_u8())
+        b2.push_byte(((bits >> 24u32) & 0xffu32).to_u8())
+    }
+    std.sys.Fs.write(p1, b1.into_vec())?
+    std.sys.Fs.write(p2, b2.into_vec())?
+    let paths: Vec<str> = [p1.clone(), p2.clone()]
+    let rc: u8 = soup_checkpoints(po, paths.view_of())
+    assert rc == 0u8
+    let raw: Vec<u8> = std.sys.Fs.read(po)?
+    assert raw.len() == 40u64
+    let rv: [u8] = raw.view_of()
+    let exp: Vec<f32> = [2.0f32, 2.0f32, 1.0f32, 0.5f32]
+    for i in 0u64..4u64 {
+        let off: u64 = 24u64 + i * 4u64
+        let bits: u32 = rv[off].to_u32()
+            | (rv[off + 1u64].to_u32() << 8u32)
+            | (rv[off + 2u64].to_u32() << 16u32)
+            | (rv[off + 3u64].to_u32() << 24u32)
+        let got: f32 = std.f32.from_bits(bits)
+        assert got == exp[i]
+    }
+    std.sys.Fs.remove(p1)?
+    std.sys.Fs.remove(p2)?
+    std.sys.Fs.remove(po)?
+    }
+}
+
+test "daughter rejects missing or extra candidates and keeps empty generations" {
+    assert valid_frames(b"a\x00\x00xyz\x00", 3u64)
+    assert !valid_frames(b"a\x00\x00xyz", 3u64)
+    assert !valid_frames(b"a\x00\x00xyz\x00", 2u64)
+    let tasks = daughter_tasks()
+    assert tasks.len() == 18u64
+    assert tasks[0].id == "abs_diff"
+    assert tasks[17].id == "kernel_ptx_line"
+}

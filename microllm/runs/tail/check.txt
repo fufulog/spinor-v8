@@ -1,0 +1,5 @@
+scattered example: M=48 selected=4 popcount(M)=2 groups=11
+merge checks: 3000 random instances passed; max |yhat-y|_2 / sqrt(2 KL)=0.5036; max |KL_token - log(Z/Zhat)|=1.11e-15
+HT check: E[Ztilde/Z]=1.000652 (SE 0.001516, z=0.43 vs 1), E||yhat-y||^2=0.059421, E[corrected jackknife s^2]=0.050663 (ratio=0.853), E[literal sheet s^2]=0.001583 (ratio=0.027)
+HT check: max |E[yhat]-y| over 8 categories=0.0031
+check: PASS

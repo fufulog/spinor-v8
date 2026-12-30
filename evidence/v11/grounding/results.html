@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V11 conditional prediction and execution</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:var(--foreground,CanvasText);font:14px/1.4 var(--font-sans,system-ui);font-variant-numeric:tabular-nums}
+header,.legend,.value,.text{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{justify-content:space-between}
+nav{display:flex;gap:3px;flex-wrap:wrap}
+button{border:1px solid transparent;background:transparent;color:inherit;padding:5px 9px;font:inherit;font-size:13px;cursor:pointer;border-radius:var(--radius,7px)}
+button[aria-pressed=true]{border-color:var(--border,GrayText);background:var(--secondary,ButtonFace);font-weight:600}
+button:focus-visible{outline:2px solid var(--ring,Highlight)}
+.legend{gap:15px;font-size:12px;margin:10px 0 12px}
+i{display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:3px;vertical-align:0}
+.old{background:var(--chart-2,steelblue)}.new{background:var(--chart-1,seagreen)}
+.text{justify-content:space-between;margin-bottom:4px}
+.text span,small,#note,#direction{color:var(--muted-foreground,GrayText);font-size:12px}
+.row{margin-top:13px}
+.track{height:9px;background:var(--muted,ButtonFace);border-radius:3px;overflow:hidden;flex:1}
+.track div{height:9px;border-radius:3px}
+.value{height:19px;gap:10px}
+output{min-width:58px;text-align:right;font-size:13px;font-family:var(--font-mono,monospace)}
+#note{border-top:1px solid var(--border,GrayText);margin:13px 0 1px;padding-top:9px;line-height:1.5}
+#direction{margin-left:auto}
+@media(max-width:415px){button{font-size:12px;padding:4px 7px}.legend{gap:10px}#direction{margin-left:0}.text b{font-size:13px}}
+</style>
+<header><nav aria-label="Choose a comparison"><button aria-pressed="true">Code tests</button><button aria-pressed="false">Eve’s tasks</button><button aria-pressed="false">Body BPB</button></nav></header>
+<div class="legend"><span><i class="old"></i>Coder-v3</span><span><i class="new"></i>SpecGnd-41M</span><span id="direction"></span></div>
+<main aria-live="polite"></main><div id="note"></div>
+<script>
+const groups=[
+ {rows:[['Formula-guided kernels','6 prompts',9,78,96],['Eve’s original sweep','15 prompts',35,33,375],['Broader Blood benchmark','18 tasks',50,43,432]],
+ note:'Bars show the share of draws passing the tests. Compare the two checkpoints within a row. The suites use different prompts and sampling settings.'},
+ {rows:[['Maximum','',19,17,25],['Sum with an example','',7,4,25],['Sum from prose','',4,6,25],['Power of two','',4,5,25],['Clamp','',1,1,25],['Other ten prompts','combined',0,0,250]],
+ note:'Each prompt used one greedy draw and 24 seeded draws. The original sweep excludes hints and prefills added later. All 68 passes survived extra edge cases.'},
+ {rows:[['Signature only','6 functions',.829545,.715857],['English description','6 functions',.904230,.777266],['Code-like formula','6 functions',.466959,.080027],['Same formula, byte weighted','407 bytes',.389266,.126497]],
+ note:'Each target byte is scored after its correct prefix. The first three rows weight each function equally. The last weights each byte equally. The scale spans 0 to 1 bit per byte.'}
+];
+function show(i){
+ const g=groups[i],bpb=i===2;
+ document.querySelectorAll("button").forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)));
+ document.querySelector('#direction').textContent=bpb?'Lower BPB is better':'Higher pass rate is better';
+ document.querySelector('#note').textContent=g.note;
+ document.querySelector('main').innerHTML=g.rows.map(([label,hint,a,b,n])=>
+ '<div class="row"><div class="text"><b>'+label+'</b><span>'+hint+'</span></div>'+
+ [a,b].map((v,j)=>{
+ const val=bpb?v.toFixed(3):v+'/'+n;
+ const pct=100*v/(n||1);
+ return '<div class="value" aria-label="'+(j?'SpecGnd-41M':'Coder-v3')+' '+val+'" title="'+(bpb? v.toFixed(6)+' BPB':pct.toFixed(2)+'% passed')+'"><div class="track"><div class="'+(j?'new':'old')+'" style="width:'+pct+'%"></div></div><output>'+val+'</output></div>'
+ }).join('')+'</div>').join('');
+}
+document.querySelectorAll('button').forEach((b,i)=>b.addEventListener('click',()=>show(i)));
+show(0);
+</script>
+</html>

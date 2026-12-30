@@ -1,0 +1,23 @@
+arm=v5_w1024_champ seed=0 data=blood_v3 B=8 T=1024 accumulation=2 steps=1500 lr=0.003 muon=0.03 wsd=1 GEMM=fp16 loss_scale=128
+[v5_w1024_champ     s=0] step    1/1500  train_bpb=8.0136    23.1k tok/s    0.7s
+[v5_w1024_champ     s=0] step   20/1500  train_bpb=4.8689    51.7k tok/s    6.3s
+[v5_w1024_champ     s=0] step  100/1500  train_bpb=2.0693    54.7k tok/s   30.0s
+[v5_w1024_champ     s=0] step  300/1500  train_bpb=2.1161    55.3k tok/s   88.9s
+    [ckpt] saved 35074446 params -> ckpts/blood_v5_fp16.bin
+[v5_w1024_champ     s=0] step  600/1500  train_bpb=1.2338    55.2k tok/s  178.0s
+    [ckpt] saved 35074446 params -> ckpts/blood_v5_fp16.bin
+[v5_w1024_champ     s=0] step  900/1500  train_bpb=1.1573    55.7k tok/s  264.9s
+    [ckpt] saved 35074446 params -> ckpts/blood_v5_fp16.bin
+[v5_w1024_champ     s=0] step 1200/1500  train_bpb=1.1418    56.0k tok/s  351.2s
+    [ckpt] saved 35074446 params -> ckpts/blood_v5_fp16.bin
+[v5_w1024_champ     s=0] step 1500/1500  train_bpb=1.1290    56.3k tok/s  436.7s
+    [ckpt] saved 35074446 params -> ckpts/blood_v5_fp16.bin
+==> v5_w1024_champ     s=0 params=35074446 | val=1.0501 (q1=1.326->q4=0.908) | 2T_tail=0.9472 4T_tail=0.9026 | ood=2.389 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 436.8s (56k/s)
+    B1_Fn (greedy):     let start: u64 = 0
+    let start: u64 = 0
+    let start: u64 = 0
+    let start: u64 = 0
+    let start: u64 = 0
+    let start: u64 = 0
+    let start: u64 = 0
+Sun Dec 27 04:06:44 UTC 2026

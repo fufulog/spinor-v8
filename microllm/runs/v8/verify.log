@@ -1,0 +1,6 @@
+verify small: zero gain identical, 19 prefix tests, grad rel 1.25384e-05, gain gradient -4.68965
+verify wide: zero gain identical, 19 prefix tests, grad rel 1.77544e-05, gain gradient -4.46948
+verify full: zero gain identical, 19 prefix tests, grad rel 6.61934e-06, gain gradient -4.46066
+verify r8: zero gain identical, 19 prefix tests, grad rel 3.73049e-05, gain gradient -4.41959
+verify r8bus: zero gain identical, 19 prefix tests, grad rel 6.42884e-06, gain gradient -4.40441
+verify r4bus: zero gain identical, 19 prefix tests, grad rel 2.7933e-05, gain gradient -4.43394

@@ -1,0 +1,6 @@
+eval m3 nocopy 42 runs/daughter/models/m3.nocopy.42.bin 0.004 val
+2978ad956cd4e9dff9972cb3a297922c37e2de39fd22358dbca8326c399d5472  runs/daughter/build/bench
+d73df7dc1225d0a5af17578ae267ad02de97ee9c33f27126c66d953e8f85327b  runs/daughter/paths/m3.val.sha256
+a1ba04615aa298b585731c2f22b5ec70108516bf34434170fb62fc6514c81772  runs/daughter/inputs.sha256
+c011687c210d6cc3fd8f2305baac2a94a142edf99889cffcbbf3464e34134682  runs/daughter/val/m3.nocopy.42.csv
+86db8bc63e6c90ec93c08e58e9ffbf832ee38550038ac7e867e168461f4f3e09  runs/daughter/models/m3.nocopy.42.bin

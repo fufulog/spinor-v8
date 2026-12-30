@@ -1,0 +1,54 @@
+{
+  "dual4-search_vs_Stockfish": {
+    "n": 20,
+    "wdl": [
+      0,
+      0,
+      20
+    ],
+    "points": 0.0,
+    "median": 82.0,
+    "max": 137,
+    "endings": {
+      "CHECKMATE": 20
+    },
+    "castles": {
+      "Stockfish": 17,
+      "dual4-search": 12
+    },
+    "king_early": {
+      "dual4-search": 3,
+      "Stockfish": 1
+    },
+    "pair_points": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "clock": {
+      "dual4-search": {
+        "time": 1.0,
+        "depth": 19,
+        "nps": 660954,
+        "elapsed": 1.0014132059950498
+      },
+      "Stockfish": {
+        "time": 1.0,
+        "depth": 24,
+        "nps": 887987,
+        "elapsed": 1.0014847359998384
+      }
+    },
+    "pair_interval": [
+      0.0,
+      0.0
+    ]
+  }
+}

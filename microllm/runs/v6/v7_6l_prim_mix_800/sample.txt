@@ -1,0 +1,100 @@
+
+========================================================================
+ARM=v7_6l_base_8m  seed=0  params=41225428  steps=800  K=6  ds=blood_prim_mix
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let n: u64 = 0
+    for x in xs {
+        if x > n { n = x }
+    }
+    n
+}
+
+/// The sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of 
+  sample:
+    let n = xs.len()
+    if n == 0 { 0 } else { n }
+}
+
+priv fn match_sum(xs: [u64]) -> u64 {
+    let n = xs.len()
+    if n == 0 { 0 } else { n }
+}
+
+priv fn match_sum(xs: [u64]) -> u64 {
+    let n = xs.len()
+    let i: u6
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub stack: Vec<T> = []
+    pub stack: Vec<T> = []
+    pub stack: Vec<T> = []
+    pub stack: Vec<T> = []
+    pub stack: Vec<T> = []
+    pub stack: Vec<T> = []
+    pub stack: Vec<T> = []
+    pub stack: Vec<T> = []
+    
+  sample:
+    pub stack: Vec<str> = []
+    pub result: Vec<str> = []
+    pub end: u64 = 0
+    pub start: u64 = 0
+    pub end: u64 = 0
+    pub start_time: u64 = 0
+    pub end_time: u64 = 0
+    pub end_time: u64 = 0
+    pub end_time
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    let i: u64 = 0
+    while i < s.len() {
+        let b = s.byte(i)
+        if b < 0x20 || b > 0x7f {
+            return .None
+        }
+        i += 1
+    }
+    .Some(s.clone())
+}
+
+/// The pa
+  sample:
+        return .None
+    }
+    let i = s.floor_char_boundary(s.len())
+    let inside = false
+    let i = s.floor_char_boundary(i)
+    while i < s.len() {
+        let b = s.byte(i)
+        if b < '0' || b > '9' {
+        
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let s = Search.new()
+    s.search_tests.blood = true
+    s.search_tests.blood = false
+    s.search_tests.blood = true
+    s.search_tests.blood = false
+    s.search_tests.blood = false
+    s.search_tests.blood = true
+
+  sample:
+    let search = blood.search.Search.new()
+    let search = blood.search.Search.new()
+    let search = blood.search.Search.new()
+    let search = blood.search.Search.new()
+    let search = blood.search.Search.new()
+    l

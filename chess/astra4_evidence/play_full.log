@@ -1,0 +1,21 @@
+106.47 resp-search:Stockfish 5 True 0.0 68 CHECKMATE
+106.47 resp-search:Stockfish 5 False 0.0 51 CHECKMATE
+131.93 resp-search:Stockfish 6 True 0.0 74 CHECKMATE
+131.93 resp-search:Stockfish 6 False 0.0 69 CHECKMATE
+151.96 resp-search:Stockfish 2 True 0.0 99 CHECKMATE
+151.96 resp-search:Stockfish 2 False 0.0 64 CHECKMATE
+163.0 resp-search:Stockfish 8 True 0.0 77 CHECKMATE
+163.0 resp-search:Stockfish 8 False 0.0 96 CHECKMATE
+169.33 resp-search:Stockfish 3 True 0.0 110 CHECKMATE
+169.33 resp-search:Stockfish 3 False 0.0 71 CHECKMATE
+179.33 resp-search:Stockfish 7 True 0.0 95 CHECKMATE
+179.33 resp-search:Stockfish 7 False 0.0 96 CHECKMATE
+188.9 resp-search:Stockfish 10 True 0.0 104 CHECKMATE
+188.9 resp-search:Stockfish 10 False 0.0 97 CHECKMATE
+202.13 resp-search:Stockfish 4 True 0.0 117 CHECKMATE
+202.13 resp-search:Stockfish 4 False 0.0 100 CHECKMATE
+205.67 resp-search:Stockfish 9 True 0.0 118 CHECKMATE
+205.67 resp-search:Stockfish 9 False 0.0 99 CHECKMATE
+217.98 resp-search:Stockfish 1 True 0.0 98 CHECKMATE
+217.98 resp-search:Stockfish 1 False 0.0 131 CHECKMATE
+full resp-search_vs_Stockfish [0, 0, 20] 0.0 96.5 131 {'CHECKMATE': 20} [0.0, 0.0] {'Stockfish': 16, 'resp-search': 3}

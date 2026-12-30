@@ -1,0 +1,222 @@
+[
+  {
+    "pair": "h24-search:h25-search",
+    "ix": 1,
+    "white": true,
+    "score": 0.0,
+    "plies": 158,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 13,
+    "opp_d": 12
+  },
+  {
+    "pair": "h24-search:h25-search",
+    "ix": 1,
+    "white": false,
+    "score": 1.0,
+    "plies": 70,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 12,
+    "opp_d": 12
+  },
+  {
+    "pair": "h24-search:h25-search",
+    "ix": 2,
+    "white": true,
+    "score": 1.0,
+    "plies": 192,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 14.0,
+    "opp_d": 13.5
+  },
+  {
+    "pair": "h24-search:h25-search",
+    "ix": 2,
+    "white": false,
+    "score": 0.0,
+    "plies": 156,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 12.0,
+    "opp_d": 14.0
+  },
+  {
+    "pair": "h24-search:h25-search",
+    "ix": 3,
+    "white": true,
+    "score": 0.0,
+    "plies": 162,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 12,
+    "opp_d": 12
+  },
+  {
+    "pair": "h24-search:h25-search",
+    "ix": 3,
+    "white": false,
+    "score": 1.0,
+    "plies": 140,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 14.0,
+    "opp_d": 13.0
+  },
+  {
+    "pair": "h24-search:h25-search",
+    "ix": 4,
+    "white": true,
+    "score": 1.0,
+    "plies": 112,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 14.0,
+    "opp_d": 14.0
+  },
+  {
+    "pair": "h24-search:h25-search",
+    "ix": 4,
+    "white": false,
+    "score": 0.0,
+    "plies": 142,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 13,
+    "opp_d": 13
+  },
+  {
+    "pair": "h24-search:h25-search",
+    "ix": 5,
+    "white": true,
+    "score": 0.0,
+    "plies": 68,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 11.0,
+    "opp_d": 12.0
+  },
+  {
+    "pair": "h24-search:h25-search",
+    "ix": 5,
+    "white": false,
+    "score": 1.0,
+    "plies": 192,
+    "term": "ADJUDICATED",
+    "cp": -9996,
+    "cand_d": 13.0,
+    "opp_d": 14.0
+  },
+  {
+    "pair": "h24-search:h25-search",
+    "ix": 6,
+    "white": true,
+    "score": 0.0,
+    "plies": 194,
+    "term": "ADJUDICATED",
+    "cp": -347,
+    "cand_d": 14,
+    "opp_d": 14
+  },
+  {
+    "pair": "h24-search:h25-search",
+    "ix": 6,
+    "white": false,
+    "score": 1.0,
+    "plies": 62,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 13,
+    "opp_d": 12
+  },
+  {
+    "pair": "h24-search:h25-search",
+    "ix": 7,
+    "white": true,
+    "score": 1.0,
+    "plies": 146,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 14,
+    "opp_d": 13
+  },
+  {
+    "pair": "h24-search:h25-search",
+    "ix": 7,
+    "white": false,
+    "score": 0.0,
+    "plies": 102,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 13,
+    "opp_d": 13
+  },
+  {
+    "pair": "h24-search:h25-search",
+    "ix": 8,
+    "white": true,
+    "score": 0.0,
+    "plies": 135,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 12,
+    "opp_d": 13.0
+  },
+  {
+    "pair": "h24-search:h25-search",
+    "ix": 8,
+    "white": false,
+    "score": 0.0,
+    "plies": 30,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 10,
+    "opp_d": 13
+  },
+  {
+    "pair": "h24-search:h25-search",
+    "ix": 9,
+    "white": true,
+    "score": 0.5,
+    "plies": 194,
+    "term": "ADJUDICATED",
+    "cp": -1,
+    "cand_d": 12,
+    "opp_d": 12
+  },
+  {
+    "pair": "h24-search:h25-search",
+    "ix": 9,
+    "white": false,
+    "score": 1.0,
+    "plies": 162,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 12,
+    "opp_d": 12
+  },
+  {
+    "pair": "h24-search:h25-search",
+    "ix": 10,
+    "white": true,
+    "score": 1.0,
+    "plies": 117,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 14,
+    "opp_d": 13.0
+  },
+  {
+    "pair": "h24-search:h25-search",
+    "ix": 10,
+    "white": false,
+    "score": 0.5,
+    "plies": 144,
+    "term": "INSUFFICIENT_MATERIAL",
+    "cp": null,
+    "cand_d": 12.0,
+    "opp_d": 12.0
+  }
+]

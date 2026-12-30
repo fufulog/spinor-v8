@@ -1,0 +1,30 @@
+    if (q->found && q->found->len[0]) {
+        // Match lengths and directions are known from the prefix. Never use
+        // agreement with the true next byte as a feature at this step.
+        const WFound *f=q->found;
+        unsigned best=f->len[0],second=f->len[1];
+        int sum=0,count=0,top=0,ntop=0,near=0,nnear=0,first=0;
+        for(int j=0;j<SRC_K && f->len[j];j++) {
+            int h=side(f->next[j],start,half);
+            if (!h) continue;
+            if (!first) first=h;
+            sum+=h;count++;
+            if (f->len[j]==best) {top+=h;ntop++;}
+            if (f->len[j]+2u>=best) {near+=h;nnear++;}
+        }
+        float v=top/(ntop+.5f),u=sum/(count+1.f),a=near/(nnear+1.f);
+        float first_dir=side(f->next[0],start,half);
+        float b=(best>=8)+(best>=12)+(best>=20)+(best>=32)+(best>=64);
+        x[80]=v; x[81]=u; x[82]=a; x[83]=first_dir*.5f;
+        x[84]=v*(best>=8); x[85]=v*(best>=12);x[86]=v*(best>=20);
+        x[87]=v*(best>=32); x[88]=v*(best>=64); x[89]=v*(best==SRC_MAX);
+        x[90]=v*(best>second); x[91]=v*(best>=second+4);x[92]=v*(best>=second+16);
+        x[93]=u*(best>=8); x[94]=u*(best>=16);x[95]=a*(best>=12);
+        x[96]=v*(ntop>1);x[97]=v*(ntop>=4);x[98]=v*(ntop>=12);
+        x[99]=u*(count==SRC_K); x[100]=u*(count==abs(sum));
+        x[101]=.5f*first; x[102]=count/(float)SRC_K;x[103]=ntop/(float)SRC_K;
+        x[104]=x[49]*(b*.2f);x[105]=x[49]*(ntop>0);x[106]=x[49]*x[102];
+        x[107]=.5f*v*(v*base<0); x[108]=x[50]*v; x[109]=x[52]*v;
+        x[110]=v*(votes==0); x[111]=u*(votes==0);
+    }
+    unsigned mode=(w->flags&W_SYMBOL)?

@@ -1,0 +1,6 @@
+gcc -std=c11 -O3 -march=native -fno-math-errno -Wall -Wextra -Werror  loop/algebra.c -lm -o runs/loop/build/algebra
+gcc -std=c11 -O3 -march=native -fno-math-errno -Wall -Wextra -Werror -DSINGLE loop/algebra.c -lm -o runs/loop/build/algebra32
+runs/loop/build/algebra
+fp64: 48 blocks, length 64, width 32, max |delta c| 2.22477863e-16, max |delta y| 2.29927765e-16
+runs/loop/build/algebra32
+fp32: 48 blocks, length 64, width 32, max |delta c| 1.19572534e-07, max |delta y| 1.24894489e-07

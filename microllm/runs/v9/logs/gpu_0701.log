@@ -1,0 +1,8 @@
+2026-12-28T07:01:58.142375+00:00
+0000:01:00.0 runtime_status error
+Unable to determine the device handle for GPU0: 0000:01:00.0: Unknown Error
+No devices were found
+nvidia-smi status 6
+driver library 13050
+cuInit returned 100 (b'CUDA_ERROR_NO_DEVICE')
+make: *** [v9/Makefile:195: gpu-check] Error 1

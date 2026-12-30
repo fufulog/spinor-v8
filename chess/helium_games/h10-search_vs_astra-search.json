@@ -1,0 +1,222 @@
+[
+  {
+    "pair": "h10-search:astra-search",
+    "ix": 1,
+    "white": true,
+    "score": 0.0,
+    "plies": 82,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 15,
+    "opp_d": 17
+  },
+  {
+    "pair": "h10-search:astra-search",
+    "ix": 1,
+    "white": false,
+    "score": 0.0,
+    "plies": 91,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 15,
+    "opp_d": 18.0
+  },
+  {
+    "pair": "h10-search:astra-search",
+    "ix": 2,
+    "white": true,
+    "score": 0.0,
+    "plies": 71,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 15,
+    "opp_d": 19.0
+  },
+  {
+    "pair": "h10-search:astra-search",
+    "ix": 2,
+    "white": false,
+    "score": 0.0,
+    "plies": 82,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 14,
+    "opp_d": 18
+  },
+  {
+    "pair": "h10-search:astra-search",
+    "ix": 3,
+    "white": true,
+    "score": 0.0,
+    "plies": 84,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 16.0,
+    "opp_d": 19.0
+  },
+  {
+    "pair": "h10-search:astra-search",
+    "ix": 3,
+    "white": false,
+    "score": 0.0,
+    "plies": 65,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 15.0,
+    "opp_d": 18
+  },
+  {
+    "pair": "h10-search:astra-search",
+    "ix": 4,
+    "white": true,
+    "score": 1.0,
+    "plies": 148,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 16.0,
+    "opp_d": 17.0
+  },
+  {
+    "pair": "h10-search:astra-search",
+    "ix": 4,
+    "white": false,
+    "score": 0.0,
+    "plies": 100,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 15.0,
+    "opp_d": 19.0
+  },
+  {
+    "pair": "h10-search:astra-search",
+    "ix": 5,
+    "white": true,
+    "score": 0.0,
+    "plies": 94,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 15,
+    "opp_d": 17
+  },
+  {
+    "pair": "h10-search:astra-search",
+    "ix": 5,
+    "white": false,
+    "score": 0.0,
+    "plies": 105,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 16.0,
+    "opp_d": 18
+  },
+  {
+    "pair": "h10-search:astra-search",
+    "ix": 6,
+    "white": true,
+    "score": 0.0,
+    "plies": 106,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 15,
+    "opp_d": 17
+  },
+  {
+    "pair": "h10-search:astra-search",
+    "ix": 6,
+    "white": false,
+    "score": 0.0,
+    "plies": 105,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 15.0,
+    "opp_d": 17
+  },
+  {
+    "pair": "h10-search:astra-search",
+    "ix": 7,
+    "white": true,
+    "score": 0.0,
+    "plies": 73,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 14.0,
+    "opp_d": 19
+  },
+  {
+    "pair": "h10-search:astra-search",
+    "ix": 7,
+    "white": false,
+    "score": 0.0,
+    "plies": 96,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 16.0,
+    "opp_d": 18.0
+  },
+  {
+    "pair": "h10-search:astra-search",
+    "ix": 8,
+    "white": true,
+    "score": 0.0,
+    "plies": 69,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 15.0,
+    "opp_d": 18
+  },
+  {
+    "pair": "h10-search:astra-search",
+    "ix": 8,
+    "white": false,
+    "score": 0.0,
+    "plies": 74,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 14,
+    "opp_d": 18
+  },
+  {
+    "pair": "h10-search:astra-search",
+    "ix": 9,
+    "white": true,
+    "score": 0.0,
+    "plies": 80,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 15.0,
+    "opp_d": 18.0
+  },
+  {
+    "pair": "h10-search:astra-search",
+    "ix": 9,
+    "white": false,
+    "score": 0.0,
+    "plies": 69,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 14.0,
+    "opp_d": 17
+  },
+  {
+    "pair": "h10-search:astra-search",
+    "ix": 10,
+    "white": true,
+    "score": 0.0,
+    "plies": 86,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 15,
+    "opp_d": 18
+  },
+  {
+    "pair": "h10-search:astra-search",
+    "ix": 10,
+    "white": false,
+    "score": 0.0,
+    "plies": 87,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 16,
+    "opp_d": 18.0
+  }
+]

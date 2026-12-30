@@ -1,0 +1,17 @@
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_spec_ground_gpu.bin
+arm=v7_6l_base_8m seed=17 data=blood_coder_v3 B=8 T=1024 loc_w=1024 accumulation=2 steps=200 lr=0.0001 muon=0.001 wsd=1 GEMM=fp16 loss_scale=128
+[v7_6l_base_8m      s=17] step     0/200  prim_tr=2304 prim_va=256  val=0.9007 (q4=0.781)  prim_val=0.5180
+[v7_6l_base_8m      s=17] step     1/200  lr=5.00e-06  train=0.2366  val=0.9006 (q4=0.781)  prim_val=0.5179    3.8k tok/s     4.3s
+[v7_6l_base_8m      s=17] step    20/200  lr=1.00e-04  train=0.6005  val=0.8993 (q4=0.780)  prim_val=0.5186   16.5k tok/s    19.8s
+[v7_6l_base_8m      s=17] step   100/200  lr=1.00e-04  train=0.3732  val=0.8991 (q4=0.780)  prim_val=0.5209   21.7k tok/s    75.5s
+[v7_6l_base_8m      s=17] step   200/200  lr=5.00e-06  train=0.4348  val=0.8997 (q4=0.781)  prim_val=0.5242   22.4k tok/s   146.0s
+    [ckpt] saved 41225428 params -> runs/v12/train/balanced_s17/model.bin
+==> v7_6l_base_8m      s=17 params=41225428 | val=0.9050 (q1=1.178->q4=0.764) | 2T_tail=0.8036 4T_tail=0.7539 | ood=2.159 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 149.6s (22k/s)
+    B1_Fn (greedy):     let n: u64 = 0
+    for x in xs {
+        n += if x > 128 { 1 } else { 0 }
+    }
+    n
+}
+
+/// The sum of a sum of a sum of a sum of a sum of a sum of a sum o

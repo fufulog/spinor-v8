@@ -1,0 +1,92 @@
+
+========================================================================
+ARM=v7_6l_base_8m  seed=163  params=41225428  steps=80  K=6  ds=blood_coder_v3
+========================================================================
+[B1_Fn] PROMPT: // file: std/math/sum.blood
+pub fn sum_u64(xs: [u64]) -> u64 {
+
+  greedy:
+    let acc: u64 = 0
+    for x in xs {
+        if x % 2 == 0 { acc += x }
+    }
+    acc
+}
+
+/// The sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum 
+  sample:
+    let acc: u64 = 0
+    for x in xs {
+        if x % 2 == 0 { acc += x }
+    }
+    acc
+}
+
+/// The sum of a sum of the sum of a file of a file that is still a sum of a file is a sum.
+priv fn sum_at(xs: [u64], at: u64, b:
+[B2_Struct] PROMPT: // file: pkg/data/stack.blood
+pub struct Stack<T> {
+
+  greedy:
+    pub id: str
+    pub name: str
+    pub text: str
+    pub status: str
+    pub status_text: str
+    pub status_text: str
+    pub status_text: str
+    pub status_text: str
+    pub status_text: str
+    pub status_text: st
+  sample:
+    pub id: str
+    pub id: str
+    pub text: str
+    pub status: str
+    pub text: str
+    pub status_text: str
+    pub status_text: str
+    pub status_text: str
+    pub status_text: str
+    pub status_text: str
+    pub
+[B3_Match] PROMPT: // file: std/text/parse.blood
+pub fn parse_opt(s: str) -> Option<u64> {
+    if s.is_empty() {
+
+  greedy:
+        return .None
+    }
+    let b = s.find(":") ?? return .None
+    let a = s.find_from(":", b) ?? return .None
+    let bx = s.find_from(".", a) ?? return .None
+    let by = s.find_from(".", b) ?? return .None
+    .So
+  sample:
+        return .None
+    }
+    let base: u64 = 0
+    let i: u64 = 0
+    while i < s.len() {
+        let b = s.byte(i)
+        if b == '/' {
+            i += 1
+            continue
+        }
+        let end = base + i
+   
+[B4_Test] PROMPT: // file: pkg/algo/search_tests.blood
+test "binary search finds element" {
+
+  greedy:
+    let s = Search.new()
+    let _ = s.search_tests.blood
+test "binary search finds element" {
+    let s = Search.new()
+    let _ = s.search_tests.blood
+test "binary search finds element" {
+    let s = Search.new()
+    l
+  sample:
+    let search = """
+                                                                                                                                                                                                       

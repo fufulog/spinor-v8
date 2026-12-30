@@ -1,0 +1,10 @@
+[ckpt] loaded 38750446 params <- ckpts/blood_v65_sft_1k.bin
+code_v6: tasks=18 draws=8 policy=0 z4_guard=0 seed=42 total_bytes=22170 elapsed=2.283s (9711.0 B/s)
+[ckpt] loaded 38750446 params <- ckpts/blood_v65_sft_1k.bin
+code_v6: tasks=18 draws=8 policy=1 z4_guard=0 seed=42 total_bytes=20626 elapsed=2.149s (9598.1 B/s)
+[ckpt] loaded 38750446 params <- ckpts/blood_v65_sft_1k.bin
+code_v6: tasks=18 draws=8 policy=1 z4_guard=1 seed=42 total_bytes=20702 elapsed=2.175s (9518.3 B/s)
+arm                  checked   passed   chk_d0   any_chk  any_pass  solved_tasks
+v6_muted             17/144    1/144    2/18     9/18      1/18    ['binary_search']
+v6_live_ridge        27/144    0/144    3/18     9/18      0/18    []
+v6_live_z4guard      27/144    0/144    3/18     9/18      0/18    []

@@ -1,0 +1,327 @@
+/// Unified Pure-Blood CLI for our zero-Python Spinor Transformer training & eval stack.
+///
+/// Subcommands:
+///   spinor_train gauntlet [--steps N] [--batch B] [--seq T] [--lr F] [--muon-lr F]
+///                         [--sched wsd|cos] [--seed S] [--dataset D] [--out PATH]
+///                         [--fp16] [--arm NAME ...]
+///   spinor_train leaderboard [JSONL_PATH]
+///   spinor_train eval  [--engine v1|v2] [--arm A] [--ckpt PATH] [--k N] [--rep-pen F]
+///                      [--init-state PATH] [--verify-refs]
+///   spinor_train probe [--engine v1|v2] [--arm A] [--ckpt PATH] [--k N] [--rep-pen F]
+///                      [--init-state PATH] [--verify-refs]
+///   spinor_train pack-corpus [--out PATH] [--official-reps N] [--spinor-reps N]
+///                            [--guide-reps N] [--seed S]
+///   spinor_train pack-curriculum [--seed S] [--short-max N] [--long-min N]
+///   spinor_train soup --out PATH CKPT1 CKPT2 ...
+///   spinor_train daughter-prompts > PROMPTS
+///   spinor_train daughter-grade FRESH_SANDBOX RESPONSES DRAWS
+///   spinor_train mine-sft    [--out PATH] [--spinor-reps N] [--seed S]
+///   spinor_train pi    [--self-test] [--serve-test] [--engine v1|v2] [--arm A]
+///                      [--ckpt PATH] [--init-state PATH]
+namespace spinor_train
+
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Env, std.sys.Stdio, std.sys.Process } {
+    let args: Vec<str> = std.os.args()
+    if args.len() == 0u64 {
+        out_print("Usage: spinor_train <gauntlet|leaderboard|eval|probe|daughter-prompts|daughter-grade|pack-corpus|mine-sft|pi> [opts]\n")
+        return 1u8
+    }
+    let cmd: str = args[0].clone()
+    if cmd == "daughter-prompts" && args.len() == 1u64 {
+        return emit_daughter_prompts()
+    }
+    if cmd == "daughter-grade" && args.len() == 4u64 {
+        return grade_daughter(args[1], args[2], parse_u64_default(args[3], 0u64))
+    }
+    if cmd == "leaderboard" {
+        let path: str = if args.len() >= 2u64 { args[1].clone() } else { "$BASE_DIR/runs/stage9a_v2_blood.jsonl" }
+        let recs: Vec<RunRec> = load_jsonl(path)
+        let order: Vec<str> = default_stage9a_arms()
+        out_print(format_leaderboard(recs.view_of(), order.view_of()))
+        return 0u8
+    }
+    if cmd == "gauntlet" {
+        let cfg: GauntletCfg = GauntletCfg {
+            steps: "1500",
+            batch: "32",
+            seq: "512",
+            lr: "3e-3",
+            muon_lr: "0.03",
+            sched: "wsd",
+            seed: "0",
+            dataset: "blood_v3",
+            out_path: "$BASE_DIR/runs/stage9a_v2_blood.jsonl",
+            samples_path: "$BASE_DIR/runs/samples_stage9a_v2.txt",
+            use_fp16: false,
+            arms: [],
+        }
+        let i: u64 = 1u64
+        while i < args.len() {
+            let fl: str = args[i].clone()
+            if fl == "--steps" && i + 1u64 < args.len() {
+                cfg.steps = args[i + 1u64].clone()
+                i += 2u64
+            } else if fl == "--batch" && i + 1u64 < args.len() {
+                cfg.batch = args[i + 1u64].clone()
+                i += 2u64
+            } else if fl == "--seq" && i + 1u64 < args.len() {
+                cfg.seq = args[i + 1u64].clone()
+                i += 2u64
+            } else if fl == "--lr" && i + 1u64 < args.len() {
+                cfg.lr = args[i + 1u64].clone()
+                i += 2u64
+            } else if fl == "--muon-lr" && i + 1u64 < args.len() {
+                cfg.muon_lr = args[i + 1u64].clone()
+                i += 2u64
+            } else if fl == "--sched" && i + 1u64 < args.len() {
+                cfg.sched = args[i + 1u64].clone()
+                i += 2u64
+            } else if fl == "--seed" && i + 1u64 < args.len() {
+                cfg.seed = args[i + 1u64].clone()
+                i += 2u64
+            } else if fl == "--dataset" && i + 1u64 < args.len() {
+                cfg.dataset = args[i + 1u64].clone()
+                i += 2u64
+            } else if fl == "--out" && i + 1u64 < args.len() {
+                cfg.out_path = args[i + 1u64].clone()
+                i += 2u64
+            } else if fl == "--samples" && i + 1u64 < args.len() {
+                cfg.samples_path = args[i + 1u64].clone()
+                i += 2u64
+            } else if fl == "--fp16" || fl == "--bf16" {
+                cfg.use_fp16 = true
+                i += 1u64
+            } else if fl == "--arm" && i + 1u64 < args.len() {
+                cfg.arms.push(args[i + 1u64].clone())
+                i += 2u64
+            } else {
+                out_print("Unknown flag: $fl\n")
+                return 1u8
+            }
+        }
+        if cfg.arms.len() == 0u64 {
+            cfg.arms = default_stage9a_arms()
+        }
+        return run_gauntlet(cfg)
+    }
+    if cmd == "eval" || cmd == "probe" {
+        let engine_bin: str = ENGINE_V1
+        let arm: str = "tri_r32_boltz_10m"
+        let ckpt: str = "$BASE_DIR/ckpts/blood_10m_m3.bin"
+        let k_draws: u64 = if cmd == "probe" { 4u64 } else { 8u64 }
+        let rep_pen: str = "1.18"
+        let init_state: str = ""
+        let verify_refs: bool = false
+        let i: u64 = 1u64
+        while i < args.len() {
+            let fl: str = args[i].clone()
+            if fl == "--engine" && i + 1u64 < args.len() {
+                let ev: str = args[i + 1u64].clone()
+                engine_bin = if ev == "v2" { ENGINE_V2 } else { ENGINE_V1 }
+                i += 2u64
+            } else if fl == "--arm" && i + 1u64 < args.len() {
+                arm = args[i + 1u64].clone()
+                i += 2u64
+            } else if fl == "--ckpt" && i + 1u64 < args.len() {
+                ckpt = args[i + 1u64].clone()
+                i += 2u64
+            } else if fl == "--k" && i + 1u64 < args.len() {
+                k_draws = try {
+                    std.num.parse_u64(args[i + 1u64])?
+                } catch {
+                    std.Malformed { .. } => k_draws
+                    std.Overflow { .. } => k_draws
+                }
+                i += 2u64
+            } else if fl == "--rep-pen" && i + 1u64 < args.len() {
+                rep_pen = args[i + 1u64].clone()
+                i += 2u64
+            } else if fl == "--init-state" && i + 1u64 < args.len() {
+                init_state = args[i + 1u64].clone()
+                i += 2u64
+            } else if fl == "--verify-refs" {
+                verify_refs = true
+                i += 1u64
+            } else {
+                out_print("Unknown flag: $fl\n")
+                return 1u8
+            }
+        }
+        let tasks: Vec<BloodTask> = if cmd == "probe" { research_kernel_tasks() } else { benchmark_tasks() }
+        let ecfg: EvalCfg = EvalCfg {
+            engine_bin: engine_bin,
+            arm: arm,
+            ckpt: ckpt,
+            k_draws: k_draws,
+            rep_pen: rep_pen,
+            init_state: init_state,
+            verify_refs: verify_refs,
+        }
+        return run_blood_eval(tasks.view_of(), ecfg)
+    }
+    if cmd == "pack-corpus" {
+        let cfg: CorpusCfg = CorpusCfg {
+            data_dir: "$BASE_DIR/data",
+            spinor_dir: "$BASE_DIR/blood_spinor",
+            out_path: "$BASE_DIR/data/blood_train_v4.bin",
+            official_reps: 2u64,
+            spinor_reps: 80u64,
+            guide_reps: 40u64,
+            seed: 1337u64,
+        }
+        let i: u64 = 1u64
+        while i < args.len() {
+            let fl: str = args[i].clone()
+            if fl == "--out" && i + 1u64 < args.len() {
+                cfg.out_path = args[i + 1u64].clone()
+                i += 2u64
+            } else if fl == "--official-reps" && i + 1u64 < args.len() {
+                cfg.official_reps = parse_u64_default(args[i + 1u64], cfg.official_reps)
+                i += 2u64
+            } else if fl == "--spinor-reps" && i + 1u64 < args.len() {
+                cfg.spinor_reps = parse_u64_default(args[i + 1u64], cfg.spinor_reps)
+                i += 2u64
+            } else if fl == "--guide-reps" && i + 1u64 < args.len() {
+                cfg.guide_reps = parse_u64_default(args[i + 1u64], cfg.guide_reps)
+                i += 2u64
+            } else if fl == "--seed" && i + 1u64 < args.len() {
+                cfg.seed = parse_u64_default(args[i + 1u64], cfg.seed)
+                i += 2u64
+            } else {
+                out_print("Unknown flag: $fl\n")
+                return 1u8
+            }
+        }
+        return pack_blood_corpus(cfg)
+    }
+    if cmd == "pack-curriculum" {
+        let cfg: CurriculumCfg = CurriculumCfg {
+            data_dir: "$BASE_DIR/data",
+            spinor_dir: "$BASE_DIR/blood_spinor",
+            seed: 2026u64,
+            short_max_bytes: 3200u64,
+            long_min_bytes: 4096u64,
+        }
+        let i: u64 = 1u64
+        while i < args.len() {
+            let fl: str = args[i].clone()
+            if fl == "--seed" && i + 1u64 < args.len() {
+                cfg.seed = parse_u64_default(args[i + 1u64], cfg.seed)
+                i += 2u64
+            } else if fl == "--short-max" && i + 1u64 < args.len() {
+                cfg.short_max_bytes = parse_u64_default(args[i + 1u64], cfg.short_max_bytes)
+                i += 2u64
+            } else if fl == "--long-min" && i + 1u64 < args.len() {
+                cfg.long_min_bytes = parse_u64_default(args[i + 1u64], cfg.long_min_bytes)
+                i += 2u64
+            } else {
+                out_print("Unknown flag: $fl\n")
+                return 1u8
+            }
+        }
+        return pack_blood_curriculum(cfg)
+    }
+    if cmd == "soup" {
+        let out_path: str = ""
+        let ckpts: Vec<str> = []
+        let i: u64 = 1u64
+        while i < args.len() {
+            let fl: str = args[i].clone()
+            if fl == "--out" && i + 1u64 < args.len() {
+                out_path = args[i + 1u64].clone()
+                i += 2u64
+            } else {
+                ckpts.push(fl)
+                i += 1u64
+            }
+        }
+        if out_path.is_empty() || ckpts.len() < 2u64 {
+            out_print("Usage: spinor_train soup --out MERGED.bin CKPT1.bin CKPT2.bin ...\n")
+            return 1u8
+        }
+        return soup_checkpoints(out_path, ckpts.view_of())
+    }
+    if cmd == "mine-sft" {
+        let cfg: SftMineCfg = SftMineCfg {
+            data_dir: "$BASE_DIR/data",
+            spinor_dir: "$BASE_DIR/blood_spinor",
+            out_path: "$BASE_DIR/data/blood_sft_v2.bin",
+            spinor_reps: 40u64,
+            seed: 2026u64,
+        }
+        let i: u64 = 1u64
+        while i < args.len() {
+            let fl: str = args[i].clone()
+            if fl == "--out" && i + 1u64 < args.len() {
+                cfg.out_path = args[i + 1u64].clone()
+                i += 2u64
+            } else if fl == "--spinor-reps" && i + 1u64 < args.len() {
+                cfg.spinor_reps = parse_u64_default(args[i + 1u64], cfg.spinor_reps)
+                i += 2u64
+            } else if fl == "--seed" && i + 1u64 < args.len() {
+                cfg.seed = parse_u64_default(args[i + 1u64], cfg.seed)
+                i += 2u64
+            } else {
+                out_print("Unknown flag: $fl\n")
+                return 1u8
+            }
+        }
+        return run_mine_sft(cfg)
+    }
+    if cmd == "pi" {
+        let do_self: bool = false
+        let do_serve: bool = false
+        let scfg: ServeCfg = ServeCfg {
+            engine_bin: ENGINE_V1,
+            arm: "tri_r32_boltz_10m",
+            ckpt: "$BASE_DIR/ckpts/blood_10m_m3.bin",
+            init_state: "",
+        }
+        let i: u64 = 1u64
+        while i < args.len() {
+            let fl: str = args[i].clone()
+            if fl == "--self-test" {
+                do_self = true
+                i += 1u64
+            } else if fl == "--serve-test" {
+                do_serve = true
+                i += 1u64
+            } else if fl == "--engine" && i + 1u64 < args.len() {
+                let ev: str = args[i + 1u64].clone()
+                scfg.engine_bin = if ev == "v2" { ENGINE_V2 } else { ENGINE_V1 }
+                i += 2u64
+            } else if fl == "--arm" && i + 1u64 < args.len() {
+                scfg.arm = args[i + 1u64].clone()
+                i += 2u64
+            } else if fl == "--ckpt" && i + 1u64 < args.len() {
+                scfg.ckpt = args[i + 1u64].clone()
+                i += 2u64
+            } else if fl == "--init-state" && i + 1u64 < args.len() {
+                scfg.init_state = args[i + 1u64].clone()
+                i += 2u64
+            } else {
+                out_print("Unknown flag: $fl\n")
+                return 1u8
+            }
+        }
+        if do_self {
+            let rc: u8 = run_pi_self_test()
+            if rc != 0u8 {
+                return rc
+            }
+        }
+        if do_serve {
+            let rc: u8 = run_pi_serve_test(scfg)
+            if rc != 0u8 {
+                return rc
+            }
+        }
+        if !do_self && !do_serve {
+            out_print("Usage: spinor_train pi [--self-test] [--serve-test] [--ckpt PATH] [--init-state PATH]\n")
+            return 1u8
+        }
+        return 0u8
+    }
+    out_print("Unknown subcommand: $cmd\n")
+    1u8
+}

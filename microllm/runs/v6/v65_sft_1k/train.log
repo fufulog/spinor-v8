@@ -1,0 +1,25 @@
+[ckpt] loaded 38750446 params <- ckpts/blood_v65_full_6k.bin
+arm=v6_prior_rot1_5m seed=0 data=blood_sft_clean B=8 T=1024 accumulation=2 steps=1000 lr=0.0004 muon=0.004 wsd=1 GEMM=fp16 loss_scale=128
+[v6_prior_rot1_5m   s=0] step    1/1000  train_bpb=1.1486    20.1k tok/s    0.8s
+[v6_prior_rot1_5m   s=0] step   20/1000  train_bpb=1.1863    33.9k tok/s    9.7s
+[v6_prior_rot1_5m   s=0] step  100/1000  train_bpb=0.9651    33.3k tok/s   49.2s
+[v6_prior_rot1_5m   s=0] step  200/1000  train_bpb=0.8673    33.2k tok/s   98.8s
+    [ckpt] saved 38750446 params -> ckpts/blood_v65_sft_1k.bin
+[v6_prior_rot1_5m   s=0] step  400/1000  train_bpb=0.8736    33.0k tok/s  198.8s
+    [ckpt] saved 38750446 params -> ckpts/blood_v65_sft_1k.bin
+[v6_prior_rot1_5m   s=0] step  600/1000  train_bpb=0.8908    33.0k tok/s  298.2s
+    [ckpt] saved 38750446 params -> ckpts/blood_v65_sft_1k.bin
+[v6_prior_rot1_5m   s=0] step  800/1000  train_bpb=0.8760    33.0k tok/s  396.8s
+    [ckpt] saved 38750446 params -> ckpts/blood_v65_sft_1k.bin
+[v6_prior_rot1_5m   s=0] step 1000/1000  train_bpb=0.7979    32.9k tok/s  497.4s
+    [ckpt] saved 38750446 params -> ckpts/blood_v65_sft_1k.bin
+==> v6_prior_rot1_5m   s=0 params=38750446 | val=0.9592 (q1=1.238->q4=0.813) | 2T_tail=0.8544 4T_tail=0.7946 | ood=2.214 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 497.5s (33k/s)
+    B1_Fn (greedy):     let n: u64 = 0
+    for i in 0..xs.len() {
+        let x: u64 = xs[i]
+        if x < 0 || x >= n { break }
+        n += 1
+    }
+    n
+}
+

@@ -1,0 +1,28 @@
+[ckpt] loaded 27504006 params <- runs/v8/pretrain_12l_27m/seg3b_9000.bin
+[opt] loaded m+v (27504006 params) <- runs/v8/pretrain_12l_27m/seg3b_9000.opt
+arm=v8_12l_d256_f896_ng65k seed=105 data=blood_v5 B=4 T=1024 loc_w=1024 accumulation=4 steps=1500 lr=0.0015 muon=0.015 wsd=1 GEMM=fp16 loss_scale=128
+[v8_12l_d256_f896_ng65k s=105] step     0/1500  val=0.9007 (q4=0.771)  [init=runs/v8/pretrain_12l_27m/seg3b_9000.bin]
+[v8_12l_d256_f896_ng65k s=105] step     1/1500  lr=1.50e-03  train=0.7386  val=0.8997 (q4=0.768)    6.9k tok/s     2.4s
+[v8_12l_d256_f896_ng65k s=105] step    20/1500  lr=1.34e-03  train=0.7453  val=0.9003 (q4=0.774)   12.5k tok/s    26.2s
+[v8_12l_d256_f896_ng65k s=105] step   100/1500  lr=1.13e-03  train=0.7173  val=0.8961 (q4=0.766)   13.2k tok/s   124.4s
+[v8_12l_d256_f896_ng65k s=105] step   250/1500  lr=9.19e-04  train=0.7179  val=0.8803 (q4=0.751)   13.3k tok/s   307.8s
+[v8_12l_d256_f896_ng65k s=105] step   500/1500  lr=6.78e-04  train=0.8667  val=0.8683 (q4=0.743)   13.4k tok/s   612.5s
+    [ckpt] saved 27504006 params -> runs/v8/pretrain_12l_27m/v8_base_pure_10500.bin
+[v8_12l_d256_f896_ng65k s=105] step   750/1500  lr=4.93e-04  train=0.7134  val=0.8624 (q4=0.730)   13.4k tok/s   917.2s
+[v8_12l_d256_f896_ng65k s=105] step  1000/1500  lr=3.37e-04  train=0.7189  val=0.8556 (q4=0.727)   13.4k tok/s  1222.0s
+    [ckpt] saved 27504006 params -> runs/v8/pretrain_12l_27m/v8_base_pure_10500.bin
+[v8_12l_d256_f896_ng65k s=105] step  1250/1500  lr=1.99e-04  train=0.7515  val=0.8503 (q4=0.721)   13.4k tok/s  1526.7s
+[v8_12l_d256_f896_ng65k s=105] step  1500/1500  lr=7.50e-05  train=0.7813  val=0.8479 (q4=0.719)   13.4k tok/s  1831.3s
+    [ckpt] saved 27504006 params -> runs/v8/pretrain_12l_27m/v8_base_pure_10500.bin
+  [LOCKED TEST] T=1024: 0.83392 | 2T(2048)_tail: 0.68779 | 4T(4096)_tail: 0.76719
+==> v8_12l_d256_f896_ng65k s=105 params=27504006 | val=0.8521 (q1=1.134->q4=0.706) | 2T_tail=0.7439 4T_tail=0.6882 | ood=2.082 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 1832.2s (13k/s)
+    B1_Fn (greedy):     let n = xs.len()
+    let out: u64 = 0u64
+    for i in 0u64..n {
+        let b = xs[i]
+        out = out ^ b
+    }
+    out
+}
+
+/// Returns the sum of `sum_u64

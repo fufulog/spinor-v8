@@ -1,0 +1,4 @@
+eval=0 count=106500+5500 too_short=216 reused=231 shared64=0
+expanded rows=128000 base=121581 pr=6419
+eval=1 count=1024+1024 too_short=29 reused=35 shared64=648
+confirm rows=2048 base=1024 base_shared32=131 pr=1024 pr_shared32=631

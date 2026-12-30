@@ -1,0 +1,11 @@
+2026-12-29T21:35:52Z GPU before process (name, MiB, load %, temp C, driver) NVIDIA GeForce RTX 5050 Laptop GPU, 417, 4, 66.97, 620.85.02 command ['./inference', 'legacy', '0', '16', '16', '0', '5', '6']
+GPU after_init global_used_MiB=522.0625
+[ckpt] loaded 27504006 params <- ../../../microllm/runs/v8/pretrain_12l_27m/v8_base_8k.bin
+params=27504006 VW=1024 nl=12 VState=29962528 VWeights=55699120 VBuf=6723920 VTMUDev=216 kernel=batched.cu
+GPU after_vinit global_used_MiB=1068.0625
+GPU after_vtmu global_used_MiB=1120.0625
+v6_tmu_attn_t1 num_regs=44 local_bytes_per_thread=0
+v6_tmu_attn_q4 num_regs=60 local_bytes_per_thread=0
+review_batch num_regs=38 local_bytes_per_thread=0
+GPU end global_used_MiB=1120.0625
+Elapsed 43.28s exit 0

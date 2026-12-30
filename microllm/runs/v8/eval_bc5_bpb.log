@@ -1,0 +1,7 @@
+[BC5 12L-8K BPB] ptx=runs/v8/build/v8_stream_8k.ptx docs=4 mode=T16 | all=0.49780 | 0-1K=0.83497 | 1K-4K=0.62427 | 4K-8K=0.31865 | acc=89.61% (4K-8K=93.12%) | 2.8s
+[BC5 12L-8K BPB] ptx=runs/v8/build/v8_stream_8k_bc5c.ptx docs=4 mode=T16 | all=0.50033 | 0-1K=0.83900 | 1K-4K=0.62633 | 4K-8K=0.32116 | acc=89.66% (4K-8K=93.10%) | 2.8s
+[BC5 12L-8K BPB] ptx=runs/v8/build/v8_stream_8k_bc5a.ptx docs=4 mode=T1 | all=0.49942 | 0-1K=0.83439 | 1K-4K=0.62600 | 4K-8K=0.32075 | acc=89.61% (4K-8K=93.12%) | 26.5s
+[BC5 12L-8K BPB] ptx=runs/v8/build/v8_stream_8k_bc5hyb.ptx docs=4 mode=T1 | all=0.49838 | 0-1K=0.83497 | 1K-4K=0.62446 | 4K-8K=0.31967 | acc=89.63% (4K-8K=93.10%) | 26.6s
+[BC5 12L-8K BPB] ptx=runs/v8/build/v8_stream_8k.ptx docs=4 mode=T16 | all=0.51655 | 0-1K=0.85228 | 1K-4K=0.64523 | 4K-8K=0.33610 | acc=89.33% (4K-8K=92.79%) | 2.8s
+[BC5 12L-8K BPB] ptx=runs/v8/build/v8_stream_8k_bc5a.ptx docs=4 mode=T1 | all=0.51877 | 0-1K=0.85315 | 1K-4K=0.64839 | 4K-8K=0.33795 | acc=89.25% (4K-8K=92.73%) | 26.6s
+[BC5 12L-8K BPB] ptx=runs/v8/build/v8_stream_8k_bc5hyb.ptx docs=4 mode=T1 | all=0.51748 | 0-1K=0.85228 | 1K-4K=0.64628 | 4K-8K=0.33718 | acc=89.27% (4K-8K=92.72%) | 26.6s

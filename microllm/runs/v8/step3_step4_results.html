@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Step 3 &amp; Step 4 Verified Results</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+    color: var(--foreground, #111827);
+    line-height: 1.45;
+    font-size: 13px;
+  }
+  .stack { display: flex; flex-direction: column; gap: 16px; }
+  .panel {
+    background: var(--card, #ffffff);
+    border: 1px solid var(--border, #e5e7eb);
+    border-radius: var(--radius, 8px);
+    padding: 16px;
+  }
+  .panel-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: var(--foreground, #111827);
+  }
+  .panel-sub {
+    font-size: 12px;
+    color: var(--muted-foreground, #6b7280);
+    margin-bottom: 12px;
+  }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (max-width: 600px) {
+    .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .kpi {
+    background: var(--card, #ffffff);
+    border: 1px solid var(--border, #e5e7eb);
+    border-radius: var(--radius, 8px);
+    padding: 12px;
+  }
+  .kpi-label {
+    font-size: 11px;
+    color: var(--muted-foreground, #6b7280);
+    margin-bottom: 4px;
+  }
+  .kpi-val {
+    font-size: 18px;
+    font-weight: 700;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    color: var(--foreground, #111827);
+  }
+  .kpi-note {
+    font-size: 11px;
+    color: var(--success, #16a34a);
+    margin-top: 2px;
+  }
+  .chart-wrap { width: 100%; overflow-x: auto; }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 11px;
+    color: var(--muted-foreground, #6b7280);
+    margin-top: 8px;
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+  .swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+  .tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .tab {
+    background: var(--secondary, #f3f4f6);
+    color: var(--secondary-foreground, #374151);
+    border: 1px solid var(--border, #e5e7eb);
+    border-radius: var(--radius, 6px);
+    padding: 4px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .tab.active {
+    background: var(--primary, #2563eb);
+    color: var(--primary-foreground, #ffffff);
+    border-color: var(--primary, #2563eb);
+  }
+  svg text { font-family: var(--font-mono, ui-monospace, monospace); }
+</style>
+</head>
+<body>
+<div class="stack">
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="kpi-label">SM 12.0 BC5 /43 Model Error</div>
+      <div class="kpi-val">4.08e-5</div>
+      <div class="kpi-note">652x tighter than /7 (0/259k viol)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">64 KiB Certified Decode</div>
+      <div class="kpi-val">548.4 B/s</div>
+      <div class="kpi-note">2.09x vs Dense BC5 (eps=1e-3)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Multi-Layer Head Audit</div>
+      <div class="kpi-val">0 / 12,288</div>
+      <div class="kpi-note">16x8K docs x 2 ckpts, 0 viol</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Step 3B 8K_tail Best (Arm 3)</div>
+      <div class="kpi-val">1.1656 BPB</div>
+      <div class="kpi-note">-0.0615 BPB vs Base (0 FLOPs)</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">Step 4 Route 2: Full 12-Layer 64 KiB Decode Throughput (RTX 5050 SM 12.0)</div>
+    <div class="panel-sub">Median of 5 repeats x 256 T=1 decodes at pos=65,024 (specialized zero-counter CUDA-Graph kernels; 0.17% cert metadata VRAM)</div>
+    <div class="tabs">
+      <button class="tab active" id="btn-stageb" onclick="setCkpt('stageb')">V8_P1v4_StageB_8K (Active 8K Coder)</button>
+      <button class="tab" id="btn-base" onclick="setCkpt('base')">V8_Base_8K (Pretrain Base)</button>
+    </div>
+    <div class="chart-wrap">
+      <svg id="chart-pareto" width="680" height="288" viewBox="0 0 680 288"></svg>
+    </div>
+    <div class="legend">
+      <span class="legend-item"><span class="swatch" style="background:var(--chart-2, #10b981)"></span>Certified Post-Decode BC5 (Ours, 0/12,288 viol)</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--chart-3, #f59e0b)"></span>Static SM120 /7 Bound (unit-norm only)</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--destructive, #ef4444)"></span>Unsound Heuristic (fails Astra 1.1719 quad)</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--chart-4, #6366f1)"></span>Dense BC5 / Vectorized FP16 (3.64x VRAM)</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">Step 3B: Complete 3x2 Parzival Factorial on Locked blood_test.bin (Lower BPB is Better)</div>
+    <div class="panel-sub">Iso-param (38.75M), iso-compute (400 steps, seed=501) trained at T=1024 + zero-shot loc_w=8192 length extrapolation</div>
+    <div class="chart-wrap">
+      <svg id="chart-step3" width="680" height="230" viewBox="0 0 680 230"></svg>
+    </div>
+    <div class="legend">
+      <span class="legend-item"><span class="swatch" style="background:var(--chart-2, #10b981)"></span>Arm 3: Vernier + Surv 0.05 (#1 all horizons)</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--chart-1, #3b82f6)"></span>Arm 4: Shared + Surv 0.05 (#2, best OOD)</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--chart-3, #f59e0b)"></span>Arm 1: Staggered-8H (no surv)</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--muted-foreground, #6b7280)"></span>Arm 0: Baseline Shared (no surv)</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--chart-4, #a855f7)"></span>Arm 2: Vernier only (no surv)</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--destructive, #ef4444)"></span>Arm 5: Staggered + Surv 0.05</span>
+    </div>
+  </div>
+</div>
+
+<script>
+const PARETO_DATA = {
+  stageb: [
+    { label: "Dense BC5 (exact)",      bps: 262.9, skip: "0.0% K",   cat: "ref" },
+    { label: "Lazy-V Only (-18)",      bps: 277.1, skip: "93.7% V",  cat: "heur" },
+    { label: "Vec FP16 (3.64x VRAM)",  bps: 412.0, skip: "1.59 GiB", cat: "ref" },
+    { label: "CertNoHot (1e-3)",       bps: 438.6, skip: "92.1% K",  cat: "ours" },
+    { label: "CertOurs (1e-5)",        bps: 483.1, skip: "93.8% K",  cat: "ours" },
+    { label: "Approx Both (unsound)",  bps: 516.0, skip: "92.3% K",  cat: "heur" },
+    { label: "CertOurs (1e-4)",        bps: 520.5, skip: "94.7% K",  cat: "ours" },
+    { label: "CertOurs (1e-3)",        bps: 548.4, skip: "95.3% K",  cat: "ours" },
+    { label: "CertOurs (1e-2)",        bps: 576.2, skip: "95.8% K",  cat: "ours" },
+    { label: "StaticB1.649 (1e-3)*",   bps: 577.7, skip: "94.8% K",  cat: "static" }
+  ],
+  base: [
+    { label: "Dense BC5 (exact)",      bps: 271.2, skip: "0.0% K",   cat: "ref" },
+    { label: "Lazy-V Only (-18)",      bps: 271.1, skip: "92.5% V",  cat: "heur" },
+    { label: "CertNoHot (1e-3)",       bps: 391.1, skip: "90.9% K",  cat: "ours" },
+    { label: "Vec FP16 (3.64x VRAM)",  bps: 412.0, skip: "1.59 GiB", cat: "ref" },
+    { label: "CertOurs (1e-5)",        bps: 429.8, skip: "92.5% K",  cat: "ours" },
+    { label: "Approx Both (unsound)",  bps: 462.0, skip: "91.1% K",  cat: "heur" },
+    { label: "CertOurs (1e-4)",        bps: 471.5, skip: "93.5% K",  cat: "ours" },
+    { label: "CertOurs (1e-3)",        bps: 509.7, skip: "94.4% K",  cat: "ours" },
+    { label: "StaticB1.649 (1e-3)*",   bps: 519.4, skip: "93.7% K",  cat: "static" },
+    { label: "CertOurs (1e-2)",        bps: 555.2, skip: "95.2% K",  cat: "ours" }
+  ]
+};
+
+function catColor(cat) {
+  if (cat === "ours")   return "var(--chart-2, #10b981)";
+  if (cat === "static") return "var(--chart-3, #f59e0b)";
+  if (cat === "heur")   return "var(--destructive, #ef4444)";
+  return "var(--chart-4, #6366f1)";
+}
+
+function renderPareto(key) {
+  const svg = document.getElementById("chart-pareto");
+  const rows = PARETO_DATA[key];
+  const padL = 160, padR = 190, padT = 10, rowH = 26;
+  const plotW = 680 - padL - padR;
+  const maxBps = 620;
+  let out = "";
+  for (let g = 0; g <= 600; g += 100) {
+    const x = padL + (g / maxBps) * plotW;
+    out += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + rows.length * rowH}" stroke="var(--border, #e5e7eb)" stroke-dasharray="2,3"/>`;
+    out += `<text x="${x}" y="${padT + rows.length * rowH + 14}" font-size="10" fill="var(--muted-foreground, #6b7280)" text-anchor="middle">${g}</text>`;
+  }
+  const denseBps = rows[0].bps;
+  rows.forEach((r, i) => {
+    const y = padT + i * rowH + 4;
+    const w = (r.bps / maxBps) * plotW;
+    const spd = (r.bps / denseBps).toFixed(2) + "x";
+    const bold = r.label.startsWith("CertOurs (1e-3)") || r.label.startsWith("CertOurs (1e-2)");
+    out += `<text x="${padL - 8}" y="${y + 13}" font-size="11" font-weight="${bold ? 700 : 400}" fill="var(--foreground, #111827)" text-anchor="end">${r.label}</text>`;
+    out += `<rect x="${padL}" y="${y}" width="${w.toFixed(1)}" height="18" rx="3" fill="${catColor(r.cat)}" fill-opacity="${bold ? 0.95 : 0.78}"/>`;
+    out += `<text x="${(padL + w + 6).toFixed(1)}" y="${y + 13}" font-size="10.5" font-weight="${bold ? 700 : 400}" fill="var(--foreground, #111827)">${r.bps.toFixed(1)} B/s (${spd}, ${r.skip})</text>`;
+  });
+  svg.innerHTML = out;
+}
+
+function setCkpt(key) {
+  document.getElementById("btn-stageb").classList.toggle("active", key === "stageb");
+  document.getElementById("btn-base").classList.toggle("active", key === "base");
+  renderPareto(key);
+}
+
+function renderStep3() {
+  const svg = document.getElementById("chart-step3");
+  const horizons = ["T=1024", "2K_tail", "4K_tail (8K)", "8K_tail (8K)"];
+  const series = [
+    { name: "Arm3", vals: [1.27474, 1.20746, 1.20259, 1.16557], color: "var(--chart-2, #10b981)", w: 2.8 },
+    { name: "Arm4", vals: [1.28702, 1.22126, 1.22223, 1.18252], color: "var(--chart-1, #3b82f6)", w: 2.2 },
+    { name: "Arm1", vals: [1.29448, 1.23106, 1.23908, 1.19580], color: "var(--chart-3, #f59e0b)", w: 1.9 },
+    { name: "Arm0", vals: [1.31973, 1.26692, 1.26975, 1.22711], color: "var(--muted-foreground, #6b7280)", w: 2.0, dash: "5,3" },
+    { name: "Arm2", vals: [1.33519, 1.29346, 1.29574, 1.25455], color: "var(--chart-4, #a855f7)", w: 1.7 },
+    { name: "Arm5", vals: [1.35775, 1.32096, 1.32274, 1.27528], color: "var(--destructive, #ef4444)", w: 1.7 }
+  ];
+  const padL = 48, padR = 104, padT = 16, padB = 34;
+  const W = 680 - padL - padR, H = 230 - padT - padB;
+  const yMin = 1.14, yMax = 1.38;
+  const xPos = i => padL + (i / (horizons.length - 1)) * W;
+  const yPos = v => padT + ((yMax - v) / (yMax - yMin)) * H;
+
+  let out = "";
+  for (let v = 1.15; v <= 1.36; v += 0.05) {
+    const y = yPos(v);
+    out += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${padL + W}" y2="${y.toFixed(1)}" stroke="var(--border, #e5e7eb)" stroke-dasharray="2,3"/>`;
+    out += `<text x="${padL - 8}" y="${(y + 4).toFixed(1)}" font-size="10.5" fill="var(--muted-foreground, #6b7280)" text-anchor="end">${v.toFixed(2)}</text>`;
+  }
+  horizons.forEach((h, i) => {
+    const x = xPos(i);
+    out += `<line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${padT + H}" stroke="var(--border, #e5e7eb)" stroke-opacity="0.5"/>`;
+    out += `<text x="${x.toFixed(1)}" y="${padT + H + 18}" font-size="11" fill="var(--foreground, #111827)" text-anchor="middle">${h}</text>`;
+  });
+  series.forEach(s => {
+    const pts = s.vals.map((v, i) => `${xPos(i).toFixed(1)},${yPos(v).toFixed(1)}`).join(" ");
+    out += `<polyline fill="none" stroke="${s.color}" stroke-width="${s.w}" ${s.dash ? `stroke-dasharray="${s.dash}"` : ""} points="${pts}"/>`;
+    s.vals.forEach((v, i) => {
+      out += `<circle cx="${xPos(i).toFixed(1)}" cy="${yPos(v).toFixed(1)}" r="3.5" fill="${s.color}"/>`;
+    });
+    const lastY = yPos(s.vals[s.vals.length - 1]);
+    out += `<text x="${padL + W + 8}" y="${(lastY + 3.5).toFixed(1)}" font-size="10.5" font-weight="${s.name === 'Arm3' ? 700 : 400}" fill="${s.color}">${s.name}: ${s.vals[3].toFixed(3)}</text>`;
+  });
+  svg.innerHTML = out;
+}
+
+renderPareto("stageb");
+renderStep3();
+</script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+sites=98304 labels=25165824 multi=50726 worst=1.2212e-15 mass=7.5495e-15 odds=1.819e-12 prev=4112 new=2080 prev_scratch=268320 new_scratch=6216
+stream runs/v9/scores/graph_all_128000_bare_norm_31337 val persist=0 n=137984 base=1.962886661 raw=1.781040753 guard=1.783300194 discrepancy=5e-12 mass=3.9968e-15
+stream runs/v9/scores/graph_all_128000_bare_norm_31337 val persist=1 n=137984 base=1.962886661 raw=1.754888897 guard=1.759626545 discrepancy=5e-12 mass=3.8858e-15

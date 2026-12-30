@@ -1,0 +1,22 @@
+arm=v6_prior_rot1_5m seed=501 data=blood B=8 T=1024 loc_w=1024 accumulation=2 steps=400 lr=0.003 muon=0.03 wsd=1 grad_ckpt=0 GEMM=fp16 loss_scale=128
+[v6_prior_rot1_5m   s=501] step    1/400  train_bpb=7.9139    21.1k tok/s    0.8s
+[v6_prior_rot1_5m   s=501] step   20/400  train_bpb=3.1866    38.5k tok/s    8.5s
+[v6_prior_rot1_5m   s=501] step   80/400  train_bpb=1.8810    39.2k tok/s   33.5s
+    [ckpt] saved 38750446 params -> runs/v8/parzival_shootout/arm2_vernier.bin
+[v6_prior_rot1_5m   s=501] step  100/400  train_bpb=1.8607    39.1k tok/s   41.9s
+[v6_prior_rot1_5m   s=501] step  160/400  train_bpb=1.7953    39.2k tok/s   66.8s
+    [ckpt] saved 38750446 params -> runs/v8/parzival_shootout/arm2_vernier.bin
+[v6_prior_rot1_5m   s=501] step  240/400  train_bpb=1.6880    39.2k tok/s  100.3s
+    [ckpt] saved 38750446 params -> runs/v8/parzival_shootout/arm2_vernier.bin
+[v6_prior_rot1_5m   s=501] step  320/400  train_bpb=1.5619    39.2k tok/s  133.7s
+    [ckpt] saved 38750446 params -> runs/v8/parzival_shootout/arm2_vernier.bin
+[v6_prior_rot1_5m   s=501] step  400/400  train_bpb=1.1979    39.2k tok/s  167.1s
+    [ckpt] saved 38750446 params -> runs/v8/parzival_shootout/arm2_vernier.bin
+  [LOCKED TEST] T=1024: 1.33519 | 2T(2048)_tail: 1.29346 | 4T(4096)_tail: 1.34794
+==> v6_prior_rot1_5m   s=501 params=38750446 | val=1.3531 (q1=1.495->q4=1.296) | 2T_tail=1.2988 4T_tail=1.2928 | ood=3.249 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 167.3s (39k/s)
+    B1_Fn (greedy):     let sum: u64 = sum.len()
+    let sum: u64 = sum.len()
+    let sum: u64 = sum.len()
+    let sum: u64 = sum.len()
+    let sum: u64 = sum.len()
+    let sum: u6

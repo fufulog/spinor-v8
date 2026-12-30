@@ -1,0 +1,16 @@
+product {'seed': 42.0, 't': 16.0, 'n': 16000.0, 'naive_med': 0.05682303, 'op_med': 0.22546134, 'op_p95': 0.65770546, 'op_gt1': 0.0146875, 'antipode_med': 0.46342048, 'antipode_p95': 0.84822915, 'logit_rms': 0.84098143, 'fd_med': 4e-08}
+product {'seed': 42.0, 't': 128.0, 'n': 16000.0, 'naive_med': 0.0, 'op_med': 7.33e-06, 'op_p95': 0.00100946, 'op_gt1': 0.000125, 'antipode_med': 1.426e-05, 'antipode_p95': 0.00156131, 'logit_rms': 0.02318882, 'fd_med': 0.0}
+seed 42 all 2048 gates 0.06759017714061577 0.28655346028508244 max alpha 0.4016467167947648
+all {'gate': 0.16599, 'alignment': 0.34679, 'op_mean': 0.91901, 'op_geom': 0.91494, 'op_gt1': 0.19429, 'log_volume': -0.27813, 'op_max': 1.63568, 'gate_max': 0.28655}
+space {'gate': 0.21373, 'alignment': 0.61842, 'op_mean': 0.8464, 'op_geom': 0.84353, 'op_gt1': 0.04763, 'log_volume': -0.52497, 'op_max': 1.50118, 'gate_max': 0.2622}
+newline {'gate': 0.20426, 'alignment': 0.43535, 'op_mean': 0.88409, 'op_geom': 0.88046, 'op_gt1': 0.09528, 'log_volume': -0.40078, 'op_max': 1.39223, 'gate_max': 0.25684}
+syntax {'gate': 0.16492, 'alignment': 0.28466, 'op_mean': 0.93021, 'op_geom': 0.92637, 'op_gt1': 0.21818, 'log_volume': -0.24218, 'op_max': 1.63568, 'gate_max': 0.28655}
+id {'gate': 0.14873, 'alignment': 0.26451, 'op_mean': 0.94234, 'op_geom': 0.93915, 'op_gt1': 0.24204, 'log_volume': -0.19821, 'op_max': 1.37819, 'gate_max': 0.21594}
+product {'seed': 137.0, 't': 16.0, 'n': 16000.0, 'naive_med': 0.05251702, 'op_med': 0.26045506, 'op_p95': 0.65903061, 'op_gt1': 0.0109375, 'antipode_med': 0.43582635, 'antipode_p95': 0.83194783, 'logit_rms': 0.70338088, 'fd_med': 6e-08}
+product {'seed': 137.0, 't': 128.0, 'n': 16000.0, 'naive_med': 0.0, 'op_med': 1.786e-05, 'op_p95': 0.00249759, 'op_gt1': 0.0003125, 'antipode_med': 2.751e-05, 'antipode_p95': 0.00331202, 'logit_rms': 0.03051409, 'fd_med': 0.0}
+seed 137 all 2048 gates 0.08508891037349307 0.2545096692142859 max alpha 0.3413990211597297
+all {'gate': 0.16907, 'alignment': 0.29294, 'op_mean': 0.92587, 'op_geom': 0.92137, 'op_gt1': 0.22877, 'log_volume': -0.25837, 'op_max': 1.4601, 'gate_max': 0.25451}
+space {'gate': 0.22068, 'alignment': 0.55054, 'op_mean': 0.85492, 'op_geom': 0.85163, 'op_gt1': 0.05671, 'log_volume': -0.49986, 'op_max': 1.45586, 'gate_max': 0.24009}
+newline {'gate': 0.16047, 'alignment': 0.12587, 'op_mean': 0.95487, 'op_geom': 0.95023, 'op_gt1': 0.33866, 'log_volume': -0.16611, 'op_max': 1.4601, 'gate_max': 0.24398}
+syntax {'gate': 0.16133, 'alignment': 0.2345, 'op_mean': 0.9398, 'op_geom': 0.93572, 'op_gt1': 0.26136, 'log_volume': -0.21174, 'op_max': 1.39846, 'gate_max': 0.25451}
+id {'gate': 0.15406, 'alignment': 0.22715, 'op_mean': 0.94495, 'op_geom': 0.94114, 'op_gt1': 0.27424, 'log_volume': -0.19294, 'op_max': 1.4254, 'gate_max': 0.23112}

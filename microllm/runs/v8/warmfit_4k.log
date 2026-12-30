@@ -1,0 +1,5 @@
+block16 warmfit.4096 files=125 W=4096 warm=1 threads=12
+  wrote 32 new in 120.19 s
+  wrote 64 new in 217.75 s
+  wrote 96 new in 318.29 s
+  warmfit.4096 written 125 reused 0 time 395.310 s batch 2590.4 input B/s

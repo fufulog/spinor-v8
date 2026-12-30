@@ -1,0 +1,25 @@
+================ V15 FULL GPU EVAL: v15_richblood_41m ================
+  [Rich-12 g1   ] pub= 1/12  TRUE(hidden)= 1/12  saved=0B  solved=['map_weighted_lookup']
+  [Rich-12 g3   ] pub= 1/12  TRUE(hidden)= 1/12  saved=17,078B  solved=['map_weighted_lookup']
+  [Rich-12 b8r2 ] pub= 1/12  TRUE(hidden)= 1/12  saved=69,433B  solved=['map_weighted_lookup']
+  [Rich-12 b16r1] pub= 1/12  TRUE(hidden)= 1/12  saved=32,775B  solved=['map_weighted_lookup']
+  [Suite-16 g1   ] pub= 4/16  TRUE(hidden)= 4/16  saved=0B
+  [Suite-16 g3   ] pub= 5/16  TRUE(hidden)= 4/16  saved=15,739B
+  [Suite-16 b8r2 ] pub=10/16  TRUE(hidden)= 8/16  saved=42,750B
+  [Suite-16 b16r1] pub= 9/16  TRUE(hidden)= 7/16  saved=23,272B
+  [Eve-31  g1   ] PASS= 9/31  kv_rescues=0  saved=0B
+  [Eve-31  g3   ] PASS=10/31  kv_rescues=1  saved=19,837B
+  [Eve-31  b8r2 ] PASS=16/31  kv_rescues=1  saved=76,236B
+  [Eve-31  b16r1] PASS=17/31  kv_rescues=0  saved=35,876B
+  [Eve-31  b4r4 ] PASS=15/31  kv_rescues=1  saved=139,097B
+  [V11 BPB] rule30_step      OOD |   0.830   0.855   0.838   0.440   0.816   0.414     -   | -0.009 +0.390 +0.014     - 
+  [V11 BPB] MEAN OOD             |   0.810           0.844   0.488   0.767   0.447         | -0.034 +0.322 +0.043 +0.092  (adv C1-C2=+0.134)
+  [V11 BPB] MEAN ID              |   0.239           0.169   0.110   0.134   0.074         | +0.070 +0.129 +0.105 +0.000  (adv C1-C2=+0.053)
+  [V11 BPB] lerp_f32         OOD |   1.385   1.599   1.448   0.703   1.385   0.684     -   | -0.063 +0.681 -0.000     - 
+  [V11 BPB] cayley_cos       OOD |   0.699   1.023   0.752   0.407   0.684   0.366     -   | -0.053 +0.292 +0.014     - 
+  [V11 BPB] cayley_sinh      OOD |   0.967   1.297   0.985   0.567   0.807   0.516   0.342 | -0.017 +0.400 +0.160 +0.174
+  [V11 BPB] spinor_energy    OOD |   0.295   0.275   0.283   0.139   0.171   0.072   0.044 | +0.011 +0.156 +0.123 +0.028
+  [V11 BPB] split_norm_sq    OOD |   0.957   1.409   1.211   0.827   1.054   0.738   0.600 | -0.254 +0.130 -0.098 +0.138
+  [V11 BPB] rule30_step      OOD |   0.886   0.930   0.929   0.456   0.875   0.426     -   | -0.044 +0.429 +0.011     - 
+  [V11 BPB] MEAN OOD             |   0.865           0.935   0.517   0.830   0.467         | -0.070 +0.348 +0.035 +0.113  (adv C1-C2=+0.154)
+Done in 242.9s -> runs/v15/eval_v15_richblood_41m.json

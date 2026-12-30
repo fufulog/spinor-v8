@@ -1,0 +1,156 @@
+
+====================================================================================================
+5-CHANNEL PROBE: Coder-v3
+====================================================================================================
+Fn               Grp | C0_bare C2_eng  C3_form C5_n+fm C6_sibl |   ΔEng  ΔForm  ΔSibl    Adv
+max_u64          ID  |   0.274   0.158   0.096   0.030     -   | +0.116 +0.178     -  +0.092
+dot_f32          ID  |   0.251   0.189   0.091   0.059     -   | +0.063 +0.161     -  +0.048
+clamp_u64        ID  |   0.192   0.160   0.143   0.134     -   | +0.031 +0.048     -  +0.018
+MEAN ID              |                   0.110   0.074         | +0.070 +0.129 +0.000 +0.053
+lerp_f32         OOD |   1.385   1.448   0.703   0.684     -   | -0.063 +0.681     -  +0.151
+cayley_cos       OOD |   0.699   0.752   0.407   0.366     -   | -0.053 +0.292     -  +0.271
+cayley_sinh      OOD |   0.967   0.985   0.567   0.516   0.342 | -0.017 +0.400 +0.174 +0.312
+spinor_energy    OOD |   0.295   0.283   0.139   0.072   0.044 | +0.011 +0.156 +0.028 -0.008
+split_norm_sq    OOD |   0.957   1.211   0.827   0.738   0.600 | -0.254 +0.130 +0.138 +0.198
+rule30_step      OOD |   0.886   0.929   0.456   0.426     -   | -0.044 +0.429     -  +0.000
+MEAN OOD             |                   0.517   0.467         | -0.070 +0.348 +0.113 +0.154
+
+====================================================================================================
+5-CHANNEL PROBE: SpecGnd-CPU-737K
+====================================================================================================
+Fn               Grp | C0_bare C2_eng  C3_form C5_n+fm C6_sibl |   ΔEng  ΔForm  ΔSibl    Adv
+max_u64          ID  |   0.317   0.155   0.071   0.036     -   | +0.163 +0.246     -  +0.102
+dot_f32          ID  |   0.199   0.149   0.092   0.063     -   | +0.050 +0.107     -  +0.029
+clamp_u64        ID  |   0.204   0.184   0.161   0.152     -   | +0.019 +0.043     -  +0.006
+MEAN ID              |                   0.108   0.084         | +0.077 +0.132 +0.000 +0.046
+lerp_f32         OOD |   1.347   1.418   0.339   0.256     -   | -0.071 +1.008     -  +0.052
+cayley_cos       OOD |   0.598   0.577   0.241   0.214     -   | +0.021 +0.358     -  +0.225
+cayley_sinh      OOD |   0.758   0.695   0.278   0.241   0.185 | +0.063 +0.480 +0.055 +0.231
+spinor_energy    OOD |   0.221   0.190   0.100   0.062   0.041 | +0.030 +0.120 +0.020 +0.019
+split_norm_sq    OOD |   0.568   0.691   0.207   0.141   0.125 | -0.123 +0.361 +0.017 +0.115
+rule30_step      OOD |   0.845   0.885   0.423   0.405     -   | -0.039 +0.422     -  -0.001
+MEAN OOD             |                   0.265   0.220         | -0.020 +0.458 +0.031 +0.107
+
+====================================================================================================
+5-CHANNEL PROBE: SpecGnd-GPU-41M
+====================================================================================================
+Fn               Grp | C0_bare C2_eng  C3_form C5_n+fm C6_sibl |   ΔEng  ΔForm  ΔSibl    Adv
+max_u64          ID  |   0.236   0.132   0.016   0.014     -   | +0.105 +0.220     -  +0.109
+dot_f32          ID  |   0.191   0.160   0.082   0.069     -   | +0.031 +0.110     -  +0.030
+clamp_u64        ID  |   0.204   0.213   0.168   0.153     -   | -0.009 +0.035     -  -0.010
+MEAN ID              |                   0.089   0.079         | +0.042 +0.122 +0.000 +0.043
+lerp_f32         OOD |   1.364   1.471   0.005   0.006     -   | -0.107 +1.359     -  +0.166
+cayley_cos       OOD |   0.585   0.687   0.101   0.048     -   | -0.103 +0.484     -  +0.297
+cayley_sinh      OOD |   0.785   0.846   0.101   0.059   0.033 | -0.062 +0.683 +0.026 +0.314
+spinor_energy    OOD |   0.218   0.185   0.099   0.062   0.038 | +0.033 +0.119 +0.024 +0.024
+split_norm_sq    OOD |   0.680   0.774   0.006   0.004   0.004 | -0.094 +0.674 -0.000 +0.199
+rule30_step      OOD |   0.840   0.881   0.312   0.300     -   | -0.041 +0.528     -  +0.028
+MEAN OOD             |                   0.104   0.080         | -0.062 +0.641 +0.017 +0.171
+
+==========================================================================================
+NOVEL HYPERBOLIC SPINOR KERNEL: Coder-v3 + bare
+==========================================================================================
+  [1_cayley_cosh     ] cmp= 8/16  PASS= 0/16  greedy=test_fail  | g: let t = t * t ;     if t < 0.0f32 { ;         0.0f32 ;     } else if
+  [2_cayley_sinh     ] cmp=12/16  PASS= 0/16  greedy=test_fail  | g: let t2 = t * t ;     (2.0f32 * t2 * t2) / (2.0f32 * t2) ; }
+  [3_lorentz_boost_x ] cmp= 3/16  PASS= 0/16  greedy=check_fail | g: let xx = x * y ;     let xy = y * y ;     let xz = x * x ;     let y
+  [4_kr_blend        ] cmp= 9/16  PASS= 0/16  greedy=test_fail  | g: let r = a - t ;     let g = a - b ;     let bottom = r * r - t ;    
+  [5_split_norm_sq   ] cmp= 9/16  PASS= 0/16  greedy=check_fail | g: let a = a * b ;     let b = a + c ;     if b == 0.0 { return d } ;  
+  [6_spinor_energy   ] cmp=15/16  PASS= 9/16  greedy=PASS       | PASS(d0): let n = xs.len() ;     if n == 0u64 { return 0.0f32 } ;     let sum: f32 = 
+  >>> Coder-v3+bare TOTAL: compile=56/96  PASS=9/96  greedy_pass=1/6  tasks_solved=1/6
+
+==========================================================================================
+NOVEL HYPERBOLIC SPINOR KERNEL: Coder-v3 + scope_mem
+==========================================================================================
+  [1_cayley_cosh     ] cmp= 9/16  PASS= 0/16  greedy=test_fail  | g: let t2 = t * t ;     if t2 < 0.0f32 { ;         t2 * t2 * t2 ;     }
+  [2_cayley_sinh     ] cmp=14/16  PASS= 0/16  greedy=test_fail  | g: let t2 = t * t ;     (1.0f32 + t2) / (1.0f32 - t2) ; }
+  [3_lorentz_boost_x ] cmp= 4/16  PASS= 0/16  greedy=check_fail | g: let xx = x * y ;     let xy = y * y ;     let xz = x * x ;     let y
+  [4_kr_blend        ] cmp=10/16  PASS= 1/16  greedy=test_fail  | PASS(d6): let t2 = t * a ;     let t3 = t * t ;     let d = t2 * (t * t) ;     let r 
+  [5_split_norm_sq   ] cmp= 7/16  PASS= 0/16  greedy=check_fail | g: let a = a * b ;     let b = a + c ;     if b == 0.0 { return d } ;  
+  [6_spinor_energy   ] cmp= 2/16  PASS= 2/16  greedy=check_fail | PASS(d3): let n = xs.len() ;     if n == 0u64 { ;         return 0.0f32 ;     } ;    
+  >>> Coder-v3+scope_mem TOTAL: compile=46/96  PASS=3/96  greedy_pass=0/6  tasks_solved=2/6
+
+==========================================================================================
+NOVEL HYPERBOLIC SPINOR KERNEL: SpecGnd-CPU-737K + bare
+==========================================================================================
+  [1_cayley_cosh     ] cmp=15/16  PASS= 0/16  greedy=test_fail  | g: let q = t * t ;     (1.0f32 + t * q) / (1.0f32 + t * q) ; }
+  [2_cayley_sinh     ] cmp=16/16  PASS= 0/16  greedy=test_fail  | g: let t2 = t * t ;     (2.0f32 * t2 + t2 * t2) / (1.0f32 - t2) ; }
+  [3_lorentz_boost_x ] cmp=12/16  PASS= 0/16  greedy=check_fail | g: let x = x + t ;     let y = y + t ;     (y + cay(t)) * y ; }
+  [4_kr_blend        ] cmp=16/16  PASS= 0/16  greedy=test_fail  | g: (t * a + b) / (t * b + b) ; }
+  [5_split_norm_sq   ] cmp=16/16  PASS= 1/16  greedy=test_fail  | PASS(d13): a * a + b * b - c * c - d * d ; }
+  [6_spinor_energy   ] cmp= 5/16  PASS= 5/16  greedy=check_fail | PASS(d1): let n = xs.len() ;     let sum: f32 = 0.0f32 ;     for i in 0u64..n { ;    
+  >>> SpecGnd-CPU-737K+bare TOTAL: compile=80/96  PASS=6/96  greedy_pass=0/6  tasks_solved=2/6
+
+==========================================================================================
+NOVEL HYPERBOLIC SPINOR KERNEL: SpecGnd-CPU-737K + scope_mem
+==========================================================================================
+  [1_cayley_cosh     ] cmp=10/16  PASS= 0/16  greedy=check_fail | g: let q = t * t ;     (1.0f32 + t2) / (1.0f32 + t2) ; }
+  [2_cayley_sinh     ] cmp=16/16  PASS= 0/16  greedy=test_fail  | g: let t2 = t * t ;     (1.0f32 + t2) / (1.0f32 - t2) ; }
+  [3_lorentz_boost_x ] cmp=12/16  PASS= 0/16  greedy=test_fail  | g: let x = x + t ;     let y = y + t ;     (y + cayley_sinh(t) * y) ; }
+  [4_kr_blend        ] cmp=16/16  PASS= 0/16  greedy=test_fail  | g: (t * a + t * b) / (t * b + t) ; }
+  [5_split_norm_sq   ] cmp=16/16  PASS= 1/16  greedy=test_fail  | PASS(d13): a * a + b * b - c * c - d * d ; }
+  [6_spinor_energy   ] cmp= 0/16  PASS= 0/16  greedy=check_fail | g: let sum: f32 = 0.0f32 ;     for i in 0u64..xs.len() { ;         sum 
+  >>> SpecGnd-CPU-737K+scope_mem TOTAL: compile=70/96  PASS=1/96  greedy_pass=0/6  tasks_solved=1/6
+
+==========================================================================================
+NOVEL HYPERBOLIC SPINOR KERNEL: SpecGnd-GPU-41M + bare
+==========================================================================================
+  [1_cayley_cosh     ] cmp= 6/16  PASS= 6/16  greedy=PASS       | PASS(d0): let t2 = t * t ;     (1.0f32 + t2) / (1.0f32 - t2) ; }
+  [2_cayley_sinh     ] cmp=16/16  PASS=16/16  greedy=PASS       | PASS(d0): let t2 = t * t ;     (2.0f32 * t) / (1.0f32 - t2) ; }
+  [3_lorentz_boost_x ] cmp=16/16  PASS=16/16  greedy=PASS       | PASS(d0): cayley_cosh(t) * x + cayley_sinh(t) * y ; }
+  [4_kr_blend        ] cmp=16/16  PASS=16/16  greedy=PASS       | PASS(d0): (1.0f32 - t) * a + t * b ; }
+  [5_split_norm_sq   ] cmp=16/16  PASS=16/16  greedy=PASS       | PASS(d0): a * a + b * b - c * c - d * d ; }
+  [6_spinor_energy   ] cmp= 8/16  PASS= 8/16  greedy=PASS       | PASS(d0): let sum: f32 = 0.0f32 ;     for i in 0u64..xs.len() { ;         sum += xs[i
+  >>> SpecGnd-GPU-41M+bare TOTAL: compile=78/96  PASS=78/96  greedy_pass=6/6  tasks_solved=6/6
+
+==========================================================================================
+NOVEL HYPERBOLIC SPINOR KERNEL: SpecGnd-GPU-41M + scope_mem
+==========================================================================================
+  [1_cayley_cosh     ] cmp=12/16  PASS=12/16  greedy=PASS       | PASS(d0): let t2 = t * t ;     (1.0f32 + t2) / (1.0f32 - t2) ; }
+  [2_cayley_sinh     ] cmp=16/16  PASS=16/16  greedy=PASS       | PASS(d0): let t2 = t * t ;     (2.0f32 * t) / (1.0f32 - t2) ; }
+  [3_lorentz_boost_x ] cmp=16/16  PASS=16/16  greedy=PASS       | PASS(d0): cayley_cosh(t) * x + cayley_sinh(t) * y ; }
+  [4_kr_blend        ] cmp=16/16  PASS=16/16  greedy=PASS       | PASS(d0): (1.0f32 - t) * a + t * b ; }
+  [5_split_norm_sq   ] cmp=16/16  PASS=16/16  greedy=PASS       | PASS(d0): a * a + b * b - c * c - d * d ; }
+  [6_spinor_energy   ] cmp= 0/16  PASS= 0/16  greedy=check_fail | g: let sum: f32 = 0.0f32 ;     for i in 0u64..xs.len() { ;         sum 
+  >>> SpecGnd-GPU-41M+scope_mem TOTAL: compile=76/96  PASS=76/96  greedy_pass=5/6  tasks_solved=5/6
+
+==========================================================================================
+SPECGROUND-V11 MODEL-AUTHORED NOVEL SPINOR FUNCTIONS (6/6)
+==========================================================================================
+// SpecGnd-GPU-41M+bare d0
+pub fn cayley_cosh(t: f32) -> f32 {
+    let t2 = t * t
+    (1.0f32 + t2) / (1.0f32 - t2)
+}
+
+// SpecGnd-GPU-41M+bare d0
+pub fn cayley_sinh(t: f32) -> f32 {
+    let t2 = t * t
+    (2.0f32 * t) / (1.0f32 - t2)
+}
+
+// SpecGnd-GPU-41M+bare d0
+pub fn lorentz_boost_x(x: f32, y: f32, t: f32) -> f32 {
+    cayley_cosh(t) * x + cayley_sinh(t) * y
+}
+
+// SpecGnd-GPU-41M+bare d0
+pub fn kr_blend(a: f32, b: f32, t: f32) -> f32 {
+    (1.0f32 - t) * a + t * b
+}
+
+// SpecGnd-GPU-41M+bare d0
+pub fn split_norm_sq(a: f32, b: f32, c: f32, d: f32) -> f32 {
+    a * a + b * b - c * c - d * d
+}
+
+// SpecGnd-GPU-41M+bare d0
+pub fn spinor_energy(xs: [f32]) -> f32 {
+    let sum: f32 = 0.0f32
+    for i in 0u64..xs.len() {
+        sum += xs[i] * xs[i]
+    }
+    sum
+}
+
+>>> FULL END-TO-END MODEL-WRITTEN NOVEL SPINOR KERNEL TEST (/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/microllm/v11/novel_spinor_blood/lib.blood): rc=0
+ok listed=0 picked=1 executed=1 passed=1 failed=0 skipped=0 refused=0

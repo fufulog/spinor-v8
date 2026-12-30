@@ -1,0 +1,222 @@
+[
+  {
+    "pair": "h11-search:mat-search",
+    "ix": 1,
+    "white": true,
+    "score": 1.0,
+    "plies": 63,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 14.0,
+    "opp_d": 12
+  },
+  {
+    "pair": "h11-search:mat-search",
+    "ix": 1,
+    "white": false,
+    "score": 1.0,
+    "plies": 62,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 14,
+    "opp_d": 12
+  },
+  {
+    "pair": "h11-search:mat-search",
+    "ix": 2,
+    "white": true,
+    "score": 0.0,
+    "plies": 71,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 13,
+    "opp_d": 14.0
+  },
+  {
+    "pair": "h11-search:mat-search",
+    "ix": 2,
+    "white": false,
+    "score": 1.0,
+    "plies": 67,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 14.0,
+    "opp_d": 12
+  },
+  {
+    "pair": "h11-search:mat-search",
+    "ix": 3,
+    "white": true,
+    "score": 1.0,
+    "plies": 157,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 13,
+    "opp_d": 13.0
+  },
+  {
+    "pair": "h11-search:mat-search",
+    "ix": 3,
+    "white": false,
+    "score": 0.0,
+    "plies": 99,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 12,
+    "opp_d": 13.0
+  },
+  {
+    "pair": "h11-search:mat-search",
+    "ix": 4,
+    "white": true,
+    "score": 0.0,
+    "plies": 129,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 13.0,
+    "opp_d": 13
+  },
+  {
+    "pair": "h11-search:mat-search",
+    "ix": 4,
+    "white": false,
+    "score": 1.0,
+    "plies": 63,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 14.0,
+    "opp_d": 12
+  },
+  {
+    "pair": "h11-search:mat-search",
+    "ix": 5,
+    "white": true,
+    "score": 0.0,
+    "plies": 94,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 13,
+    "opp_d": 14
+  },
+  {
+    "pair": "h11-search:mat-search",
+    "ix": 5,
+    "white": false,
+    "score": 1.0,
+    "plies": 66,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 14,
+    "opp_d": 12
+  },
+  {
+    "pair": "h11-search:mat-search",
+    "ix": 6,
+    "white": true,
+    "score": 1.0,
+    "plies": 69,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 12,
+    "opp_d": 13.0
+  },
+  {
+    "pair": "h11-search:mat-search",
+    "ix": 6,
+    "white": false,
+    "score": 1.0,
+    "plies": 54,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 13,
+    "opp_d": 12
+  },
+  {
+    "pair": "h11-search:mat-search",
+    "ix": 7,
+    "white": true,
+    "score": 0.0,
+    "plies": 109,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 13.0,
+    "opp_d": 14
+  },
+  {
+    "pair": "h11-search:mat-search",
+    "ix": 7,
+    "white": false,
+    "score": 0.0,
+    "plies": 132,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 13.0,
+    "opp_d": 14.0
+  },
+  {
+    "pair": "h11-search:mat-search",
+    "ix": 8,
+    "white": true,
+    "score": 0.0,
+    "plies": 75,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 13,
+    "opp_d": 14.0
+  },
+  {
+    "pair": "h11-search:mat-search",
+    "ix": 8,
+    "white": false,
+    "score": 0.0,
+    "plies": 68,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 11.5,
+    "opp_d": 13.0
+  },
+  {
+    "pair": "h11-search:mat-search",
+    "ix": 9,
+    "white": true,
+    "score": 0.0,
+    "plies": 98,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 11,
+    "opp_d": 14
+  },
+  {
+    "pair": "h11-search:mat-search",
+    "ix": 9,
+    "white": false,
+    "score": 1.0,
+    "plies": 68,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 13.0,
+    "opp_d": 12.0
+  },
+  {
+    "pair": "h11-search:mat-search",
+    "ix": 10,
+    "white": true,
+    "score": 0.0,
+    "plies": 88,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 13.0,
+    "opp_d": 13.0
+  },
+  {
+    "pair": "h11-search:mat-search",
+    "ix": 10,
+    "white": false,
+    "score": 0.0,
+    "plies": 127,
+    "term": "CHECKMATE",
+    "cp": null,
+    "cand_d": 13,
+    "opp_d": 14.0
+  }
+]

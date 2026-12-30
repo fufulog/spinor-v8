@@ -1,0 +1,21 @@
+ply  mean entropy true / closure   | among siblings: sd true, sd closure, correlation, sd of error
+  0    2.131  2.131   | 0.221 0.221 1.000 0.000
+  1    2.223  2.332   | 0.130 0.111 0.967 0.036
+  2    2.156  2.244   | 0.120 0.087 0.932 0.050
+  3    2.202  2.328   | 0.084 0.070 0.934 0.031
+  4    2.143  2.267   | 0.082 0.058 0.918 0.037
+  5    2.158  2.300   | 0.066 0.050 0.915 0.029
+  6    2.101  2.247   | 0.063 0.042 0.889 0.032
+  8    2.037  2.196   | 0.051 0.033 0.856 0.028
+ 10    1.960  2.124   | 0.042 0.027 0.830 0.025
+ 14    1.770  1.936   | 0.030 0.020 0.756 0.020
+ 20    1.439  1.597   | 0.019 0.010 0.721 0.014
+ 30    0.871  0.994   | 0.012 0.006 0.665 0.009
+whole action: sd true 0.932, closure 0.644, correlation 0.938, slope 1.36
+exact for the first  1 plies, closure after: correlation with truth 0.938, error sd 0.397
+exact for the first  2 plies, closure after: correlation with truth 0.939, error sd 0.387
+exact for the first  3 plies, closure after: correlation with truth 0.941, error sd 0.371
+exact for the first  4 plies, closure after: correlation with truth 0.945, error sd 0.358
+exact for the first  6 plies, closure after: correlation with truth 0.953, error sd 0.327
+exact for the first  8 plies, closure after: correlation with truth 0.961, error sd 0.295
+exact for the first 12 plies, closure after: correlation with truth 0.974, error sd 0.235

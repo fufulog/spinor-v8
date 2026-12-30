@@ -1,0 +1,13 @@
+gcc -std=c11 -O3 -march=native -fno-math-errno -Wall -Wextra -Werror -Wno-unused-function -fopenmp loop/recall.c loop/program.c -lm -o runs/loop/build/recall
+train 24 steps, 1067008 bytes, 1062550 matching, 65302 name transports, 0.76s, 404 bytes per query
+train 0 steps, 1067008 bytes, 1062550 matching, 0 name transports, 0.23s, 404 bytes per query
+train 4 steps, 1067008 bytes, 1062550 matching, 12556 name transports, 0.67s, 404 bytes per query
+train 32 steps, 1067008 bytes, 1062550 matching, 70956 name transports, 0.91s, 404 bytes per query
+train 3 steps, 1067008 bytes, 1062550 matching, 7917 name transports, 0.44s, 404 bytes per query
+train 8 steps, 1067008 bytes, 1062550 matching, 28532 name transports, 0.56s, 404 bytes per query
+val 24 steps, 3892224 bytes, 3874075 matching, 308158 name transports, 2.71s, 404 bytes per query
+val 0 steps, 3892224 bytes, 3874075 matching, 0 name transports, 0.87s, 404 bytes per query
+val 4 steps, 3892224 bytes, 3874075 matching, 73045 name transports, 2.30s, 404 bytes per query
+val 32 steps, 3892224 bytes, 3874075 matching, 333526 name transports, 3.85s, 404 bytes per query
+val 3 steps, 3892224 bytes, 3874075 matching, 37026 name transports, 2.05s, 404 bytes per query
+val 8 steps, 3892224 bytes, 3874075 matching, 151485 name transports, 2.60s, 404 bytes per query

@@ -1,0 +1,19 @@
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_coder_v2.bin
+arm=v7_6l_base_8m seed=0 data=blood_coder_v3 B=8 T=1024 loc_w=1024 accumulation=2 steps=300 lr=0.0001 muon=0.001 wsd=1 GEMM=fp16 loss_scale=128
+[v7_6l_base_8m      s=0] step     0/300  prim_tr=4762 prim_va=256  val=0.8974 (q4=0.776)  prim_val=0.5046
+[v7_6l_base_8m      s=0] step     1/300  lr=5.00e-06  train=0.3275  val=0.8974 (q4=0.776)  prim_val=0.5046    3.0k tok/s     5.4s
+[v7_6l_base_8m      s=0] step    20/300  lr=1.00e-04  train=0.5338  val=0.8971 (q4=0.776)  prim_val=0.5035   14.0k tok/s    23.3s
+[v7_6l_base_8m      s=0] step   100/300  lr=1.00e-04  train=0.4910  val=0.8961 (q4=0.776)  prim_val=0.5016   19.2k tok/s    85.3s
+[v7_6l_base_8m      s=0] step   200/300  lr=1.00e-04  train=0.4798  val=0.8971 (q4=0.778)  prim_val=0.5024   20.4k tok/s   160.7s
+    [ckpt] saved 41225428 params -> ckpts/blood_v7_6l_coder_v3_gpu_zpd.bin
+[v7_6l_base_8m      s=0] step   300/300  lr=5.00e-06  train=0.5434  val=0.8981 (q4=0.778)  prim_val=0.5043   20.8k tok/s   235.8s
+    [ckpt] saved 41225428 params -> ckpts/blood_v7_6l_coder_v3_gpu_zpd.bin
+==> v7_6l_base_8m      s=0 params=41225428 | val=0.9026 (q1=1.177->q4=0.761) | 2T_tail=0.8013 4T_tail=0.7514 | ood=2.167 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 239.7s (21k/s)
+    B1_Fn (greedy):     let n = xs.len()
+    if n == 0 { return 0 }
+    let sum: u64 = 0
+    for i in 0..n { sum = sum.wrapping_mul(xs[i]) }
+    sum
+}
+
+/// The sum of a file that i

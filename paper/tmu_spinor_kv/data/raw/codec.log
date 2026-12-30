@@ -1,0 +1,16 @@
+original asymmetric Q3             |  56.0B (4.57x) | Kcos=0.989017 Vcos=0.981829 | LogitRMS=0.05377 Max=0.3054 | KL=0.001440 | OutL2=0.06647
+original BC5-A                     |  64.0B (4.00x) | Kcos=0.992115 Vcos=0.990859 | LogitRMS=0.04390 Max=0.2643 | KL=0.000961 | OutL2=0.02570
+Q3 FP16 endpoints 1t x 32c         |  64.0B (4.00x) | Kcos=0.988147 Vcos=0.986017 | LogitRMS=0.05296 Max=0.2910 | KL=0.001400 | OutL2=0.05372
+Q3 FP16 endpoints 2t x 16c         |  64.0B (4.00x) | Kcos=0.988475 Vcos=0.986302 | LogitRMS=0.05244 Max=0.2976 | KL=0.001373 | OutL2=0.03801
+Q3 FP16 endpoints 4t x 8c          |  64.0B (4.00x) | Kcos=0.988816 Vcos=0.986648 | LogitRMS=0.05217 Max=0.2980 | KL=0.001359 | OutL2=0.03291
+Q3 FP16 endpoints 8t x 4c          |  64.0B (4.00x) | Kcos=0.989147 Vcos=0.987105 | LogitRMS=0.05180 Max=0.2881 | KL=0.001340 | OutL2=0.03148
+Q3 FP16 endpoints 16t x 2c         |  64.0B (4.00x) | Kcos=0.989503 Vcos=0.987828 | LogitRMS=0.05162 Max=0.3052 | KL=0.001328 | OutL2=0.03396
+Q3 FP16 endpoints 32t x 1c         |  64.0B (4.00x) | Kcos=0.990053 Vcos=0.989181 | LogitRMS=0.05141 Max=0.2877 | KL=0.001319 | OutL2=0.03111
+signed int4 static step 1/12       |  64.0B (4.00x) | Kcos=0.982392 Vcos=0.981943 | LogitRMS=0.06553 Max=0.5387 | KL=0.002185 | OutL2=0.07652
+signed int4 static step 1/16       |  64.0B (4.00x) | Kcos=0.989390 Vcos=0.989642 | LogitRMS=0.05231 Max=0.5988 | KL=0.001495 | OutL2=0.04736
+signed int4 static step 1/20       |  64.0B (4.00x) | Kcos=0.991946 Vcos=0.992542 | LogitRMS=0.05004 Max=0.7499 | KL=0.001454 | OutL2=0.06420
+signed int4 static step 1/24       |  64.0B (4.00x) | Kcos=0.992352 Vcos=0.992696 | LogitRMS=0.05513 Max=0.8537 | KL=0.001775 | OutL2=0.09565
+t=0 norm=1.00000000 decoded=1.15185609 dot=1.15185606
+t=1 norm=1.00000000 decoded=1.00787401 dot=-1.00787401
+t=2 norm=1.00000000 decoded=1.01555804 dot=0.39595050
+t=3 norm=1.00000000 decoded=1.15185609 dot=1.15185606

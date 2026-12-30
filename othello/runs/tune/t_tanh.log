@@ -1,0 +1,2 @@
+{"name": "t_tanh", "games": 28672, "minutes": 4.3, "loss": 0.0273, "n": 3, "play_s": 197.5, "train_s": 60.3, "vs_giant_raw": 7.8, "vs_mm3_squares": 20.9}
+{"name": "t_tanh", "games": 53248, "minutes": 8.52, "loss": 0.0339, "n": 3, "play_s": 405.7, "train_s": 99.8, "vs_giant_raw": 20.1, "vs_mm3_squares": 30.2}

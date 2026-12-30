@@ -1,0 +1,27 @@
+[ckpt] loaded 41225428 params <- ckpts/blood_v7_6l_10k.bin
+arm=v7_6l_base_8m seed=0 data=blood_prim_mix B=8 T=1024 accumulation=2 steps=800 lr=0.0002 muon=0.002 wsd=1 GEMM=fp16 loss_scale=128
+[v7_6l_base_8m      s=0] step     0/800  prim_tr=6158 prim_va=256  val=0.8750 (q4=0.750)  prim_val=0.5658
+[v7_6l_base_8m      s=0] step     1/800  lr=3.77e-06  train=0.5254  val=0.8751 (q4=0.750)  prim_val=0.5659    3.6k tok/s     4.6s
+[v7_6l_base_8m      s=0] step    20/800  lr=7.55e-05  train=0.5773  val=0.8754 (q4=0.751)  prim_val=0.5613   15.9k tok/s    20.6s
+[v7_6l_base_8m      s=0] step   100/800  lr=2.00e-04  train=0.5004  val=0.8784 (q4=0.757)  prim_val=0.5389   21.4k tok/s    76.5s
+[v7_6l_base_8m      s=0] step   200/800  lr=2.00e-04  train=0.6515  val=0.8809 (q4=0.757)  prim_val=0.5274   22.5k tok/s   145.5s
+    [ckpt] saved 41225428 params -> ckpts/blood_v7_6l_prim_mix_800.bin
+[v7_6l_base_8m      s=0] step   300/800  lr=2.00e-04  train=0.5037  val=0.8827 (q4=0.759)  prim_val=0.5177   22.9k tok/s   214.6s
+[v7_6l_base_8m      s=0] step   400/800  lr=2.00e-04  train=0.5852  val=0.8834 (q4=0.764)  prim_val=0.5101   23.1k tok/s   283.6s
+    [ckpt] saved 41225428 params -> ckpts/blood_v7_6l_prim_mix_800.bin
+[v7_6l_base_8m      s=0] step   500/800  lr=2.00e-04  train=0.6910  val=0.8858 (q4=0.764)  prim_val=0.5041   23.2k tok/s   352.8s
+[v7_6l_base_8m      s=0] step   600/800  lr=2.00e-04  train=0.4891  val=0.8858 (q4=0.764)  prim_val=0.5010   23.3k tok/s   421.8s
+    [ckpt] saved 41225428 params -> ckpts/blood_v7_6l_prim_mix_800.bin
+[v7_6l_base_8m      s=0] step   700/800  lr=8.36e-05  train=0.7453  val=0.8890 (q4=0.765)  prim_val=0.4987   23.3k tok/s   491.2s
+[v7_6l_base_8m      s=0] step   800/800  lr=1.00e-05  train=0.7446  val=0.8874 (q4=0.764)  prim_val=0.4960   23.4k tok/s   560.4s
+    [ckpt] saved 41225428 params -> ckpts/blood_v7_6l_prim_mix_800.bin
+==> v7_6l_base_8m      s=0 params=41225428 | val=0.8908 (q1=1.165->q4=0.748) | 2T_tail=0.7882 4T_tail=0.7363 | ood=2.146 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 564.1s (23k/s)
+    B1_Fn (greedy):     let n: u64 = 0
+    for x in xs {
+        if x > n { n = x }
+    }
+    n
+}
+
+/// The sum of a sum of a sum of a sum of a sum of a sum of a sum of a sum of a s
+Sun Dec 27 01:19:11 PM UTC 2026

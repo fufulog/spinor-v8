@@ -1,0 +1,2 @@
+training objective=detached law=norm seed=137 rows=16000
+train norm 137 100 4.3168974 6.874

@@ -1,0 +1,9 @@
+block16 test.4096 files=231 W=4096 warm=0 threads=12
+  wrote 32 new in 39.99 s
+  wrote 64 new in 71.22 s
+  wrote 96 new in 109.17 s
+  wrote 128 new in 147.63 s
+  wrote 160 new in 186.52 s
+  wrote 192 new in 223.98 s
+  wrote 224 new in 257.42 s
+  test.4096 written 231 reused 0 time 262.392 s batch 3606.0 input B/s

@@ -1,0 +1,20 @@
+  verify3(dim=26) grad=1.85e-12 hess=1.49e-12
+  fit file26 steps=7 regularized_nats=-0.030312205 maxgrad=3.4e-11
+  fitted file26 W=4096 nats=-0.03031221
+  verify3(dim=26) grad=2.44e-12 hess=1.69e-12
+  fit sib26 steps=6 regularized_nats=-0.007202362 maxgrad=3.97e-12
+  fitted sib26  W=4096 nats=-0.00720236
+  verify3(dim=26) grad=2.29e-12 hess=1.94e-12
+  fit uni26 steps=7 regularized_nats=-0.031501420 maxgrad=1.57e-11
+  fitted uni26  W=4096 nats=-0.03150142
+  verify3(dim=40) grad=2.13e-12 hess=1.92e-12
+  fit dual40 steps=7 regularized_nats=-0.031528948 maxgrad=6.85e-09
+  fitted dual40 W=4096 nats=-0.03152895
+result repo_val W4096 n=61 original=0.666518 live=0.661652 file_pair=0.625383 file_over=0.625504 sib_pair=0.656021 sib_over=0.655156 sib_bad_over=0.661859 uni_pair=0.621912 uni_over=0.621986 uni_bad_over=0.627476 dual_tri=0.622336 dual_over_file=0.621777 dual_over_live=0.622517 dual_bad_over_file=0.625629 dense_err=3.68e-14
+  cov file64  sites=72.2% acc=77.3%
+  cov sib64   sites=60.2% acc=60.5%
+  cov uni256k sites=80.8% acc=75.4%
+result repo_test W4096 n=179 original=0.635646 live=0.630570 file_pair=0.591113 file_over=0.591011 sib_pair=0.628621 sib_over=0.627823 sib_bad_over=0.630703 uni_pair=0.590132 uni_over=0.589994 uni_bad_over=0.592796 dual_tri=0.590180 dual_over_file=0.589484 dual_over_live=0.590056 dual_bad_over_file=0.591075 dense_err=3.14e-14
+  cov file64  sites=74.3% acc=78.4%
+  cov sib64   sites=57.5% acc=60.0%
+  cov uni256k sites=80.9% acc=76.5%

@@ -1,0 +1,4 @@
+copy_s17
+copy_s17 dev {'tokens': 48324, 'prefill': 12076, 'decode': 4090, 'forks': 224, 'copied': 1360504576, 'cpu': 51.218115, 'seconds': 14.962, 'workers': 4, 'queries': 228}
+binding      n=  48 exact=20 stay=20 change=0 example-prefix top1=24 binary=24 bits=5.4696 stripped=0
+description  n=  48 exact=20 stay=20 change=0 example-prefix top1=24 binary=24 bits=5.4599 stripped=0

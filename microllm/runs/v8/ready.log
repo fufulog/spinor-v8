@@ -1,0 +1,78 @@
+start score full_42_0_0
+result full val core 2.4698215 on 2.4587896 mix 2.4545693 wrong 2.4750287 wm 2.4709062 half_on 2.4587912 post64 2.4587896
+result full test core 2.4311203 on 2.4160760 mix 2.4137598 wrong 2.4364634 wm 2.4322997 half_on 2.4160722 post64 2.4160760
+start score full_137_0_0
+result full val core 2.4747164 on 2.4643857 mix 2.4601028 wrong 2.4795658 wm 2.4756627 half_on 2.4643913 post64 2.4643857
+result full test core 2.4454383 on 2.4311103 mix 2.4285623 wrong 2.4502225 wm 2.4464395 half_on 2.4311188 post64 2.4311103
+pending r8_42_0_0
+pending r8_137_0_0
+pending r8bus_42_0_0
+pending r8bus_42_64_100
+pending r8bus_42_64_50
+pending r8bus_137_0_0
+pending r8bus_137_64_100
+pending r8bus_137_64_50
+pending r4bus_42_0_0
+pending r4bus_137_0_0
+start bridge full_42_0_0
+result val core 2.4698215 ctrl 2.4716645 orders 2.4479346 cont 2.4271222 packed 2.4271143 mix 2.4295363 wrong 2.5061570 wrong_mix 2.4692264 drift 0.023778
+result test core 2.4311203 ctrl 2.4324602 orders 2.4057503 cont 2.3866638 packed 2.3866624 mix 2.3893322 wrong 2.4712267 wrong_mix 2.4333015 drift 0.023779
+start bridge full_137_0_0
+result val core 2.4747164 ctrl 2.4771082 orders 2.4529851 cont 2.4332689 packed 2.4332651 mix 2.4358142 wrong 2.5095921 wrong_mix 2.4740243 drift 0.023557
+result test core 2.4454383 ctrl 2.4473609 orders 2.4199919 cont 2.4007201 packed 2.4007257 mix 2.4032719 wrong 2.4822545 wrong_mix 2.4469916 drift 0.023557
+start bridge r8_42_0_0
+result val core 2.4690958 ctrl 2.4712810 orders 2.4468390 cont 2.4276636 packed 2.4276440 mix 2.4300177 wrong 2.5005826 wrong_mix 2.4679250 drift 0.024248
+result test core 2.4268596 ctrl 2.4283563 orders 2.4007683 cont 2.3841021 packed 2.3840906 mix 2.3866170 wrong 2.4627032 wrong_mix 2.4285861 drift 0.024248
+paired.csv 190
+means.csv 332
+by_seed.csv 686
+start score r8_42_0_0
+result r8 val core 2.4690958 on 2.4604289 mix 2.4559455 wrong 2.4735787 wm 2.4699651 half_on 2.4604422 post64 2.4604289
+result r8 test core 2.4268596 on 2.4138862 mix 2.4111339 wrong 2.4313070 wm 2.4277406 half_on 2.4138948 post64 2.4138862
+start score r8_137_0_0
+result r8 val core 2.4534306 on 2.4445908 mix 2.4400777 wrong 2.4580036 wm 2.4542937 half_on 2.4445793 post64 2.4445908
+result r8 test core 2.4183695 on 2.4059518 mix 2.4031105 wrong 2.4228652 wm 2.4192829 half_on 2.4059349 post64 2.4059518
+start score r8bus_42_0_0
+result r8bus val core 2.2606121 on 2.2550221 mix 2.2516223 wrong 2.2639943 wm 2.2614899 half_on 2.2550275 post64 2.2550221
+result r8bus test core 2.2350079 on 2.2258228 mix 2.2239346 wrong 2.2382388 wm 2.2357778 half_on 2.2258256 post64 2.2258228
+start score r8bus_42_64_100
+result r8bus val core 2.8607088 on 2.2228871 mix 2.2303187 wrong 3.2206842 wm 2.8685210 half_on 2.2228723 post64 2.2222525
+result r8bus test core 2.8485767 on 2.1955947 mix 2.2029132 wrong 3.2055605 wm 2.8563887 half_on 2.1955747 post64 2.1951228
+start score r8bus_42_64_50
+result r8bus val core 2.2781490 on 2.2394505 mix 2.2374151 wrong 2.2933140 wm 2.2815565 half_on 2.2394337 post64 2.2376381
+result r8bus test core 2.2595820 on 2.2138793 mix 2.2139433 wrong 2.2746716 wm 2.2628650 half_on 2.2138658 post64 2.2125094
+start score r8bus_137_0_0
+result r8bus val core 2.2573439 on 2.2520685 mix 2.2482754 wrong 2.2610113 wm 2.2583210 half_on 2.2520806 post64 2.2520685
+result r8bus test core 2.2364551 on 2.2276114 mix 2.2252846 wrong 2.2399161 wm 2.2372916 half_on 2.2276235 post64 2.2276114
+start score r8bus_137_64_100
+result r8bus val core 2.8654044 on 2.2221821 mix 2.2296983 wrong 3.2453841 wm 2.8732169 half_on 2.2221613 post64 2.2216788
+result r8bus test core 2.8546044 on 2.1961352 mix 2.2033041 wrong 3.2326945 wm 2.8624094 half_on 2.1961173 post64 2.1957461
+start score r8bus_137_64_50
+result r8bus val core 2.2701067 on 2.2319700 mix 2.2298753 wrong 2.2864004 wm 2.2737747 half_on 2.2319566 post64 2.2300677
+result r8bus test core 2.2537281 on 2.2086196 mix 2.2085170 wrong 2.2693234 wm 2.2571757 half_on 2.2086166 post64 2.2071588
+start score r4bus_42_0_0
+result r4bus val core 2.2662881 on 2.2605256 mix 2.2568674 wrong 2.2696955 wm 2.2671149 half_on 2.2605079 post64 2.2605256
+result r4bus test core 2.2460802 on 2.2369593 mix 2.2347670 wrong 2.2494684 wm 2.2468757 half_on 2.2369512 post64 2.2369593
+pending r4bus_137_0_0
+start bridge r8_137_0_0
+result val core 2.4534306 ctrl 2.4555164 orders 2.4329803 cont 2.4144045 packed 2.4143959 mix 2.4164329 wrong 2.4849315 wrong_mix 2.4523987 drift 0.023989
+result test core 2.4183695 ctrl 2.4199633 orders 2.3946469 cont 2.3774866 packed 2.3774910 mix 2.3799393 wrong 2.4525531 wrong_mix 2.4196295 drift 0.023989
+start bridge r8bus_42_0_0
+result val core 2.2606121 ctrl 2.2629233 orders 2.2446391 cont 2.2355917 packed 2.2355690 mix 2.2350736 wrong 2.2761728 wrong_mix 2.2615957 drift 0.021473
+result test core 2.2350079 ctrl 2.2368131 orders 2.2158587 cont 2.2070217 packed 2.2070115 mix 2.2073381 wrong 2.2517921 wrong_mix 2.2367661 drift 0.021473
+start bridge r8bus_137_0_0
+start score r4bus_137_0_0
+result r4bus val core 2.2654048 on 2.2585537 mix 2.2550779 wrong 2.2689714 wm 2.2662845 half_on 2.2585512 post64 2.2585537
+result r4bus test core 2.2459819 on 2.2355870 mix 2.2337292 wrong 2.2493915 wm 2.2467591 half_on 2.2355821 post64 2.2355870
+start bridge r8bus_137_0_0
+result val core 2.2573439 ctrl 2.2589000 orders 2.2420714 cont 2.2313231 packed 2.2312974 mix 2.2310871 wrong 2.2744484 wrong_mix 2.2582243 drift 0.021889
+result test core 2.2364551 ctrl 2.2377027 orders 2.2179922 cont 2.2073994 packed 2.2073812 mix 2.2079457 wrong 2.2546093 wrong_mix 2.2379051 drift 0.021889
+start bridge r4bus_42_0_0
+result val core 2.2662881 ctrl 2.2681550 orders 2.2495853 cont 2.2396507 packed 2.2396240 mix 2.2391340 wrong 2.2836751 wrong_mix 2.2673384 drift 0.022163
+result test core 2.2460802 ctrl 2.2476045 orders 2.2260600 cont 2.2161321 packed 2.2161182 mix 2.2166661 wrong 2.2644722 wrong_mix 2.2477481 drift 0.022163
+start bridge r4bus_137_0_0
+result val core 2.2654048 ctrl 2.2674716 orders 2.2483629 cont 2.2384521 packed 2.2384226 mix 2.2380544 wrong 2.2825532 wrong_mix 2.2665596 drift 0.022068
+result test core 2.2459819 ctrl 2.2476901 orders 2.2254171 cont 2.2154221 packed 2.2154031 mix 2.2159718 wrong 2.2638653 wrong_mix 2.2476958 drift 0.022069
+paired.csv 348
+means.csv 588
+by_seed.csv 1176

@@ -1,0 +1,4 @@
+corpus,docs,matched_validation,matched_test
+data/blood_train.bin,5627,0,0
+data/blood_train_v2.bin,5927,0,0
+data/blood_train_v3.bin,166052,0,0

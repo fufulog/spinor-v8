@@ -1,0 +1,13 @@
+verify small: zero gain identical, 19 prefix tests, grad rel 1.25384e-05, gain gradient -4.68965
+fit small seed=2718 labels=2048000 active=6705 physical=6706 gate=6705 KiB=64 attached=16000 threads=5
+step 100 bpb 6.3801157 gate 0.15166070 wall 2.137
+step 200 bpb 3.6072862 gate 0.45004836 wall 5.049
+step 300 bpb 2.8968617 gate 0.67555118 wall 6.983
+step 400 bpb 2.7418431 gate 0.78295368 wall 8.971
+step 500 bpb 2.7187053 gate 0.83212662 wall 10.905
+step 600 bpb 2.7012259 gate 0.84295803 wall 12.848
+step 700 bpb 2.7295207 gate 0.83364326 wall 14.831
+step 800 bpb 2.6960596 gate 0.84165704 wall 16.924
+step 900 bpb 2.6728028 gate 0.83552450 wall 18.820
+step 1000 bpb 2.6285754 gate 0.84287053 wall 20.266
+done small 2718 64 100 6705 0.842870533 3.17729965 20.266 101057.58

@@ -1,0 +1,111 @@
+{
+  "mid-search_vs_h16-search": {
+    "n": 20,
+    "wdl": [
+      6,
+      6,
+      8
+    ],
+    "points": 9.0,
+    "median": 100.5,
+    "max": 172,
+    "endings": {
+      "INSUFFICIENT_MATERIAL": 2,
+      "THREEFOLD_REPETITION": 4,
+      "CHECKMATE": 14
+    },
+    "castles": {
+      "mid-search": 4,
+      "h16-search": 2
+    },
+    "king_early": {
+      "mid-search": 6,
+      "h16-search": 7
+    },
+    "pair_points": [
+      1.0,
+      1.0,
+      1.0,
+      2.0,
+      1.0,
+      1.0,
+      0.5,
+      0.0,
+      0.5,
+      1.0
+    ],
+    "clock": {
+      "h16-search": {
+        "time": 0.034,
+        "depth": 12.0,
+        "nps": 588779.0,
+        "elapsed": 0.04060106800170615
+      },
+      "mid-search": {
+        "time": 0.028,
+        "depth": 13.0,
+        "nps": 715196.0,
+        "elapsed": 0.03484206000211998
+      }
+    },
+    "pair_interval": [
+      0.3,
+      0.6
+    ]
+  },
+  "resp-search_vs_h16-search": {
+    "n": 20,
+    "wdl": [
+      5,
+      2,
+      13
+    ],
+    "points": 6.0,
+    "median": 105.5,
+    "max": 194,
+    "endings": {
+      "CHECKMATE": 16,
+      "ADJUDICATED": 2,
+      "INSUFFICIENT_MATERIAL": 1,
+      "THREEFOLD_REPETITION": 1
+    },
+    "castles": {
+      "h16-search": 6,
+      "resp-search": 4
+    },
+    "king_early": {
+      "resp-search": 1,
+      "h16-search": 6
+    },
+    "pair_points": [
+      1.0,
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      1.0,
+      1.0,
+      0.0,
+      0.5,
+      0.5
+    ],
+    "clock": {
+      "h16-search": {
+        "time": 0.033,
+        "depth": 13.0,
+        "nps": 606666.0,
+        "elapsed": 0.0391448849986773
+      },
+      "resp-search": {
+        "time": 0.025,
+        "depth": 13,
+        "nps": 800000,
+        "elapsed": 0.03322966799896676
+      }
+    },
+    "pair_interval": [
+      0.15,
+      0.425
+    ]
+  }
+}

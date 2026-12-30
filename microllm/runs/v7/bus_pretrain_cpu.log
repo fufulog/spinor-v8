@@ -1,0 +1,37 @@
+    [probe z4_wi     ] ana=-3.9248439e-04 num=-3.9512179e-04 rel=1.475e-03
+    [probe wqr       ] ana=4.0505049e-03 num=4.0411007e-03 rel=1.034e-03
+    [probe wki       ] ana=4.2134034e-04 num=4.3009234e-04 rel=4.727e-03
+    [probe loc_beta  ] ana=-2.7669072e-03 num=-2.7632522e-03 rel=5.597e-04
+    [probe loc_gamma ] ana=-1.8052597e-03 num=-1.8076056e-03 rel=5.085e-04
+    [probe loc_sink  ] ana=9.7637270e-03 num=9.7578887e-03 rel=2.845e-04
+    [probe w1r       ] ana=8.4698880e-03 num=8.4670612e-03 rel=1.576e-04
+    [probe w3i       ] ana=-4.1647106e-03 num=-4.1732453e-03 rel=9.140e-04
+    [probe ly_lmu    ] ana=-2.8764680e-03 num=-2.8828908e-03 rel=9.502e-04
+    [probe ly_wr     ] ana=-7.3126386e-05 num=-7.1097266e-05 rel=1.773e-03
+    [probe ly_wi     ] ana=-3.5243321e-04 num=-3.5804066e-04 rel=3.278e-03
+    [probe cp_gwi    ] ana=9.8047417e-04 num=9.8010764e-04 rel=1.238e-04
+=== BUS_PRETRAIN_CPU VERIFY ===
+  Params=119028 | CausalErr=0.00e+00 | MaxGradRel=4.727e-03 (wki) | |g(cp_w0)|=5.50e-02 | |g(ly_g)|=3.59e-02 | |g(z4_g)|=3.78e-01 | HotPlugStep0Diff=0.00e+00
+
+=== CONTROLLED TYPED ALGORITHMIC BUS PRE-TRAINING FACTORIAL (500 steps, B=16, T=128 = 1.02M B, seed=0) ===
+  base         val=3.04009 (+0.00000)  test=3.11495 (+0.00000)  15.3s | gates: z4=0.000 ly=(0.000,0.000,0.000) cp=(0.00,0.00,0.00,0.00)
+  plus_Z4      val=3.02837 (+0.01171)  test=3.09081 (+0.02414)  15.5s | gates: z4=-0.098 ly=(0.000,0.000,0.000) cp=(0.00,0.00,0.00,0.00)
+  plus_lyap    val=3.02999 (+0.01010)  test=3.10897 (+0.00598)  15.9s | gates: z4=0.000 ly=(0.472,0.486,0.488) cp=(0.00,0.00,0.00,0.00)
+    [A_lyap K-loop extrapolation on test]: K=1:3.10898 K=2:3.10897 K=4:3.10897 K=8:3.10897 K=16:3.10897 exact:3.10897
+  plus_copy    val=2.86830 (+0.17178)  test=2.98031 (+0.13464)  15.6s | gates: z4=0.000 ly=(0.000,0.000,0.000) cp=(0.72,0.75,0.72,0.69)
+  plus_ALL     val=2.85475 (+0.18534)  test=2.95469 (+0.16026)  16.1s | gates: z4=-0.096 ly=(0.446,0.468,0.463) cp=(0.72,0.75,0.72,0.70)
+
+=== JOINT plus_ALL MODULE ABLATION (locked test) ===
+  all_on                     test=2.95469 (vs base_500=+0.16026)
+  mute_Z4                    test=3.13244 (vs base_500=-0.01749)
+  mute_lyap                  test=2.95767 (vs base_500=+0.15728)
+  mute_copy                  test=3.09702 (vs base_500=+0.01792)
+  mute_ALL(backbone_only)    test=3.33492 (vs base_500=-0.21997)
+
+=== HOT-PLUG MINIMUM-LOSS TEST (from trained base_500, +200 continuation steps) ===
+  Step-0 Hot-Plug Perturbation: base=3.0400876 vs hotplug=3.0400876 (|diff|=0.00e+00)
+  base_cont200       val=2.92003 (+0.00000 vs base_cont)  test=3.00375 (+0.00000 vs base_cont)  6.3s
+  hotplug_Z4_lyap    val=2.91868 (+0.00135 vs base_cont)  test=3.00227 (+0.00148 vs base_cont)  6.4s
+    [Hot-plug backbone retention (muting plugged modules)]: test=3.00471 (vs base_cont=3.00375, delta=-0.00096)
+  hotplug_ALL_200    val=2.87511 (+0.04492 vs base_cont)  test=2.96724 (+0.03650 vs base_cont)  6.5s
+    [Hot-plug backbone retention (muting plugged modules)]: test=3.00488 (vs base_cont=3.00375, delta=-0.00113)

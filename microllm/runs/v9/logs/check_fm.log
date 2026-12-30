@@ -1,0 +1,3 @@
+archive rows=498 payload=64772 resident=130324 restored=64242 queries=6144 max_tie=14306 terminals=2844
+archive rows=16000 payload=2080032 resident=4145456 restored=2064000 queries=768 max_tie=440646 terminals=11754
+archive rows=128000 payload=16640032 resident=33154096 restored=16512000 queries=42 max_tie=839212 terminals=7950

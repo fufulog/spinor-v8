@@ -1,0 +1,8 @@
+v5 test 44 32 16383 2 .0005 0 0 32
+89d75bac8a033fbf06c9ca8aee082fe6de7e1ba3a120d7b7007a273a25eb5604  runs/loop/build/score
+6a2c9357aa2a2ee5bc0399b840be4d9ff6adc2cdda03608b7936417177872ce2  runs/loop/cache/v5.test.44.sha256
+89b8e497d0d864d920f1932e4880092651c0f2e84ccfa78f1144ce483e04b87c  runs/loop/cache/query.test.32.b2
+803e0efc3f26ece0109fb1d1cabbe577cfcc46bd4077bbf701485ed784f51f9b  runs/loop/lock.sha256
+ed591b6ff822269ff7335095dd7e8fdfdd5ab45ec4611e12327cb15219d4c93a  runs/loop/cache/field.v5.test.sha256
+770f22c7b2468b8444cbf51e2f3ec3fdd5bfa8e3ccc67c2d329ad2e66ecdcce5  runs/loop/models/joint.v5.44.bin
+8a42cea94e1f176f00eb3b567fc28bfe4b282af201c8a8d97af3689f085b80c9  runs/loop/results/joint.v5.test.44.csv

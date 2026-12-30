@@ -1,0 +1,19 @@
+Cross-file package trust gating complete [112.76s]
+
+=== PKG SAME-PACKAGE SHARD (199 files; avg w: pool=0.728 head=0.747 bma=0.535) ===
+  prior_only    bpb=0.8879745  first256=1.3224549  vs_live=-0.0051848 [-0.0056328, -0.0047446] wins=6/199
+  live          bpb=0.8827897  first256=1.3188344  (ref live)
+  shd_live      bpb=0.8836627  first256=1.3162949  vs_live=-0.0008730 [-0.0011938, -0.0005621] wins=80/199
+  stein_pool    bpb=0.8830030  first256=1.3164248  vs_live=-0.0002133 [-0.0004202, -0.0000120] wins=93/199
+  stein_head    bpb=0.8830095  first256=1.3164340  vs_live=-0.0002198 [-0.0004275, -0.0000176] wins=94/199
+  stein_wb      bpb=0.8834693  first256=1.3166286  vs_live=-0.0006796 [-0.0009595, -0.0004093] wins=78/199
+  nll_bma       bpb=0.8826753  first256=1.3164744  vs_live=+0.0001144 [+0.0000113, +0.0002223] wins=80/199
+
+=== PKG FOREIGN-PACKAGE SHARD (199 files; avg w: pool=0.656 head=0.680 bma=0.398) ===
+  prior_only    bpb=0.8879745  first256=1.3224549  vs_live=-0.0051848 [-0.0056328, -0.0047446] wins=6/199
+  live          bpb=0.8827897  first256=1.3188344  (ref live)
+  shd_live      bpb=0.8845566  first256=1.3190898  vs_live=-0.0017669 [-0.0020666, -0.0014689] wins=43/199
+  stein_pool    bpb=0.8834766  first256=1.3185432  vs_live=-0.0006869 [-0.0008580, -0.0005139] wins=57/199
+  stein_head    bpb=0.8834796  first256=1.3185527  vs_live=-0.0006899 [-0.0008617, -0.0005158] wins=57/199
+  stein_wb      bpb=0.8842019  first256=1.3191034  vs_live=-0.0014122 [-0.0016657, -0.0011595] wins=48/199
+  nll_bma       bpb=0.8829658  first256=1.3179866  vs_live=-0.0001761 [-0.0002495, -0.0000965] wins=43/199

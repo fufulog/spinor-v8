@@ -1,0 +1,256 @@
+
+==========================================================================================
+ARM: bare_pen1.00 (16 draws/task = 128 functions via 12-thread CPU code_v8_mem)
+==========================================================================================
+  Generated 128 functions in 14.48s | code_v8_mem mode=0 pen=1.00 seed=42 tasks=8 draws=16 bytes=17841 time=14.40s (1239.0 B/s)
+
+[1_cayley_cos          ] compile=16/16  PASS= 0/16  (greedy d0: test_fail)
+  --- GREEDY d0 (test_fail) ---
+    |     let c = t * (1.0 - t)
+    |     if c < 0.0 { 0.0 } else if c > 1.0 { 1.0 } else { c }
+    | }
+    [blood] =0
+  --- SAMPLE d1 (test_fail) ---
+    |     let c = t * t
+    |     if c < 0.0 { 0.0 } else if c > 0.0 { c } else { 0.0 }
+    | }
+    [blood] =0
+
+[2_cayley_sin          ] compile= 8/16  PASS= 0/16  (greedy d0: test_fail)
+  --- GREEDY d0 (test_fail) ---
+    |     let s = t - 3.0f32
+    |     if s < 0.0f32 { -s } else { s }
+    | }
+    [blood] =0
+  --- SAMPLE d2 (test_fail) ---
+    |     let s = t - 3.0f32
+    |     if s < 0.0f32 { 0.0f32 } else if s > 0.0f32 { -s } else { s }
+    | }
+    [blood] =0
+
+[3_kr_blend            ] compile=12/16  PASS= 0/16  (greedy d0: test_fail)
+  --- GREEDY d0 (test_fail) ---
+    |     let r = rot * anchor
+    |     let s = rot * r
+    |     if s < 0.0 { 0.0 } else if s > 1.0 { 1.0 } else { s }
+    | }
+    [blood] =0
+  --- SAMPLE d1 (test_fail) ---
+    |     let r = rot * anchor
+    |     let s = rot * (1.0 - r)
+    |     if s < 0.0 { 0.0 - g } else { s }
+    | }
+    [blood] =0
+
+[4_split_norm_sq       ] compile= 0/16  PASS= 0/16  (greedy d0: check_fail)
+  --- GREEDY d0 (check_fail) ---
+    |     let sx = w.to_f32() / 40.0f32
+    |     let sy = h.to_f32() / 40.0f32
+    |     let sx_size = sx.to_f32() / 40.0f32
+    |     let sy = h.to_f32() / 40.0f32
+    |     let sy = z.to_f32() / sy.to_f32()
+    [blood] [l
+  --- SAMPLE d1 (check_fail) ---
+    |     let sx = w.to_f32() / 40.0f32
+    |     let sy = h.to_f32() / 40.0f32
+    |     let sz = h.to_f32() / 40.0f32
+    |     if sx < 0.0 { sx * x + y * y } else { sy * x + z * z }
+    | }
+    [blood] [l
+
+[5_spinor_energy       ] compile= 2/16  PASS= 0/16  (greedy d0: check_fail)
+  --- GREEDY d0 (check_fail) ---
+    |     let n = s.len()
+    |     if n < 4u64 { return 0.0f32 }
+    |     let sign = if n > 1u64 { 1u64 } else { n }
+    |     let i = 0u64
+    |     while i < sign {
+    |         if i >= sign { return 0.0f32 }
+    [blood] [l
+  --- SAMPLE d2 (test_fail) ---
+    |     let n: u64 = s.len
+    |     if n == 0u64 {
+    |         return 0.0f32
+    |     }
+    |     let sum: f32 = 0.0f32
+    |     for i in 0u64..n {
+    |         sum += s[i] * sum
+    |     }
+    |     sum
+    | }
+    [blood] =0
+
+[6_cayley_step_re      ] compile= 1/16  PASS= 0/16  (greedy d0: check_fail)
+  --- GREEDY d0 (check_fail) ---
+    |     let sx = t * si
+    |     let sy = t * si
+    |     let r = si * si
+    |     let g = sx * sx
+    |     let b = sy * sy
+    |     r + cayley_so64_fwd(sx, sy, sx, g, b, r, r, r, r, r, r, r, r, r, r, r, r, r,
+    [blood] [l
+  --- SAMPLE d10 (test_fail) ---
+    |     let sx = t * si
+    |     let sy = t * si
+    |     let r = si * si
+    |     let t3 = t * sy
+    |     return r * sx + (sy * sy) * sy
+    | }
+    [blood] =0
+
+[7_split_quat_sibling  ] compile= 3/16  PASS= 0/16  (greedy d0: check_fail)
+  --- GREEDY d0 (check_fail) ---
+    |     let out: Vec<f32> = Vec.with_capacity(a.len() * 4u64)
+    |     for i in 0u64..a.len() {
+    |         let b0 = a[i]
+    |         let b1 = b[i]
+    |         let b2 = b[i]
+    |         let b3 = b[i]
+    [blood] [l
+  --- SAMPLE d4 (test_fail) ---
+    |     let out: Vec<f32> = Vec.with_capacity(a.len() * 4u64)
+    |     for i in 0u64..a.len() {
+    |         out.push(a[i] + b[i])
+    |     }
+    |     out
+    | }
+    [blood] =0
+
+[8_open_spinor_dream   ] compile=11/16  PASS=11/16  (greedy d0: PASS)
+  --- GREEDY d0 (PASS) ---
+    |     let out: Vec<f32> = Vec.with_capacity(s.len() * 4u64)
+    |     let i = 0u64
+    |     while i < s.len() {
+    |         out.push(s[i])
+    |         out.push(angle)
+    |         i += 1u64
+    |     }
+    |     out
+    | }
+
+==========================================================================================
+ARM: live_mem_pen1.00 (16 draws/task = 128 functions via 12-thread CPU code_v8_mem)
+==========================================================================================
+  Generated 128 functions in 14.01s | code_v8_mem mode=1 pen=1.00 seed=42 tasks=8 draws=16 bytes=16092 time=13.93s (1155.4 B/s)
+
+[1_cayley_cos          ] compile=16/16  PASS= 0/16  (greedy d0: test_fail)
+  --- GREEDY d0 (test_fail) ---
+    |     let c = t * (1.0 - t)
+    |     if c < 0.0 { 0.0 } else if c > 1.0 { 1.0 } else { c }
+    | }
+    [blood] =0
+  --- SAMPLE d1 (test_fail) ---
+    |     let c = t * t
+    |     if c < 0.0 { 0.0 } else if c > 0.0 { c } else { 0.0 }
+    | }
+    [blood] =0
+
+[2_cayley_sin          ] compile= 9/16  PASS= 0/16  (greedy d0: test_fail)
+  --- GREEDY d0 (test_fail) ---
+    |     let s = t - 3.0f32
+    |     if s < 0.0f32 { -s } else { s }
+    | }
+    [blood] =0
+  --- SAMPLE d2 (test_fail) ---
+    |     let s = t - 3.0f32
+    |     if s < 0.0f32 { 0.0f32 } else if s > 0.0f32 { 1.0f32 } else { s }
+    | }
+    [blood] =0
+
+[3_kr_blend            ] compile=14/16  PASS= 0/16  (greedy d0: test_fail)
+  --- GREEDY d0 (test_fail) ---
+    |     let r = rot * anchor
+    |     let s = rot * r
+    |     if s < 0.0 { 0.0 } else if s > 1.0 { 1.0 } else { s }
+    | }
+    [blood] =0
+  --- SAMPLE d1 (test_fail) ---
+    |     let r = rot * anchor
+    |     let s = rot * (1.0 - g)
+    |     if s < 0.0 { 0.0 - s } else { s }
+    | }
+    [blood] =0
+
+[4_split_norm_sq       ] compile= 1/16  PASS= 0/16  (greedy d0: check_fail)
+  --- GREEDY d0 (check_fail) ---
+    |     let sx = w.to_f32() / 40.0f32
+    |     let sy = h.to_f32() / 40.0f32
+    |     let sx = x * sx
+    |     let sy = y * sy
+    |     let s = sx * sx
+    |     let sx = x * sx
+    |     let sx = z * sx
+    |     let sx =
+    [blood] [l
+  --- SAMPLE d6 (test_fail) ---
+    |     let sum: f32 = 0.0f32
+    |     for i in 0u64..w.to_u64() {
+    |         sum += x * x + y * y
+    |     }
+    |     sum
+    | }
+    [blood] =0
+
+[5_spinor_energy       ] compile= 1/16  PASS= 0/16  (greedy d0: check_fail)
+  --- GREEDY d0 (check_fail) ---
+    |     let n = s.len()
+    |     if n < 4u64 { return 0.0f32 }
+    |     let sign = if n > 1u64 { 1u64 } else { n }
+    |     let i = 0u64
+    |     while i < sign {
+    |         if i >= sign { return 0.0f32 }
+    [blood] [l
+  --- SAMPLE d2 (test_fail) ---
+    |     let n: u64 = s.len
+    |     if n == 0u64 {
+    |         return 0.0f32
+    |     }
+    |     let sum: f32 = 0.0f32
+    |     for i in 0u64..n {
+    |         sum += s[i] * sum
+    |     }
+    |     sum
+    | }
+    [blood] =0
+
+[6_cayley_step_re      ] compile= 2/16  PASS= 0/16  (greedy d0: check_fail)
+  --- GREEDY d0 (check_fail) ---
+    |     let t2 = t * t
+    |     ((sr * si.
+    | }
+    [blood] [l
+  --- SAMPLE d4 (test_fail) ---
+    |     let t2 = t * t
+    |     (sr + si * si + si * t) * si + cayley_sin(t) * si
+    | }
+    [blood] =0
+
+[7_split_quat_sibling  ] compile= 1/16  PASS= 0/16  (greedy d0: check_fail)
+  --- GREEDY d0 (check_fail) ---
+    |     let out: Vec<f32> = Vec.with_capacity(4u64)
+    |     let i: u64 = 0u64
+    |     while i < 4u64 {
+    |         let b0 = a[i]
+    |         let b1 = b[i]
+    |         let b2 = b[i]
+    |         let b3 = b[i]
+    [blood] [l
+  --- SAMPLE d4 (test_fail) ---
+    |     let out: Vec<f32> = Vec.with_capacity(a.len() * 4u64)
+    |     for i in 0u64..a.len() {
+    |         out.push(a[i] + b[i])
+    |     }
+    |     out
+    | }
+    [blood] =0
+
+[8_open_spinor_dream   ] compile=14/16  PASS=14/16  (greedy d0: PASS)
+  --- GREEDY d0 (PASS) ---
+    |     let out: Vec<f32> = Vec.with_capacity(s.len() * 4u64)
+    |     let i = 0u64
+    |     while i < s.len() {
+    |         out.push(s[i])
+    |         i += 1u64
+    |     }
+    |     out
+    | }

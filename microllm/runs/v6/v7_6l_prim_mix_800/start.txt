@@ -1,0 +1,6 @@
+Sun Dec 27 01:08:57 PM UTC 2026
+./src/engine_v2 bench --big --arm v7_6l_base_8m --load ckpts/blood_v7_6l_10k.bin --batch 8 --grad-accum 2 --seq 1024 --steps 800 --seed 0 --opt muon --muon-lr 0.002 --lr 0.0002 --sched wsd --dataset blood_prim_mix --fp16 --save ckpts/blood_v7_6l_prim_mix_800.bin --out runs/v6/v7_6l_prim_mix_800/run.jsonl --samples runs/v6/v7_6l_prim_mix_800/sample.txt 
+9d5859f68594e581898d373865ed1b8b8c003ee4ea5532a9e4a0832aa8129c0e  ckpts/blood_v7_6l_10k.bin
+8bbecebfaaa677faf39eec0ced5726bf09f5785f367bddfd1f9708ea49b919ba  src/engine_v2.c
+2680a479d1c932a266c1960a96fe8f814cd863761b2302b842d76ed03191dd15  src/kernels_v2.cu
+5f407313cf474076fa165542d968edbb7e2a1788bf46742ed2e4dde97fa73d62  src/engine_v2

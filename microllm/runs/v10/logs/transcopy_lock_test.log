@@ -1,0 +1,9 @@
+=== LOCKED TEST EVALUATION (flags=0x3f, fit strictly on 125-file fit) ===
+data fit  flags=0x00 rows=125 mean_dict=3.420 peak=45 rescues=0 trans_hits=0 max_id=4.330e-15 tc_us/B=0.00 wall=1.00s
+  fit v9_g24 steps=6 regularized_nats=0.393823615 maxgrad=1.63e-11
+data fit  flags=0x3f rows=125 mean_dict=8.943 peak=50 rescues=59505 trans_hits=9930 max_id=4.330e-15 tc_us/B=11.12 wall=1.61s
+  grad/Hess finite-diff check dim=40: max|dg|=8.166e-11 max|dH|=1.298e-10
+  fit transcopy40 steps=9 regularized_nats=0.388103126 maxgrad=7.19e-13
+data test flags=0x00 rows=179 mean_dict=3.740 peak=40 rescues=0 trans_hits=0 max_id=4.441e-15 tc_us/B=0.00 wall=2.00s
+data test flags=0x3f rows=179 mean_dict=9.236 peak=48 rescues=82046 trans_hits=11168 max_id=4.441e-15 tc_us/B=11.60 wall=2.65s
+LOCKED TEST (n=179): parent=0.635646  v9_g24=0.578122  transcopy_g40=0.570130  delta=+0.007992  wins=168/179

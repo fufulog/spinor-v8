@@ -1,0 +1,24 @@
+arm=v6_ridge_5m seed=0 data=blood_v3 B=8 T=1024 accumulation=2 steps=1500 lr=0.003 muon=0.03 wsd=1 GEMM=fp16 loss_scale=128
+[v6_ridge_5m        s=0] step    1/1500  train_bpb=7.5164    19.4k tok/s    0.8s
+[v6_ridge_5m        s=0] step   20/1500  train_bpb=4.1457    33.0k tok/s    9.9s
+[v6_ridge_5m        s=0] step  100/1500  train_bpb=1.9851    34.2k tok/s   47.9s
+[v6_ridge_5m        s=0] step  300/1500  train_bpb=2.0070    34.2k tok/s  143.8s
+    [ckpt] saved 38734062 params -> ckpts/blood_v6_ridge_5m.bin
+[v6_ridge_5m        s=0] step  600/1500  train_bpb=1.1829    34.2k tok/s  287.6s
+    [ckpt] saved 38734062 params -> ckpts/blood_v6_ridge_5m.bin
+[v6_ridge_5m        s=0] step  900/1500  train_bpb=1.1391    34.3k tok/s  430.0s
+    [ckpt] saved 38734062 params -> ckpts/blood_v6_ridge_5m.bin
+[v6_ridge_5m        s=0] step 1200/1500  train_bpb=1.1163    34.5k tok/s  570.4s
+    [ckpt] saved 38734062 params -> ckpts/blood_v6_ridge_5m.bin
+[v6_ridge_5m        s=0] step 1500/1500  train_bpb=1.1067    34.3k tok/s  716.4s
+    [ckpt] saved 38734062 params -> ckpts/blood_v6_ridge_5m.bin
+==> v6_ridge_5m        s=0 params=38734062 | val=1.0281 (q1=1.304->q4=0.887) | 2T_tail=0.9271 4T_tail=0.8683 | ood=2.357 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 716.4s (34k/s)
+    B1_Fn (greedy):     let s = std.mem.replace(mut xs, "sum")
+    s.sum = s.sum
+    s.sum = s.sum
+    s.sum = s.sum
+    s.sum = s.sum
+    s.sum = s.sum
+    s.sum = s.sum
+    s.sum
+Sun Dec 27 03:46:38 UTC 2026

@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Stage 4 Pure-C/PTX Spinor microLLM Benchmarks</title>
+<style>
+  :root { color-scheme: dark light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; font-family: var(--font-sans, system-ui, sans-serif); color: var(--foreground); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 12px; }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 8px);
+    padding: 16px;
+  }
+  .panel-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin: 0 0 4px 0;
+    color: var(--foreground);
+  }
+  .panel-sub {
+    font-size: 11px;
+    color: var(--muted-foreground);
+    margin: 0 0 12px 0;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 11px;
+    color: var(--muted-foreground);
+  }
+  .leg-item { display: inline-flex; align-items: center; gap: 5px; }
+  .swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+  svg { width: 100%; display: block; overflow: visible; }
+  .axis-text { fill: var(--muted-foreground); font-size: 10px; font-family: var(--font-mono, monospace); }
+  .val-text { fill: var(--foreground); font-size: 10px; font-weight: 600; font-family: var(--font-mono, monospace); }
+  .grid-line { stroke: var(--border); stroke-width: 1; stroke-dasharray: 2 3; }
+  .axis-line { stroke: var(--border); stroke-width: 1; }
+  .bar-label { fill: var(--foreground); font-size: 10.5px; font-family: var(--font-mono, monospace); }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 8px);
+    padding: 12px 14px;
+  }
+  .kpi-label { font-size: 10.5px; color: var(--muted-foreground); text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi-val { font-size: 18px; font-weight: 700; font-family: var(--font-mono, monospace); margin-top: 3px; color: var(--foreground); }
+  .kpi-note { font-size: 10.5px; color: var(--muted-foreground); margin-top: 2px; }
+  .pos { color: var(--success, var(--chart-2)); }
+  .neg { color: var(--destructive, var(--chart-5)); }
+</style>
+</head>
+<body>
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="kpi-label">1.43M Best Spinor (1024t)</div>
+      <div class="kpi-val pos">0.9478 bpb</div>
+      <div class="kpi-note">loxo_sl2c_conv (-0.908 vs RoPE)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Speedup vs RoPE</div>
+      <div class="kpi-val pos">+36% faster</div>
+      <div class="kpi-note">173k vs 127k tok/s (O(1) state)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Entity Recall (Paired)</div>
+      <div class="kpi-val">100% / 100%</div>
+      <div class="kpi-note">Short +0.796 / Long +0.446 b/B</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Rank-32 MQAR Boost</div>
+      <div class="kpi-val pos">2.55×</div>
+      <div class="kpi-note">3.58% → 9.12% at 0 extra params</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- Panel 1: 1.45M Context Length Extrapolation -->
+    <div class="panel">
+      <div class="panel-title">1.45M Zero-Engram Length Extrapolation (bpb ↓)</div>
+      <div class="panel-sub">Trained at T = 256 (3,000 steps / 49.2M raw UTF-8 bytes), evaluated up to 4× length</div>
+      <div class="legend" id="leg1"></div>
+      <svg id="chart1" height="205"></svg>
+    </div>
+
+    <!-- Panel 2: Entity-Recall Coherence Probe -->
+    <div class="panel">
+      <div class="panel-title">Balanced Entity-Recall Coherence Margin (bits/byte ↑)</div>
+      <div class="panel-sub">16 short (&lt;256B) &amp; 16 long (&gt;256B) swapped-pair forced-choice trials (zero prior bias)</div>
+      <div class="legend">
+        <span class="leg-item"><span class="swatch" style="background:var(--chart-1)"></span>Short (&lt;256B)</span>
+        <span class="leg-item"><span class="swatch" style="background:var(--chart-2)"></span>Long (&gt;256B)</span>
+      </div>
+      <svg id="chart2" height="205"></svg>
+    </div>
+
+    <!-- Panel 3: Contracting-Attractor Loop Depth Sweep -->
+    <div class="panel">
+      <div class="panel-title">Contracting-Loop Depth Sweep: loxo_sl2c_loop (K_train = 3)</div>
+      <div class="panel-sub">--contract-mu slashes K = 12 blowup by 2.47 bpb, yet λ_L &gt; 0 prevents K = 4 gain</div>
+      <div class="legend" id="leg3"></div>
+      <svg id="chart3" height="205"></svg>
+    </div>
+
+    <!-- Panel 4: Stage 4A 790K MQAR & OOD Tradeoff -->
+    <div class="panel">
+      <div class="panel-title">790K (800 Steps): MQAR Associative Recall (T = 128, 16 Pairs)</div>
+      <div class="panel-sub">Doubling head rank (Dh 16 → 32) at 0 extra params lifts MQAR 2.55×; dynamic drg hurts</div>
+      <div class="legend">
+        <span class="leg-item"><span class="swatch" style="background:var(--chart-3)"></span>MQAR Accuracy (%)</span>
+      </div>
+      <svg id="chart4" height="205"></svg>
+    </div>
+  </div>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent, text) {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v);
+  if (text !== undefined) n.textContent = text;
+  if (parent) parent.appendChild(n);
+  return n;
+}
+
+/* ---------- Chart 1: 1.45M Extrapolation Line Chart ---------- */
+(function() {
+  const svg = document.getElementById("chart1");
+  const W = 320, H = 205;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const pad = { l: 38, r: 22, t: 14, b: 28 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const xs = ["T=256", "512 tail", "1024 tail"];
+  const ymin = 0.85, ymax = 1.95;
+  const xPos = i => pad.l + (i / 2) * pw;
+  const yPos = v => pad.t + ph * (1 - (v - ymin) / (ymax - ymin));
+
+  const series = [
+    { name: "ref_rope (1.53M)", color: "var(--chart-5)", dash: "4 3", vals: [0.9412, 1.1004, 1.8556] },
+    { name: "loxo_sl2c_conv (1.43M)", color: "var(--chart-2)", dash: "", vals: [0.9800, 0.9498, 0.9478] },
+    { name: "loxo_sl2c_r32_conv (1.43M)", color: "var(--chart-1)", dash: "", vals: [0.9852, 0.9607, 0.9615] },
+    { name: "loxo_sl2c_dyn (1.46M)", color: "var(--chart-4)", dash: "2 2", vals: [1.0068, 0.9992, 0.9953] }
+  ];
+
+  const leg = document.getElementById("leg1");
+  series.forEach(s => {
+    const sp = document.createElement("span");
+    sp.className = "leg-item";
+    sp.innerHTML = `<span class="swatch" style="background:${s.color}"></span>${s.name}`;
+    leg.appendChild(sp);
+  });
+
+  [0.9, 1.0, 1.2, 1.4, 1.6, 1.8].forEach(y => {
+    const yy = yPos(y);
+    el("line", { x1: pad.l, x2: W - pad.r, y1: yy, y2: yy, class: "grid-line" }, svg);
+    el("text", { x: pad.l - 6, y: yy + 3, "text-anchor": "end", class: "axis-text" }, svg, y.toFixed(1));
+  });
+  xs.forEach((lbl, i) => {
+    const xx = xPos(i);
+    el("text", { x: xx, y: H - 8, "text-anchor": "middle", class: "axis-text" }, svg, lbl);
+  });
+  el("line", { x1: pad.l, x2: W - pad.r, y1: pad.t + ph, y2: pad.t + ph, class: "axis-line" }, svg);
+
+  series.forEach(s => {
+    const d = s.vals.map((v, i) => `${i === 0 ? "M" : "L"}${xPos(i).toFixed(1)},${yPos(v).toFixed(1)}`).join(" ");
+    el("path", { d, fill: "none", stroke: s.color, "stroke-width": 2.2, "stroke-dasharray": s.dash }, svg);
+    s.vals.forEach((v, i) => {
+      el("circle", { cx: xPos(i), cy: yPos(v), r: 3.3, fill: s.color }, svg);
+    });
+  });
+  /* End annotations (avoiding overlap) */
+  el("text", { x: xPos(2) - 4, y: yPos(1.8556) - 7, "text-anchor": "end", class: "val-text", fill: "var(--chart-5)" }, svg, "1.856");
+  el("text", { x: xPos(2) - 4, y: yPos(0.9478) + 14, "text-anchor": "end", class: "val-text", fill: "var(--chart-2)" }, svg, "0.948");
+  el("text", { x: xPos(0) + 4, y: yPos(0.9412) + 13, "text-anchor": "start", class: "val-text", fill: "var(--chart-5)" }, svg, "0.941");
+})();
+
+/* ---------- Chart 2: Entity-Recall Margin Grouped Bars ---------- */
+(function() {
+  const svg = document.getElementById("chart2");
+  const W = 320, H = 205;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const pad = { l: 36, r: 12, t: 18, b: 36 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const ymax = 1.6;
+  const yPos = v => pad.t + ph * (1 - v / ymax);
+
+  const items = [
+    { name: "RoPE", s: 1.422, l: 0.551 },
+    { name: "sl2c+c", s: 0.796, l: 0.446 },
+    { name: "r32+c", s: 0.766, l: 0.319 },
+    { name: "dyn", s: 0.047, l: 0.007 },
+    { name: "790K", s: 0.018, l: 0.002 }
+  ];
+
+  [0, 0.4, 0.8, 1.2, 1.6].forEach(y => {
+    const yy = yPos(y);
+    el("line", { x1: pad.l, x2: W - pad.r, y1: yy, y2: yy, class: "grid-line" }, svg);
+    el("text", { x: pad.l - 5, y: yy + 3, "text-anchor": "end", class: "axis-text" }, svg, y.toFixed(1));
+  });
+  el("line", { x1: pad.l, x2: W - pad.r, y1: pad.t + ph, y2: pad.t + ph, class: "axis-line" }, svg);
+
+  const gw = pw / items.length;
+  const bw = Math.min(18, gw * 0.34);
+  items.forEach((it, i) => {
+    const cx = pad.l + gw * (i + 0.5);
+    const hs = ph * (it.s / ymax);
+    const hl = ph * (it.l / ymax);
+    el("rect", { x: cx - bw - 1.5, y: pad.t + ph - hs, width: bw, height: Math.max(1.5, hs), rx: 2, fill: "var(--chart-1)" }, svg);
+    el("rect", { x: cx + 1.5, y: pad.t + ph - hl, width: bw, height: Math.max(1.5, hl), rx: 2, fill: "var(--chart-2)" }, svg);
+    if (it.s >= 0.04) el("text", { x: cx - bw/2 - 1.5, y: pad.t + ph - hs - 4, "text-anchor": "middle", class: "axis-text" }, svg, it.s.toFixed(2));
+    if (it.l >= 0.04) el("text", { x: cx + bw/2 + 1.5, y: pad.t + ph - hl - 4, "text-anchor": "middle", class: "axis-text" }, svg, it.l.toFixed(2));
+    el("text", { x: cx, y: H - 14, "text-anchor": "middle", class: "axis-text" }, svg, it.name);
+  });
+})();
+
+/* ---------- Chart 3: Contracting Loop by_K ---------- */
+(function() {
+  const svg = document.getElementById("chart3");
+  const W = 320, H = 205;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const pad = { l: 36, r: 18, t: 14, b: 28 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const ks = [1, 2, 3, 4, 5, 6, 8, 12];
+  const ymin = 1.0, ymax = 6.8;
+  const xPos = k => pad.l + ((k - 1) / 11) * pw;
+  const yPos = v => pad.t + ph * (1 - (v - ymin) / (ymax - ymin));
+
+  const curves = [
+    { name: "μ=0.00 (λ=+0.128)", color: "var(--chart-5)", vals: [1.772, 1.277, 1.262, 1.337, 1.573, 2.092, 3.821, 6.455] },
+    { name: "μ=0.05", color: "var(--chart-4)", vals: [1.754, 1.273, 1.254, 1.325, 1.534, 1.954, 3.285, 5.710] },
+    { name: "μ=0.25", color: "var(--chart-1)", vals: [1.633, 1.276, 1.257, 1.311, 1.468, 1.784, 2.909, 5.207] },
+    { name: "μ=1.00 (λ=+0.128)", color: "var(--chart-2)", vals: [1.483, 1.303, 1.277, 1.308, 1.387, 1.530, 2.092, 3.980] }
+  ];
+
+  const leg = document.getElementById("leg3");
+  curves.forEach(c => {
+    const sp = document.createElement("span");
+    sp.className = "leg-item";
+    sp.innerHTML = `<span class="swatch" style="background:${c.color}"></span>${c.name}`;
+    leg.appendChild(sp);
+  });
+
+  [1.5, 3.0, 4.5, 6.0].forEach(y => {
+    const yy = yPos(y);
+    el("line", { x1: pad.l, x2: W - pad.r, y1: yy, y2: yy, class: "grid-line" }, svg);
+    el("text", { x: pad.l - 5, y: yy + 3, "text-anchor": "end", class: "axis-text" }, svg, y.toFixed(1));
+  });
+  /* Vertical K_train=3 line */
+  el("line", { x1: xPos(3), x2: xPos(3), y1: pad.t, y2: pad.t + ph, stroke: "var(--muted-foreground)", "stroke-dasharray": "3 3", "stroke-width": 1 }, svg);
+  el("text", { x: xPos(3) + 3, y: pad.t + 10, class: "axis-text" }, svg, "K_train=3");
+
+  [1, 3, 6, 8, 12].forEach(k => {
+    el("text", { x: xPos(k), y: H - 8, "text-anchor": "middle", class: "axis-text" }, svg, "K=" + k);
+  });
+  el("line", { x1: pad.l, x2: W - pad.r, y1: pad.t + ph, y2: pad.t + ph, class: "axis-line" }, svg);
+
+  curves.forEach(c => {
+    const d = c.vals.map((v, i) => `${i === 0 ? "M" : "L"}${xPos(ks[i]).toFixed(1)},${yPos(v).toFixed(1)}`).join(" ");
+    el("path", { d, fill: "none", stroke: c.color, "stroke-width": 2 }, svg);
+    c.vals.forEach((v, i) => el("circle", { cx: xPos(ks[i]), cy: yPos(v), r: 2.5, fill: c.color }, svg));
+  });
+})();
+
+/* ---------- Chart 4: MQAR Horizontal Bars ---------- */
+(function() {
+  const svg = document.getElementById("chart4");
+  const W = 320, H = 205;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const pad = { l: 116, r: 44, t: 10, b: 22 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const rows = [
+    { name: "ref_rope (ctrl)", val: 10.96, color: "var(--chart-5)" },
+    { name: "loxo_cx (head γ)", val: 10.24, color: "var(--chart-1)" },
+    { name: "loxo_sl2c_r32", val: 9.12, color: "var(--chart-2)" },
+    { name: "sl2c_r32_conv", val: 8.15, color: "var(--chart-3)" },
+    { name: "loxo_sl2c (Dh=16)", val: 3.58, color: "var(--chart-4)" },
+    { name: "loxo_sl2c_dyn", val: 1.87, color: "var(--muted-foreground)" }
+  ];
+  const xmax = 12.0;
+  const rh = ph / rows.length;
+
+  [0, 3, 6, 9, 12].forEach(x => {
+    const xx = pad.l + (x / xmax) * pw;
+    el("line", { x1: xx, x2: xx, y1: pad.t, y2: pad.t + ph, class: "grid-line" }, svg);
+    el("text", { x: xx, y: H - 6, "text-anchor": "middle", class: "axis-text" }, svg, x + "%");
+  });
+
+  rows.forEach((r, i) => {
+    const y = pad.t + i * rh + rh * 0.18;
+    const bh = rh * 0.64;
+    const bw = (r.val / xmax) * pw;
+    el("text", { x: pad.l - 6, y: y + bh * 0.72, "text-anchor": "end", class: "bar-label" }, svg, r.name);
+    el("rect", { x: pad.l, y, width: Math.max(2, bw), height: bh, rx: 3, fill: r.color }, svg);
+    el("text", { x: pad.l + bw + 5, y: y + bh * 0.72, "text-anchor": "start", class: "val-text" }, svg, r.val.toFixed(2) + "%");
+  });
+})();
+</script>
+</body>
+</html>

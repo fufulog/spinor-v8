@@ -1,0 +1,308 @@
+[
+  {
+    "job": 12,
+    "label": "d4096_c0",
+    "kind": "live",
+    "selected": true,
+    "distance": 4096,
+    "case": 0,
+    "names": [
+      "kestrel_calc",
+      "plumage",
+      "wing",
+      "beak"
+    ],
+    "body": "    kestrel_calc(p.plumage, p.wing) + p.beak * 5\n}\n",
+    "start": 4380,
+    "length": 4431
+  },
+  {
+    "job": 13,
+    "label": "d4096_c1",
+    "kind": "live",
+    "selected": true,
+    "distance": 4096,
+    "case": 1,
+    "names": [
+      "osprey_calc",
+      "talon",
+      "crest",
+      "glide"
+    ],
+    "body": "    osprey_calc(p.talon, p.crest) + p.glide * 9\n}\n",
+    "start": 4286,
+    "length": 4336
+  },
+  {
+    "job": 14,
+    "label": "d4096_c2",
+    "kind": "live",
+    "selected": false,
+    "distance": 4096,
+    "case": 2,
+    "names": [
+      "falcon_calc",
+      "stoop",
+      "ridge",
+      "plume"
+    ],
+    "body": "    falcon_calc(p.stoop, p.ridge) + p.plume * 6\n}\n",
+    "start": 4275,
+    "length": 4325
+  },
+  {
+    "job": 15,
+    "label": "d4096_c3",
+    "kind": "live",
+    "selected": false,
+    "distance": 4096,
+    "case": 3,
+    "names": [
+      "condor_calc",
+      "soar",
+      "span",
+      "loft"
+    ],
+    "body": "    condor_calc(p.soar, p.span) + p.loft * 12\n}\n",
+    "start": 4261,
+    "length": 4309
+  },
+  {
+    "job": 16,
+    "label": "d4096_c4",
+    "kind": "live",
+    "selected": false,
+    "distance": 4096,
+    "case": 4,
+    "names": [
+      "merlin_calc",
+      "dart",
+      "sweep",
+      "quill"
+    ],
+    "body": "    merlin_calc(p.dart, p.sweep) + p.quill * 4\n}\n",
+    "start": 4314,
+    "length": 4363
+  },
+  {
+    "job": 17,
+    "label": "d4096_c5",
+    "kind": "live",
+    "selected": false,
+    "distance": 4096,
+    "case": 5,
+    "names": [
+      "harrier_calc",
+      "hover",
+      "bank",
+      "draft"
+    ],
+    "body": "    harrier_calc(p.hover, p.bank) + p.draft * 8\n}\n",
+    "start": 4355,
+    "length": 4405
+  },
+  {
+    "job": 18,
+    "label": "d6144_c0",
+    "kind": "live",
+    "selected": true,
+    "distance": 6144,
+    "case": 0,
+    "names": [
+      "kestrel_calc",
+      "plumage",
+      "wing",
+      "beak"
+    ],
+    "body": "    kestrel_calc(p.plumage, p.wing) + p.beak * 5\n}\n",
+    "start": 6367,
+    "length": 6418
+  },
+  {
+    "job": 19,
+    "label": "d6144_c1",
+    "kind": "live",
+    "selected": false,
+    "distance": 6144,
+    "case": 1,
+    "names": [
+      "osprey_calc",
+      "talon",
+      "crest",
+      "glide"
+    ],
+    "body": "    osprey_calc(p.talon, p.crest) + p.glide * 9\n}\n",
+    "start": 6363,
+    "length": 6413
+  },
+  {
+    "job": 20,
+    "label": "d6144_c2",
+    "kind": "live",
+    "selected": false,
+    "distance": 6144,
+    "case": 2,
+    "names": [
+      "falcon_calc",
+      "stoop",
+      "ridge",
+      "plume"
+    ],
+    "body": "    falcon_calc(p.stoop, p.ridge) + p.plume * 6\n}\n",
+    "start": 6364,
+    "length": 6414
+  },
+  {
+    "job": 21,
+    "label": "d6144_c3",
+    "kind": "live",
+    "selected": false,
+    "distance": 6144,
+    "case": 3,
+    "names": [
+      "condor_calc",
+      "soar",
+      "span",
+      "loft"
+    ],
+    "body": "    condor_calc(p.soar, p.span) + p.loft * 12\n}\n",
+    "start": 6363,
+    "length": 6411
+  },
+  {
+    "job": 22,
+    "label": "d6144_c4",
+    "kind": "live",
+    "selected": false,
+    "distance": 6144,
+    "case": 4,
+    "names": [
+      "merlin_calc",
+      "dart",
+      "sweep",
+      "quill"
+    ],
+    "body": "    merlin_calc(p.dart, p.sweep) + p.quill * 4\n}\n",
+    "start": 6362,
+    "length": 6411
+  },
+  {
+    "job": 23,
+    "label": "d6144_c5",
+    "kind": "live",
+    "selected": false,
+    "distance": 6144,
+    "case": 5,
+    "names": [
+      "harrier_calc",
+      "hover",
+      "bank",
+      "draft"
+    ],
+    "body": "    harrier_calc(p.hover, p.bank) + p.draft * 8\n}\n",
+    "start": 6368,
+    "length": 6418
+  },
+  {
+    "job": 24,
+    "label": "d7200_c0",
+    "kind": "live",
+    "selected": true,
+    "distance": 7200,
+    "case": 0,
+    "names": [
+      "kestrel_calc",
+      "plumage",
+      "wing",
+      "beak"
+    ],
+    "body": "    kestrel_calc(p.plumage, p.wing) + p.beak * 5\n}\n",
+    "start": 7394,
+    "length": 7445
+  },
+  {
+    "job": 25,
+    "label": "d7200_c1",
+    "kind": "live",
+    "selected": false,
+    "distance": 7200,
+    "case": 1,
+    "names": [
+      "osprey_calc",
+      "talon",
+      "crest",
+      "glide"
+    ],
+    "body": "    osprey_calc(p.talon, p.crest) + p.glide * 9\n}\n",
+    "start": 7480,
+    "length": 7530
+  },
+  {
+    "job": 26,
+    "label": "d7200_c2",
+    "kind": "live",
+    "selected": false,
+    "distance": 7200,
+    "case": 2,
+    "names": [
+      "falcon_calc",
+      "stoop",
+      "ridge",
+      "plume"
+    ],
+    "body": "    falcon_calc(p.stoop, p.ridge) + p.plume * 6\n}\n",
+    "start": 7363,
+    "length": 7413
+  },
+  {
+    "job": 27,
+    "label": "d7200_c3",
+    "kind": "live",
+    "selected": false,
+    "distance": 7200,
+    "case": 3,
+    "names": [
+      "condor_calc",
+      "soar",
+      "span",
+      "loft"
+    ],
+    "body": "    condor_calc(p.soar, p.span) + p.loft * 12\n}\n",
+    "start": 7446,
+    "length": 7494
+  },
+  {
+    "job": 28,
+    "label": "d7200_c4",
+    "kind": "live",
+    "selected": false,
+    "distance": 7200,
+    "case": 4,
+    "names": [
+      "merlin_calc",
+      "dart",
+      "sweep",
+      "quill"
+    ],
+    "body": "    merlin_calc(p.dart, p.sweep) + p.quill * 4\n}\n",
+    "start": 7453,
+    "length": 7502
+  },
+  {
+    "job": 29,
+    "label": "d7200_c5",
+    "kind": "live",
+    "selected": false,
+    "distance": 7200,
+    "case": 5,
+    "names": [
+      "harrier_calc",
+      "hover",
+      "bank",
+      "draft"
+    ],
+    "body": "    harrier_calc(p.hover, p.bank) + p.draft * 8\n}\n",
+    "start": 7465,
+    "length": 7515
+  }
+]

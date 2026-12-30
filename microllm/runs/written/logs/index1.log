@@ -1,0 +1,3 @@
+train offset 2333793, 193607343 bytes available after 63 fit files, stride 1, 6.83s
+train 193353084 offsets, 1067008 lookups in 0.56s
+val 193353084 offsets, 3892224 lookups in 0.89s

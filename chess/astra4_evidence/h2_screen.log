@@ -1,0 +1,8 @@
+cl11_h16:h16-search         4- 5-11 ( 6.5/20,  32.5%) d=19.9/20.3 nps=205k/286k med=121.0
+cl11_h17:h16-search         7- 2-11 ( 8.0/20,  40.0%) d=22.1/21.9 nps=207k/275k med=99.5
+h16_promo:h16-search        9- 6- 5 (12.0/20,  60.0%) d=19.0/18.6 nps=315k/277k med=128.5
+rscf_cf4:h16-search        12- 6- 2 (15.0/20,  75.0%) d=21.1/19.6 nps=366k/286k med=109.5
+rscf_cfe:h16-search        12- 4- 4 (14.0/20,  70.0%) d=19.9/19.6 nps=436k/311k med=112.5
+blend_he:h16-search        13- 3- 4 (14.5/20,  72.5%) d=19.5/18.9 nps=303k/331k med=131.0
+h16_cf_mid:h16-search       7- 5- 8 ( 9.5/20,  47.5%) d=20.0/20.4 nps=315k/321k med=103.5
+Done in 747.2s -> /home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/chess/astra4_evidence/h2_screen

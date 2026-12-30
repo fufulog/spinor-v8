@@ -1,0 +1,15 @@
+{
+  "time": 1.0,
+  "nodes": 0,
+  "pairs": [
+    "fourth3:third3",
+    "tied4:tied3",
+    "dual4:dual3",
+    "tied3:dual3"
+  ],
+  "openings": "astra4_evidence/openings256.txt",
+  "threads": 1,
+  "hash": 64,
+  "skill": 20,
+  "limit": false
+}

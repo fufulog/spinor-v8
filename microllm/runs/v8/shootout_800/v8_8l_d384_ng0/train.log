@@ -1,0 +1,19 @@
+arm=v8_8l_d384_ng0 seed=80 data=blood_v5 B=4 T=1024 loc_w=1024 accumulation=4 steps=800 lr=0.0025 muon=0.025 wsd=1 GEMM=fp16 loss_scale=128
+[v8_8l_d384_ng0     s=80] step     1/800  lr=4.72e-05  train=7.8488  val=7.7508 (q4=7.735)   11.5k tok/s     1.4s
+[v8_8l_d384_ng0     s=80] step    20/800  lr=9.43e-04  train=3.9114  val=4.0323 (q4=4.014)   12.7k tok/s    25.8s
+[v8_8l_d384_ng0     s=80] step   100/800  lr=2.50e-03  train=1.7637  val=2.6773 (q4=2.633)   12.8k tok/s   128.1s
+[v8_8l_d384_ng0     s=80] step   200/800  lr=2.50e-03  train=1.8141  val=2.3154 (q4=2.261)   12.8k tok/s   256.6s
+[v8_8l_d384_ng0     s=80] step   300/800  lr=2.50e-03  train=1.4032  val=2.1730 (q4=2.133)   12.8k tok/s   383.9s
+[v8_8l_d384_ng0     s=80] step   400/800  lr=2.50e-03  train=1.3413  val=1.6174 (q4=1.528)   12.8k tok/s   511.5s
+[v8_8l_d384_ng0     s=80] step   500/800  lr=2.50e-03  train=1.3239  val=1.4000 (q4=1.318)   12.8k tok/s   638.1s
+[v8_8l_d384_ng0     s=80] step   600/800  lr=2.50e-03  train=1.2336  val=1.3321 (q4=1.242)   12.9k tok/s   764.7s
+[v8_8l_d384_ng0     s=80] step   700/800  lr=1.05e-03  train=1.1334  val=1.2333 (q4=1.135)   12.9k tok/s   891.8s
+[v8_8l_d384_ng0     s=80] step   800/800  lr=1.25e-04  train=0.8786  val=1.1836 (q4=1.083)   12.9k tok/s  1019.5s
+    [ckpt] saved 22395025 params -> runs/v8/shootout_800/v8_8l_d384_ng0/model.bin
+==> v8_8l_d384_ng0     s=80 params=22395025 | val=1.1904 (q1=1.466->q4=1.052) | 2T_tail=1.0964 4T_tail=1.0152 | ood=2.447 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 1020.3s (13k/s)
+    B1_Fn (greedy):     let s = xs[s.to_u64()]
+    let s = xs[s.to_u64()]
+    let s = xs[s.to_u64()]
+    let s = xs[s.to_u64()]
+    let s = xs[s.to_u64()]
+    let s = xs[s.to_u64()

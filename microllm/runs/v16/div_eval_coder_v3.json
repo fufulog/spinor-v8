@@ -1,0 +1,57 @@
+{
+  "tag": "coder_v3",
+  "ckpt": "ckpts/blood_v7_6l_coder_v3_gpu_iid.bin",
+  "rich12": {
+    "pub_1": 1,
+    "pub_16": 1,
+    "true_1": 0,
+    "true_16": 0,
+    "n": 12,
+    "D_all": 0.8784,
+    "D_correct": 0.0,
+    "n_dc": 0,
+    "uniq_ast_solved": 1.0,
+    "solved_16": [],
+    "kv8x2_pub": 1,
+    "kv8x2_true": 0,
+    "kv8x2_solved": []
+  },
+  "suite16": {
+    "pub_1": 0,
+    "pub_16": 1,
+    "true_1": 0,
+    "true_16": 1,
+    "n": 16,
+    "D_all": 0.8205,
+    "D_correct": 0.3737,
+    "n_dc": 1,
+    "uniq_ast_solved": 3.0,
+    "solved_16": [
+      "find_first_eq"
+    ],
+    "kv8x2_pub": 1,
+    "kv8x2_true": 1
+  },
+  "eve31": {
+    "pub_1": 0,
+    "pub_16": 6,
+    "true_1": 0,
+    "true_16": 6,
+    "n": 31,
+    "D_all": 0.8154,
+    "D_correct": 0.2244,
+    "n_dc": 4,
+    "uniq_ast_solved": 2.17,
+    "solved_16": [
+      "index_of",
+      "binary_search",
+      "is_pow2",
+      "count_byte",
+      "count_odd_h",
+      "clamp"
+    ],
+    "kv8x2_pass": 5,
+    "kv8x2_rescues": 2
+  },
+  "elapsed_s": 292.2
+}

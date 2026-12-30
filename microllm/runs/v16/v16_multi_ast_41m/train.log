@@ -1,0 +1,26 @@
+[ckpt] loaded 41225428 params <- runs/v15_2/v15_2_grokrich_41m/model.bin
+arm=v7_6l_base_8m seed=160 data=blood_coder_v3 B=8 T=1024 loc_w=1024 accumulation=2 steps=800 lr=8e-05 muon=0.0008 wsd=1 GEMM=fp16 loss_scale=128
+[v7_6l_base_8m      s=160] step     0/800  prim_tr=10450 prim_va=256  val=0.8987 (q4=0.782)  prim_val=0.5554
+[v7_6l_base_8m      s=160] step     1/800  lr=1.51e-06  train=0.0243  val=0.8987 (q4=0.782)  prim_val=0.5555    3.5k tok/s     4.7s
+[v7_6l_base_8m      s=160] step    20/800  lr=3.02e-05  train=0.3135  val=0.8984 (q4=0.781)  prim_val=0.5522   15.4k tok/s    21.3s
+[v7_6l_base_8m      s=160] step   100/800  lr=8.00e-05  train=0.3974  val=0.8984 (q4=0.783)  prim_val=0.5442   20.1k tok/s    81.4s
+[v7_6l_base_8m      s=160] step   200/800  lr=8.00e-05  train=0.4103  val=0.8979 (q4=0.782)  prim_val=0.5460   20.9k tok/s   156.4s
+    [ckpt] saved 41225428 params -> runs/v16/v16_multi_ast_41m/model.bin
+[v7_6l_base_8m      s=160] step   300/800  lr=8.00e-05  train=0.3933  val=0.8983 (q4=0.782)  prim_val=0.5531   21.3k tok/s   231.1s
+[v7_6l_base_8m      s=160] step   400/800  lr=8.00e-05  train=0.3331  val=0.8994 (q4=0.783)  prim_val=0.5554   21.4k tok/s   306.2s
+    [ckpt] saved 41225428 params -> runs/v16/v16_multi_ast_41m/model.bin
+[v7_6l_base_8m      s=160] step   500/800  lr=8.00e-05  train=0.3879  val=0.8983 (q4=0.782)  prim_val=0.5543   21.5k tok/s   381.6s
+[v7_6l_base_8m      s=160] step   600/800  lr=8.00e-05  train=0.4477  val=0.8973 (q4=0.782)  prim_val=0.5553   21.5k tok/s   456.9s
+    [ckpt] saved 41225428 params -> runs/v16/v16_multi_ast_41m/model.bin
+[v7_6l_base_8m      s=160] step   700/800  lr=3.35e-05  train=0.4275  val=0.8959 (q4=0.779)  prim_val=0.5560   21.5k tok/s   532.2s
+[v7_6l_base_8m      s=160] step   800/800  lr=4.00e-06  train=0.3950  val=0.8956 (q4=0.779)  prim_val=0.5581   21.6k tok/s   607.4s
+    [ckpt] saved 41225428 params -> runs/v16/v16_multi_ast_41m/model.bin
+==> v7_6l_base_8m      s=160 params=41225428 | val=0.8995 (q1=1.172->q4=0.760) | 2T_tail=0.7966 4T_tail=0.7489 | ood=2.145 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 611.4s (21k/s)
+    B1_Fn (greedy):     let acc: u64 = 0
+    for x in xs {
+        if x % 2 == 0 { acc += x }
+    }
+    acc
+}
+
+/// The sum of a sum of a sum of a sum of a sum of a sum of a sum of 

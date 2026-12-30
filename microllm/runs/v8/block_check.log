@@ -1,0 +1,13 @@
+panel W=1024 val files=80 external=61 targets=327680
+W1024 t=16 max 0 bpb_delta 0 top 16/16 exact 4096/4096 scalar 0.0556 batch 0.0156 speed 3.57
+W1024 t=1024 max 0 bpb_delta 0 top 1024/1024 exact 262144/262144 scalar 5.0159 batch 1.6234 speed 3.09
+W1024 t=2048 max 0 bpb_delta 0 top 2048/2048 exact 524288/524288 scalar 11.4593 batch 4.1278 speed 2.78
+W1024 t=3072 max 0 bpb_delta 0 top 3072/3072 exact 786432/786432 scalar 19.5142 batch 7.2155 speed 2.70
+W1024 t=4096 max 0 bpb_delta 0 top 4096/4096 exact 1048576/1048576 scalar 28.1559 batch 10.4302 speed 2.70
+W1024 t=4112 max 0 bpb_delta 0 top 4112/4112 exact 1052672/1052672 scalar 28.3658 batch 10.5101 speed 2.70
+panel W=4096 val files=80 external=61 targets=327680
+W4096 t=16 max 0 bpb_delta 0 top 16/16 exact 4096/4096 scalar 0.0549 batch 0.0145 speed 3.79
+W4096 t=1024 max 0 bpb_delta 0 top 1024/1024 exact 262144/262144 scalar 7.9368 batch 2.9401 speed 2.70
+W4096 t=2048 max 0 bpb_delta 0 top 2048/2048 exact 524288/524288 scalar 16.4376 batch 6.5157 speed 2.52
+W4096 t=3072 max 0 bpb_delta 0 top 3072/3072 exact 786432/786432 scalar 26.6748 batch 10.5512 speed 2.53
+W4096 t=4096 max 0 bpb_delta 0 top 4096/4096 exact 1048576/1048576 scalar 41.0362 batch 16.3256 speed 2.51

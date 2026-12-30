@@ -1,0 +1,2022 @@
+
+This GDB supports auto-downloading debuginfo from the following URLs:
+  <https://debuginfod.archlinux.org>
+Enable debuginfod for this session? (y or [n]) [answered N; input not from terminal]
+Debuginfod has been disabled.
+To make this setting permanent, add 'set debuginfod enabled off' to .gdbinit.
+Breakpoint 1 at 0x8bc0
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/libthread_db.so.1".
+run norm seed=42 threads=7 rows=16000
+
+Breakpoint 1, 0x000055fa12e58bc0 in init_smodel ()
+Breakpoint 2 at 0x7f990923490c
+
+Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpointtrain norm 42 100 4.8406625 7.899
+ 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007train norm 42 200 3.1460321 15.770
+f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread train norm 42 300 2.7205004 24.116
+1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hitrain norm 42 400 2.5115090 32.623
+t Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/litrain norm 42 500 2.4036133 40.692
+b/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.strain norm 42 600 2.3220691 48.600
+o.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_ptrain norm 42 700 2.2920401 56.876
+arallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () train norm 42 800 2.2432337 65.380
+from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x000train norm 42 900 2.1846462 72.187
+07f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1
+
+Thread 1 "fitA" hit Breakpoint 2, 0x00007f990923490c in GOMP_parallel () from /usr/lib/libgomp.so.1

@@ -1,0 +1,13 @@
+verify r4bus: zero gain identical, 19 prefix tests, grad rel 2.7933e-05, gain gradient -4.43394
+fit r4bus seed=137 labels=2048000 active=200589 physical=205070 gate=205069 KiB=0 attached=0 threads=8
+step 100 bpb 4.9107640 gate 0.00000000 wall 11.827
+step 200 bpb 3.1338309 gate 0.00000000 wall 23.646
+step 300 bpb 2.7224960 gate 0.00000000 wall 32.437
+step 400 bpb 2.5172204 gate 0.00000000 wall 43.830
+step 500 bpb 2.4098126 gate 0.00000000 wall 55.952
+step 600 bpb 2.3335775 gate 0.00000000 wall 65.604
+step 700 bpb 2.3023747 gate 0.00000000 wall 77.266
+step 800 bpb 2.2504316 gate 0.00000000 wall 86.325
+step 900 bpb 2.1991507 gate 0.00000000 wall 97.684
+step 1000 bpb 2.0850690 gate 0.00000000 wall 107.119
+done r4bus 137 0 0 200589 0.000000000 2.68647274 107.119 19118.88

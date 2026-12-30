@@ -1,0 +1,5 @@
+long sample warmtest width=4096 rows=179 seconds=0.617
+runs/v9/scores/long_4096_live test parent=0.6356464 fixed=0.6496362 restart=0.6329069 persist=0.6325827 guard=0.6323393 wrong=0.7802486 wrong_guard=0.6358905 cut=0.6327688
+runs/v9/scores/long_4096_warm test parent=0.6356464 fixed=0.6285639 restart=0.6200036 persist=0.6170916 guard=0.6170777 wrong=0.9513025 wrong_guard=0.6358905 cut=0.6213696
+runs/v9/scores/long_4096_file test parent=0.6356464 fixed=0.6004865 restart=0.5990202 persist=0.5924281 guard=0.5923824 wrong=1.0926765 wrong_guard=0.6358905 cut=0.6044126
+runs/v9/scores/long_4096_stack test parent=0.5910113 fixed=0.6001248 restart=0.5877849 persist=0.5859441 guard=0.5857521 wrong=0.7503192 wrong_guard=0.5912554 cut=0.5880462

@@ -1,0 +1,11 @@
+/// Pure-Blood Spinor Transformer kernel workspace:
+/// - `spinor`: zero-FFI, SIMD-accelerated 4-compartment spinor field kernels,
+///   exact reverse-mode adjoints, Complex Unitary Polar Muon, appendable external
+///   spinor memory, and direct SM 12.0 PTX assembly emitter.
+/// - `spinor_cuda`: linear-typed `libcuda.so` FFI driver executing Blood-emitted
+///   SM 12.0 PTX spinor kernels directly on NVIDIA Blackwell hardware.
+/// - `spinor_train`: zero-Python Pure-Blood Stage 9 BPB gauntlet runner, live
+///   JSONL leaderboard formatter, and compiler-verified Bloodlang evaluator.
+Workspace {
+    members: ["spinor", "spinor_cuda", "spinor_train"]
+}

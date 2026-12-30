@@ -1,0 +1,438 @@
+/// Compartment 1: Rank-32 Two-Sided Orthogonal Overwrite (Eq. 2) on S^63
+/// with Split-Rotor Transport and Zero-Flop Key-Householder Extension.
+///
+/// Governing recurrence (with `||k_t|| = ||v_t|| = 1`):
+///   `A_t = M_{t-1} * R_h`
+///   `M_t = (1 - s_t) * A_t + s_t * (|v_t><k_t| + P_{v_t} * A_t * P_{k_t})`
+///        `= A_t + s_t * (|v_t><k_t| - |v_t><r_t| - |c_t><k_t| + alpha_t * |v_t><k_t|)`
+/// where:
+///   `c_t = A_t * |k_t>`
+///   `r_t = A_t^H * |v_t>`
+///   `alpha_t = <v_t | c_t>`
+///
+/// Key mathematical property: `||M_t||_op <= 1` for ALL `t >= 0` with ZERO exponential
+/// decay, because `M_t` is a convex combination of contractions (`A_t` and the block-
+/// orthogonal direct sum `|v_t><k_t| (+) P_v A_t P_k`).
+namespace spinor
+
+/// Persistent 32x32 complex operator state `M` (1024 complex floats = 8 KB per head).
+pub struct OrthoState32 {
+    pub mr: Vec<f32>
+    pub mi: Vec<f32>
+}
+
+/// Allocates a zero-initialized Rank-32 orthogonal memory state.
+pub fn OrthoState32.zeros() -> OrthoState32 {
+    OrthoState32 {
+        mr: zeros_f32(1024u64),
+        mi: zeros_f32(1024u64),
+    }
+}
+
+/// Matrix-vector product `y = M * x` for 32x32 complex `M` using SIMD `dot_cx_32`.
+pub fn matvec_cx_32(
+    mr: [f32],
+    mi: [f32],
+    xr: [f32],
+    xi: [f32],
+    xo: u64,
+    mut yr: [f32],
+    mut yi: [f32],
+    yo: u64,
+)
+requires 1024u64 <= mr.len() && 1024u64 <= mi.len() && xo + 32u64 <= xr.len() && xo + 32u64 <= xi.len() && yo + 32u64 <= yr.len() && yo + 32u64 <= yi.len()
+{
+    for row in 0u64..32u64 {
+        let base = row * 32u64
+        // Note: `M * x` uses `M[row, col] * x[col]` (not conjugated), so accumulate with SIMD.
+        let acc_r: simd<f32, 8> = std.simd.f32x8.splat(0.0f32)
+        let acc_i: simd<f32, 8> = std.simd.f32x8.splat(0.0f32)
+        let k: u64 = 0u64
+        while k < 32u64 {
+            let ar = std.simd.f32x8.load_slice(mr, base + k)
+            let ai = std.simd.f32x8.load_slice(mi, base + k)
+            let br = std.simd.f32x8.load_slice(xr, xo + k)
+            let bi = std.simd.f32x8.load_slice(xi, xo + k)
+            acc_r = std.simd.f32x8.fma(ar, br, acc_r)
+            acc_r = std.simd.f32x8.fma(-ai, bi, acc_r)
+            acc_i = std.simd.f32x8.fma(ar, bi, acc_i)
+            acc_i = std.simd.f32x8.fma(ai, br, acc_i)
+            k += 8u64
+        }
+        yr[yo + row] = std.simd.f32x8.reduce_add(acc_r)
+        yi[yo + row] = std.simd.f32x8.reduce_add(acc_i)
+    }
+}
+
+/// Hermitian transpose matrix-vector product `y = M^H * x` for 32x32 complex `M`.
+pub fn matvec_herm_cx_32(
+    mr: [f32],
+    mi: [f32],
+    xr: [f32],
+    xi: [f32],
+    xo: u64,
+    mut yr: [f32],
+    mut yi: [f32],
+    yo: u64,
+)
+requires 1024u64 <= mr.len() && 1024u64 <= mi.len() && xo + 32u64 <= xr.len() && xo + 32u64 <= xi.len() && yo + 32u64 <= yr.len() && yo + 32u64 <= yi.len()
+{
+    for col in 0u64..32u64 {
+        yr[yo + col] = 0.0f32
+        yi[yo + col] = 0.0f32
+    }
+    for row in 0u64..32u64 {
+        let base = row * 32u64
+        let xr_s = std.simd.f32x8.splat(xr[xo + row])
+        let xi_s = std.simd.f32x8.splat(xi[xo + row])
+        let k: u64 = 0u64
+        while k < 32u64 {
+            let ar = std.simd.f32x8.load_slice(mr, base + k)
+            let ai = std.simd.f32x8.load_slice(mi, base + k)
+            let prev_r = std.simd.f32x8.load_slice(yr, yo + k)
+            let prev_i = std.simd.f32x8.load_slice(yi, yo + k)
+            // `conj(M[row, col]) * x[row] = (ar*xr + ai*xi) + i*(ar*xi - ai*xr)`
+            let nr = std.simd.f32x8.fma(ar, xr_s, std.simd.f32x8.fma(ai, xi_s, prev_r))
+            let ni = std.simd.f32x8.fma(ar, xi_s, std.simd.f32x8.fma(-ai, xr_s, prev_i))
+            std.simd.f32x8.store_slice(nr, mut yr, yo + k)
+            std.simd.f32x8.store_slice(ni, mut yi, yo + k)
+            k += 8u64
+        }
+    }
+}
+
+/// Single streaming step of Compartment 1 Rank-32 Two-Sided Orthogonal Overwrite (Eq. 2)
+/// with optional Key-Householder factor `beta_house in [0, 2]` (`beta_house = 0` gives pure Eq. 2).
+///
+/// Updates `state` in place (`M_{t-1} -> M_t`) and writes readout `out = M_t * |q_t>`.
+pub fn ortho_r32_step(
+    mut state: OrthoState32,
+    kr: [f32],
+    ki: [f32],
+    ko: u64,
+    vr: [f32],
+    vi: [f32],
+    vo: u64,
+    qr: [f32],
+    qi: [f32],
+    qo: u64,
+    s_gate: f32,
+    beta_house: f32,
+    rotors: [LoxoParams],
+    timeless: bool,
+    mut out_r: [f32],
+    mut out_i: [f32],
+    oo: u64,
+)
+requires ko + 32u64 <= kr.len() && ko + 32u64 <= ki.len() && vo + 32u64 <= vr.len() && vo + 32u64 <= vi.len() && qo + 32u64 <= qr.len() && qo + 32u64 <= qi.len() && oo + 32u64 <= out_r.len() && oo + 32u64 <= out_i.len() && rotors.len() >= 16u64
+{
+    // 1. Transport `B = M_{t-1} * R_h`.
+    let br = zeros_f32(1024u64)
+    let bi = zeros_f32(1024u64)
+    mat_right_loxo_32(state.mr, state.mi, rotors, timeless, mut br, mut bi)
+
+    // 2. Compute `c = B * |k>` and `r = B^H * |v>`, plus `alpha = <v | c>`.
+    let cr = zeros_f32(32u64)
+    let ci = zeros_f32(32u64)
+    let rr = zeros_f32(32u64)
+    let ri = zeros_f32(32u64)
+    matvec_cx_32(br, bi, kr, ki, ko, mut cr, mut ci, 0u64)
+    matvec_herm_cx_32(br, bi, vr, vi, vo, mut rr, mut ri, 0u64)
+    let alpha = dot_cx_32(vr, vi, vo, cr, ci, 0u64)
+
+    // 3. Key-Householder unified Eq. 2 update (`beta * alpha` cancels identically!):
+    // `gamma = s + (1 - s) * beta_house`
+    // `M_t = B + s*(1 + alpha)*|v><k| - s*|v><r| - gamma*|c><k|`
+    let gamma = s_gate + (1.0f32 - s_gate) * beta_house
+    let coef_vk = Cx.new(s_gate * (1.0f32 + alpha.re), s_gate * alpha.im)
+
+    for row in 0u64..32u64 {
+        let base = row * 32u64
+        let v_row = Cx.new(vr[vo + row], vi[vo + row])
+        let c_row = Cx.new(cr[row], ci[row])
+        let sv = v_row.mul(coef_vk)
+        let s_v = v_row.scale(s_gate)
+        let g_c = c_row.scale(gamma)
+        for col in 0u64..32u64 {
+            let k_col = Cx.new(kr[ko + col], ki[ko + col]).conj()
+            let r_col = Cx.new(rr[col], ri[col]).conj()
+            let t1 = sv.mul(k_col)
+            let t2 = s_v.mul(r_col)
+            let t3 = g_c.mul(k_col)
+            state.mr[base + col] = br[base + col] + t1.re - t2.re - t3.re
+            state.mi[base + col] = bi[base + col] + t1.im - t2.im - t3.im
+        }
+    }
+
+    // 4. Readout `out = M_t * |q_t>`.
+    matvec_cx_32(state.mr, state.mi, qr, qi, qo, mut out_r, mut out_i, oo)
+}
+
+/// Full sequence forward pass for Compartment 1 (`seq_len` steps), storing
+/// per-step `M_t` snapshots `[seq_len * 1024]` for exact adjoint backpropagation.
+pub fn ortho_r32_seq_fwd(
+    kr: [f32],
+    ki: [f32],
+    vr: [f32],
+    vi: [f32],
+    qr: [f32],
+    qi: [f32],
+    s_gates: [f32],
+    rotors: [LoxoParams],
+    timeless: bool,
+    mut out_r: [f32],
+    mut out_i: [f32],
+    mut m_hist_r: [f32],
+    mut m_hist_i: [f32],
+    seq_len: u64,
+)
+requires seq_len * 32u64 <= kr.len() && seq_len * 32u64 <= ki.len() && seq_len * 32u64 <= vr.len() && seq_len * 32u64 <= vi.len() && seq_len * 32u64 <= qr.len() && seq_len * 32u64 <= qi.len() && seq_len <= s_gates.len() && seq_len * 32u64 <= out_r.len() && seq_len * 32u64 <= out_i.len() && seq_len * 1024u64 <= m_hist_r.len() && seq_len * 1024u64 <= m_hist_i.len() && rotors.len() >= 16u64
+{
+    let state = OrthoState32.zeros()
+    for t in 0u64..seq_len {
+        let off = t * 32u64
+        ortho_r32_step(
+            mut state,
+            kr, ki, off,
+            vr, vi, off,
+            qr, qi, off,
+            s_gates[t],
+            0.0f32,
+            rotors,
+            timeless,
+            mut out_r, mut out_i, off,
+        )
+        let m_off = t * 1024u64
+        for i in 0u64..1024u64 {
+            m_hist_r[m_off + i] = state.mr[i]
+            m_hist_i[m_off + i] = state.mi[i]
+        }
+    }
+}
+
+/// Exact reverse-mode adjoint backward pass for `ortho_r32_seq_fwd` (`beta_house = 0`).
+/// Computes exact gradients `dk`, `dv`, `dq`, `ds` over the full sequence.
+pub fn ortho_r32_seq_bwd(
+    kr: [f32],
+    ki: [f32],
+    vr: [f32],
+    vi: [f32],
+    qr: [f32],
+    qi: [f32],
+    s_gates: [f32],
+    rotors: [LoxoParams],
+    timeless: bool,
+    m_hist_r: [f32],
+    m_hist_i: [f32],
+    dout_r: [f32],
+    dout_i: [f32],
+    mut dkr: [f32],
+    mut dki: [f32],
+    mut dvr: [f32],
+    mut dvi: [f32],
+    mut dqr: [f32],
+    mut dqi: [f32],
+    mut ds_gates: [f32],
+    seq_len: u64,
+)
+requires seq_len * 32u64 <= kr.len() && seq_len * 32u64 <= ki.len() && seq_len * 32u64 <= vr.len() && seq_len * 32u64 <= vi.len() && seq_len * 32u64 <= qr.len() && seq_len * 32u64 <= qi.len() && seq_len <= s_gates.len() && seq_len * 1024u64 <= m_hist_r.len() && seq_len * 1024u64 <= m_hist_i.len() && seq_len * 32u64 <= dout_r.len() && seq_len * 32u64 <= dout_i.len() && seq_len * 32u64 <= dkr.len() && seq_len * 32u64 <= dki.len() && seq_len * 32u64 <= dvr.len() && seq_len * 32u64 <= dvi.len() && seq_len * 32u64 <= dqr.len() && seq_len * 32u64 <= dqi.len() && seq_len <= ds_gates.len() && rotors.len() >= 16u64
+{
+    let dmr = zeros_f32(1024u64)
+    let dmi = zeros_f32(1024u64)
+    let prev_r = zeros_f32(1024u64)
+    let prev_i = zeros_f32(1024u64)
+    let ar = zeros_f32(1024u64)
+    let ai = zeros_f32(1024u64)
+    let dar = zeros_f32(1024u64)
+    let dai = zeros_f32(1024u64)
+    let cr = zeros_f32(32u64)
+    let ci = zeros_f32(32u64)
+    let rr = zeros_f32(32u64)
+    let ri = zeros_f32(32u64)
+    let g_kr = zeros_f32(32u64)
+    let g_ki = zeros_f32(32u64)
+    let g_vr = zeros_f32(32u64)
+    let g_vi = zeros_f32(32u64)
+    let g_cr = zeros_f32(32u64)
+    let g_ci = zeros_f32(32u64)
+    let g_rr = zeros_f32(32u64)
+    let g_ri = zeros_f32(32u64)
+    let tmp_r = zeros_f32(32u64)
+    let tmp_i = zeros_f32(32u64)
+
+    let step = seq_len
+    while step > 0u64 {
+        let t = step - 1u64
+        let off = t * 32u64
+        let m_off = t * 1024u64
+        let s = s_gates[t]
+
+        // 1. Readout `out_t = M_t * q_t` -> `dq_t = M_t^H * dout_t`, `dM_t += dout_t * q_t^H`.
+        let mt_r = zeros_f32(1024u64)
+        let mt_i = zeros_f32(1024u64)
+        for i in 0u64..1024u64 {
+            mt_r[i] = m_hist_r[m_off + i]
+            mt_i[i] = m_hist_i[m_off + i]
+        }
+        matvec_herm_cx_32(mt_r, mt_i, dout_r, dout_i, off, mut dqr, mut dqi, off)
+        for row in 0u64..32u64 {
+            let base = row * 32u64
+            let go = Cx.new(dout_r[off + row], dout_i[off + row])
+            for col in 0u64..32u64 {
+                let q_c = Cx.new(qr[off + col], qi[off + col]).conj()
+                let p = go.mul(q_c)
+                dmr[base + col] += p.re
+                dmi[base + col] += p.im
+            }
+        }
+
+        // 2. Reconstruct `A_t = M_{t-1} * R_h`, `c = A_t k`, `r = A_t^H v`, `alpha = <v|c>`.
+        if t == 0u64 {
+            for i in 0u64..1024u64 {
+                prev_r[i] = 0.0f32
+                prev_i[i] = 0.0f32
+            }
+        } else {
+            let p_off = (t - 1u64) * 1024u64
+            for i in 0u64..1024u64 {
+                prev_r[i] = m_hist_r[p_off + i]
+                prev_i[i] = m_hist_i[p_off + i]
+            }
+        }
+        mat_right_loxo_32(prev_r, prev_i, rotors, timeless, mut ar, mut ai)
+        matvec_cx_32(ar, ai, kr, ki, off, mut cr, mut ci, 0u64)
+        matvec_herm_cx_32(ar, ai, vr, vi, off, mut rr, mut ri, 0u64)
+        let alpha = dot_cx_32(vr, vi, off, cr, ci, 0u64)
+
+        // 3. Real inner product projections against `G = dM_t`:
+        // `g_k = G^H * v`, `g_c = G * k`, `g_r = G^H * v`, `g_v = G * r`.
+        // Note: `G * k` -> `g_kr`, `G * r` -> `g_vr`, `G^H * v` -> `g_rr`, `G^H * c` -> `g_cr`.
+        matvec_cx_32(dmr, dmi, kr, ki, off, mut g_kr, mut g_ki, 0u64)
+        matvec_cx_32(dmr, dmi, rr, ri, 0u64, mut g_vr, mut g_vi, 0u64)
+        matvec_herm_cx_32(dmr, dmi, vr, vi, off, mut g_rr, mut g_ri, 0u64)
+        matvec_herm_cx_32(dmr, dmi, cr, ci, 0u64, mut g_cr, mut g_ci, 0u64)
+
+        let v_g_k = dot_cx_32(vr, vi, off, g_kr, g_ki, 0u64)
+        let v_g_r = dot_cx_32(vr, vi, off, g_vr, g_vi, 0u64)
+        let c_g_k = dot_cx_32(cr, ci, 0u64, g_kr, g_ki, 0u64)
+
+        // `dL / ds = Re((1 + alpha)*conj(<v|G|k>) - <v|G|r> - <c|G|k>)`
+        let one_plus_a = Cx.new(1.0f32 + alpha.re, alpha.im)
+        ds_gates[t] = one_plus_a.mul(v_g_k.conj()).re - v_g_r.re - c_g_k.re
+
+        // `d_alpha = s * conj(<v|G|k>)` in Wirtinger convention -> gradient on `<v|c>`:
+        // For `L = Re(conj(z) * <v|c>)` with `z = s * conj(<v|G|k>)`? Let's write directly:
+        // Term in `Re(<G, M_t>)`: `s * Re(alpha * conj(<v|G|k>)) = s * Re(<v|c> * <k|G^H|v>)`.
+        let w_alpha = v_g_k.scale(s) // coefficient multiplying `conj(alpha)` in `Re(w_alpha * conj(alpha))`!
+        // Because `Re(alpha * conj(v_g_k)) = Re(conj(alpha) * v_g_k)`.
+        // So `d_v` gets `+ w_alpha* * c`? Check: `<v|c> = sum conj(v_i) c_i`.
+        // `Re(conj(<v|c>) * v_g_k) = Re(sum v_i conj(c_i) * v_g_k) = Re(sum conj(v_i) * (c_i * conj(v_g_k)))`.
+        // Wait: `d/d(v_r, v_i) Re(sum v_i * conj(c_i) * v_g_k)` -> gradient w.r.t. `v` is `c * conj(v_g_k)`!
+        // Gradient w.r.t. `c` is `v * v_g_k`!
+        let w_conj = w_alpha.conj()
+
+        // Accumulate gradients on intermediate `dc`, `dr`, plus direct `dv`, `dk`:
+        let dcr = zeros_f32(32u64)
+        let dci = zeros_f32(32u64)
+        let drr = zeros_f32(32u64)
+        let dri = zeros_f32(32u64)
+
+        for d in 0u64..32u64 {
+            let v_d = Cx.new(vr[off + d], vi[off + d])
+            let c_d = Cx.new(cr[d], ci[d])
+            let gkd = Cx.new(g_kr[d], g_ki[d])
+            let gvd = Cx.new(g_vr[d], g_vi[d])
+            let grd = Cx.new(g_rr[d], g_ri[d])
+            let gcd = Cx.new(g_cr[d], g_ci[d])
+
+            // Direct `dv` from:
+            //   `+ s*(1+alpha)*|v><k|` -> `+ s*conj(1+alpha) * (G*k)`
+            //   `- s*|v><r|`           -> `- s * (G*r)`
+            //   `+ alpha` via `<v|c>`  -> `+ c * (s * conj(<v|G|k>))`
+            let dv_d = gkd.mul(one_plus_a.conj().scale(s)).sub(gvd.scale(s)).add(c_d.mul(w_conj))
+            dvr[off + d] = dv_d.re
+            dvi[off + d] = dv_d.im
+
+            // Direct `dk` from:
+            //   `+ s*(1+alpha)*|v><k|` -> `+ s*(1+alpha) * (G^H*v)`
+            //   `- s*|c><k|`           -> `- s * (G^H*c)`
+            let dk_d = grd.mul(one_plus_a.scale(s)).sub(gcd.scale(s))
+            dkr[off + d] = dk_d.re
+            dki[off + d] = dk_d.im
+
+            // `dc` from `-s*|c><k|` (`-s*(G*k)`) and `alpha = <v|c>` (`+ v * w_alpha`)
+            let dc_d = v_d.mul(w_alpha).sub(gkd.scale(s))
+            dcr[d] = dc_d.re
+            dci[d] = dc_d.im
+
+            // `dr` from `-s*|v><r|` (`-s*(G^H*v)`)
+            let dr_d = grd.scale(-s)
+            drr[d] = dr_d.re
+            dri[d] = dr_d.im
+        }
+
+        // 4. Backprop through `c = A*k` and `r = A^H*v`:
+        //   `dk += A^H * dc`
+        //   `dv += A * dr`
+        //   `dA = G + dc * k^H + v * dr^H`
+        matvec_herm_cx_32(ar, ai, dcr, dci, 0u64, mut tmp_r, mut tmp_i, 0u64)
+        for d in 0u64..32u64 {
+            dkr[off + d] += tmp_r[d]
+            dki[off + d] += tmp_i[d]
+        }
+        matvec_cx_32(ar, ai, drr, dri, 0u64, mut tmp_r, mut tmp_i, 0u64)
+        for d in 0u64..32u64 {
+            dvr[off + d] += tmp_r[d]
+            dvi[off + d] += tmp_i[d]
+        }
+
+        for row in 0u64..32u64 {
+            let base = row * 32u64
+            let dc_row = Cx.new(dcr[row], dci[row])
+            let v_row = Cx.new(vr[off + row], vi[off + row])
+            for col in 0u64..32u64 {
+                let k_c = Cx.new(kr[off + col], ki[off + col]).conj()
+                let dr_c = Cx.new(drr[col], dri[col]).conj()
+                let p = dc_row.mul(k_c).add(v_row.mul(dr_c))
+                dar[base + col] = dmr[base + col] + p.re
+                dai[base + col] = dmi[base + col] + p.im
+            }
+        }
+
+        // 5. Backprop through rotor transport `A_t = M_{t-1} * R_h`: `dM_{t-1} = dA_t * R_h^H`.
+        mat_right_loxo_32_bwd(dar, dai, rotors, timeless, mut dmr, mut dmi)
+        step -= 1u64
+    }
+}
+
+/// Estimates the operator spectral norm `||M||_op = sigma_max(M)` of a 32x32 complex matrix
+/// via Hermitian power iteration (`M^H M`), verifying the Eq. 2 contraction law `||M_t||_op <= 1`.
+pub fn spectral_norm_32(mr: [f32], mi: [f32], iters: u64) -> f32
+requires 1024u64 <= mr.len() && 1024u64 <= mi.len()
+{
+    let xr = zeros_f32(32u64)
+    let xi = zeros_f32(32u64)
+    let yr = zeros_f32(32u64)
+    let yi = zeros_f32(32u64)
+    for d in 0u64..32u64 {
+        let ang = d.to_f32() * 0.713f32 + 0.19f32
+        let p = Cx.phase(ang)
+        xr[d] = p.re / 32.0f32.sqrt()
+        xi[d] = p.im / 32.0f32.sqrt()
+    }
+    let sigma: f32 = 0.0f32
+    for _ in 0u64..iters {
+        matvec_cx_32(mr, mi, xr, xi, 0u64, mut yr, mut yi, 0u64)
+        let ny = norm_sq_32(yr, yi, 0u64).sqrt()
+        sigma = ny
+        if ny < 1.0e-12f32 { return 0.0f32 }
+        matvec_herm_cx_32(mr, mi, yr, yi, 0u64, mut xr, mut xi, 0u64)
+        let nx = norm_sq_32(xr, xi, 0u64).sqrt()
+        if nx < 1.0e-12f32 { return 0.0f32 }
+        for d in 0u64..32u64 {
+            xr[d] = xr[d] / nx
+            xi[d] = xi[d] / nx
+        }
+    }
+    sigma
+}

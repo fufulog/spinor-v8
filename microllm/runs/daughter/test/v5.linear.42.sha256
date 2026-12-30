@@ -1,0 +1,6 @@
+eval v5 linear 42 runs/daughter/models/v5.linear.42.bin 0.004 test
+2978ad956cd4e9dff9972cb3a297922c37e2de39fd22358dbca8326c399d5472  runs/daughter/build/bench
+aadf9a3c7d808c8680ee4751a30dcf4ec5dd9375dfc1d2b05645a04cb5429b48  runs/daughter/paths/v5.test.sha256
+a1ba04615aa298b585731c2f22b5ec70108516bf34434170fb62fc6514c81772  runs/daughter/inputs.sha256
+232e4af88899fe61cd108ac79c3ccdd4e906f79b4fb6c0e90fb83a0009e7edb3  runs/daughter/test/v5.linear.42.csv
+0eba924deb9accc38cd601f007ca84258d2e541ddc1c0235fc3f338240db6c4f  runs/daughter/models/v5.linear.42.bin

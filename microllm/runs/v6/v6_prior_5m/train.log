@@ -1,0 +1,22 @@
+arm=v6_prior_5m seed=0 data=blood_v3 B=8 T=1024 accumulation=2 steps=1500 lr=0.003 muon=0.03 wsd=1 GEMM=fp16 loss_scale=128
+[v6_prior_5m        s=0] step    1/1500  train_bpb=7.5164    19.8k tok/s    0.8s
+[v6_prior_5m        s=0] step   20/1500  train_bpb=4.1456    32.3k tok/s   10.1s
+[v6_prior_5m        s=0] step  100/1500  train_bpb=1.9967    33.0k tok/s   49.6s
+[v6_prior_5m        s=0] step  300/1500  train_bpb=1.9990    33.3k tok/s  147.5s
+    [ckpt] saved 38750446 params -> ckpts/blood_v6_prior_5m.bin
+[v6_prior_5m        s=0] step  600/1500  train_bpb=1.1795    33.1k tok/s  297.3s
+    [ckpt] saved 38750446 params -> ckpts/blood_v6_prior_5m.bin
+[v6_prior_5m        s=0] step  900/1500  train_bpb=1.1337    33.0k tok/s  446.4s
+    [ckpt] saved 38750446 params -> ckpts/blood_v6_prior_5m.bin
+[v6_prior_5m        s=0] step 1200/1500  train_bpb=1.1217    33.1k tok/s  594.2s
+    [ckpt] saved 38750446 params -> ckpts/blood_v6_prior_5m.bin
+[v6_prior_5m        s=0] step 1500/1500  train_bpb=1.0897    33.1k tok/s  742.2s
+    [ckpt] saved 38750446 params -> ckpts/blood_v6_prior_5m.bin
+==> v6_prior_5m        s=0 params=38750446 | val=1.0256 (q1=1.301->q4=0.885) | 2T_tail=0.9223 4T_tail=0.8675 | ood=2.354 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 742.3s (33k/s)
+    B1_Fn (greedy):     let out: u64 = 0u64
+    while xs < 1u64 {
+        out.push(xs[xs.len() - 1u64])
+        out.push(xs[xs.len() - 1u64])
+        out.push(xs[xs.len() - 1u64])
+
+Sun Dec 27 07:38:17 AM UTC 2026

@@ -1,0 +1,37 @@
+[ckpt] loaded 27504006 params <- runs/v8/pretrain_12l_27m/seg1_2500.bin
+[opt] loaded m+v (27504006 params) <- runs/v8/pretrain_12l_27m/seg1_2500.opt
+arm=v8_12l_d256_f896_ng65k seed=102 data=blood_v5 B=4 T=1024 loc_w=1024 accumulation=4 steps=3000 lr=0.003 muon=0.03 wsd=1 GEMM=fp16 loss_scale=128
+[v8_12l_d256_f896_ng65k s=102] step     0/3000  val=1.0383 (q4=0.908)  [init=runs/v8/pretrain_12l_27m/seg1_2500.bin]
+[v8_12l_d256_f896_ng65k s=102] step     1/3000  lr=3.00e-03  train=0.6700  val=1.0381 (q4=0.907)    6.9k tok/s     2.4s
+[v8_12l_d256_f896_ng65k s=102] step    20/3000  lr=3.00e-03  train=0.9730  val=1.0412 (q4=0.912)   12.5k tok/s    26.3s
+[v8_12l_d256_f896_ng65k s=102] step   100/3000  lr=3.00e-03  train=0.9202  val=1.0330 (q4=0.896)   13.2k tok/s   124.4s
+[v8_12l_d256_f896_ng65k s=102] step   250/3000  lr=3.00e-03  train=0.9423  val=1.0296 (q4=0.894)   13.3k tok/s   307.7s
+[v8_12l_d256_f896_ng65k s=102] step   500/3000  lr=3.00e-03  train=0.8622  val=1.0290 (q4=0.900)   13.4k tok/s   612.8s
+    [ckpt] saved 27504006 params -> runs/v8/pretrain_12l_27m/seg2_5500.bin
+[v8_12l_d256_f896_ng65k s=102] step   750/3000  lr=3.00e-03  train=0.8418  val=1.0227 (q4=0.876)   13.4k tok/s   918.1s
+[v8_12l_d256_f896_ng65k s=102] step  1000/3000  lr=3.00e-03  train=0.8708  val=1.0188 (q4=0.886)   13.4k tok/s  1223.1s
+    [ckpt] saved 27504006 params -> runs/v8/pretrain_12l_27m/seg2_5500.bin
+[v8_12l_d256_f896_ng65k s=102] step  1250/3000  lr=3.00e-03  train=0.8548  val=1.0219 (q4=0.893)   13.4k tok/s  1528.1s
+[v8_12l_d256_f896_ng65k s=102] step  1500/3000  lr=3.00e-03  train=0.8762  val=1.0049 (q4=0.873)   13.4k tok/s  1833.1s
+    [ckpt] saved 27504006 params -> runs/v8/pretrain_12l_27m/seg2_5500.bin
+[v8_12l_d256_f896_ng65k s=102] step  1750/3000  lr=3.00e-03  train=1.0757  val=1.0033 (q4=0.872)   13.4k tok/s  2138.2s
+[v8_12l_d256_f896_ng65k s=102] step  2000/3000  lr=3.00e-03  train=0.9378  val=0.9879 (q4=0.860)   13.4k tok/s  2443.0s
+    [ckpt] saved 27504006 params -> runs/v8/pretrain_12l_27m/seg2_5500.bin
+[v8_12l_d256_f896_ng65k s=102] step  2250/3000  lr=3.00e-03  train=0.8030  val=0.9968 (q4=0.863)   13.4k tok/s  2747.9s
+[v8_12l_d256_f896_ng65k s=102] step  2500/3000  lr=3.00e-03  train=0.7535  val=0.9877 (q4=0.858)   13.4k tok/s  3052.7s
+    [ckpt] saved 27504006 params -> runs/v8/pretrain_12l_27m/seg2_5500.bin
+    [ckpt] saved 27504006 params -> runs/v8/pretrain_12l_27m/seg2_5500.bin.soup1
+[v8_12l_d256_f896_ng65k s=102] step  2750/3000  lr=3.00e-03  train=0.8543  val=0.9747 (q4=0.842)   13.4k tok/s  3357.7s
+    [ckpt] saved 27504006 params -> runs/v8/pretrain_12l_27m/seg2_5500.bin.soup2
+    [ckpt] saved 27504006 params -> runs/v8/pretrain_12l_27m/seg2_5500.bin.soup3
+[v8_12l_d256_f896_ng65k s=102] step  3000/3000  lr=3.00e-03  train=0.8879  val=0.9610 (q4=0.827)   13.4k tok/s  3662.6s
+    [ckpt] saved 27504006 params -> runs/v8/pretrain_12l_27m/seg2_5500.bin
+    [opt] saved m+v (27504006 params) -> runs/v8/pretrain_12l_27m/seg2_5500.opt
+    [ckpt] saved 27504006 params -> runs/v8/pretrain_12l_27m/seg2_5500.bin.soup4
+==> v8_12l_d256_f896_ng65k s=102 params=27504006 | val=0.9840 (q1=1.280->q4=0.834) | 2T_tail=0.8838 4T_tail=0.8197 | ood=2.238 | entS=  0.0%/p   0%(+0.000) entL=  0.0%/p   0%(+0.000) | 3663.7s (13k/s)
+    B1_Fn (greedy):     let out: Vec<u8> = []
+    for i in 0..xs.len() {
+        let x: u64 = xs[i]
+        let y: u64 = ys[i]
+        let x: u64 = ys[i]
+        let y: u64 = ys[i]
