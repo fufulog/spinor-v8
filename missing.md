@@ -2,6 +2,10 @@
 
 For agents and people picking this up from GitHub. The published repo is a single snapshot of a working tree of about 115 GB; about 0.7 GB of it is here. Sizes were measured on 2026-12-30.
 
+## What needs doing
+
+One thing: a new V8 pretrain. `blood_train_v5.bin`, which the released base was trained on, is getting old, so build a fresh corpus for it instead of trying to reproduce v5. Everything else below is reference.
+
 ## Weights
 
 In the [v0.1 release](https://github.com/fufulog/spinor-v8/releases/tag/v0.1) (all `v8_12l_d256_f896_ng65k`):
@@ -53,7 +57,7 @@ None of it is published.
 
 | Files | How to get it back |
 |---|---|
-| `blood_train_v5.bin` (3.1 GB), `blood_val.bin`, `blood_test.bin` | **No builder script was found in this tree.** It was assembled from public Blood repositories; `CLUES.md` describes the sources and leak checks. This is the main blocker to reproducing the pretrain. |
+| `blood_train_v5.bin` (3.1 GB), `blood_val.bin`, `blood_test.bin` | **No builder script was found in this tree.** It was assembled from public Blood repositories; `CLUES.md` describes the sources and leak checks. It is dated: for the new pretrain, build a fresh corpus. |
 | `blood_train*.bin` (v1–v4), `blood_oss*`, `blood_sft*`, `blood_curr_s*` | Earlier corpora, also not needed for the runs above |
 | `blood_v8_midtrain_algo.bin` | `microllm/v8/build_v8_midtrain_pack.py` |
 | `blood_v8_long8k.bin` | `microllm/v8/build_v8_long8k_pack.py` (needs `blood_train_v5.bin`) |
@@ -91,7 +95,7 @@ Do not add these back to the public repo: captured posts and browser captures (`
 
 ## Unfinished work that exists only on the original machine
 
-- The planned `Spinor-V8.2` pretrain was cancelled, not run.
+- The planned `Spinor-V8.2` pretrain was cancelled, not run (see "What needs doing").
 - The survival-threshold / Vernier result rests on one seed (501).
 
 ## Missing from the repo itself
