@@ -12,6 +12,7 @@
 #include <math.h>
 #include <stddef.h>
 #include <string.h>
+#include "slt_opt.h"
 
 #define SLT_DH32 32
 #define SLT_PAU_R0 3.0
@@ -869,6 +870,100 @@ static inline void slt_bilin_hadamard_bwd_cpu(
             dfr[idx] = gv_r; dfi[idx] = gv_i;
             db1r[f] += gu_r; db1i[f] += gu_i;
             db2r[f] += gv_r; db2i[f] += gv_i;
+        }
+    }
+}
+
+
+/* =========================================================================
+   SLT P1-C: Huginn Prelude-Core-Coda Looped Trunk (1-3xR-1)
+     - Cycle-Boundary Unitary Bridge Q_cyc in U(32)^H subset SO(64)^H
+     - Post-Prelude Zeeman Input Anchor S_anc = S_pre = F_pre(S_0)
+     - Truncated-BPTT (r_pre stop_grad cycles + r_bptt live cycles) with
+       live anchor gradient routing dz_pre = (r_pre > 0 ? 0 : dz_loop0) + dS_anc
+   ========================================================================= */
+
+static inline void slt_retract_q_cyc32_cpu(float *qr, float *qi, int H) {
+    float wr[SLT_DH32 * SLT_DH32], wi[SLT_DH32 * SLT_DH32];
+    float xnr[SLT_DH32 * SLT_DH32], xni[SLT_DH32 * SLT_DH32];
+    float ar[SLT_DH32 * SLT_DH32], ai[SLT_DH32 * SLT_DH32];
+    float a2r[SLT_DH32 * SLT_DH32], a2i[SLT_DH32 * SLT_DH32];
+    float br[SLT_DH32 * SLT_DH32], bi[SLT_DH32 * SLT_DH32];
+    for (int h = 0; h < H; h++) {
+        size_t ho = (size_t)h * SLT_DH32 * SLT_DH32;
+        memcpy(wr, qr + ho, sizeof(wr));
+        memcpy(wi, qi + ho, sizeof(wi));
+        slt_cpu_polarex_cx(wr, wi, qr + ho, qi + ho, xnr, xni, ar, ai, a2r, a2i, br, bi, SLT_DH32, SLT_DH32);
+    }
+}
+
+/* Y[bt, h, r] = sum_{c=0..31} U[h, r, c] * X[bt, h, c] */
+static inline void slt_head32_gauge_fwd_cpu(
+    const float *xr, const float *xi,
+    const float *ur, const float *ui,
+    float *yr, float *yi,
+    int BT, int H
+) {
+    int Dc = H * SLT_DH32;
+    for (int bt = 0; bt < BT; bt++) {
+        for (int h = 0; h < H; h++) {
+            int off = bt * Dc + h * SLT_DH32;
+            int ubase = h * SLT_DH32 * SLT_DH32;
+            for (int r = 0; r < SLT_DH32; r++) {
+                double sr = 0.0, si = 0.0;
+                for (int c = 0; c < SLT_DH32; c++) {
+                    double urc = (double)ur[ubase + r * SLT_DH32 + c];
+                    double uic = (double)ui[ubase + r * SLT_DH32 + c];
+                    double xrc = (double)xr[off + c];
+                    double xic = (double)xi[off + c];
+                    sr += urc * xrc - uic * xic;
+                    si += urc * xic + uic * xrc;
+                }
+                yr[off + r] = (float)sr;
+                yi[off + r] = (float)si;
+            }
+        }
+    }
+}
+
+/* dX[bt, h, c] = sum_r conj(U[h, r, c]) * dY[bt, h, r];
+   dU[h, r, c] += sum_bt dY[bt, h, r] * conj(X[bt, h, c]) */
+static inline void slt_head32_gauge_bwd_cpu(
+    const float *dyr, const float *dyi,
+    const float *xr, const float *xi,
+    const float *ur, const float *ui,
+    float *dxr, float *dxi,
+    float *dur, float *dui,
+    int BT, int H
+) {
+    int Dc = H * SLT_DH32;
+    for (int bt = 0; bt < BT; bt++) {
+        for (int h = 0; h < H; h++) {
+            int off = bt * Dc + h * SLT_DH32;
+            int ubase = h * SLT_DH32 * SLT_DH32;
+            for (int c = 0; c < SLT_DH32; c++) {
+                double sr = 0.0, si = 0.0;
+                for (int r = 0; r < SLT_DH32; r++) {
+                    double urc = (double)ur[ubase + r * SLT_DH32 + c];
+                    double uic = (double)ui[ubase + r * SLT_DH32 + c];
+                    double gr  = (double)dyr[off + r];
+                    double gi  = (double)dyi[off + r];
+                    sr += urc * gr + uic * gi;
+                    si += urc * gi - uic * gr;
+                }
+                dxr[off + c] = (float)sr;
+                dxi[off + c] = (float)si;
+            }
+            for (int r = 0; r < SLT_DH32; r++) {
+                double gr = (double)dyr[off + r];
+                double gi = (double)dyi[off + r];
+                for (int c = 0; c < SLT_DH32; c++) {
+                    double xrc = (double)xr[off + c];
+                    double xic = (double)xi[off + c];
+                    dur[ubase + r * SLT_DH32 + c] += (float)(gr * xrc + gi * xic);
+                    dui[ubase + r * SLT_DH32 + c] += (float)(gi * xrc - gr * xic);
+                }
+            }
         }
     }
 }

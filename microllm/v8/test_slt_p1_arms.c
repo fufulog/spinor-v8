@@ -717,10 +717,561 @@ static int test_p1b_spin_bilinear(void) {
     return 0;
 }
 
+
+/* =========================================================================
+   SLT P1-C Host Verification Gates (C1-C3):
+   Huginn 1-3xR-1 Prelude-Core-Coda Looped Trunk + Zeeman Anchor + Q_cyc
+   ========================================================================= */
+
+typedef struct {
+    float *wmr, *wmi;     /* (Dc, Dc) complex mixer linear block */
+    float *w1r, *w1i;     /* (F, Dc) */
+    float *w2r, *w2i;     /* (F, Dc) */
+    float *w3r, *w3i;     /* (Dc, F) */
+    float *wlin_r, *wlin_i; /* (Dc, Dc) */
+    float *b1r, *b1i;     /* (F) */
+    float *b2r, *b2i;     /* (F) */
+    float spin_m[2], spin_f[2];
+} HuginnBlkCpu;
+
+typedef struct {
+    float *in_r, *in_i;
+    float *ymix_r, *ymix_i;
+    float *mid_r, *mid_i;
+    float *u0r, *u0i, *v0r, *v0i, *sr, *si;
+    float *yffn_r, *yffn_i;
+    float *pre_q_r, *pre_q_i;
+} HuginnActCpu;
+
+static void cx_lin_fwd_test(int BT, int Out, int In,
+                            const float *xr, const float *xi,
+                            const float *wr, const float *wi,
+                            float *yr, float *yi) {
+    for (int bt = 0; bt < BT; bt++) {
+        const float *xrb = xr + bt * In, *xib = xi + bt * In;
+        for (int o = 0; o < Out; o++) {
+            const float *wro = wr + o * In, *wio = wi + o * In;
+            double sr = 0.0, si = 0.0;
+            for (int k = 0; k < In; k++) {
+                sr += (double)xrb[k] * (double)wro[k] - (double)xib[k] * (double)wio[k];
+                si += (double)xrb[k] * (double)wio[k] + (double)xib[k] * (double)wro[k];
+            }
+            yr[bt * Out + o] = (float)sr;
+            yi[bt * Out + o] = (float)si;
+        }
+    }
+}
+
+static void cx_lin_bwd_test(int BT, int Out, int In,
+                            const float *xr, const float *xi,
+                            const float *wr, const float *wi,
+                            const float *dyr, const float *dyi,
+                            float *dxr, float *dxi, int accum_dx,
+                            float *dwr, float *dwi) {
+    if (!accum_dx) {
+        memset(dxr, 0, (size_t)BT * In * sizeof(float));
+        memset(dxi, 0, (size_t)BT * In * sizeof(float));
+    }
+    for (int bt = 0; bt < BT; bt++) {
+        const float *xrb = xr + bt * In, *xib = xi + bt * In;
+        const float *grb = dyr + bt * Out, *gib = dyi + bt * Out;
+        float *dxrb = dxr + bt * In, *dxib = dxi + bt * In;
+        for (int o = 0; o < Out; o++) {
+            double gr = (double)grb[o], gi = (double)gib[o];
+            const float *wro = wr + o * In, *wio = wi + o * In;
+            float *dwro = dwr + o * In, *dwio = dwi + o * In;
+            for (int k = 0; k < In; k++) {
+                dxrb[k] += (float)(gr * (double)wro[k] + gi * (double)wio[k]);
+                dxib[k] += (float)(gi * (double)wro[k] - gr * (double)wio[k]);
+                dwro[k] += (float)(gr * (double)xrb[k] + gi * (double)xib[k]);
+                dwio[k] += (float)(gi * (double)xrb[k] - gr * (double)xib[k]);
+            }
+        }
+    }
+}
+
+static void huginn_blk_alloc(HuginnBlkCpu *B, int Dc, int F, Rng64 *rng, int zero_only) {
+    size_t dd = (size_t)Dc * Dc, fd = (size_t)F * Dc;
+    B->wmr = (float *)calloc(dd, sizeof(float)); B->wmi = (float *)calloc(dd, sizeof(float));
+    B->w1r = (float *)calloc(fd, sizeof(float)); B->w1i = (float *)calloc(fd, sizeof(float));
+    B->w2r = (float *)calloc(fd, sizeof(float)); B->w2i = (float *)calloc(fd, sizeof(float));
+    B->w3r = (float *)calloc(fd, sizeof(float)); B->w3i = (float *)calloc(fd, sizeof(float));
+    B->wlin_r = (float *)calloc(dd, sizeof(float)); B->wlin_i = (float *)calloc(dd, sizeof(float));
+    B->b1r = (float *)calloc((size_t)F, sizeof(float)); B->b1i = (float *)calloc((size_t)F, sizeof(float));
+    B->b2r = (float *)calloc((size_t)F, sizeof(float)); B->b2i = (float *)calloc((size_t)F, sizeof(float));
+    B->spin_m[0] = 0.0f; B->spin_m[1] = 0.0f;
+    B->spin_f[0] = 0.0f; B->spin_f[1] = 0.0f;
+    if (!zero_only) {
+        float s_in = 1.0f / sqrtf(2.0f * (float)Dc);
+        float s_out = 0.25f / sqrtf(2.0f * (float)Dc);
+        float s_f3 = 0.25f / sqrtf(2.0f * (float)F);
+        for (size_t i = 0; i < dd; i++) {
+            B->wmr[i] = rng64_normal(rng) * s_out;
+            B->wmi[i] = rng64_normal(rng) * s_out;
+            B->wlin_r[i] = rng64_normal(rng) * s_out;
+            B->wlin_i[i] = rng64_normal(rng) * s_out;
+        }
+        for (size_t i = 0; i < fd; i++) {
+            B->w1r[i] = rng64_normal(rng) * s_in; B->w1i[i] = rng64_normal(rng) * s_in;
+            B->w2r[i] = rng64_normal(rng) * s_in; B->w2i[i] = rng64_normal(rng) * s_in;
+            B->w3r[i] = rng64_normal(rng) * s_f3; B->w3i[i] = rng64_normal(rng) * s_f3;
+        }
+        for (int f = 0; f < F; f++) {
+            B->b1r[f] = 0.05f * rng64_normal(rng); B->b1i[f] = 0.05f * rng64_normal(rng);
+            B->b2r[f] = 0.05f * rng64_normal(rng); B->b2i[f] = 0.05f * rng64_normal(rng);
+        }
+        B->spin_m[0] = 0.9f; B->spin_m[1] = 1.1f;
+        B->spin_f[0] = 0.85f; B->spin_f[1] = 1.05f;
+    }
+}
+
+static void huginn_blk_zero(HuginnBlkCpu *G, int Dc, int F) {
+    size_t dd = (size_t)Dc * Dc, fd = (size_t)F * Dc;
+    memset(G->wmr, 0, dd * sizeof(float)); memset(G->wmi, 0, dd * sizeof(float));
+    memset(G->w1r, 0, fd * sizeof(float)); memset(G->w1i, 0, fd * sizeof(float));
+    memset(G->w2r, 0, fd * sizeof(float)); memset(G->w2i, 0, fd * sizeof(float));
+    memset(G->w3r, 0, fd * sizeof(float)); memset(G->w3i, 0, fd * sizeof(float));
+    memset(G->wlin_r, 0, dd * sizeof(float)); memset(G->wlin_i, 0, dd * sizeof(float));
+    memset(G->b1r, 0, (size_t)F * sizeof(float)); memset(G->b1i, 0, (size_t)F * sizeof(float));
+    memset(G->b2r, 0, (size_t)F * sizeof(float)); memset(G->b2i, 0, (size_t)F * sizeof(float));
+    G->spin_m[0] = 0.0f; G->spin_m[1] = 0.0f;
+    G->spin_f[0] = 0.0f; G->spin_f[1] = 0.0f;
+}
+
+static void huginn_blk_free(HuginnBlkCpu *B) {
+    free(B->wmr); free(B->wmi); free(B->w1r); free(B->w1i);
+    free(B->w2r); free(B->w2i); free(B->w3r); free(B->w3i);
+    free(B->wlin_r); free(B->wlin_i);
+    free(B->b1r); free(B->b1i); free(B->b2r); free(B->b2i);
+}
+
+static void huginn_act_alloc(HuginnActCpu *A, int BT, int Dc, int F) {
+    size_t btd = (size_t)BT * Dc, btf = (size_t)BT * F;
+    A->in_r = (float *)calloc(btd, sizeof(float)); A->in_i = (float *)calloc(btd, sizeof(float));
+    A->ymix_r = (float *)calloc(btd, sizeof(float)); A->ymix_i = (float *)calloc(btd, sizeof(float));
+    A->mid_r = (float *)calloc(btd, sizeof(float)); A->mid_i = (float *)calloc(btd, sizeof(float));
+    A->u0r = (float *)calloc(btf, sizeof(float)); A->u0i = (float *)calloc(btf, sizeof(float));
+    A->v0r = (float *)calloc(btf, sizeof(float)); A->v0i = (float *)calloc(btf, sizeof(float));
+    A->sr = (float *)calloc(btf, sizeof(float)); A->si = (float *)calloc(btf, sizeof(float));
+    A->yffn_r = (float *)calloc(btd, sizeof(float)); A->yffn_i = (float *)calloc(btd, sizeof(float));
+    A->pre_q_r = (float *)calloc(btd, sizeof(float)); A->pre_q_i = (float *)calloc(btd, sizeof(float));
+}
+
+static void huginn_act_free(HuginnActCpu *A) {
+    free(A->in_r); free(A->in_i); free(A->ymix_r); free(A->ymix_i);
+    free(A->mid_r); free(A->mid_i); free(A->u0r); free(A->u0i);
+    free(A->v0r); free(A->v0i); free(A->sr); free(A->si);
+    free(A->yffn_r); free(A->yffn_i); free(A->pre_q_r); free(A->pre_q_i);
+}
+
+static void huginn_step_fwd_cpu(
+    const HuginnBlkCpu *B, HuginnActCpu *A,
+    const float *in_r, const float *in_i,
+    const float *anc_r, const float *anc_i, float alpha_loop, int is_core,
+    float *out_r, float *out_i, float *tmpr, float *tmpi,
+    int BT, int Dc, int F
+) {
+    size_t nBTD = (size_t)BT * Dc;
+    memcpy(A->in_r, in_r, nBTD * sizeof(float));
+    memcpy(A->in_i, in_i, nBTD * sizeof(float));
+    cx_lin_fwd_test(BT, Dc, Dc, A->in_r, A->in_i, B->wmr, B->wmi, A->ymix_r, A->ymix_i);
+    slt_spin_mobius_step_fwd_cpu(A->in_r, A->in_i, A->ymix_r, A->ymix_i, B->spin_m, A->mid_r, A->mid_i, BT, Dc);
+    cx_lin_fwd_test(BT, F, Dc, A->mid_r, A->mid_i, B->w1r, B->w1i, A->u0r, A->u0i);
+    cx_lin_fwd_test(BT, F, Dc, A->mid_r, A->mid_i, B->w2r, B->w2i, A->v0r, A->v0i);
+    slt_bilin_hadamard_fwd_cpu(A->u0r, A->u0i, A->v0r, A->v0i, B->b1r, B->b1i, B->b2r, B->b2i, A->sr, A->si, BT, F);
+    cx_lin_fwd_test(BT, Dc, F, A->sr, A->si, B->w3r, B->w3i, tmpr, tmpi);
+    cx_lin_fwd_test(BT, Dc, Dc, A->mid_r, A->mid_i, B->wlin_r, B->wlin_i, A->yffn_r, A->yffn_i);
+    for (size_t i = 0; i < nBTD; i++) {
+        A->yffn_r[i] += tmpr[i] + (is_core ? alpha_loop * anc_r[i] : 0.0f);
+        A->yffn_i[i] += tmpi[i] + (is_core ? alpha_loop * anc_i[i] : 0.0f);
+    }
+    slt_spin_mobius_step_fwd_cpu(A->mid_r, A->mid_i, A->yffn_r, A->yffn_i, B->spin_f, out_r, out_i, BT, Dc);
+}
+
+static void huginn_step_bwd_cpu(
+    const HuginnBlkCpu *B, HuginnBlkCpu *G, const HuginnActCpu *A,
+    const float *anc_r, const float *anc_i, float alpha_loop, int is_core,
+    const float *dout_r, const float *dout_i,
+    float *din_r, float *din_i,
+    float *danc_r, float *danc_i, float *d_alpha,
+    float *tmpr, float *tmpi, float *tmpr2, float *tmpi2,
+    float *dsr, float *dsi, float *dur, float *dui, float *dvr, float *dvi,
+    int BT, int Dc, int F
+) {
+    size_t nBTD = (size_t)BT * Dc;
+    float *dmid_r = (float *)calloc(nBTD, sizeof(float));
+    float *dmid_i = (float *)calloc(nBTD, sizeof(float));
+
+    slt_spin_mobius_step_bwd_cpu(A->mid_r, A->mid_i, A->yffn_r, A->yffn_i, B->spin_f,
+                                 dout_r, dout_i, dmid_r, dmid_i, tmpr, tmpi, G->spin_f, BT, Dc);
+    if (is_core) {
+        double da = 0.0;
+        for (size_t i = 0; i < nBTD; i++) {
+            da += (double)tmpr[i] * (double)anc_r[i] + (double)tmpi[i] * (double)anc_i[i];
+            danc_r[i] += alpha_loop * tmpr[i];
+            danc_i[i] += alpha_loop * tmpi[i];
+        }
+        *d_alpha += (float)da;
+    }
+    cx_lin_bwd_test(BT, Dc, Dc, A->mid_r, A->mid_i, B->wlin_r, B->wlin_i, tmpr, tmpi, dmid_r, dmid_i, 1, G->wlin_r, G->wlin_i);
+    cx_lin_bwd_test(BT, Dc, F, A->sr, A->si, B->w3r, B->w3i, tmpr, tmpi, dsr, dsi, 0, G->w3r, G->w3i);
+    slt_bilin_hadamard_bwd_cpu(A->u0r, A->u0i, A->v0r, A->v0i, B->b1r, B->b1i, B->b2r, B->b2i,
+                               dsr, dsi, dur, dui, dvr, dvi, G->b1r, G->b1i, G->b2r, G->b2i, BT, F);
+    cx_lin_bwd_test(BT, F, Dc, A->mid_r, A->mid_i, B->w1r, B->w1i, dur, dui, dmid_r, dmid_i, 1, G->w1r, G->w1i);
+    cx_lin_bwd_test(BT, F, Dc, A->mid_r, A->mid_i, B->w2r, B->w2i, dvr, dvi, dmid_r, dmid_i, 1, G->w2r, G->w2i);
+
+    slt_spin_mobius_step_bwd_cpu(A->in_r, A->in_i, A->ymix_r, A->ymix_i, B->spin_m,
+                                 dmid_r, dmid_i, din_r, din_i, tmpr2, tmpi2, G->spin_m, BT, Dc);
+    cx_lin_bwd_test(BT, Dc, Dc, A->in_r, A->in_i, B->wmr, B->wmi, tmpr2, tmpi2, din_r, din_i, 1, G->wmr, G->wmi);
+
+    free(dmid_r); free(dmid_i);
+}
+
+/* Forward of 1-3xR-1 Huginn trunk with optional detached pre-loop state override:
+   If z_live0_override_r != NULL, bypasses running pre-loops on L1..L3/Q_cyc and feeds
+   z_live0_override directly into live BPTT loop 0 while STILL computing live S_pre from L0!
+   This defines the EXACT detached-pre-loop objective L(theta; stop_grad(z^{(r_pre)}))! */
+static double huginn_1_3r_1_loss_fwd(
+    const HuginnBlkCpu L[5],
+    const float *q_cyc_r, const float *q_cyc_i, float alpha_loop,
+    const float *z0_r, const float *z0_i,
+    const float *dy_r, const float *dy_i,
+    int r_pre, int r_bptt,
+    const float *z_live0_override_r, const float *z_live0_override_i,
+    float *z_live0_save_r, float *z_live0_save_i,
+    float *spre_out_r, float *spre_out_i,
+    HuginnActCpu *S, /* array of 2 + 3 * r_bptt */
+    int BT, int H, int F
+) {
+    int Dc = H * SLT_DH32;
+    size_t nBTD = (size_t)BT * Dc;
+    float *cur_r = (float *)calloc(nBTD, sizeof(float));
+    float *cur_i = (float *)calloc(nBTD, sizeof(float));
+    float *nxt_r = (float *)calloc(nBTD, sizeof(float));
+    float *nxt_i = (float *)calloc(nBTD, sizeof(float));
+    float *tmpr  = (float *)calloc(nBTD, sizeof(float));
+    float *tmpi  = (float *)calloc(nBTD, sizeof(float));
+
+    /* 1. Prelude L0 -> S_pre */
+    huginn_step_fwd_cpu(&L[0], &S[0], z0_r, z0_i, NULL, NULL, 0.0f, 0, spre_out_r, spre_out_i, tmpr, tmpi, BT, Dc, F);
+
+    /* 2. r_pre detached pre-loops (or frozen stop_grad override during FD perturbations) */
+    if (z_live0_override_r != NULL) {
+        memcpy(cur_r, z_live0_override_r, nBTD * sizeof(float));
+        memcpy(cur_i, z_live0_override_i, nBTD * sizeof(float));
+    } else {
+        memcpy(cur_r, spre_out_r, nBTD * sizeof(float));
+        memcpy(cur_i, spre_out_i, nBTD * sizeof(float));
+        for (int p = 0; p < r_pre; p++) {
+            for (int c = 0; c < 3; c++) {
+                huginn_step_fwd_cpu(&L[1 + c], &S[1], cur_r, cur_i, spre_out_r, spre_out_i, alpha_loop, 1, nxt_r, nxt_i, tmpr, tmpi, BT, Dc, F);
+                memcpy(cur_r, nxt_r, nBTD * sizeof(float));
+                memcpy(cur_i, nxt_i, nBTD * sizeof(float));
+            }
+            /* L3 -> L1 wrap boundary into next cycle */
+            slt_head32_gauge_fwd_cpu(cur_r, cur_i, q_cyc_r, q_cyc_i, nxt_r, nxt_i, BT, H);
+            memcpy(cur_r, nxt_r, nBTD * sizeof(float));
+            memcpy(cur_i, nxt_i, nBTD * sizeof(float));
+        }
+        if (z_live0_save_r != NULL) {
+            memcpy(z_live0_save_r, cur_r, nBTD * sizeof(float));
+            memcpy(z_live0_save_i, cur_i, nBTD * sizeof(float));
+        }
+    }
+
+    /* 3. r_bptt live cycles */
+    for (int b = 0; b < r_bptt; b++) {
+        for (int c = 0; c < 3; c++) {
+            HuginnActCpu *act = &S[1 + 3 * b + c];
+            huginn_step_fwd_cpu(&L[1 + c], act, cur_r, cur_i, spre_out_r, spre_out_i, alpha_loop, 1, nxt_r, nxt_i, tmpr, tmpi, BT, Dc, F);
+            memcpy(cur_r, nxt_r, nBTD * sizeof(float));
+            memcpy(cur_i, nxt_i, nBTD * sizeof(float));
+        }
+        if (b < r_bptt - 1) {
+            HuginnActCpu *act_l3 = &S[1 + 3 * b + 2];
+            memcpy(act_l3->pre_q_r, cur_r, nBTD * sizeof(float));
+            memcpy(act_l3->pre_q_i, cur_i, nBTD * sizeof(float));
+            slt_head32_gauge_fwd_cpu(cur_r, cur_i, q_cyc_r, q_cyc_i, nxt_r, nxt_i, BT, H);
+            memcpy(cur_r, nxt_r, nBTD * sizeof(float));
+            memcpy(cur_i, nxt_i, nBTD * sizeof(float));
+        }
+    }
+
+    /* 4. Coda L4 */
+    huginn_step_fwd_cpu(&L[4], &S[1 + 3 * r_bptt], cur_r, cur_i, NULL, NULL, 0.0f, 0, nxt_r, nxt_i, tmpr, tmpi, BT, Dc, F);
+
+    double loss = 0.0;
+    for (size_t i = 0; i < nBTD; i++) {
+        loss += (double)nxt_r[i] * (double)dy_r[i] + (double)nxt_i[i] * (double)dy_i[i];
+    }
+
+    free(cur_r); free(cur_i); free(nxt_r); free(nxt_i); free(tmpr); free(tmpi);
+    return loss;
+}
+
+static int test_p1c_huginn_loop(void) {
+    const int BT = 3, H = 2, Dc = H * SLT_DH32, F = 48;
+    const float R_S = sqrtf((float)Dc);
+    size_t nBTD = (size_t)BT * Dc;
+    size_t qsz = (size_t)H * SLT_DH32 * SLT_DH32;
+    Rng64 rng = {0x517cc1b727220a95ULL};
+
+    HuginnBlkCpu L[5], G[5];
+    for (int l = 0; l < 5; l++) {
+        huginn_blk_alloc(&L[l], Dc, F, &rng, 0);
+        huginn_blk_alloc(&G[l], Dc, F, &rng, 1);
+    }
+    float *q_cyc_r = (float *)calloc(qsz, sizeof(float));
+    float *q_cyc_i = (float *)calloc(qsz, sizeof(float));
+    float *dq_cyc_r = (float *)calloc(qsz, sizeof(float));
+    float *dq_cyc_i = (float *)calloc(qsz, sizeof(float));
+    for (int h = 0; h < H; h++) {
+        for (int r = 0; r < SLT_DH32; r++) {
+            for (int c = 0; c < SLT_DH32; c++) {
+                size_t idx = (size_t)h * SLT_DH32 * SLT_DH32 + (size_t)r * SLT_DH32 + c;
+                q_cyc_r[idx] = ((r == c) ? 1.0f : 0.0f) + 0.08f * rng64_normal(&rng);
+                q_cyc_i[idx] = 0.08f * rng64_normal(&rng);
+            }
+        }
+    }
+    slt_retract_q_cyc32_cpu(q_cyc_r, q_cyc_i, H);
+    float alpha_loop = 0.28f;
+
+    /* --- Gate C1: Q_cyc Unitarity, Multi-Loop R_eval in {1..12} Radius R_S Invariance & U(1) Equivariance --- */
+    double max_unit_err = 0.0;
+    for (int h = 0; h < H; h++) {
+        size_t ho = (size_t)h * SLT_DH32 * SLT_DH32;
+        for (int i = 0; i < SLT_DH32; i++) {
+            for (int j = 0; j < SLT_DH32; j++) {
+                double sr = 0.0, si = 0.0;
+                for (int k = 0; k < SLT_DH32; k++) {
+                    /* (Q^H Q)_{i,j} = sum_k conj(Q_{k,i}) Q_{k,j} */
+                    double qki_r = q_cyc_r[ho + (size_t)k * SLT_DH32 + i];
+                    double qki_i = q_cyc_i[ho + (size_t)k * SLT_DH32 + i];
+                    double qkj_r = q_cyc_r[ho + (size_t)k * SLT_DH32 + j];
+                    double qkj_i = q_cyc_i[ho + (size_t)k * SLT_DH32 + j];
+                    sr += qki_r * qkj_r + qki_i * qkj_i;
+                    si += qki_r * qkj_i - qki_i * qkj_r;
+                }
+                double er = sr - ((i == j) ? 1.0 : 0.0);
+                double err = hypot(er, si);
+                if (err > max_unit_err) max_unit_err = err;
+            }
+        }
+    }
+    if (max_unit_err > 1e-6) {
+        fprintf(stderr, "FAIL Gate C1: Q_cyc unitarity err=%.3e\n", max_unit_err);
+        return 1;
+    }
+
+    float *z0_r = (float *)calloc(nBTD, sizeof(float));
+    float *z0_i = (float *)calloc(nBTD, sizeof(float));
+    float *dy_r = (float *)calloc(nBTD, sizeof(float));
+    float *dy_i = (float *)calloc(nBTD, sizeof(float));
+    for (int bt = 0; bt < BT; bt++) {
+        double n2 = 0.0;
+        for (int d = 0; d < Dc; d++) {
+            float vr = rng64_normal(&rng), vi = rng64_normal(&rng);
+            z0_r[bt * Dc + d] = vr; z0_i[bt * Dc + d] = vi;
+            n2 += (double)vr * vr + (double)vi * vi;
+            dy_r[bt * Dc + d] = rng64_normal(&rng) / ((float)BT * R_S);
+            dy_i[bt * Dc + d] = rng64_normal(&rng) / ((float)BT * R_S);
+        }
+        float sc = R_S / (float)sqrt(n2);
+        for (int d = 0; d < Dc; d++) {
+            z0_r[bt * Dc + d] *= sc; z0_i[bt * Dc + d] *= sc;
+        }
+    }
+
+    HuginnActCpu S_eval[2 + 3 * 12];
+    for (int i = 0; i < 2 + 3 * 12; i++) huginn_act_alloc(&S_eval[i], BT, Dc, F);
+    float *spre_r = (float *)calloc(nBTD, sizeof(float));
+    float *spre_i = (float *)calloc(nBTD, sizeof(float));
+
+    const int r_list[6] = {1, 2, 4, 6, 8, 12};
+    double max_rad_err = 0.0;
+    for (int ri = 0; ri < 6; ri++) {
+        int Rv = r_list[ri];
+        (void)huginn_1_3r_1_loss_fwd(L, q_cyc_r, q_cyc_i, alpha_loop, z0_r, z0_i, dy_r, dy_i,
+                                     0, Rv, NULL, NULL, NULL, NULL, spre_r, spre_i, S_eval, BT, H, F);
+        /* Check Coda input radius (after Rv tied cycles + Rv-1 Q_cyc wraps) */
+        const HuginnActCpu *coda_act = &S_eval[1 + 3 * Rv];
+        for (int bt = 0; bt < BT; bt++) {
+            double n2 = 0.0;
+            for (int d = 0; d < Dc; d++) {
+                double vr = coda_act->in_r[bt * Dc + d], vi = coda_act->in_i[bt * Dc + d];
+                n2 += vr * vr + vi * vi;
+            }
+            double re = fabs(sqrt(n2) - (double)R_S);
+            if (re > max_rad_err) max_rad_err = re;
+        }
+    }
+    /* U(1) equivariance of Q_cyc gauge bridge: Q_cyc (e^{i th} x) == e^{i th} (Q_cyc x) */
+    float *qr1 = (float *)calloc(nBTD, sizeof(float)), *qi1 = (float *)calloc(nBTD, sizeof(float));
+    float *qr2 = (float *)calloc(nBTD, sizeof(float)), *qi2 = (float *)calloc(nBTD, sizeof(float));
+    float *zrot_r = (float *)calloc(nBTD, sizeof(float)), *zrot_i = (float *)calloc(nBTD, sizeof(float));
+    float cs = cosf(1.13f), sn = sinf(1.13f);
+    for (size_t i = 0; i < nBTD; i++) {
+        zrot_r[i] = z0_r[i] * cs - z0_i[i] * sn;
+        zrot_i[i] = z0_r[i] * sn + z0_i[i] * cs;
+    }
+    slt_head32_gauge_fwd_cpu(z0_r, z0_i, q_cyc_r, q_cyc_i, qr1, qi1, BT, H);
+    slt_head32_gauge_fwd_cpu(zrot_r, zrot_i, q_cyc_r, q_cyc_i, qr2, qi2, BT, H);
+    double u1_q_err = 0.0;
+    for (size_t i = 0; i < nBTD; i++) {
+        double er = (qr1[i] * cs - qi1[i] * sn) - qr2[i];
+        double ei = (qr1[i] * sn + qi1[i] * cs) - qi2[i];
+        double e = hypot(er, ei);
+        if (e > u1_q_err) u1_q_err = e;
+    }
+    free(qr1); free(qi1); free(qr2); free(qi2); free(zrot_r); free(zrot_i);
+    if (max_rad_err > 1e-5 || u1_q_err > 1e-5) {
+        fprintf(stderr, "FAIL Gate C1: max_rad_err=%.3e u1_q_err=%.3e\n", max_rad_err, u1_q_err);
+        return 1;
+    }
+    printf("  [PASS] Gate C1: Huginn 1-3xR-1 Q_cyc unitarity=%.2e, R in {1..12} radius err=%.2e, U(1) err=%.2e\n",
+           max_unit_err, max_rad_err, u1_q_err);
+
+    /* --- Gates C2 (r_pre = 0, r_bptt = 2) & C3 (r_pre in {1, 3, 5}, r_bptt = 2) --- */
+    const int r_pre_cases[4] = {0, 1, 3, 5};
+    const int r_bptt = 2;
+    float *z_live0_r = (float *)calloc(nBTD, sizeof(float));
+    float *z_live0_i = (float *)calloc(nBTD, sizeof(float));
+    float *dz_r = (float *)calloc(nBTD, sizeof(float));
+    float *dz_i = (float *)calloc(nBTD, sizeof(float));
+    float *din_r = (float *)calloc(nBTD, sizeof(float));
+    float *din_i = (float *)calloc(nBTD, sizeof(float));
+    float *danc_r = (float *)calloc(nBTD, sizeof(float));
+    float *danc_i = (float *)calloc(nBTD, sizeof(float));
+    float *dz0_r = (float *)calloc(nBTD, sizeof(float));
+    float *dz0_i = (float *)calloc(nBTD, sizeof(float));
+    float *tmpr = (float *)calloc(nBTD, sizeof(float)), *tmpi = (float *)calloc(nBTD, sizeof(float));
+    float *tmpr2 = (float *)calloc(nBTD, sizeof(float)), *tmpi2 = (float *)calloc(nBTD, sizeof(float));
+    float *dsr = (float *)calloc((size_t)BT * F, sizeof(float)), *dsi = (float *)calloc((size_t)BT * F, sizeof(float));
+    float *dur = (float *)calloc((size_t)BT * F, sizeof(float)), *dui = (float *)calloc((size_t)BT * F, sizeof(float));
+    float *dvr = (float *)calloc((size_t)BT * F, sizeof(float)), *dvi = (float *)calloc((size_t)BT * F, sizeof(float));
+
+    double max_rel_c2 = 0.0, max_rel_c3 = 0.0, min_l0_gnorm_c3 = 1e30;
+
+    for (int ci = 0; ci < 4; ci++) {
+        int r_pre = r_pre_cases[ci];
+        for (int l = 0; l < 5; l++) huginn_blk_zero(&G[l], Dc, F);
+        memset(dq_cyc_r, 0, qsz * sizeof(float));
+        memset(dq_cyc_i, 0, qsz * sizeof(float));
+        memset(danc_r, 0, nBTD * sizeof(float));
+        memset(danc_i, 0, nBTD * sizeof(float));
+        float d_alpha = 0.0f;
+
+        /* Forward saving live checkpoint slots and detached z_live0 */
+        (void)huginn_1_3r_1_loss_fwd(L, q_cyc_r, q_cyc_i, alpha_loop, z0_r, z0_i, dy_r, dy_i,
+                                     r_pre, r_bptt, NULL, NULL, z_live0_r, z_live0_i, spre_r, spre_i,
+                                     S_eval, BT, H, F);
+
+        /* Backward: Coda L4 -> r_bptt live cycles -> anchor junction -> Prelude L0 */
+        huginn_step_bwd_cpu(&L[4], &G[4], &S_eval[1 + 3 * r_bptt], NULL, NULL, 0.0f, 0,
+                            dy_r, dy_i, dz_r, dz_i, NULL, NULL, NULL,
+                            tmpr, tmpi, tmpr2, tmpi2, dsr, dsi, dur, dui, dvr, dvi, BT, Dc, F);
+
+        for (int b = r_bptt - 1; b >= 0; b--) {
+            if (b < r_bptt - 1) {
+                const HuginnActCpu *act_l3 = &S_eval[1 + 3 * b + 2];
+                slt_head32_gauge_bwd_cpu(dz_r, dz_i, act_l3->pre_q_r, act_l3->pre_q_i,
+                                         q_cyc_r, q_cyc_i, din_r, din_i, dq_cyc_r, dq_cyc_i, BT, H);
+                memcpy(dz_r, din_r, nBTD * sizeof(float));
+                memcpy(dz_i, din_i, nBTD * sizeof(float));
+            }
+            for (int c = 2; c >= 0; c--) {
+                huginn_step_bwd_cpu(&L[1 + c], &G[1 + c], &S_eval[1 + 3 * b + c],
+                                    spre_r, spre_i, alpha_loop, 1,
+                                    dz_r, dz_i, din_r, din_i, danc_r, danc_i, &d_alpha,
+                                    tmpr, tmpi, tmpr2, tmpi2, dsr, dsi, dur, dui, dvr, dvi, BT, Dc, F);
+                memcpy(dz_r, din_r, nBTD * sizeof(float));
+                memcpy(dz_i, din_i, nBTD * sizeof(float));
+            }
+        }
+
+        /* Truncated-BPTT Zeeman anchor gradient junction:
+           dz_pre = (r_pre > 0 ? 0 : dz_loop0) + dS_anc */
+        for (size_t i = 0; i < nBTD; i++) {
+            dz_r[i] = (r_pre > 0 ? 0.0f : dz_r[i]) + danc_r[i];
+            dz_i[i] = (r_pre > 0 ? 0.0f : dz_i[i]) + danc_i[i];
+        }
+
+        huginn_step_bwd_cpu(&L[0], &G[0], &S_eval[0], NULL, NULL, 0.0f, 0,
+                            dz_r, dz_i, dz0_r, dz0_i, NULL, NULL, NULL,
+                            tmpr, tmpi, tmpr2, tmpi2, dsr, dsi, dur, dui, dvr, dvi, BT, Dc, F);
+
+        /* Verify Prelude L0 has live nonzero gradient even when r_pre > 0 */
+        double l0_gn2 = 0.0;
+        for (int i = 0; i < F * Dc; i++) {
+            l0_gn2 += (double)G[0].w1r[i] * G[0].w1r[i] + (double)G[0].w3r[i] * G[0].w3r[i];
+        }
+        for (int i = 0; i < Dc * Dc; i++) {
+            l0_gn2 += (double)G[0].wmr[i] * G[0].wmr[i] + (double)G[0].wlin_r[i] * G[0].wlin_r[i];
+        }
+        double l0_gn = sqrt(l0_gn2);
+        if (r_pre > 0 && l0_gn < min_l0_gnorm_c3) min_l0_gnorm_c3 = l0_gn;
+        if (l0_gn < 1e-4) {
+            fprintf(stderr, "FAIL Gate C3: Prelude L0 gradient vanished at r_pre=%d (||g_L0||=%.3e)!\n", r_pre, l0_gn);
+            return 1;
+        }
+
+        /* Central FD against exact detached-pre-loop graph (when r_pre > 0, freeze z_live0!) */
+        const float *ov_r = (r_pre > 0) ? z_live0_r : NULL;
+        const float *ov_i = (r_pre > 0) ? z_live0_i : NULL;
+        float *sp_tmp_r = (float *)calloc(nBTD, sizeof(float));
+        float *sp_tmp_i = (float *)calloc(nBTD, sizeof(float));
+        double case_max_rel = 0.0;
+
+        #define FD_P1C(arr, idx, an_val, label) do {             float orig = (arr)[(idx)];             float eps = (fabsf((float)(an_val)) > 0.05f) ? 5e-4f : 2.5e-3f;             (arr)[(idx)] = orig + eps;             double lp = huginn_1_3r_1_loss_fwd(L, q_cyc_r, q_cyc_i, alpha_loop, z0_r, z0_i, dy_r, dy_i,                                                r_pre, r_bptt, ov_r, ov_i, NULL, NULL, sp_tmp_r, sp_tmp_i, S_eval, BT, H, F);             (arr)[(idx)] = orig - eps;             double lm = huginn_1_3r_1_loss_fwd(L, q_cyc_r, q_cyc_i, alpha_loop, z0_r, z0_i, dy_r, dy_i,                                                r_pre, r_bptt, ov_r, ov_i, NULL, NULL, sp_tmp_r, sp_tmp_i, S_eval, BT, H, F);             (arr)[(idx)] = orig;             double fd = (lp - lm) / (2.0 * (double)eps);             double an = (double)(an_val);             double denom = fmax(fmax(fabs(fd), fabs(an)), 1e-2);             double rel = fabs(fd - an) / denom;             if (rel > case_max_rel) case_max_rel = rel;             if (rel > 7e-3) {                 fprintf(stderr, "FAIL P1-C FD (r_pre=%d) %s[%d]: an=%.6f fd=%.6f rel=%.4e\n",                         r_pre, (label), (int)(idx), an, fd, rel);                 return 1;             }         } while (0)
+
+        FD_P1C(z0_r, 5, dz0_r[5], "z0_r");
+        FD_P1C(z0_i, 11, dz0_i[11], "z0_i");
+        FD_P1C(&alpha_loop, 0, d_alpha, "alpha_loop");
+        FD_P1C(q_cyc_r, 35, dq_cyc_r[35], "q_cyc_r0");
+        FD_P1C(q_cyc_i, 1024 + 71, dq_cyc_i[1024 + 71], "q_cyc_i1");
+        for (int l = 0; l < 5; l++) {
+            FD_P1C(L[l].wmr, 13 + l, G[l].wmr[13 + l], "wmr");
+            FD_P1C(L[l].wmi, 29 + l, G[l].wmi[29 + l], "wmi");
+            FD_P1C(L[l].w1r, 17 + l, G[l].w1r[17 + l], "w1r");
+            FD_P1C(L[l].w2i, 23 + l, G[l].w2i[23 + l], "w2i");
+            FD_P1C(L[l].w3r, 31 + l, G[l].w3r[31 + l], "w3r");
+            FD_P1C(L[l].wlin_r, 19 + l, G[l].wlin_r[19 + l], "wlin_r");
+            FD_P1C(L[l].wlin_i, 37 + l, G[l].wlin_i[37 + l], "wlin_i");
+            FD_P1C(L[l].b1r, 3 + l, G[l].b1r[3 + l], "b1r");
+            FD_P1C(L[l].b2i, 7 + l, G[l].b2i[7 + l], "b2i");
+            FD_P1C(L[l].spin_m, 0, G[l].spin_m[0], "spin_m_eta");
+            FD_P1C(L[l].spin_m, 1, G[l].spin_m[1], "spin_m_gam");
+            FD_P1C(L[l].spin_f, 0, G[l].spin_f[0], "spin_f_eta");
+            FD_P1C(L[l].spin_f, 1, G[l].spin_f[1], "spin_f_gam");
+        }
+        #undef FD_P1C
+
+        free(sp_tmp_r); free(sp_tmp_i);
+        if (r_pre == 0) max_rel_c2 = case_max_rel;
+        else if (case_max_rel > max_rel_c3) max_rel_c3 = case_max_rel;
+    }
+
+    printf("  [PASS] Gate C2 (Huginn 1-3xR-1 exact r_pre=0, r_bptt=2 full gradcheck): max_rel_err = %.3e\n", max_rel_c2);
+    printf("  [PASS] Gate C3 (Huginn truncated-BPTT r_pre in {1,3,5} live L0 anchor gradcheck): max_rel_err = %.3e, min ||g_L0|| = %.3e\n",
+           max_rel_c3, min_l0_gnorm_c3);
+
+    for (int i = 0; i < 2 + 3 * 12; i++) huginn_act_free(&S_eval[i]);
+    for (int l = 0; l < 5; l++) { huginn_blk_free(&L[l]); huginn_blk_free(&G[l]); }
+    free(q_cyc_r); free(q_cyc_i); free(dq_cyc_r); free(dq_cyc_i);
+    free(z0_r); free(z0_i); free(dy_r); free(dy_i); free(spre_r); free(spre_i);
+    free(z_live0_r); free(z_live0_i); free(dz_r); free(dz_i); free(din_r); free(din_i);
+    free(danc_r); free(danc_i); free(dz0_r); free(dz0_i);
+    free(tmpr); free(tmpi); free(tmpr2); free(tmpi2);
+    free(dsr); free(dsi); free(dur); free(dui); free(dvr); free(dvi);
+    return 0;
+}
+
 int main(void) {
     printf("=== Spinor-V8 SLT P1 Architecture Arms Verification ===\n");
     if (test_p1a_chiral_povm() != 0) return 1;
     if (test_p1b_spin_bilinear() != 0) return 1;
+    if (test_p1c_huginn_loop() != 0) return 1;
     printf("ALL ACTIVE SLT-P1 VERIFICATION GATES PASSED.\n");
     return 0;
 }
