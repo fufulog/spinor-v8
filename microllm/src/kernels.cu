@@ -656,12 +656,10 @@ extern "C" __global__ void loxo_diag_bwd(
     int Dc = H * DH;
 
     float sr = 1.0f, si = 0.0f;
-    float dgamma_draw = 0.0f;
     if (mode == 1) {
         float rg = raw_gamma[hc];
         float g = softplusf(rg) + 1e-4f;
         sr = expf(-g);
-        dgamma_draw = sigmoidf_dev(rg);
     } else if (mode == 2) {
         float w = omega[hc];
         sr = cosf(w);
@@ -673,7 +671,6 @@ extern "C" __global__ void loxo_diag_bwd(
         float em = expf(-g);
         sr = em * cosf(w);
         si = em * sinf(w);
-        dgamma_draw = sigmoidf_dev(rg);
     }
 
     /* Shared memory: CK=8 snapshots of M_prev (2048 floats for real, 4096 floats = 16 KB for cx!) */

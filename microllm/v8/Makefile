@@ -195,7 +195,7 @@ cxx ?= c++
 $(build)/corpus_v6: v8/corpus_v6.cpp | $(build)
 	$(cxx) -O3 -std=c++17 -Wall -Wextra -Werror $< -o $@
 
-.PHONY: corpus-v6 eval-guards check-corpus-v6 check-slt-p0 check-slt-p1
+.PHONY: corpus-v6 eval-guards check-corpus-v6 check-slt-p0 check-slt-p1 check-slt-nvrtc
 corpus-v6: $(build)/corpus_v6
 eval-guards:
 	python3 v8/export_eval_guards.py
@@ -220,3 +220,6 @@ check-slt-p0: $(build)/test_slt_p0_muon $(build)/engine_v8
 	$(build)/test_slt_p0_muon
 check-slt-p1: $(build)/test_slt_p1_arms $(build)/engine_v8
 	$(build)/test_slt_p1_arms
+	python3 v8/audit_spectral_clue3.py --selftest
+check-slt-nvrtc: $(build)/engine_v8
+	python3 v8/check_slt_nvrtc.py
