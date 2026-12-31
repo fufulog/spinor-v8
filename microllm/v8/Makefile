@@ -190,3 +190,36 @@ $(build)/kv_session_v8: $(session_src) $(build)/session.cu
 	$(cc) -O3 -march=native -Isrc -Iruns/v6/build $< -o $@ -ldl -lm -lpthread
 $(build)/kv_session_v8_fp16: $(session_src) $(build)/session_fp16.cu
 	$(cc) -O3 -march=native -DV8_KV_FP16 -Isrc -Iruns/v6/build $< -o $@ -ldl -lm -lpthread
+
+cxx ?= c++
+$(build)/corpus_v6: v8/corpus_v6.cpp | $(build)
+	$(cxx) -O3 -std=c++17 -Wall -Wextra -Werror $< -o $@
+
+.PHONY: corpus-v6 eval-guards check-corpus-v6 check-slt-p0 check-slt-p1 check-slt-nvrtc
+corpus-v6: $(build)/corpus_v6
+eval-guards:
+	python3 v8/export_eval_guards.py
+check-corpus-v6: $(build)/corpus_v6
+	@set -eu; \
+	$(build)/corpus_v6 --selftest; \
+	python3 v8/leak_guard.py --selftest; \
+	python3 v8/harvest_blood_v6.py --selftest; \
+	python3 v8/build_v8_midtrain_pack.py --selftest; \
+	python3 v8/build_v8_long8k_pack.py --selftest; \
+	python3 v8/build_v8_p1v2_packs.py --selftest; \
+	python3 v8/build_v8_p1v3_packs.py --selftest; \
+	python3 v8/build_v8_p1v4_packs.py --selftest
+
+$(build)/test_slt_p0_muon: v8/test_slt_p0_muon.c v8/slt_opt.h | $(build)
+	cc -std=c11 -O3 -Wall -Wextra -Werror -Iv8 $< -o $@ -lm
+$(build)/test_slt_p1_arms: v8/test_slt_p1_arms.c v8/slt_p1.h | $(build)
+	cc -std=c11 -O3 -Wall -Wextra -Werror -Iv8 $< -o $@ -lm
+$(build)/engine_v8: v8/engine_v8.c v8/slt_opt.h v8/slt_p1.h src/spinor_stream.h src/gpu_rt.h | $(build)
+	cc -O3 -Wall -Wextra -Werror -Wno-unused-parameter -Wno-unused-function -Isrc -Iv8 $< -o $@ -ldl -lm -lpthread
+check-slt-p0: $(build)/test_slt_p0_muon $(build)/engine_v8
+	$(build)/test_slt_p0_muon
+check-slt-p1: $(build)/test_slt_p1_arms $(build)/engine_v8
+	$(build)/test_slt_p1_arms
+	python3 v8/audit_spectral_clue3.py --selftest
+check-slt-nvrtc: $(build)/engine_v8
+	python3 v8/check_slt_nvrtc.py

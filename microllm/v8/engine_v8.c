@@ -20,6 +20,7 @@ static const char *g_neg_bin_override = "";
 static float g_neg_alpha = 0.12f;
 static float g_grad_sign_scale = 1.0f;
 static const char *g_mix_bin_override = "";
+static const char *g_replay_bin_override = "";
 static float g_mix_ratio = 0.0f;
 static int g_wsd_mode = 0; /* 0=normal (80/20), 1=flat (warmup+stable), 2=decay-only (100% 1-sqrt cooldown) */
 static int g_save_every_override = 0;
@@ -29,6 +30,16 @@ static int g_grad_ckpt = 0;
 static int g_step_offset = 0;
 static const char *g_opt_load_path = "";
 static const char *g_opt_save_path = "";
+#include "slt_opt.h"
+#include "slt_p1.h"
+static int g_huginn_r_eval = 4;    /* default R_eval = 4 -> 1 + 3*4 + 1 = 14 effective layers */
+static int g_huginn_r_bptt = 2;    /* live BPTT core cycles per training step */
+static int g_huginn_r_pre_max = 5; /* r_pre ~ Unif{0 .. g_huginn_r_pre_max} detached pre-loops */
+static float g_muon_c_rms = 0.45f;  /* > 0: Moonlight RMS-matched Muon; <= 0: legacy 10x mode */
+static float g_w3_floor = 0.0f;     /* > 0: minimum column L2 norm on W3 (e.g. 0.05) */
+static float g_wq_stiefel = 0.0f;   /* > 0: peak Soft-Stiefel rho_0 on W_Q (e.g. 0.002) */
+static float g_wd_override = -1.0f; /* >= 0: CLI --wd override */
+static float g_cur_lr_ratio = 1.0f; /* cur_lr / peak_lr for Soft-Stiefel schedule */
 static float loss_scale(void) { return g_fp16 == MIXED_HALF ? g_fp16_scale : 1.0f; }
 static CUdeviceptr g_hbuf[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
 static CUdeviceptr g_f32tmp[3] = {0, 0, 0};
@@ -49,7 +60,7 @@ static size_t g_hcap = 0;
 #define EMA_M 8
 #define NG_DIM 32
 #define MAX_LAYERS 16
-#define MAX_LOOP_K 16
+#define MAX_LOOP_K 32
 #define LN2 0.69314718055994530942
 
 /* -------------------------------------------------------------------------
@@ -152,6 +163,13 @@ typedef struct {
     CUfunction causal_attn_fwd, causal_attn_bwd_q, causal_attn_bwd_kv;
     CUfunction adamw_step, adamw_step_masked;
     CUfunction muon_nesterov_prep, muon_lincomb, muon_apply_update;
+    CUfunction real_scale_by_inv_sqrt, muon_soft_stiefel_blend;
+    CUfunction muon_w3_col_floor_real, muon_w3_col_floor_cx;
+    CUfunction cx_gqa2_expand_fwd, cx_gqa2_reduce_bwd;
+    CUfunction cx_loc_rot32_gqa_fwd, cx_loc_rot32_gqa_bwd;
+    CUfunction cx_povm_boltz32_fwd, cx_povm_boltz32_bwd_q, cx_povm_boltz32_bwd_kv;
+    CUfunction cx_spin_mobius_step_fwd, cx_spin_mobius_step_bwd;
+    CUfunction cx_bilin_hadamard_fwd, cx_bilin_hadamard_bwd;
 } Kernels;
 
 static Kernels K;
@@ -226,6 +244,13 @@ static void kernels_load(const char *cu_path, const char *ptx_out) {
     F(causal_attn_fwd); F(causal_attn_bwd_q); F(causal_attn_bwd_kv);
     F(adamw_step); F(adamw_step_masked);
     F(muon_nesterov_prep); F(muon_lincomb); F(muon_apply_update);
+    F(real_scale_by_inv_sqrt); F(muon_soft_stiefel_blend);
+    F(muon_w3_col_floor_real); F(muon_w3_col_floor_cx);
+    F(cx_gqa2_expand_fwd); F(cx_gqa2_reduce_bwd);
+    F(cx_loc_rot32_gqa_fwd); F(cx_loc_rot32_gqa_bwd);
+    F(cx_povm_boltz32_fwd); F(cx_povm_boltz32_bwd_q); F(cx_povm_boltz32_bwd_kv);
+    F(cx_spin_mobius_step_fwd); F(cx_spin_mobius_step_bwd);
+    F(cx_bilin_hadamard_fwd); F(cx_bilin_hadamard_bwd);
     #undef F
 }
 
@@ -533,6 +558,9 @@ typedef enum {
     ARM_V8_8L_D384_NG65K,  ARM_V8_8L_D384_NG0,
     ARM_V8_8L_D384_F896_NG65K, ARM_V8_8L_D384_NG262K,
     ARM_V8_12L_D384_NG65K, ARM_V8_12L_D384_NG0,
+    ARM_V8_12L_NAIVE_GQA,  ARM_V8_12L_CHIRAL_GQA,
+    ARM_V8_12L_SPIN_BILIN, ARM_V8_12L_CHIRAL_SPIN_BILIN,
+    ARM_V8_HUGINN_1_3R4_1,
     ARM_COUNT
 } ArmKind;
 
@@ -572,7 +600,10 @@ static const char *ARM_NAMES[ARM_COUNT] = {
     "v8_12l_d256_f896_ng65k", "v8_16l_d256_ng65k",
     "v8_8l_d384_ng65k",  "v8_8l_d384_ng0",
     "v8_8l_d384_f896_ng65k", "v8_8l_d384_ng262k",
-    "v8_12l_d384_ng65k", "v8_12l_d384_ng0"
+    "v8_12l_d384_ng65k", "v8_12l_d384_ng0",
+    "v8_12l_naive_gqa",  "v8_12l_chiral_gqa",
+    "v8_12l_spin_bilin", "v8_12l_chiral_spin_bilin",
+    "v8_huginn_1_3r4_1"
 };
 
 static ArmKind parse_arm(const char *s) {
@@ -624,6 +655,9 @@ typedef struct {
     int use_kshift;      /* V4-2: 3-lag U(1)-equivariant complex causal phase-delay strictly on K */
     int use_lie_step;    /* V5-1: Exact U(32) Lie-Group Exponential depth step on (S^63)^H */
     int n_loops;         /* V5-2: Multi-layer trunk loop count k (0/1=unlooped, 2=k=2 looped!) */
+    int gqa_mode;        /* SLT P1-A: 0=full H KV heads, 1=Naive 2:1 GQA + POVM, 2=Chiral-Pair 2:1 GQA + POVM */
+    int use_spin_bilin;  /* SLT P1-B: Single-Sphere Spin+(2*Dc,1) Mobius+Cayley step + Pure Bilinear FFN */
+    int huginn_mode;     /* SLT P1-C: Huginn 1-3xR-1 Prelude-Core-Coda looped trunk + Zeeman anchor + Q_cyc */
     int dim;           /* D for real, Dc for complex */
     int n_heads;       /* H */
     int ffn_dim;       /* F for real, Fc for complex */
@@ -924,6 +958,41 @@ static ModelCfg make_cfg(ArmKind kind, int K_train, int big) {
                 c.use_ngram = 0; c.ng_dim = 0; c.use_ngram_v4 = 0; c.use_ngram_l1 = 0; c.use_ng_out = 0;
             }
             break;
+        case ARM_V8_12L_NAIVE_GQA:
+        case ARM_V8_12L_CHIRAL_GQA:
+            c = make_cfg(ARM_V8_12L_D256_F896_NG65K, K_train, 1);
+            c.kind = kind;
+            c.ffn_dim = 980; /* Reinvests 0.5x Wk/Wv savings into F: 896 -> 980 (~27.58M iso-param parity) */
+            c.gqa_mode = (kind == ARM_V8_12L_CHIRAL_GQA) ? 2 : 1;
+            break;
+        case ARM_V8_12L_SPIN_BILIN:
+        case ARM_V8_12L_CHIRAL_SPIN_BILIN:
+            c = make_cfg(ARM_V8_12L_D256_F896_NG65K, K_train, 1);
+            c.kind = kind;
+            c.use_spin_bilin = 1;
+            c.use_dirac_hc = 0;
+            c.use_split_glu = 0;
+            c.use_ffn_conv = 0;
+            c.use_fconv_kerr = 0;
+            if (kind == ARM_V8_12L_CHIRAL_SPIN_BILIN) {
+                c.gqa_mode = 2;
+                c.ffn_dim = 892; /* Iso-param ~27.52M combining 0.5x Chiral GQA + Pure Bilinear FFN + W_lin */
+            } else {
+                c.ffn_dim = 810; /* Iso-param ~27.48M with Pure Bilinear FFN + W_lin */
+            }
+            break;
+        case ARM_V8_HUGINN_1_3R4_1:
+            c = make_cfg(ARM_V8_12L_SPIN_BILIN, K_train, big);
+            c.kind = kind;
+            c.huginn_mode = 1;
+            c.n_layers = 5; /* L0 Prelude + L1..L3 tied Core + L4 Coda */
+            c.default_K = (g_huginn_r_eval > 0) ? g_huginn_r_eval : 4;
+            c.use_depth_res = 0;
+            c.use_v0_skip = 0;
+            if (big) {
+                c.dim = 384; c.n_heads = 12; c.ffn_dim = 1056; /* ~27.5M iso-param option */
+            }
+            break;
         case ARM_V5_FULL_10M:
             c.is_cx = 1; c.dim = 256; c.n_heads = 8; c.ffn_dim = 448; c.n_layers = 8; c.default_K = 8; c.mixer_mode = 14; c.use_conv4 = 8; c.ortho_rot = 2; c.use_ema = 1; c.use_geo = 1; c.use_holo = 2; c.phase_gate = 1; c.use_split_glu = 1; c.use_v0_skip = 1; c.use_sharp = 1; c.use_loc_boltz = 1; c.loc_w = 512; c.use_dyn_gamma = 1; c.use_gsink = 1; c.use_bilin_wave = 1; c.use_depth_res = 1; c.use_ffn_conv = 1; c.use_fconv_kerr = 1; c.use_kshift = 1; c.use_dirac_hc = 1; c.use_ngram = 262144; c.use_ngram_v4 = 1; c.ng_dim = 64; c.use_ngram_l1 = 1; c.use_ng_out = 1; break;
         case ARM_V5_LOOP2_10M:
@@ -956,12 +1025,14 @@ typedef struct {
     size_t bessel_c, bessel_r, bessel_cgain, geo_pole, geo_gamma, s_pole, holo_gain;
     size_t vlam, q_sharp, k_sharp;
     size_t loc_omega, loc_beta, loc_gamma, loc_gain, loc_sink;
+    size_t povm_kx, povm_ky;
     size_t loc_dg_wr, loc_dg_wi, loc_dg_b;
     size_t loc_uqr, loc_uqi, loc_ukr, loc_uki;
     size_t dirac_m, dirac_f;
     size_t fconv_r, fconv_i, fkerr_ar, fkerr_ai, fkerr_br, fkerr_bi;
     size_t kshift_r, kshift_i;
     size_t w1r, w1i, w2r, w2i, w3r, w3i, gate_b;
+    size_t b1r, b1i, b2r, b2i, wlin_r, wlin_i, spin_m, spin_f;
 } LayerOff;
 
 typedef struct {
@@ -980,6 +1051,7 @@ typedef struct {
     size_t norm_f;
     size_t step_h, inj_alpha;
     size_t lie_hm, lie_hf;
+    size_t huginn_alpha, q_cyc_r, q_cyc_i;
     LayerOff L[MAX_LAYERS];
 
     CUdeviceptr p, g, m, v; /* contiguous flat parameter, grad, Adam m, Adam v */
@@ -1066,10 +1138,14 @@ static void model_init(Model *M, ModelCfg cfg, uint64_t seed) {
         M->lie_hf = arena_add(&cur, (size_t)cfg.default_K * H);
     }
 
+    int H_kv = (cfg.gqa_mode > 0) ? (H / 2) : H;
+    int D_kv = (cfg.gqa_mode > 0) ? (D / 2) : D;
     for (int l = 0; l < cfg.n_layers; l++) {
         LayerOff *o = &M->L[l];
-        o->norm1 = arena_add(&cur, (size_t)D);
-        o->norm2 = arena_add(&cur, (size_t)D);
+        if (!cfg.use_spin_bilin) {
+            o->norm1 = arena_add(&cur, (size_t)D);
+            o->norm2 = arena_add(&cur, (size_t)D);
+        }
         if (conv_k > 0) {
             o->conv_r = arena_add(&cur, (size_t)D * conv_k);
             o->conv_i = arena_add(&cur, (size_t)D * conv_k);
@@ -1081,13 +1157,13 @@ static void model_init(Model *M, ModelCfg cfg, uint64_t seed) {
             }
         }
         o->wqr = arena_add(&cur, (size_t)D * D);
-        o->wkr = arena_add(&cur, (size_t)D * D);
-        o->wvr = arena_add(&cur, (size_t)D * D);
+        o->wkr = arena_add(&cur, (size_t)D_kv * D);
+        o->wvr = arena_add(&cur, (size_t)D_kv * D);
         o->wor = arena_add(&cur, (size_t)D * D);
         if (cfg.is_cx) {
             o->wqi = arena_add(&cur, (size_t)D * D);
-            o->wki = arena_add(&cur, (size_t)D * D);
-            o->wvi = arena_add(&cur, (size_t)D * D);
+            o->wki = arena_add(&cur, (size_t)D_kv * D);
+            o->wvi = arena_add(&cur, (size_t)D_kv * D);
             o->woi = arena_add(&cur, (size_t)D * D);
             if (cfg.use_out_gate) {
                 o->wgr = arena_add(&cur, (size_t)D * D);
@@ -1152,18 +1228,22 @@ static void model_init(Model *M, ModelCfg cfg, uint64_t seed) {
         }
         if (cfg.use_sharp) {
             o->q_sharp = arena_add(&cur, (size_t)H);
-            o->k_sharp = arena_add(&cur, (size_t)H);
+            o->k_sharp = arena_add(&cur, (size_t)H_kv);
         }
         if (cfg.use_loc_boltz) {
-            o->loc_omega = arena_add(&cur, (size_t)H * DH32);
+            o->loc_omega = arena_add(&cur, (size_t)H_kv * DH32);
             o->loc_beta  = arena_add(&cur, (size_t)H);
-            o->loc_gamma = arena_add(&cur, (size_t)H);
+            o->loc_gamma = arena_add(&cur, (size_t)H_kv);
             o->loc_gain  = arena_add(&cur, (size_t)H);
             if (cfg.use_gsink) o->loc_sink = arena_add(&cur, (size_t)H);
+            if (cfg.gqa_mode > 0) {
+                o->povm_kx = arena_add(&cur, (size_t)H_kv);
+                o->povm_ky = arena_add(&cur, (size_t)H_kv);
+            }
             if (cfg.use_dyn_gamma) {
-                o->loc_dg_wr = arena_add(&cur, (size_t)H * D);
-                o->loc_dg_wi = arena_add(&cur, (size_t)H * D);
-                o->loc_dg_b  = arena_add(&cur, (size_t)H);
+                o->loc_dg_wr = arena_add(&cur, (size_t)H_kv * D);
+                o->loc_dg_wi = arena_add(&cur, (size_t)H_kv * D);
+                o->loc_dg_b  = arena_add(&cur, (size_t)H_kv);
             }
             if (cfg.use_loc_qk) {
                 size_t hh = (size_t)H * DH32 * DH32;
@@ -1185,8 +1265,8 @@ static void model_init(Model *M, ModelCfg cfg, uint64_t seed) {
             }
         }
         if (cfg.use_kshift && cfg.is_cx) {
-            o->kshift_r = arena_add(&cur, (size_t)3 * D);
-            o->kshift_i = arena_add(&cur, (size_t)3 * D);
+            o->kshift_r = arena_add(&cur, (size_t)3 * D_kv);
+            o->kshift_i = arena_add(&cur, (size_t)3 * D_kv);
         }
         o->w1r = arena_add(&cur, (size_t)F * D);
         o->w2r = arena_add(&cur, (size_t)F * D);
@@ -1195,7 +1275,18 @@ static void model_init(Model *M, ModelCfg cfg, uint64_t seed) {
             o->w1i = arena_add(&cur, (size_t)F * D);
             o->w2i = arena_add(&cur, (size_t)F * D);
             o->w3i = arena_add(&cur, (size_t)D * F);
-            o->gate_b = arena_add(&cur, (size_t)F);
+            if (cfg.use_spin_bilin) {
+                o->b1r    = arena_add(&cur, (size_t)F);
+                o->b1i    = arena_add(&cur, (size_t)F);
+                o->b2r    = arena_add(&cur, (size_t)F);
+                o->b2i    = arena_add(&cur, (size_t)F);
+                o->wlin_r = arena_add(&cur, (size_t)D * D);
+                o->wlin_i = arena_add(&cur, (size_t)D * D);
+                o->spin_m = arena_add(&cur, 2);
+                o->spin_f = arena_add(&cur, 2);
+            } else {
+                o->gate_b = arena_add(&cur, (size_t)F);
+            }
         }
     }
     /* Append only. The two V6 arms have identical offsets for all shared weights. */
@@ -1212,6 +1303,12 @@ static void model_init(Model *M, ModelCfg cfg, uint64_t seed) {
         M->mid_ridge_alpha   = arena_add(&cur, H);
         M->mid_ridge_A0r     = arena_add(&cur, (size_t)H * DH32 * DH32);
         M->mid_ridge_A0i     = arena_add(&cur, (size_t)H * DH32 * DH32);
+    }
+    if (cfg.huginn_mode && cfg.is_cx) {
+        M->huginn_alpha = arena_add(&cur, 1);
+        size_t qsz = (size_t)H * DH32 * DH32;
+        M->q_cyc_r = arena_add(&cur, qsz);
+        M->q_cyc_i = arena_add(&cur, qsz);
     }
     M->n_params = cur;
 
@@ -1308,7 +1405,9 @@ static void model_init(Model *M, ModelCfg cfg, uint64_t seed) {
 
     for (int l = 0; l < cfg.n_layers; l++) {
         LayerOff *o = &M->L[l];
-        for (int i = 0; i < D; i++) { hp[o->norm1 + i] = 1.0f; hp[o->norm2 + i] = 1.0f; }
+        if (!cfg.use_spin_bilin) {
+            for (int i = 0; i < D; i++) { hp[o->norm1 + i] = 1.0f; hp[o->norm2 + i] = 1.0f; }
+        }
         if (conv_k > 0) {
             for (int d = 0; d < D; d++) {
                 hp[o->conv_r + d * conv_k + 0] = 1.0f;
@@ -1329,18 +1428,22 @@ static void model_init(Model *M, ModelCfg cfg, uint64_t seed) {
         }
         for (size_t i = 0; i < (size_t)D * D; i++) {
             hp[o->wqr + i] = rng_normal(&rng) * w_std_in;
-            hp[o->wkr + i] = rng_normal(&rng) * w_std_in;
-            hp[o->wvr + i] = rng_normal(&rng) * w_std_in;
             hp[o->wor + i] = rng_normal(&rng) * w_std_out;
             if (cfg.is_cx) {
                 hp[o->wqi + i] = rng_normal(&rng) * w_std_in;
-                hp[o->wki + i] = rng_normal(&rng) * w_std_in;
-                hp[o->wvi + i] = rng_normal(&rng) * w_std_in;
                 hp[o->woi + i] = rng_normal(&rng) * w_std_out;
                 if (cfg.use_out_gate) {
                     hp[o->wgr + i] = rng_normal(&rng) * w_std_in;
                     hp[o->wgi + i] = rng_normal(&rng) * w_std_in;
                 }
+            }
+        }
+        for (size_t i = 0; i < (size_t)D_kv * D; i++) {
+            hp[o->wkr + i] = rng_normal(&rng) * w_std_in;
+            hp[o->wvr + i] = rng_normal(&rng) * w_std_in;
+            if (cfg.is_cx) {
+                hp[o->wki + i] = rng_normal(&rng) * w_std_in;
+                hp[o->wvi + i] = rng_normal(&rng) * w_std_in;
             }
         }
         if (cfg.mixer_mode == 0) {
@@ -1475,10 +1578,8 @@ static void model_init(Model *M, ModelCfg cfg, uint64_t seed) {
             hp[o->vlam] = -0.5f; /* 0.5 * sigmoid(-0.5) ~ 0.189 */
         }
         if (cfg.use_sharp) {
-            for (int h = 0; h < H; h++) {
-                hp[o->q_sharp + h] = -1.2f; /* softplus(-1.2) ~ 0.263 */
-                hp[o->k_sharp + h] = -1.2f;
-            }
+            for (int h = 0; h < H; h++) hp[o->q_sharp + h] = -1.2f; /* softplus(-1.2) ~ 0.263 */
+            for (int h = 0; h < H_kv; h++) hp[o->k_sharp + h] = -1.2f;
         }
         if (cfg.use_loc_boltz) {
             if (g_omega_mode == 2) {
@@ -1494,8 +1595,8 @@ static void model_init(Model *M, ModelCfg cfg, uint64_t seed) {
                 uint8_t used[10000];
                 memset(used, 0, sizeof(used));
                 for (int d = 0; d < DH32; d++) {
-                    for (int h = 0; h < H; h++) {
-                        double pos = (double)d + (double)h / (double)H;
+                    for (int h = 0; h < H_kv; h++) {
+                        double pos = (double)d + (double)h / (double)H_kv;
                         double tp = 6.28318530717958647692 * pow(10000.0, pos / (double)DH32);
                         if (tp < 25.0) {
                             hp[o->loc_omega + h * DH32 + d] = (float)(6.28318530717958647692 / tp);
@@ -1514,27 +1615,31 @@ static void model_init(Model *M, ModelCfg cfg, uint64_t seed) {
                 }
             } else if (g_omega_mode == 1) {
                 /* Staggered multi-head geometric control (breaks head symmetry without prime snapping) */
-                for (int h = 0; h < H; h++)
+                for (int h = 0; h < H_kv; h++)
                     for (int d = 0; d < DH32; d++)
-                        hp[o->loc_omega + h * DH32 + d] = powf(10000.0f, -((float)d + (float)h / (float)H) / (float)DH32);
+                        hp[o->loc_omega + h * DH32 + d] = powf(10000.0f, -((float)d + (float)h / (float)H_kv) / (float)DH32);
             } else {
-                for (int h = 0; h < H; h++)
+                for (int h = 0; h < H_kv; h++)
                     for (int d = 0; d < DH32; d++)
                         hp[o->loc_omega + h * DH32 + d] = powf(10000.0f, -(float)d / (float)DH32);
             }
             for (int h = 0; h < H; h++) {
-                float frac = (H > 1) ? ((float)h / (float)(H - 1)) : 0.5f;
-                hp[o->loc_beta  + h] = 4.0f; /* sharp Boltzmann temp */
-                hp[o->loc_gamma + h] = -1.5f + 2.0f * frac;
-                hp[o->loc_gain  + h] = 0.5f;
+                hp[o->loc_beta + h] = 4.0f; /* sharp Boltzmann temp */
+                hp[o->loc_gain + h] = 0.5f;
                 if (cfg.use_gsink) hp[o->loc_sink + h] = 1.0f;
-                if (cfg.use_dyn_gamma) {
-                    hp[o->loc_dg_b + h] = -1.5f + 2.0f * frac;
+            }
+            for (int h = 0; h < H_kv; h++) {
+                float frac = (H_kv > 1) ? ((float)h / (float)(H_kv - 1)) : 0.5f;
+                hp[o->loc_gamma + h] = -1.5f + 2.0f * frac;
+                if (cfg.use_dyn_gamma) hp[o->loc_dg_b + h] = -1.5f + 2.0f * frac;
+                if (cfg.gqa_mode > 0) {
+                    hp[o->povm_kx + h] = 0.05f;
+                    hp[o->povm_ky + h] = 0.05f;
                 }
             }
             if (cfg.use_dyn_gamma) {
                 float dg_std = 0.05f / sqrtf(2.0f * (float)D);
-                for (size_t i = 0; i < (size_t)H * D; i++) {
+                for (size_t i = 0; i < (size_t)H_kv * D; i++) {
                     hp[o->loc_dg_wr + i] = rng_normal(&rng) * dg_std;
                     hp[o->loc_dg_wi + i] = rng_normal(&rng) * dg_std;
                 }
@@ -1572,7 +1677,16 @@ static void model_init(Model *M, ModelCfg cfg, uint64_t seed) {
             }
         }
         if (cfg.is_cx) {
-            for (int i = 0; i < F; i++) hp[o->gate_b + i] = -0.5f;
+            if (cfg.use_spin_bilin) {
+                for (size_t i = 0; i < (size_t)D * D; i++) {
+                    hp[o->wlin_r + i] = rng_normal(&rng) * w_std_out;
+                    hp[o->wlin_i + i] = rng_normal(&rng) * w_std_out;
+                }
+                hp[o->spin_m + 0] = 1.0f; hp[o->spin_m + 1] = 1.0f;
+                hp[o->spin_f + 0] = 1.0f; hp[o->spin_f + 1] = 1.0f;
+            } else {
+                for (int i = 0; i < F; i++) hp[o->gate_b + i] = -0.5f;
+            }
         }
         for (size_t i = 0; i < (size_t)F * D; i++) {
             hp[o->w1r + i] = rng_normal(&rng) * w_std_in;
@@ -1601,6 +1715,20 @@ static void model_init(Model *M, ModelCfg cfg, uint64_t seed) {
             hp[M->mid_ridge_A0i + i] = rng_normal(&rng) * a0_std;
         }
     }
+    if (cfg.huginn_mode && cfg.is_cx) {
+        hp[M->huginn_alpha] = 0.25f;
+        for (int h = 0; h < H; h++) {
+            size_t ho = (size_t)h * DH32 * DH32;
+            for (int r = 0; r < DH32; r++) {
+                for (int col = 0; col < DH32; col++) {
+                    size_t idx = ho + (size_t)r * DH32 + col;
+                    hp[M->q_cyc_r + idx] = ((r == col) ? 1.0f : 0.0f) + 0.05f * rng_normal(&rng);
+                    hp[M->q_cyc_i + idx] = 0.05f * rng_normal(&rng);
+                }
+            }
+        }
+        slt_retract_q_cyc32_cpu(&hp[M->q_cyc_r], &hp[M->q_cyc_i], H);
+    }
 
     size_t bytes = cur * sizeof(float);
     M->p = gpu_alloc(bytes);
@@ -1617,14 +1745,20 @@ static void model_init(Model *M, ModelCfg cfg, uint64_t seed) {
     uint8_t *hmask = (uint8_t *)calloc(cur, 1);
     for (int l = 0; l < cfg.n_layers; l++) {
         LayerOff *o = &M->L[l];
-        size_t dd = (size_t)D * D, fd = (size_t)F * D;
-        memset(hmask + o->wqr, 1, dd); memset(hmask + o->wkr, 1, dd);
-        memset(hmask + o->wvr, 1, dd); memset(hmask + o->wor, 1, dd);
-        memset(hmask + o->w1r, 1, fd); memset(hmask + o->w2r, 1, fd); memset(hmask + o->w3r, 1, fd);
+        size_t dd = (size_t)D * D, kvd = (size_t)D_kv * D, fd = (size_t)F * D;
+        memset(hmask + o->wqr, 1, dd);  memset(hmask + o->wkr, 1, kvd);
+        memset(hmask + o->wvr, 1, kvd); memset(hmask + o->wor, 1, dd);
+        memset(hmask + o->w1r, 1, fd);  memset(hmask + o->w2r, 1, fd); memset(hmask + o->w3r, 1, fd);
         if (cfg.is_cx) {
-            memset(hmask + o->wqi, 1, dd); memset(hmask + o->wki, 1, dd);
-            memset(hmask + o->wvi, 1, dd); memset(hmask + o->woi, 1, dd);
+            memset(hmask + o->wqi, 1, dd);  memset(hmask + o->wki, 1, kvd);
+            memset(hmask + o->wvi, 1, kvd); memset(hmask + o->woi, 1, dd);
             memset(hmask + o->w1i, 1, fd); memset(hmask + o->w2i, 1, fd); memset(hmask + o->w3i, 1, fd);
+            if (cfg.use_spin_bilin) {
+                memset(hmask + o->wlin_r, 1, dd); memset(hmask + o->wlin_i, 1, dd);
+                memset(hmask + o->b1r, 3, (size_t)F); memset(hmask + o->b1i, 3, (size_t)F);
+                memset(hmask + o->b2r, 3, (size_t)F); memset(hmask + o->b2i, 3, (size_t)F);
+                memset(hmask + o->spin_m, 3, 2); memset(hmask + o->spin_f, 3, 2);
+            }
             if (cfg.use_out_gate) {
                 memset(hmask + o->wgr, 1, dd); memset(hmask + o->wgi, 1, dd);
             }
@@ -1674,6 +1808,12 @@ static void model_init(Model *M, ModelCfg cfg, uint64_t seed) {
         size_t dd = (size_t)D * D;
         memset(hmask + M->mtp1_r, 1, dd); memset(hmask + M->mtp1_i, 1, dd);
         memset(hmask + M->mtp2_r, 1, dd); memset(hmask + M->mtp2_i, 1, dd);
+    }
+    if (cfg.huginn_mode && cfg.is_cx) {
+        size_t qsz = (size_t)H * DH32 * DH32;
+        hmask[M->huginn_alpha] = 3;
+        memset(hmask + M->q_cyc_r, 1, qsz);
+        memset(hmask + M->q_cyc_i, 1, qsz);
     }
     M->muon_mask = gpu_alloc(cur);
     CU_CHK(G.cuMemcpyHtoD(M->muon_mask, hmask, cur));
@@ -1791,13 +1931,14 @@ typedef struct {
     CUdeviceptr c1_r, c1_i;       /* optional complex wave-conv output */
     CUdeviceptr m1_r, m1_i;       /* optional Kerr bilinear wavepacket output */
     CUdeviceptr qr, qi, kr, ki, k_pre_r, k_pre_i, vr, vi;
+    CUdeviceptr kn_kvr, kn_kvi, vn_kvr, vn_kvi; /* SLT P1-A: 0.5x GQA baseband unit-norm K/V */
     CUdeviceptr qnr, qni, knr, kni, vnr, vni, qir, kir, vir; /* unit-norm / rope Q,K,V + inv_norm */
     CUdeviceptr psi_r, psi_i;     /* geodesic-mapped query (mode 13) */
     CUdeviceptr ctrl, mag;        /* delta/dyn/ortho controls + |n1| */
     CUdeviceptr ckpt_r, ckpt_i;   /* state checkpoints */
     CUdeviceptr ema_ckpt_r, ema_ckpt_i, m_ckpt; /* EMA + Cayley holonomy checkpoints */
     CUdeviceptr loc_qgr, loc_qgi, loc_kgr, loc_kgi;
-    CUdeviceptr loc_qrr, loc_qri, loc_krr, loc_kri, loc_yr, loc_yi, loc_lse;
+    CUdeviceptr loc_qrr, loc_qri, loc_krr, loc_kri, loc_yr, loc_yi, loc_lse, povm_st;
     CUdeviceptr loc_dg_raw, loc_G; /* V2-4b: data-dependent cumulative local Loxo-Rel damping */
     CUdeviceptr yr, yi, lse, D_attn;
     CUdeviceptr ynr, yni, yir;    /* head_norm output */
@@ -1813,14 +1954,17 @@ typedef struct {
 } StepAct;
 
 typedef struct {
-    int max_B, max_T, max_K;
+    int max_B, max_T, max_K, n_step_act;
     int is_cx, dim, n_heads, ffn_dim, mixer_mode, looped, grad_ckpt;
+    int huginn_cur_r_pre, huginn_cur_r_bptt;
+    CUdeviceptr huginn_spre_r, huginn_spre_i, huginn_danc_r, huginn_danc_i, huginn_qtmp_r, huginn_qtmp_i;
     CUdeviceptr ck_L_r[MAX_LOOP_K], ck_L_i[MAX_LOOP_K], ck_R_r[MAX_LOOP_K], ck_R_i[MAX_LOOP_K];
     CUdeviceptr v0_r, v0_i, depth_acc_r, depth_acc_i;
     CUdeviceptr d_idx, d_tgt;
     CUdeviceptr z0_r, z0_i, z0_raw_r, z0_raw_i;
     CUdeviceptr ng_raw_r, ng_raw_i, ng_proj_r, ng_proj_i, ng_gate, dng_raw_r, dng_raw_i;
     CUdeviceptr x1_raw_r, x1_raw_i, ng1_proj_r, ng1_proj_i, ng1_gate; /* V2-10: Layer-1 contextual n-gram */
+    CUdeviceptr ng1_ret_r, ng1_ret_i, ng1_ret_ir; /* SLT P1-B: post-ng1 spherical retraction */
     CUdeviceptr ngo_raw_r, ngo_raw_i, ngo_proj_r, ngo_proj_i, ngo_gate; /* V4-5: Phase-gated readout n-gram */
     CUdeviceptr curR_r, curR_i, dLr, dLi, dRr, dRi; /* V2-9: Dirac 2-stream working state & grads */
     CUdeviceptr lie_z0_r, lie_z0_i, lie_z0_ir;      /* V5-1: Unit-sphere (S^63)^H initial spinor state */
@@ -1840,7 +1984,8 @@ typedef struct {
     CUdeviceptr dqr, dqi, dkr, dki, dvr, dvi, dqnr, dqni, dknr, dkni, dvnr, dvni, dpsir, dpsii;
     CUdeviceptr dv0r, dv0i, dgr, dgi;
     CUdeviceptr dloc_qgr, dloc_qgi, dloc_kgr, dloc_kgi;
-    CUdeviceptr dloc_qrr, dloc_qri, dloc_krr, dloc_kri, loc_D, dloc_G, dloc_dg_raw;
+    CUdeviceptr dloc_qrr, dloc_qri, dloc_krr, dloc_kri, loc_D, povm_zbar, dloc_G, dloc_dg_raw;
+    CUdeviceptr dkn_kvr, dkn_kvi, dvn_kvr, dvn_kvi;
     CUdeviceptr dyr, dyi, dynr, dyni, dctrl, dmag;
     CUdeviceptr dur, dui, dfr, dfi, dsr, dsi;
     /* Polar Muon scratch buffers (max_mat = max(D,F)^2 floats) */
@@ -1907,6 +2052,10 @@ static void ws_init(Workspace *W, ModelCfg cfg, int max_B, int max_T, int max_K)
             W->x1_raw_r = gpu_alloc(BTD); W->x1_raw_i = gpu_alloc(BTD);
             W->ng1_proj_r = gpu_alloc(BTD); W->ng1_proj_i = gpu_alloc(BTD);
             W->ng1_gate = gpu_alloc(BT * sizeof(float));
+            if (cfg.use_spin_bilin) {
+                W->ng1_ret_r = gpu_alloc(BTD); W->ng1_ret_i = gpu_alloc(BTD);
+                W->ng1_ret_ir = gpu_alloc(BT * sizeof(float));
+            }
         }
         if (cfg.use_ng_out) {
             W->ngo_raw_r = gpu_alloc(BTD); W->ngo_raw_i = gpu_alloc(BTD);
@@ -1918,10 +2067,17 @@ static void ws_init(Workspace *W, ModelCfg cfg, int max_B, int max_T, int max_K)
         W->curR_r = gpu_alloc(BTD); W->curR_i = gpu_alloc(BTD);
         W->dLr = gpu_alloc(BTD); W->dLi = gpu_alloc(BTD);
         W->dRr = gpu_alloc(BTD); W->dRi = gpu_alloc(BTD);
-    } else if (cfg.use_lie_step && cfg.is_cx) {
+    } else if ((cfg.use_lie_step || cfg.use_spin_bilin) && cfg.is_cx) {
         W->dLr = gpu_alloc(BTD); W->dLi = gpu_alloc(BTD);
         W->lie_z0_r = gpu_alloc(BTD); W->lie_z0_i = gpu_alloc(BTD);
         W->lie_z0_ir = gpu_alloc(BTH);
+    }
+    if (cfg.huginn_mode && cfg.is_cx) {
+        W->huginn_cur_r_pre  = 0;
+        W->huginn_cur_r_bptt = cfg.default_K;
+        W->huginn_spre_r = gpu_alloc(BTD); W->huginn_spre_i = gpu_alloc(BTD);
+        W->huginn_danc_r = gpu_alloc(BTD); W->huginn_danc_i = gpu_alloc(BTD);
+        W->huginn_qtmp_r = gpu_alloc(BTD); W->huginn_qtmp_i = gpu_alloc(BTD);
     }
     if (cfg.use_unet_skip && cfg.is_cx) {
         for (int k = 0; k < max_K; k++) {
@@ -1951,8 +2107,8 @@ static void ws_init(Workspace *W, ModelCfg cfg, int max_B, int max_T, int max_K)
     W->d_gnorm = gpu_alloc(sizeof(float));
 
     W->grad_ckpt = (g_grad_ckpt && max_K >= 2) ? 1 : 0;
-    if (W->grad_ckpt && (cfg.looped || cfg.use_unet_skip)) {
-        fprintf(stderr, "ERROR: --grad-ckpt does not support looped or unet_skip arms.\n");
+    if (W->grad_ckpt && (cfg.looped || cfg.use_unet_skip || cfg.huginn_mode)) {
+        fprintf(stderr, "ERROR: --grad-ckpt does not support looped, huginn, or unet_skip arms.\n");
         exit(1);
     }
     if (W->grad_ckpt) {
@@ -1968,14 +2124,22 @@ static void ws_init(Workspace *W, ModelCfg cfg, int max_B, int max_T, int max_K)
         if (cfg.use_depth_res && cfg.is_cx) { W->depth_acc_r = gpu_alloc(BTD); W->depth_acc_i = gpu_alloc(BTD); }
     }
     int n_step_act = W->grad_ckpt ? 1 : max_K;
+    if (cfg.huginn_mode) {
+        int max_rb = (max_K > g_huginn_r_bptt) ? max_K : g_huginn_r_bptt;
+        if (2 + 3 * max_rb > MAX_LOOP_K) max_rb = (MAX_LOOP_K - 2) / 3;
+        n_step_act = 2 + 3 * max_rb;
+    }
+    W->n_step_act = n_step_act;
     for (int k = 0; k < n_step_act; k++) {
         StepAct *a = &W->S[k];
-        a->in_r = gpu_alloc(BTD); a->n1_r = gpu_alloc(BTD); a->ir1 = gpu_alloc(BT * sizeof(float));
+        a->in_r = gpu_alloc(BTD);
+        if (!cfg.use_spin_bilin) { a->n1_r = gpu_alloc(BTD); a->ir1 = gpu_alloc(BT * sizeof(float)); }
         a->qr = gpu_alloc(BTD); a->kr = gpu_alloc(BTD); a->vr = gpu_alloc(BTD);
         a->qnr = gpu_alloc(BTD); a->knr = gpu_alloc(BTD);
         a->qir = gpu_alloc(BTH); a->kir = gpu_alloc(BTH);
         a->yr = gpu_alloc(BTD); a->ynr = gpu_alloc(BTD); a->yir = gpu_alloc(BTH);
-        a->mid_r = gpu_alloc(BTD); a->n2_r = gpu_alloc(BTD); a->ir2 = gpu_alloc(BT * sizeof(float));
+        a->mid_r = gpu_alloc(BTD);
+        if (!cfg.use_spin_bilin) { a->n2_r = gpu_alloc(BTD); a->ir2 = gpu_alloc(BT * sizeof(float)); }
         a->u_r = gpu_alloc(BTF); a->v_r = gpu_alloc(BTF); a->s_r = gpu_alloc(BTF);
         if (cfg.mixer_mode == 0) {
             a->lse = gpu_alloc(BTH);
@@ -2008,7 +2172,7 @@ static void ws_init(Workspace *W, ModelCfg cfg, int max_B, int max_T, int max_K)
             a->dR_mid_r = gpu_alloc(BTD); a->dR_mid_i = gpu_alloc(BTD);
             a->y_mix_r  = gpu_alloc(BTD); a->y_mix_i  = gpu_alloc(BTD);
             a->y_ffn_r  = gpu_alloc(BTD); a->y_ffn_i  = gpu_alloc(BTD);
-        } else if (cfg.use_lie_step && cfg.is_cx) {
+        } else if ((cfg.use_lie_step || cfg.use_spin_bilin) && cfg.is_cx) {
             a->y_mix_r  = gpu_alloc(BTD); a->y_mix_i  = gpu_alloc(BTD);
             a->y_ffn_r  = gpu_alloc(BTD); a->y_ffn_i  = gpu_alloc(BTD);
         }
@@ -2030,6 +2194,7 @@ static void ws_init(Workspace *W, ModelCfg cfg, int max_B, int max_T, int max_K)
             a->loc_krr = gpu_alloc(BTD); a->loc_kri = gpu_alloc(BTD);
             a->loc_yr  = gpu_alloc(BTD); a->loc_yi  = gpu_alloc(BTD);
             a->loc_lse = gpu_alloc(BTH);
+            if (cfg.gqa_mode > 0) a->povm_st = gpu_alloc(BT * (size_t)(cfg.n_heads / 2) * 5 * sizeof(float));
             if (cfg.use_dyn_gamma) {
                 a->loc_dg_raw = gpu_alloc(BTH);
                 a->loc_G      = gpu_alloc(BTH);
@@ -2039,19 +2204,26 @@ static void ws_init(Workspace *W, ModelCfg cfg, int max_B, int max_T, int max_K)
                 a->loc_kgr = gpu_alloc(BTD); a->loc_kgi = gpu_alloc(BTD);
             }
         }
+        if (cfg.gqa_mode > 0 && cfg.is_cx) {
+            size_t BTD_kv = BTD / 2;
+            a->kn_kvr = gpu_alloc(BTD_kv); a->kn_kvi = gpu_alloc(BTD_kv);
+            a->vn_kvr = gpu_alloc(BTD_kv); a->vn_kvi = gpu_alloc(BTD_kv);
+        }
         if (cfg.is_cx) {
-            a->in_i = gpu_alloc(BTD); a->n1_i = gpu_alloc(BTD);
+            a->in_i = gpu_alloc(BTD);
+            if (!cfg.use_spin_bilin) a->n1_i = gpu_alloc(BTD);
             a->qi = gpu_alloc(BTD); a->ki = gpu_alloc(BTD); a->vi = gpu_alloc(BTD);
             a->qni = gpu_alloc(BTD); a->kni = gpu_alloc(BTD);
             a->yi = gpu_alloc(BTD); a->yni = gpu_alloc(BTD);
-            a->mid_i = gpu_alloc(BTD); a->n2_i = gpu_alloc(BTD);
+            a->mid_i = gpu_alloc(BTD);
+            if (!cfg.use_spin_bilin) a->n2_i = gpu_alloc(BTD);
             a->u_i = gpu_alloc(BTF); a->v_i = gpu_alloc(BTF); a->s_i = gpu_alloc(BTF);
             if (cfg.mixer_mode != 0) a->ckpt_i = gpu_alloc(CKB);
         }
-        if (cfg.looped) {
+        if (cfg.looped || cfg.huginn_mode) {
             a->pre_ret_r = gpu_alloc(BTD);
             if (cfg.is_cx) a->pre_ret_i = gpu_alloc(BTD);
-            a->ret_ir = gpu_alloc(BT * sizeof(float));
+            if (cfg.looped) a->ret_ir = gpu_alloc(BT * sizeof(float));
         }
     }
 
@@ -2072,6 +2244,7 @@ static void ws_init(Workspace *W, ModelCfg cfg, int max_B, int max_T, int max_K)
         W->dloc_qrr = gpu_alloc(BTD); W->dloc_qri = gpu_alloc(BTD);
         W->dloc_krr = gpu_alloc(BTD); W->dloc_kri = gpu_alloc(BTD);
         W->loc_D    = gpu_alloc(BTH);
+        if (cfg.gqa_mode > 0) W->povm_zbar = gpu_alloc(BT * (size_t)(cfg.n_heads / 2) * 4 * sizeof(float));
         if (cfg.use_dyn_gamma) {
             W->dloc_G      = gpu_alloc(BTH);
             W->dloc_dg_raw = gpu_alloc(BTH);
@@ -2080,6 +2253,11 @@ static void ws_init(Workspace *W, ModelCfg cfg, int max_B, int max_T, int max_K)
             W->dloc_qgr = gpu_alloc(BTD); W->dloc_qgi = gpu_alloc(BTD);
             W->dloc_kgr = gpu_alloc(BTD); W->dloc_kgi = gpu_alloc(BTD);
         }
+    }
+    if (cfg.gqa_mode > 0 && cfg.is_cx) {
+        size_t BTD_kv = BTD / 2;
+        W->dkn_kvr = gpu_alloc(BTD_kv); W->dkn_kvi = gpu_alloc(BTD_kv);
+        W->dvn_kvr = gpu_alloc(BTD_kv); W->dvn_kvi = gpu_alloc(BTD_kv);
     }
     if (cfg.is_cx) {
         W->dzi = gpu_alloc(BTD); W->dz0i = gpu_alloc(BTD); W->tmpi = gpu_alloc(BTD); W->tmpi2 = gpu_alloc(BTD);
@@ -2097,7 +2275,7 @@ static void ws_init(Workspace *W, ModelCfg cfg, int max_B, int max_T, int max_K)
         W->mu_ai = gpu_alloc(mat_b); W->mu_a2i = gpu_alloc(mat_b); W->mu_bi = gpu_alloc(mat_b);
     }
     if (cfg.is_cx && cfg.mixer_mode == 14 && cfg.use_ema == 1 && (cfg.use_holo == 0 || cfg.use_holo == 2)
-        && cfg.use_loc_boltz && !cfg.use_loc_qk && !cfg.use_ortho_decay && !cfg.use_house && max_T <= 1024) {
+        && cfg.use_loc_boltz && !cfg.use_loc_qk && !cfg.use_ortho_decay && !cfg.use_house && !cfg.gqa_mode && max_T <= 1024) {
         for (int i = 0; i < 12; i++)
             if (cfg.use_holo || i < 6 || i >= 10) W->s4_buf[i] = gpu_alloc(BTD);
     }
@@ -2109,9 +2287,12 @@ static void ws_free(Workspace *W) {
     FR(W->ng_raw_r); FR(W->ng_raw_i); FR(W->dng_raw_r); FR(W->dng_raw_i);
     FR(W->ng_proj_r); FR(W->ng_proj_i); FR(W->ng_gate);
     FR(W->x1_raw_r); FR(W->x1_raw_i); FR(W->ng1_proj_r); FR(W->ng1_proj_i); FR(W->ng1_gate);
+    FR(W->ng1_ret_r); FR(W->ng1_ret_i); FR(W->ng1_ret_ir);
     FR(W->ngo_raw_r); FR(W->ngo_raw_i); FR(W->ngo_proj_r); FR(W->ngo_proj_i); FR(W->ngo_gate);
     FR(W->curR_r); FR(W->curR_i); FR(W->dLr); FR(W->dLi); FR(W->dRr); FR(W->dRi);
     FR(W->lie_z0_r); FR(W->lie_z0_i); FR(W->lie_z0_ir);
+    FR(W->huginn_spre_r); FR(W->huginn_spre_i); FR(W->huginn_danc_r); FR(W->huginn_danc_i);
+    FR(W->huginn_qtmp_r); FR(W->huginn_qtmp_i);
     for (int k = 0; k < W->max_K; k++) { FR(W->du_skip_r[k]); FR(W->du_skip_i[k]); }
     FR(W->mtp_hr); FR(W->mtp_hi); FR(W->mtp_dhr); FR(W->mtp_dhi); FR(W->d_tgt_mtp);
     FR(W->xlast_r); FR(W->xlast_i); FR(W->dfin_r); FR(W->dfin_i);
@@ -2127,7 +2308,7 @@ static void ws_free(Workspace *W) {
         FR(W->ck_L_r[k]); FR(W->ck_L_i[k]); FR(W->ck_R_r[k]); FR(W->ck_R_i[k]);
     }
     FR(W->v0_r); FR(W->v0_i); FR(W->depth_acc_r); FR(W->depth_acc_i);
-    int n_step_act = W->grad_ckpt ? 1 : W->max_K;
+    int n_step_act = W->n_step_act > 0 ? W->n_step_act : (W->grad_ckpt ? 1 : W->max_K);
     for (int k = 0; k < n_step_act; k++) {
         StepAct *a = &W->S[k];
         FR(a->in_r); FR(a->in_i); FR(a->n1_r); FR(a->n1_i); FR(a->ir1);
@@ -2139,7 +2320,8 @@ static void ws_free(Workspace *W) {
         FR(a->ema_ckpt_r); FR(a->ema_ckpt_i); FR(a->m_ckpt);
         FR(a->loc_qgr); FR(a->loc_qgi); FR(a->loc_kgr); FR(a->loc_kgi);
         FR(a->loc_qrr); FR(a->loc_qri); FR(a->loc_krr); FR(a->loc_kri);
-        FR(a->loc_yr); FR(a->loc_yi); FR(a->loc_lse); FR(a->loc_dg_raw); FR(a->loc_G);
+        FR(a->loc_yr); FR(a->loc_yi); FR(a->loc_lse); FR(a->povm_st); FR(a->loc_dg_raw); FR(a->loc_G);
+        FR(a->kn_kvr); FR(a->kn_kvi); FR(a->vn_kvr); FR(a->vn_kvi);
         FR(a->yr); FR(a->yi); FR(a->lse); FR(a->D_attn);
         FR(a->ynr); FR(a->yni); FR(a->yir); FR(a->gr); FR(a->gi); FR(a->og_r); FR(a->og_i);
         FR(a->dL_in_r); FR(a->dL_in_i); FR(a->dR_in_r); FR(a->dR_in_i);
@@ -2154,8 +2336,9 @@ static void ws_free(Workspace *W) {
     FR(W->dqnr); FR(W->dqni); FR(W->dknr); FR(W->dkni); FR(W->dvnr); FR(W->dvni); FR(W->dpsir); FR(W->dpsii);
     FR(W->dv0r); FR(W->dv0i); FR(W->dgr); FR(W->dgi);
     FR(W->dloc_qgr); FR(W->dloc_qgi); FR(W->dloc_kgr); FR(W->dloc_kgi);
-    FR(W->dloc_qrr); FR(W->dloc_qri); FR(W->dloc_krr); FR(W->dloc_kri); FR(W->loc_D);
+    FR(W->dloc_qrr); FR(W->dloc_qri); FR(W->dloc_krr); FR(W->dloc_kri); FR(W->loc_D); FR(W->povm_zbar);
     FR(W->dloc_G); FR(W->dloc_dg_raw);
+    FR(W->dkn_kvr); FR(W->dkn_kvi); FR(W->dvn_kvr); FR(W->dvn_kvi);
     FR(W->dyr); FR(W->dyi); FR(W->dynr); FR(W->dyni); FR(W->dctrl); FR(W->dmag);
     FR(W->dur); FR(W->dui); FR(W->dfr); FR(W->dfi); FR(W->dsr); FR(W->dsi);
     FR(W->mu_xr); FR(W->mu_xi); FR(W->mu_xnr); FR(W->mu_xni);
@@ -2211,27 +2394,32 @@ static void model_layer_forward(Model *M, Workspace *W, int B, int T, int K_step
             launch1d(K.cx_add_complex_scaled, nBTD_u, 256, au);
         }
 
-        /* Norm 1 */
-        CUdeviceptr nw1 = ptr_off(M->p, o->norm1);
-        if (!cfg.is_cx) {
-            void *a[] = {&s->in_r, &nw1, &s->n1_r, &s->ir1, &BT, &D};
-            launch_grid(K.rmsnorm_fwd, BT, 1, norm_blk, a);
+        /* Norm 1 (bypassed when single-sphere Spin+(2D,1) keeps s->in strictly on radius R_S) */
+        CUdeviceptr n1_src_r = s->n1_r, n1_src_i = s->n1_i;
+        if (cfg.use_spin_bilin) {
+            n1_src_r = s->in_r; n1_src_i = s->in_i;
         } else {
-            void *a[] = {&s->in_r, &s->in_i, &nw1, &s->n1_r, &s->n1_i, &s->ir1, &BT, &D};
-            launch_grid(K.cx_rmsnorm_fwd, BT, 1, norm_blk, a);
+            CUdeviceptr nw1 = ptr_off(M->p, o->norm1);
+            if (!cfg.is_cx) {
+                void *a[] = {&s->in_r, &nw1, &s->n1_r, &s->ir1, &BT, &D};
+                launch_grid(K.rmsnorm_fwd, BT, 1, norm_blk, a);
+            } else {
+                void *a[] = {&s->in_r, &s->in_i, &nw1, &s->n1_r, &s->n1_i, &s->ir1, &BT, &D};
+                launch_grid(K.cx_rmsnorm_fwd, BT, 1, norm_blk, a);
+            }
         }
 
         /* Optional 4/8/16-tap U(1)-equivariant complex causal wave-conv (+ V2-3 Kerr bilinear wavepacket) */
-        CUdeviceptr m1r = s->n1_r, m1i = s->n1_i;
+        CUdeviceptr m1r = n1_src_r, m1i = n1_src_i;
         if (cfg.use_conv4 && cfg.is_cx) {
             CUdeviceptr cr = ptr_off(M->p, o->conv_r), ci = ptr_off(M->p, o->conv_i);
-            void *ac[] = {&s->n1_r, &s->n1_i, &cr, &ci, &s->c1_r, &s->c1_i, &B, &T, &D};
+            void *ac[] = {&n1_src_r, &n1_src_i, &cr, &ci, &s->c1_r, &s->c1_i, &B, &T, &D};
             CUfunction fn_conv = (cfg.use_conv4 == 16) ? K.cx_conv16_fwd : ((cfg.use_conv4 == 8) ? K.cx_conv8_fwd : K.cx_conv4_fwd);
             launch1d(fn_conv, BT * D, 256, ac);
             if (cfg.use_bilin_wave) {
                 CUdeviceptr bar = ptr_off(M->p, o->bilin_ar), bai = ptr_off(M->p, o->bilin_ai);
                 CUdeviceptr bbr = ptr_off(M->p, o->bilin_br), bbi = ptr_off(M->p, o->bilin_bi);
-                void *abw[] = {&s->n1_r, &s->n1_i, &s->c1_r, &s->c1_i, &bar, &bai, &bbr, &bbi, &s->m1_r, &s->m1_i, &BT, &D};
+                void *abw[] = {&n1_src_r, &n1_src_i, &s->c1_r, &s->c1_i, &bar, &bai, &bbr, &bbi, &s->m1_r, &s->m1_i, &BT, &D};
                 launch1d(K.cx_bilin_wave_fwd, BT * D, 256, abw);
                 m1r = s->m1_r; m1i = s->m1_i;
             } else {
@@ -2245,24 +2433,25 @@ static void model_layer_forward(Model *M, Workspace *W, int B, int T, int K_step
             gpu_gemm(0, 1, BT, D, D, 1.0f, m1r, ptr_off(M->p, o->wkr), 0.0f, s->kr);
             gpu_gemm(0, 1, BT, D, D, 1.0f, m1r, ptr_off(M->p, o->wvr), 0.0f, s->vr);
         } else {
+            int D_kv = (cfg.gqa_mode > 0) ? (D / 2) : D;
             gpu_cx_linear_fwd(BT, D, D, m1r, m1i, ptr_off(M->p, o->wqr), ptr_off(M->p, o->wqi), s->qr, s->qi);
             if (cfg.use_kshift) {
-                v2_cx_linear_fwd_rx(BT, D, D, m1r, m1i, ptr_off(M->p, o->wkr), ptr_off(M->p, o->wki), s->k_pre_r, s->k_pre_i, 1);
+                v2_cx_linear_fwd_rx(BT, D_kv, D, m1r, m1i, ptr_off(M->p, o->wkr), ptr_off(M->p, o->wki), s->k_pre_r, s->k_pre_i, 1);
                 CUdeviceptr ksr = ptr_off(M->p, o->kshift_r), ksi = ptr_off(M->p, o->kshift_i);
-                void *aks[] = {&s->k_pre_r, &s->k_pre_i, &ksr, &ksi, &s->kr, &s->ki, &B, &T, &D};
-                launch1d(K.cx_kshift4_fwd, BT * D, 256, aks);
+                void *aks[] = {&s->k_pre_r, &s->k_pre_i, &ksr, &ksi, &s->kr, &s->ki, &B, &T, &D_kv};
+                launch1d(K.cx_kshift4_fwd, BT * D_kv, 256, aks);
             } else {
-                v2_cx_linear_fwd_rx(BT, D, D, m1r, m1i, ptr_off(M->p, o->wkr), ptr_off(M->p, o->wki), s->kr, s->ki, 1);
+                v2_cx_linear_fwd_rx(BT, D_kv, D, m1r, m1i, ptr_off(M->p, o->wkr), ptr_off(M->p, o->wki), s->kr, s->ki, 1);
             }
-            v2_cx_linear_fwd_rx(BT, D, D, m1r, m1i, ptr_off(M->p, o->wvr), ptr_off(M->p, o->wvi), s->vr, s->vi, 1);
+            v2_cx_linear_fwd_rx(BT, D_kv, D, m1r, m1i, ptr_off(M->p, o->wvr), ptr_off(M->p, o->wvi), s->vr, s->vi, 1);
             if (cfg.use_v0_skip && k == 0 && W->grad_ckpt) {
-                CU_CHK(G.cuMemcpyDtoD(W->v0_r, s->vr, (size_t)BT * D * sizeof(float)));
-                CU_CHK(G.cuMemcpyDtoD(W->v0_i, s->vi, (size_t)BT * D * sizeof(float)));
+                CU_CHK(G.cuMemcpyDtoD(W->v0_r, s->vr, (size_t)BT * D_kv * sizeof(float)));
+                CU_CHK(G.cuMemcpyDtoD(W->v0_i, s->vi, (size_t)BT * D_kv * sizeof(float)));
             } else if (cfg.use_v0_skip && k >= 1) {
                 CUdeviceptr vlam = ptr_off(M->p, o->vlam);
                 CUdeviceptr v0r = W->grad_ckpt ? W->v0_r : W->S[0].vr;
                 CUdeviceptr v0i = W->grad_ckpt ? W->v0_i : W->S[0].vi;
-                int nV = BT * D;
+                int nV = BT * D_kv;
                 void *av0[] = {&v0r, &v0i, &s->vr, &s->vi, &vlam, &nV};
                 launch1d(K.v0_blend_fwd, nV, 256, av0);
             }
@@ -2300,17 +2489,26 @@ static void model_layer_forward(Model *M, Workspace *W, int B, int T, int K_step
         } else {
             /* Complex Q/K unit-norm (DH=16 or DH32=32, optional U(1)-equivariant Spinor Sharpness) */
             int is_r32 = (cfg.mixer_mode == 9 || cfg.mixer_mode == 14);
+            int H_kv = (cfg.gqa_mode > 0) ? (H / 2) : H;
+            int BTH_kv = BT * H_kv;
+            CUdeviceptr kn_dst_r = (cfg.gqa_mode > 0) ? s->kn_kvr : s->knr;
+            CUdeviceptr kn_dst_i = (cfg.gqa_mode > 0) ? s->kn_kvi : s->kni;
             if (is_r32 && cfg.use_sharp) {
                 CUdeviceptr qs = ptr_off(M->p, o->q_sharp), ks = ptr_off(M->p, o->k_sharp);
                 void *aq[] = {&s->qr, &s->qi, &qs, &s->qnr, &s->qni, &s->qir, &BT, &H};
-                void *ak[] = {&s->kr, &s->ki, &ks, &s->knr, &s->kni, &s->kir, &BT, &H};
+                void *ak[] = {&s->kr, &s->ki, &ks, &kn_dst_r, &kn_dst_i, &s->kir, &BT, &H_kv};
                 launch_grid(K.cx_head32_sharp_unitnorm_fwd, BTH, 1, DH32, aq);
-                launch_grid(K.cx_head32_sharp_unitnorm_fwd, BTH, 1, DH32, ak);
+                launch_grid(K.cx_head32_sharp_unitnorm_fwd, BTH_kv, 1, DH32, ak);
             } else {
                 void *aq[] = {&s->qr, &s->qi, &s->qnr, &s->qni, &s->qir, &BT, &H};
-                void *ak[] = {&s->kr, &s->ki, &s->knr, &s->kni, &s->kir, &BT, &H};
+                void *ak[] = {&s->kr, &s->ki, &kn_dst_r, &kn_dst_i, &s->kir, &BT, &H_kv};
                 launch_grid(is_r32 ? K.cx_head32_unitnorm_fwd : K.cx_head_unitnorm_fwd, BTH, 1, is_r32 ? DH32 : DH, aq);
-                launch_grid(is_r32 ? K.cx_head32_unitnorm_fwd : K.cx_head_unitnorm_fwd, BTH, 1, is_r32 ? DH32 : DH, ak);
+                launch_grid(is_r32 ? K.cx_head32_unitnorm_fwd : K.cx_head_unitnorm_fwd, BTH_kv, 1, is_r32 ? DH32 : DH, ak);
+            }
+            if (cfg.gqa_mode > 0) {
+                int chiral = (cfg.gqa_mode == 2);
+                void *axk[] = {&s->kn_kvr, &s->kn_kvi, &s->knr, &s->kni, &BT, &H_kv, &chiral};
+                launch1d(K.cx_gqa2_expand_fwd, BTH_kv * DH32, 256, axk);
             }
 
             CUdeviceptr ckr = save_ckpt ? s->ckpt_r : 0;
@@ -2349,8 +2547,15 @@ static void model_layer_forward(Model *M, Workspace *W, int B, int T, int K_step
                 }
             } else if (cfg.mixer_mode >= 10) {
                 /* Unit-norm V as well (exact S^{2Dh-1} projectors for ||A_t||_op <= 1!) */
-                void *av[] = {&s->vr, &s->vi, &s->vnr, &s->vni, &s->vir, &BT, &H};
-                launch_grid(is_r32 ? K.cx_head32_unitnorm_fwd : K.cx_head_unitnorm_fwd, BTH, 1, is_r32 ? DH32 : DH, av);
+                CUdeviceptr vn_dst_r = (cfg.gqa_mode > 0) ? s->vn_kvr : s->vnr;
+                CUdeviceptr vn_dst_i = (cfg.gqa_mode > 0) ? s->vn_kvi : s->vni;
+                void *av[] = {&s->vr, &s->vi, &vn_dst_r, &vn_dst_i, &s->vir, &BT, &H_kv};
+                launch_grid(is_r32 ? K.cx_head32_unitnorm_fwd : K.cx_head_unitnorm_fwd, BTH_kv, 1, is_r32 ? DH32 : DH, av);
+                if (cfg.gqa_mode > 0) {
+                    int chiral = (cfg.gqa_mode == 2);
+                    void *axv[] = {&s->vn_kvr, &s->vn_kvi, &s->vnr, &s->vni, &BT, &H_kv, &chiral};
+                    launch1d(K.cx_gqa2_expand_fwd, BTH_kv * DH32, 256, axv);
+                }
                 /* Write-gate s_t (+ optional Householder beta_t or V2-8 scope-flush decay lam_t) */
                 int nctrl = (cfg.use_house || cfg.use_ortho_decay) ? (2 * H) : H;
                 if (cfg.phase_gate) {
@@ -2378,7 +2583,7 @@ static void model_layer_forward(Model *M, Workspace *W, int B, int T, int K_step
                 CUdeviceptr Ri = (use_rot > 0) ? M->sl2c_Ri[l] : 0;
                 int use_4s = (!g_prof && !g_no_4s && is_r32 && W->s4_buf[0] != 0
                               && cfg.use_ema == 1 && (cfg.use_holo == 0 || cfg.use_holo == 2) && cfg.use_loc_boltz
-                              && !cfg.use_loc_qk && !cfg.use_ortho_decay && !cfg.use_house);
+                              && !cfg.use_loc_qk && !cfg.use_ortho_decay && !cfg.use_house && !cfg.gqa_mode);
                 if (use_4s) {
                     ensure_4s();
                     CUdeviceptr lom = ptr_off(M->p, o->loc_omega);
@@ -2530,31 +2735,39 @@ static void model_layer_forward(Model *M, Workspace *W, int B, int T, int K_step
                     }
                     void *arot[] = {&lq_in_r, &lq_in_i, &lk_in_r, &lk_in_i, &lom,
                                     &s->loc_qrr, &s->loc_qri, &s->loc_krr, &s->loc_kri, &B, &T, &H};
-                    PROF_SYNC(3, launch1d(K.cx_loc_rot32_fwd, BT * D, 256, arot));
+                    PROF_SYNC(3, launch1d(cfg.gqa_mode > 0 ? K.cx_loc_rot32_gqa_fwd : K.cx_loc_rot32_fwd, BT * D, 256, arot));
                     CUdeviceptr G_ptr = 0;
                     if (cfg.use_dyn_gamma) {
-                        gpu_gemm(0, 1, BT, H, D, 1.0f, m1r, ptr_off(M->p, o->loc_dg_wr), 0.0f, s->loc_dg_raw);
-                        gpu_gemm(0, 1, BT, H, D, 1.0f, m1i, ptr_off(M->p, o->loc_dg_wi), 1.0f, s->loc_dg_raw);
+                        gpu_gemm(0, 1, BT, H_kv, D, 1.0f, m1r, ptr_off(M->p, o->loc_dg_wr), 0.0f, s->loc_dg_raw);
+                        gpu_gemm(0, 1, BT, H_kv, D, 1.0f, m1i, ptr_off(M->p, o->loc_dg_wi), 1.0f, s->loc_dg_raw);
                         CUdeviceptr dgb = ptr_off(M->p, o->loc_dg_b);
-                        void *ab_dg[] = {&s->loc_dg_raw, &dgb, &BT, &H};
-                        launch1d(K.add_row_bias, BT * H, 256, ab_dg);
-                        void *acs[] = {&s->loc_dg_raw, &s->loc_G, &B, &T, &H};
-                        launch_grid(K.cumsum_bth_fwd, B, H, 1, acs);
+                        void *ab_dg[] = {&s->loc_dg_raw, &dgb, &BT, &H_kv};
+                        launch1d(K.add_row_bias, BT * H_kv, 256, ab_dg);
+                        void *acs[] = {&s->loc_dg_raw, &s->loc_G, &B, &T, &H_kv};
+                        launch_grid(K.cumsum_bth_fwd, B, H_kv, 1, acs);
                         G_ptr = s->loc_G;
                     }
                     int lw = (cfg.loc_w > 0) ? cfg.loc_w : 256;
                     CUdeviceptr lsk = cfg.use_gsink ? ptr_off(M->p, o->loc_sink) : 0;
-                    void *alb[] = {&s->loc_qrr, &s->loc_qri, &s->loc_krr, &s->loc_kri, &s->vnr, &s->vni,
-                                   &G_ptr, &lbe, &lga, &lgn, &lsk, &s->yr, &s->yi, &s->loc_yr, &s->loc_yi, &s->loc_lse, &B, &T, &H, &lw, &g_surv_tau};
-                    if (cfg.use_phase_boltz == 2) {
-                        if (g_use_ref_boltz) PROF_SYNC(4, launch_grid(K.cx_hphase_boltz32_fwd, B * ((T + 7) / 8), H, 256, alb));
-                        else PROF_SYNC(4, launch_grid(K.cx_hphase_boltz32_tc_fwd, B * ((T + 63) / 64), H, 128, alb));
-                    } else if (cfg.use_phase_boltz == 1) {
-                        if (g_use_ref_boltz) PROF_SYNC(4, launch_grid(K.cx_phase_boltz32_fwd, B * ((T + 7) / 8), H, 256, alb));
-                        else PROF_SYNC(4, launch_grid(K.cx_phase_boltz32_tc_fwd, B * ((T + 63) / 64), H, 128, alb));
+                    if (cfg.gqa_mode > 0) {
+                        CUdeviceptr pkx = ptr_off(M->p, o->povm_kx), pky = ptr_off(M->p, o->povm_ky);
+                        void *apv[] = {&s->loc_qrr, &s->loc_qri, &s->loc_krr, &s->loc_kri, &s->vnr, &s->vni,
+                                       &G_ptr, &lbe, &lga, &lgn, &lsk, &pkx, &pky,
+                                       &s->yr, &s->yi, &s->loc_yr, &s->loc_yi, &s->povm_st, &B, &T, &H, &lw};
+                        PROF_SYNC(4, launch_grid(K.cx_povm_boltz32_fwd, B * ((T + 7) / 8), H_kv, 256, apv));
                     } else {
-                        if (g_use_ref_boltz) PROF_SYNC(4, launch_grid(K.cx_loc_boltz32_fwd, B * ((T + 7) / 8), H, 256, alb));
-                        else PROF_SYNC(4, launch_grid((g_surv_tau > -1.5f) ? K.cx_loc_boltz32_surv_tc_fwd : K.cx_loc_boltz32_tc_fwd, B * ((T + 63) / 64), H, 128, alb));
+                        void *alb[] = {&s->loc_qrr, &s->loc_qri, &s->loc_krr, &s->loc_kri, &s->vnr, &s->vni,
+                                       &G_ptr, &lbe, &lga, &lgn, &lsk, &s->yr, &s->yi, &s->loc_yr, &s->loc_yi, &s->loc_lse, &B, &T, &H, &lw, &g_surv_tau};
+                        if (cfg.use_phase_boltz == 2) {
+                            if (g_use_ref_boltz) PROF_SYNC(4, launch_grid(K.cx_hphase_boltz32_fwd, B * ((T + 7) / 8), H, 256, alb));
+                            else PROF_SYNC(4, launch_grid(K.cx_hphase_boltz32_tc_fwd, B * ((T + 63) / 64), H, 128, alb));
+                        } else if (cfg.use_phase_boltz == 1) {
+                            if (g_use_ref_boltz) PROF_SYNC(4, launch_grid(K.cx_phase_boltz32_fwd, B * ((T + 7) / 8), H, 256, alb));
+                            else PROF_SYNC(4, launch_grid(K.cx_phase_boltz32_tc_fwd, B * ((T + 63) / 64), H, 128, alb));
+                        } else {
+                            if (g_use_ref_boltz) PROF_SYNC(4, launch_grid(K.cx_loc_boltz32_fwd, B * ((T + 7) / 8), H, 256, alb));
+                            else PROF_SYNC(4, launch_grid((g_surv_tau > -1.5f) ? K.cx_loc_boltz32_surv_tc_fwd : K.cx_loc_boltz32_tc_fwd, B * ((T + 63) / 64), H, 128, alb));
+                        }
                     }
                 }
                 }
@@ -2564,7 +2777,7 @@ static void model_layer_forward(Model *M, Workspace *W, int B, int T, int K_step
             launch_grid(is_r32 ? K.cx_head32_rmsnorm_fwd : K.cx_head_rmsnorm_fwd, BTH, 1, is_r32 ? DH32 : DH, ah);
             if (cfg.use_out_gate) {
                 int nBTD_g = BT * D;
-                gpu_cx_linear_fwd(BT, D, D, s->n1_r, s->n1_i, ptr_off(M->p, o->wgr), ptr_off(M->p, o->wgi), s->gr, s->gi);
+                gpu_cx_linear_fwd(BT, D, D, n1_src_r, n1_src_i, ptr_off(M->p, o->wgr), ptr_off(M->p, o->wgi), s->gr, s->gi);
                 void *agr[] = {&s->gr, &s->ynr, &s->og_r, &nBTD_g}; launch1d(K.swiglu_fwd, nBTD_g, 256, agr);
                 void *agi[] = {&s->gi, &s->yni, &s->og_i, &nBTD_g}; launch1d(K.swiglu_fwd, nBTD_g, 256, agi);
                 gpu_cx_linear_fwd(BT, D, D, s->og_r, s->og_i, ptr_off(M->p, o->wor), ptr_off(M->p, o->woi), W->tmpr, W->tmpi);
@@ -2573,7 +2786,7 @@ static void model_layer_forward(Model *M, Workspace *W, int B, int T, int K_step
             }
         }
 
-        /* Residual 1 (+ optional V2-9 Dirac SU(2) 2-stream mixing) */
+        /* Residual 1 (+ optional V2-9 Dirac SU(2) 2-stream mixing or SLT P1-B Spin+(2D,1) Mobius+Cayley step) */
         int nBTD = BT * D;
         if (cfg.use_dirac_hc && cfg.is_cx) {
             CU_CHK(G.cuMemcpyDtoD(s->y_mix_r, W->tmpr, (size_t)nBTD * sizeof(float)));
@@ -2590,6 +2803,12 @@ static void model_layer_forward(Model *M, Workspace *W, int B, int T, int K_step
             CUdeviceptr lhm = ptr_off(M->p, M->lie_hm + (size_t)(k % cfg.default_K) * H);
             void *alm[] = {&s->in_r, &s->in_i, &s->y_mix_r, &s->y_mix_i, &lhm, &s->mid_r, &s->mid_i, &BT, &H};
             launch_grid(K.cx_lie_exp_step_fwd, BTH, 1, DH32, alm);
+        } else if (cfg.use_spin_bilin && cfg.is_cx) {
+            CU_CHK(G.cuMemcpyDtoD(s->y_mix_r, W->tmpr, (size_t)nBTD * sizeof(float)));
+            CU_CHK(G.cuMemcpyDtoD(s->y_mix_i, W->tmpi, (size_t)nBTD * sizeof(float)));
+            CUdeviceptr spm = ptr_off(M->p, o->spin_m);
+            void *asm1[] = {&s->in_r, &s->in_i, &s->y_mix_r, &s->y_mix_i, &spm, &s->mid_r, &s->mid_i, &BT, &D};
+            launch_grid(K.cx_spin_mobius_step_fwd, BT, 1, norm_blk, asm1);
         } else {
             CU_CHK(G.cuMemcpyDtoD(s->mid_r, s->in_r, (size_t)nBTD * sizeof(float)));
             void *ar1[] = {&s->mid_r, &W->tmpr, &h_step, &nBTD};
@@ -2601,14 +2820,16 @@ static void model_layer_forward(Model *M, Workspace *W, int B, int T, int K_step
             }
         }
 
-        /* Norm 2 */
-        CUdeviceptr nw2 = ptr_off(M->p, o->norm2);
-        if (!cfg.is_cx) {
-            void *a[] = {&s->mid_r, &nw2, &s->n2_r, &s->ir2, &BT, &D};
-            launch_grid(K.rmsnorm_fwd, BT, 1, norm_blk, a);
-        } else {
-            void *a[] = {&s->mid_r, &s->mid_i, &nw2, &s->n2_r, &s->n2_i, &s->ir2, &BT, &D};
-            launch_grid(K.cx_rmsnorm_fwd, BT, 1, norm_blk, a);
+        /* Norm 2 (bypassed when single-sphere Spin+(2D,1) keeps s->mid strictly on radius R_S) */
+        if (!cfg.use_spin_bilin) {
+            CUdeviceptr nw2 = ptr_off(M->p, o->norm2);
+            if (!cfg.is_cx) {
+                void *a[] = {&s->mid_r, &nw2, &s->n2_r, &s->ir2, &BT, &D};
+                launch_grid(K.rmsnorm_fwd, BT, 1, norm_blk, a);
+            } else {
+                void *a[] = {&s->mid_r, &s->mid_i, &nw2, &s->n2_r, &s->n2_i, &s->ir2, &BT, &D};
+                launch_grid(K.cx_rmsnorm_fwd, BT, 1, norm_blk, a);
+            }
         }
 
         /* FFN */
@@ -2619,6 +2840,22 @@ static void model_layer_forward(Model *M, Workspace *W, int B, int T, int K_step
             void *as[] = {&s->u_r, &s->v_r, &s->s_r, &nBTF};
             launch1d(K.swiglu_fwd, nBTF, 256, as);
             gpu_gemm(0, 1, BT, D, F, 1.0f, s->s_r, ptr_off(M->p, o->w3r), 0.0f, W->tmpr);
+        } else if (cfg.use_spin_bilin) {
+            gpu_cx_linear_fwd(BT, F, D, s->mid_r, s->mid_i, ptr_off(M->p, o->w1r), ptr_off(M->p, o->w1i), s->u_r, s->u_i);
+            v2_cx_linear_fwd_rx(BT, F, D, s->mid_r, s->mid_i, ptr_off(M->p, o->w2r), ptr_off(M->p, o->w2i), s->v_r, s->v_i, 1);
+            CUdeviceptr b1r = ptr_off(M->p, o->b1r), b1i = ptr_off(M->p, o->b1i);
+            CUdeviceptr b2r = ptr_off(M->p, o->b2r), b2i = ptr_off(M->p, o->b2i);
+            void *abh[] = {&s->u_r, &s->u_i, &s->v_r, &s->v_i, &b1r, &b1i, &b2r, &b2i, &s->s_r, &s->s_i, &BT, &F};
+            launch1d(K.cx_bilin_hadamard_fwd, nBTF, 256, abh);
+            gpu_cx_linear_fwd(BT, D, F, s->s_r, s->s_i, ptr_off(M->p, o->w3r), ptr_off(M->p, o->w3i), W->tmpr, W->tmpi);
+            gpu_cx_linear_fwd(BT, D, D, s->mid_r, s->mid_i, ptr_off(M->p, o->wlin_r), ptr_off(M->p, o->wlin_i), s->y_ffn_r, s->y_ffn_i);
+            float one_f = 1.0f;
+            void *alr[] = {&s->y_ffn_r, &W->tmpr, &one_f, &nBTD}; launch1d(K.add_scaled_vec, nBTD, 256, alr);
+            void *ali[] = {&s->y_ffn_i, &W->tmpi, &one_f, &nBTD}; launch1d(K.add_scaled_vec, nBTD, 256, ali);
+            if (cfg.huginn_mode && l >= 1 && l <= 3) {
+                void *azr[] = {&s->y_ffn_r, &W->huginn_spre_r, &h_inj, &nBTD}; launch1d(K.add_scaled_vec, nBTD, 256, azr);
+                void *azi[] = {&s->y_ffn_i, &W->huginn_spre_i, &h_inj, &nBTD}; launch1d(K.add_scaled_vec, nBTD, 256, azi);
+            }
         } else {
             CUdeviceptr f_in_r = s->n2_r, f_in_i = s->n2_i;
             if (cfg.use_ffn_conv) {
@@ -2686,6 +2923,11 @@ static void model_layer_forward(Model *M, Workspace *W, int B, int T, int K_step
             void *alf[] = {&s->mid_r, &s->mid_i, &s->y_ffn_r, &s->y_ffn_i, &lhf, &W->fn_r, &W->fn_i, &BT, &H};
             launch_grid(K.cx_lie_exp_step_fwd, BTH, 1, DH32, alf);
             cur_r = W->fn_r; cur_i = W->fn_i;
+        } else if (cfg.use_spin_bilin && cfg.is_cx) {
+            CUdeviceptr spf = ptr_off(M->p, o->spin_f);
+            void *asf2[] = {&s->mid_r, &s->mid_i, &s->y_ffn_r, &s->y_ffn_i, &spf, &W->fn_r, &W->fn_i, &BT, &D};
+            launch_grid(K.cx_spin_mobius_step_fwd, BT, 1, norm_blk, asf2);
+            cur_r = W->fn_r; cur_i = W->fn_i;
         } else {
             CU_CHK(G.cuMemcpyDtoD(W->fn_r, s->mid_r, (size_t)nBTD * sizeof(float)));
             void *ar2[] = {&W->fn_r, &W->tmpr, &h_step, &nBTD};
@@ -2705,7 +2947,7 @@ static void model_layer_forward(Model *M, Workspace *W, int B, int T, int K_step
 static void model_forward_kick(Model *M, Workspace *W, int B, int T, int K_steps, int save_ckpt,
                                float *step_diff_out /* optional array[K_steps] */, float kick_std) {
     ModelCfg cfg = M->cfg;
-    int BT = B * T, D = cfg.dim, H = cfg.n_heads, F = cfg.ffn_dim;
+    int BT = B * T, D = cfg.dim, H = cfg.n_heads;
     int norm_blk = (D <= 128) ? 128 : 256;
 
     /* 1. Embedding (+ optional V2-5 Holographic Byte-NGram Spinor Field) */
@@ -2752,6 +2994,8 @@ static void model_forward_kick(Model *M, Workspace *W, int B, int T, int K_steps
     if (cfg.looped) {
         CU_CHK(G.cuMemcpyDtoH(&h_step, ptr_off(M->p, M->step_h), sizeof(float)));
         CU_CHK(G.cuMemcpyDtoH(&h_inj,  ptr_off(M->p, M->inj_alpha), sizeof(float)));
+    } else if (cfg.huginn_mode && cfg.is_cx) {
+        CU_CHK(G.cuMemcpyDtoH(&h_inj,  ptr_off(M->p, M->huginn_alpha), sizeof(float)));
     }
 
     /* Prebuild static SL(2,C) rotors and Eq. 3 Bessel couplings if needed */
@@ -2791,6 +3035,10 @@ static void model_forward_kick(Model *M, Workspace *W, int B, int T, int K_steps
         void *sr[] = {&W->fn_r, &W->lie_z0_r, &R_lie, &nBTD0}; launch1d(K.scale_vec, nBTD0, 256, sr);
         void *si[] = {&W->fn_i, &W->lie_z0_i, &R_lie, &nBTD0}; launch1d(K.scale_vec, nBTD0, 256, si);
         cur_r = W->fn_r; cur_i = W->fn_i;
+    } else if (cfg.use_spin_bilin && cfg.is_cx) {
+        void *as0[] = {&W->z0_r, &W->z0_i, &W->lie_z0_r, &W->lie_z0_i, &W->lie_z0_ir, &BT, &D};
+        launch_grid(K.cx_sphere_fwd, BT, 1, norm_blk, as0);
+        cur_r = W->lie_z0_r; cur_i = W->lie_z0_i;
     }
     /* Optional initial-state perturbation for Lyapunov kick-recovery diagnostic
        (keeps boundary input z0 fixed while kicking trajectory state psi^(0)!) */
@@ -2809,8 +3057,8 @@ static void model_forward_kick(Model *M, Workspace *W, int B, int T, int K_steps
         CU_CHK(G.cuMemcpyHtoD(W->tmpr, kr, (size_t)nBTD * sizeof(float)));
         CU_CHK(G.cuMemcpyHtoD(W->tmpi, ki, (size_t)nBTD * sizeof(float)));
         free(kr); free(ki);
-        CU_CHK(G.cuMemcpyDtoD(W->fn_r, W->z0_r, (size_t)nBTD * sizeof(float)));
-        CU_CHK(G.cuMemcpyDtoD(W->fn_i, W->z0_i, (size_t)nBTD * sizeof(float)));
+        CU_CHK(G.cuMemcpyDtoD(W->fn_r, cur_r, (size_t)nBTD * sizeof(float)));
+        CU_CHK(G.cuMemcpyDtoD(W->fn_i, cur_i, (size_t)nBTD * sizeof(float)));
         float one = 1.0f;
         void *ak1[] = {&W->fn_r, &W->tmpr, &one, &nBTD}; launch1d(K.add_scaled_vec, nBTD, 256, ak1);
         void *ak2[] = {&W->fn_i, &W->tmpi, &one, &nBTD}; launch1d(K.add_scaled_vec, nBTD, 256, ak2);
@@ -2818,6 +3066,70 @@ static void model_forward_kick(Model *M, Workspace *W, int B, int T, int K_steps
     }
 
     /* 2. Layer / Loop steps */
+    if (cfg.huginn_mode && cfg.is_cx) {
+        int nBTD = BT * D;
+        int r_pre  = save_ckpt ? W->huginn_cur_r_pre  : 0;
+        int r_bptt = save_ckpt ? W->huginn_cur_r_bptt : K_steps;
+        if (save_ckpt && (2 + 3 * r_bptt > W->n_step_act)) {
+            fprintf(stderr, "ERROR: Huginn r_bptt=%d exceeds allocated n_step_act=%d\n", r_bptt, W->n_step_act);
+            exit(1);
+        }
+        /* 2a. Untied Prelude L0 (saved in S[0]) + optional ng1 -> Post-Prelude Zeeman Anchor S_pre */
+        model_layer_forward(M, W, B, T, 5, 0, save_ckpt, h_step, h_inj,
+                            cur_r, cur_i, W->curR_r, W->curR_i, &W->S[0], &cur_r, &cur_i);
+        if (cfg.use_ngram > 0 && cfg.use_ngram_l1) {
+            int ng_dim = cfg.ng_dim ? cfg.ng_dim : NG_DIM;
+            CU_CHK(G.cuMemcpyDtoD(W->x1_raw_r, cur_r, (size_t)nBTD * sizeof(float)));
+            CU_CHK(G.cuMemcpyDtoD(W->x1_raw_i, cur_i, (size_t)nBTD * sizeof(float)));
+            gpu_cx_linear_fwd(BT, D, ng_dim, W->ng_raw_r, W->ng_raw_i,
+                              ptr_off(M->p, M->wng1r), ptr_off(M->p, M->wng1i), W->ng1_proj_r, W->ng1_proj_i);
+            CUdeviceptr nb1 = ptr_off(M->p, M->ng1_bias);
+            int pg_blk = (D <= 128) ? 128 : (D <= 256 ? 256 : 512);
+            void *ag1[] = {&W->x1_raw_r, &W->x1_raw_i, &W->ng1_proj_r, &W->ng1_proj_i,
+                           &nb1, &W->ng1_ret_r, &W->ng1_ret_i, &W->ng1_gate, &BT, &D};
+            launch_grid(K.cx_phase_gate_add_fwd, BT, 1, pg_blk, ag1);
+            void *as1[] = {&W->ng1_ret_r, &W->ng1_ret_i, &W->fn_r, &W->fn_i, &W->ng1_ret_ir, &BT, &D};
+            launch_grid(K.cx_sphere_fwd, BT, 1, norm_blk, as1);
+            cur_r = W->fn_r; cur_i = W->fn_i;
+        }
+        CU_CHK(G.cuMemcpyDtoD(W->huginn_spre_r, cur_r, (size_t)nBTD * sizeof(float)));
+        CU_CHK(G.cuMemcpyDtoD(W->huginn_spre_i, cur_i, (size_t)nBTD * sizeof(float)));
+        cur_r = W->huginn_spre_r; cur_i = W->huginn_spre_i;
+
+        CUdeviceptr qcr = ptr_off(M->p, M->q_cyc_r), qci = ptr_off(M->p, M->q_cyc_i);
+        /* 2b. r_pre forward-only stop_grad core cycles (reusing scratch slot S[1] with save_ckpt=0) */
+        for (int p = 0; p < r_pre; p++) {
+            for (int c = 0; c < 3; c++) {
+                model_layer_forward(M, W, B, T, 5, 1 + c, 0, h_step, h_inj,
+                                    cur_r, cur_i, W->curR_r, W->curR_i, &W->S[1], &cur_r, &cur_i);
+            }
+            void *aq[] = {&cur_r, &cur_i, &qcr, &qci, &W->huginn_qtmp_r, &W->huginn_qtmp_i, &BT, &H};
+            launch_grid(K.cx_head32_gauge_fwd, (BT + 63) / 64, H, 256, aq);
+            cur_r = W->huginn_qtmp_r; cur_i = W->huginn_qtmp_i;
+        }
+        /* 2c. r_bptt live core cycles (or K_steps eval cycles reusing S[1] when !save_ckpt) */
+        for (int b = 0; b < r_bptt; b++) {
+            for (int c = 0; c < 3; c++) {
+                StepAct *sb = save_ckpt ? &W->S[1 + 3 * b + c] : &W->S[1];
+                model_layer_forward(M, W, B, T, 5, 1 + c, save_ckpt, h_step, h_inj,
+                                    cur_r, cur_i, W->curR_r, W->curR_i, sb, &cur_r, &cur_i);
+            }
+            if (b < r_bptt - 1) {
+                if (save_ckpt) {
+                    StepAct *s_l3 = &W->S[1 + 3 * b + 2];
+                    CU_CHK(G.cuMemcpyDtoD(s_l3->pre_ret_r, cur_r, (size_t)nBTD * sizeof(float)));
+                    CU_CHK(G.cuMemcpyDtoD(s_l3->pre_ret_i, cur_i, (size_t)nBTD * sizeof(float)));
+                }
+                void *aq[] = {&cur_r, &cur_i, &qcr, &qci, &W->huginn_qtmp_r, &W->huginn_qtmp_i, &BT, &H};
+                launch_grid(K.cx_head32_gauge_fwd, (BT + 63) / 64, H, 256, aq);
+                cur_r = W->huginn_qtmp_r; cur_i = W->huginn_qtmp_i;
+            }
+        }
+        /* 2d. Untied Coda L4 */
+        StepAct *s_coda = save_ckpt ? &W->S[1 + 3 * r_bptt] : &W->S[1];
+        model_layer_forward(M, W, B, T, 5, 4, save_ckpt, h_step, h_inj,
+                            cur_r, cur_i, W->curR_r, W->curR_i, s_coda, &cur_r, &cur_i);
+    } else {
     if (cfg.use_depth_res && cfg.is_cx && W->grad_ckpt) {
         gpu_zero(W->depth_acc_r, (size_t)BT * D);
         gpu_zero(W->depth_acc_i, (size_t)BT * D);
@@ -2852,9 +3164,17 @@ static void model_forward_kick(Model *M, Workspace *W, int B, int T, int K_steps
                               ptr_off(M->p, M->wng1r), ptr_off(M->p, M->wng1i), W->ng1_proj_r, W->ng1_proj_i);
             CUdeviceptr nb1 = ptr_off(M->p, M->ng1_bias);
             int pg_blk = (D <= 128) ? 128 : (D <= 256 ? 256 : 512);
-            void *ag1[] = {&W->x1_raw_r, &W->x1_raw_i, &W->ng1_proj_r, &W->ng1_proj_i,
-                           &nb1, &W->fn_r, &W->fn_i, &W->ng1_gate, &BT, &D};
-            launch_grid(K.cx_phase_gate_add_fwd, BT, 1, pg_blk, ag1);
+            if (cfg.use_spin_bilin) {
+                void *ag1[] = {&W->x1_raw_r, &W->x1_raw_i, &W->ng1_proj_r, &W->ng1_proj_i,
+                               &nb1, &W->ng1_ret_r, &W->ng1_ret_i, &W->ng1_gate, &BT, &D};
+                launch_grid(K.cx_phase_gate_add_fwd, BT, 1, pg_blk, ag1);
+                void *as1[] = {&W->ng1_ret_r, &W->ng1_ret_i, &W->fn_r, &W->fn_i, &W->ng1_ret_ir, &BT, &D};
+                launch_grid(K.cx_sphere_fwd, BT, 1, norm_blk, as1);
+            } else {
+                void *ag1[] = {&W->x1_raw_r, &W->x1_raw_i, &W->ng1_proj_r, &W->ng1_proj_i,
+                               &nb1, &W->fn_r, &W->fn_i, &W->ng1_gate, &BT, &D};
+                launch_grid(K.cx_phase_gate_add_fwd, BT, 1, pg_blk, ag1);
+            }
             cur_r = W->fn_r; cur_i = W->fn_i;
         }
 
@@ -2908,6 +3228,7 @@ static void model_forward_kick(Model *M, Workspace *W, int B, int T, int K_steps
             CU_CHK(G.cuMemcpyDtoH(&sd, W->d_gnorm, sizeof(float)));
             step_diff_out[k] = sd / (float)(nBTD * (cfg.is_cx ? 2 : 1));
         }
+    }
     }
 
     /* Combine Dirac 2-stream bispinor (psi_L + psi_R) before final norm / readout */
@@ -3266,6 +3587,10 @@ static float model_loss_and_backward_acc(Model *M, Workspace *W, int B, int T, i
         CU_CHK(G.cuMemcpyDtoH(&h_inj,  ptr_off(M->p, M->inj_alpha), sizeof(float)));
         gpu_zero(W->dz0r, (size_t)nBTD);
         if (cfg.is_cx) gpu_zero(W->dz0i, (size_t)nBTD);
+    } else if (cfg.huginn_mode && cfg.is_cx) {
+        CU_CHK(G.cuMemcpyDtoH(&h_inj, ptr_off(M->p, M->huginn_alpha), sizeof(float)));
+        gpu_zero(W->huginn_danc_r, (size_t)nBTD);
+        gpu_zero(W->huginn_danc_i, (size_t)nBTD);
     }
 
     if (cfg.use_dirac_hc && cfg.is_cx) {
@@ -3276,10 +3601,42 @@ static float model_loss_and_backward_acc(Model *M, Workspace *W, int B, int T, i
     }
 
     /* 3. Reverse through layers / loop steps */
-    for (int k = K_steps - 1; k >= 0; k--) {
-        int l = cfg.looped ? 0 : (k % cfg.n_layers);
+    int n_bwd_steps = cfg.huginn_mode ? (2 + 3 * W->huginn_cur_r_bptt) : K_steps;
+    for (int k = n_bwd_steps - 1; k >= 0; k--) {
+        int l = cfg.huginn_mode ? ((k == 0) ? 0 : ((k == n_bwd_steps - 1) ? 4 : (1 + ((k - 1) % 3))))
+                                : (cfg.looped ? 0 : (k % cfg.n_layers));
         LayerOff *o = &M->L[l];
         StepAct *s = W->grad_ckpt ? &W->S[0] : &W->S[k];
+
+        if (cfg.huginn_mode && cfg.is_cx) {
+            if (k > 0 && k < n_bwd_steps - 1) {
+                int b_idx = (k - 1) / 3, c_idx = (k - 1) % 3;
+                if (c_idx == 2 && b_idx < W->huginn_cur_r_bptt - 1) {
+                    /* Backprop across L3 -> L1 cycle-boundary bridge Q_cyc in U(32)^H */
+                    CUdeviceptr qcr = ptr_off(M->p, M->q_cyc_r), qci = ptr_off(M->p, M->q_cyc_i);
+                    CUdeviceptr dqcr = ptr_off(M->g, M->q_cyc_r), dqci = ptr_off(M->g, M->q_cyc_i);
+                    int gu_blk = (BT < 32) ? BT : 32;
+                    void *abqu[] = {&W->dzr, &W->dzi, &s->pre_ret_r, &s->pre_ret_i, &dqcr, &dqci, &BT, &H};
+                    launch_grid(K.cx_head32_gauge_bwd_u, gu_blk, H, 256, abqu);
+                    gpu_zero(W->tmpr, (size_t)nBTD);
+                    gpu_zero(W->tmpi, (size_t)nBTD);
+                    void *abqx[] = {&W->dzr, &W->dzi, &qcr, &qci, &W->tmpr, &W->tmpi, &BT, &H};
+                    launch_grid(K.cx_head32_gauge_bwd_x, (BT + 63) / 64, H, 256, abqx);
+                    CU_CHK(G.cuMemcpyDtoD(W->dzr, W->tmpr, (size_t)nBTD * sizeof(float)));
+                    CU_CHK(G.cuMemcpyDtoD(W->dzi, W->tmpi, (size_t)nBTD * sizeof(float)));
+                }
+            } else if (k == 0) {
+                /* Truncated-BPTT Zeeman anchor junction: dz_pre = (r_pre > 0 ? 0 : dz_loop0) + dS_anc */
+                if (W->huginn_cur_r_pre > 0) {
+                    CU_CHK(G.cuMemcpyDtoD(W->dzr, W->huginn_danc_r, (size_t)nBTD * sizeof(float)));
+                    CU_CHK(G.cuMemcpyDtoD(W->dzi, W->huginn_danc_i, (size_t)nBTD * sizeof(float)));
+                } else {
+                    float one_a = 1.0f;
+                    void *aar[] = {&W->dzr, &W->huginn_danc_r, &one_a, &nBTD}; launch1d(K.add_scaled_vec, nBTD, 256, aar);
+                    void *aai[] = {&W->dzi, &W->huginn_danc_i, &one_a, &nBTD}; launch1d(K.add_scaled_vec, nBTD, 256, aai);
+                }
+            }
+        }
 
         /* Spinor-V7: Mid-layer Differentiable Complex Ridge backward at output of layer L/2 - 1 */
         if (cfg.use_mid_ridge && cfg.is_cx && k == (cfg.n_layers / 2 - 1) && K_steps >= 2) {
@@ -3321,9 +3678,17 @@ static float model_loss_and_backward_acc(Model *M, Workspace *W, int B, int T, i
         }
 
         /* V2-10: Contextual Layer-1 Holographic Byte-NGram backward at output of Layer 0 */
-        if (cfg.use_ngram > 0 && cfg.use_ngram_l1 && cfg.is_cx && k == 0 && K_steps >= 2) {
+        if (cfg.use_ngram > 0 && cfg.use_ngram_l1 && cfg.is_cx && k == 0 && n_bwd_steps >= 2) {
             CUdeviceptr dx1r = cfg.use_dirac_hc ? W->dLr : W->dzr;
             CUdeviceptr dx1i = cfg.use_dirac_hc ? W->dLi : W->dzi;
+            if (cfg.use_spin_bilin) {
+                gpu_zero(W->tmpr, (size_t)nBTD);
+                gpu_zero(W->tmpi, (size_t)nBTD);
+                void *as1[] = {&W->ng1_ret_r, &W->ng1_ret_i, &W->ng1_ret_ir, &dx1r, &dx1i, &W->tmpr, &W->tmpi, &BT, &D};
+                launch_grid(K.cx_sphere_bwd, BT, 1, norm_blk, as1);
+                CU_CHK(G.cuMemcpyDtoD(dx1r, W->tmpr, (size_t)nBTD * sizeof(float)));
+                CU_CHK(G.cuMemcpyDtoD(dx1i, W->tmpi, (size_t)nBTD * sizeof(float)));
+            }
             CUdeviceptr dnb1 = ptr_off(M->g, M->ng1_bias);
             int pg_blk = (D <= 128) ? 128 : (D <= 256 ? 256 : 512);
             void *ag1[] = {&W->x1_raw_r, &W->x1_raw_i, &W->ng1_proj_r, &W->ng1_proj_i, &W->ng1_gate,
@@ -3422,6 +3787,20 @@ static float model_loss_and_backward_acc(Model *M, Workspace *W, int B, int T, i
             launch_grid(K.cx_lie_exp_step_bwd, BTH, 1, DH32, alb);
             CU_CHK(G.cuMemcpyDtoD(W->dzr, W->dLr, (size_t)nBTD * sizeof(float)));
             CU_CHK(G.cuMemcpyDtoD(W->dzi, W->dLi, (size_t)nBTD * sizeof(float)));
+        } else if (cfg.use_spin_bilin && cfg.is_cx) {
+            CUdeviceptr spf = ptr_off(M->p, o->spin_f), dspf = ptr_off(M->g, o->spin_f);
+            void *asb2[] = {&s->mid_r, &s->mid_i, &s->y_ffn_r, &s->y_ffn_i, &spf,
+                            &W->dzr, &W->dzi, &W->dLr, &W->dLi, &W->tmpr, &W->tmpi, &dspf, &BT, &D};
+            launch_grid(K.cx_spin_mobius_step_bwd, BT, 1, norm_blk, asb2);
+            CU_CHK(G.cuMemcpyDtoD(W->dzr, W->dLr, (size_t)nBTD * sizeof(float)));
+            CU_CHK(G.cuMemcpyDtoD(W->dzi, W->dLi, (size_t)nBTD * sizeof(float)));
+            if (cfg.huginn_mode && l >= 1 && l <= 3) {
+                CUdeviceptr dha = ptr_off(M->g, M->huginn_alpha);
+                void *adr1[] = {&W->tmpr, &W->huginn_spre_r, &dha, &nBTD}; launch_grid(K.dot_reduce_partial, 64, 1, 256, adr1);
+                void *adi1[] = {&W->tmpi, &W->huginn_spre_i, &dha, &nBTD}; launch_grid(K.dot_reduce_partial, 64, 1, 256, adi1);
+                void *aar1[] = {&W->huginn_danc_r, &W->tmpr, &h_inj, &nBTD}; launch1d(K.add_scaled_vec, nBTD, 256, aar1);
+                void *aai1[] = {&W->huginn_danc_i, &W->tmpi, &h_inj, &nBTD}; launch1d(K.add_scaled_vec, nBTD, 256, aai1);
+            }
         } else {
             if (h_step != 1.0f) {
                 void *sc1[] = {&W->tmpr, &W->dzr, &h_step, &nBTD}; launch1d(K.scale_vec, nBTD, 256, sc1);
@@ -3452,9 +3831,25 @@ static float model_loss_and_backward_acc(Model *M, Workspace *W, int B, int T, i
             void *an2[] = {&s->mid_r, &nw2, &s->ir2, &W->tmpr, &W->dzr, &dnw2, &BT, &D};
             launch_grid(K.rmsnorm_bwd, BT, 1, norm_blk, an2);
         } else {
+            if (cfg.use_spin_bilin) {
+                gpu_cx_linear_bwd(BT, D, D, s->mid_r, s->mid_i, ptr_off(M->p, o->wlin_r), ptr_off(M->p, o->wlin_i),
+                                  W->tmpr, W->tmpi, W->dzr, W->dzi, 1.0f, ptr_off(M->g, o->wlin_r), ptr_off(M->g, o->wlin_i));
+            }
             gpu_cx_linear_bwd(BT, D, F, s->s_r, s->s_i, ptr_off(M->p, o->w3r), ptr_off(M->p, o->w3i),
                               W->tmpr, W->tmpi, W->dsr, W->dsi, 0.0f, ptr_off(M->g, o->w3r), ptr_off(M->g, o->w3i));
-            if (cfg.use_split_glu) {
+            if (cfg.use_spin_bilin) {
+                CUdeviceptr b1r = ptr_off(M->p, o->b1r), b1i = ptr_off(M->p, o->b1i);
+                CUdeviceptr b2r = ptr_off(M->p, o->b2r), b2i = ptr_off(M->p, o->b2i);
+                void *abh[] = {&s->u_r, &s->u_i, &s->v_r, &s->v_i, &b1r, &b1i, &b2r, &b2i,
+                               &W->dsr, &W->dsi, &W->dur, &W->dui, &W->dfr, &W->dfi, &BT, &F};
+                launch1d(K.cx_bilin_hadamard_bwd, nBTF, 256, abh);
+                CUdeviceptr db1r = ptr_off(M->g, o->b1r), db1i = ptr_off(M->g, o->b1i);
+                CUdeviceptr db2r = ptr_off(M->g, o->b2r), db2i = ptr_off(M->g, o->b2i);
+                void *as1r[] = {&W->dur, &db1r, &BT, &F}; launch1d(K.sum_rows_bwd, F, 64, as1r);
+                void *as1i[] = {&W->dui, &db1i, &BT, &F}; launch1d(K.sum_rows_bwd, F, 64, as1i);
+                void *as2r[] = {&W->dfr, &db2r, &BT, &F}; launch1d(K.sum_rows_bwd, F, 64, as2r);
+                void *as2i[] = {&W->dfi, &db2i, &BT, &F}; launch1d(K.sum_rows_bwd, F, 64, as2i);
+            } else if (cfg.use_split_glu) {
                 void *asr[] = {&s->u_r, &s->v_r, &W->dsr, &W->dur, &W->dfr, &nBTF};
                 void *asi[] = {&s->u_i, &s->v_i, &W->dsi, &W->dui, &W->dfi, &nBTF};
                 launch1d(K.swiglu_bwd, nBTF, 256, asr);
@@ -3465,8 +3860,8 @@ static float model_loss_and_backward_acc(Model *M, Workspace *W, int B, int T, i
                               &W->dur, &W->dui, &W->dfr, &W->dfi, &dgb, &BT, &F};
                 launch1d(K.cx_soliton_bwd, nBTF, 256, as);
             }
-            CUdeviceptr f_in_r = cfg.use_ffn_conv ? (cfg.use_fconv_kerr ? s->fm_r : s->fc_r) : s->n2_r;
-            CUdeviceptr f_in_i = cfg.use_ffn_conv ? (cfg.use_fconv_kerr ? s->fm_i : s->fc_i) : s->n2_i;
+            CUdeviceptr f_in_r = cfg.use_spin_bilin ? s->mid_r : (cfg.use_ffn_conv ? (cfg.use_fconv_kerr ? s->fm_r : s->fc_r) : s->n2_r);
+            CUdeviceptr f_in_i = cfg.use_spin_bilin ? s->mid_i : (cfg.use_ffn_conv ? (cfg.use_fconv_kerr ? s->fm_i : s->fc_i) : s->n2_i);
             gpu_cx_linear_bwd(BT, F, D, f_in_r, f_in_i, ptr_off(M->p, o->w1r), ptr_off(M->p, o->w1i),
                               W->dur, W->dui, W->tmpr, W->tmpi, 0.0f, ptr_off(M->g, o->w1r), ptr_off(M->g, o->w1i));
             v2_cx_linear_bwd_rx(BT, F, D, f_in_r, f_in_i, ptr_off(M->p, o->w2r), ptr_off(M->p, o->w2i),
@@ -3500,9 +3895,15 @@ static float model_loss_and_backward_acc(Model *M, Workspace *W, int B, int T, i
                 }
                 dn2r = W->dqr; dn2i = W->dqi;
             }
-            CUdeviceptr nw2 = ptr_off(M->p, o->norm2), dnw2 = ptr_off(M->g, o->norm2);
-            void *an2[] = {&s->mid_r, &s->mid_i, &nw2, &s->ir2, &dn2r, &dn2i, &W->dzr, &W->dzi, &dnw2, &BT, &D};
-            launch_grid(K.cx_rmsnorm_bwd, BT, 1, norm_blk, an2);
+            if (cfg.use_spin_bilin) {
+                float one = 1.0f;
+                void *an2r[] = {&W->dzr, &dn2r, &one, &nBTD}; launch1d(K.add_scaled_vec, nBTD, 256, an2r);
+                void *an2i[] = {&W->dzi, &dn2i, &one, &nBTD}; launch1d(K.add_scaled_vec, nBTD, 256, an2i);
+            } else {
+                CUdeviceptr nw2 = ptr_off(M->p, o->norm2), dnw2 = ptr_off(M->g, o->norm2);
+                void *an2[] = {&s->mid_r, &s->mid_i, &nw2, &s->ir2, &dn2r, &dn2i, &W->dzr, &W->dzi, &dnw2, &BT, &D};
+                launch_grid(K.cx_rmsnorm_bwd, BT, 1, norm_blk, an2);
+            }
             if (cfg.use_dirac_hc) {
                 CUdeviceptr df = ptr_off(M->p, o->dirac_f), ddf = ptr_off(M->g, o->dirac_f);
                 void *ard[] = {&s->dL_mid_r, &s->dL_mid_i, &s->dR_mid_r, &s->dR_mid_i, &df,
@@ -3542,6 +3943,13 @@ static float model_loss_and_backward_acc(Model *M, Workspace *W, int B, int T, i
             void *alb[] = {&s->in_r, &s->in_i, &s->y_mix_r, &s->y_mix_i, &lhm,
                            &W->dzr, &W->dzi, &W->dLr, &W->dLi, &W->tmpr, &W->tmpi, &dlhm, &BT, &H};
             launch_grid(K.cx_lie_exp_step_bwd, BTH, 1, DH32, alb);
+            CU_CHK(G.cuMemcpyDtoD(W->dzr, W->dLr, (size_t)nBTD * sizeof(float)));
+            CU_CHK(G.cuMemcpyDtoD(W->dzi, W->dLi, (size_t)nBTD * sizeof(float)));
+        } else if (cfg.use_spin_bilin && cfg.is_cx) {
+            CUdeviceptr spm = ptr_off(M->p, o->spin_m), dspm = ptr_off(M->g, o->spin_m);
+            void *asb1[] = {&s->in_r, &s->in_i, &s->y_mix_r, &s->y_mix_i, &spm,
+                            &W->dzr, &W->dzi, &W->dLr, &W->dLi, &W->tmpr, &W->tmpi, &dspm, &BT, &D};
+            launch_grid(K.cx_spin_mobius_step_bwd, BT, 1, norm_blk, asb1);
             CU_CHK(G.cuMemcpyDtoD(W->dzr, W->dLr, (size_t)nBTD * sizeof(float)));
             CU_CHK(G.cuMemcpyDtoD(W->dzi, W->dLi, (size_t)nBTD * sizeof(float)));
         } else if (h_step != 1.0f) {
@@ -3608,6 +4016,10 @@ static float model_loss_and_backward_acc(Model *M, Workspace *W, int B, int T, i
         } else {
             /* Complex output proj (+ optional V2-2 output gate) + head RMSNorm bwd */
             int is_r32 = (cfg.mixer_mode == 9 || cfg.mixer_mode == 14);
+            int H_kv = (cfg.gqa_mode > 0) ? (H / 2) : H;
+            int D_kv = (cfg.gqa_mode > 0) ? (D / 2) : D;
+            int BTH_kv = BT * H_kv;
+            int nBTD_kv = BT * D_kv;
             if (cfg.use_out_gate) {
                 gpu_cx_linear_bwd(BT, D, D, s->og_r, s->og_i, ptr_off(M->p, o->wor), ptr_off(M->p, o->woi),
                                   W->tmpr, W->tmpi, W->tmpr2, W->tmpi2, 0.0f, ptr_off(M->g, o->wor), ptr_off(M->g, o->woi));
@@ -3680,7 +4092,7 @@ static float model_loss_and_backward_acc(Model *M, Workspace *W, int B, int T, i
                 CUdeviceptr dq_out_i = cfg.use_geo ? W->dpsii : W->dqni;
                 int use_4s_b = (!g_prof && !g_no_4s && is_r32 && W->s4_buf[0] != 0
                                 && cfg.use_ema == 1 && (cfg.use_holo == 0 || cfg.use_holo == 2) && cfg.use_loc_boltz
-                                && !cfg.use_loc_qk && !cfg.use_ortho_decay && !cfg.use_house);
+                                && !cfg.use_loc_qk && !cfg.use_ortho_decay && !cfg.use_house && !cfg.gqa_mode);
                 if (use_4s_b) {
                     ensure_4s();
                     size_t nBTD_s = (size_t)BT * D;
@@ -3886,7 +4298,21 @@ static float model_loss_and_backward_acc(Model *M, Workspace *W, int B, int T, i
                     void *bkv[] = {&s->loc_qrr, &s->loc_qri, &s->loc_krr, &s->loc_kri, &s->vnr, &s->vni,
                                    &G_ptr, &s->loc_lse, &W->loc_D, &lbe, &lga, &lgn, &W->dyr, &W->dyi,
                                    &W->dloc_krr, &W->dloc_kri, &W->dvnr, &W->dvni, &dG_ptr, &B, &T, &H, &lw, &g_surv_tau};
-                    if (cfg.use_phase_boltz == 2) {
+                    if (cfg.gqa_mode > 0) {
+                        CUdeviceptr pkx = ptr_off(M->p, o->povm_kx), dpkx = ptr_off(M->g, o->povm_kx);
+                        CUdeviceptr pky = ptr_off(M->p, o->povm_ky), dpky = ptr_off(M->g, o->povm_ky);
+                        void *bpq[] = {&s->loc_qrr, &s->loc_qri, &s->loc_krr, &s->loc_kri, &s->vnr, &s->vni,
+                                       &G_ptr, &s->loc_yr, &s->loc_yi, &s->povm_st,
+                                       &lbe, &lga, &lgn, &lsk, &pkx, &pky, &W->dyr, &W->dyi,
+                                       &W->dloc_qrr, &W->dloc_qri, &W->povm_zbar, &dG_ptr,
+                                       &dlbe, &dlga, &dlgn, &dlsk, &dpkx, &dpky, &B, &T, &H, &lw};
+                        void *bpkv[] = {&s->loc_qrr, &s->loc_qri, &s->loc_krr, &s->loc_kri, &s->vnr, &s->vni,
+                                        &G_ptr, &s->povm_st, &W->povm_zbar,
+                                        &lbe, &lga, &lgn, &lsk, &pkx, &pky, &W->dyr, &W->dyi,
+                                        &W->dloc_krr, &W->dloc_kri, &W->dvnr, &W->dvni, &dG_ptr, &B, &T, &H, &lw};
+                        PROF_SYNC(8, launch_grid(K.cx_povm_boltz32_bwd_q,  B * ((T + 7) / 8), H_kv, 256, bpq));
+                        PROF_SYNC(9, launch_grid(K.cx_povm_boltz32_bwd_kv, B * ((T + 7) / 8), H_kv, 256, bpkv));
+                    } else if (cfg.use_phase_boltz == 2) {
                         if (g_use_ref_boltz) {
                             PROF_SYNC(8, launch_grid(K.cx_hphase_boltz32_bwd_q, B * ((T + 7) / 8), H, 256, bq));
                             PROF_SYNC(9, launch_grid(K.cx_hphase_boltz32_bwd_kv, B * ((T + 7) / 8), H, 256, bkv));
@@ -3912,11 +4338,11 @@ static float model_loss_and_backward_acc(Model *M, Workspace *W, int B, int T, i
                         }
                     }
                     if (cfg.use_dyn_gamma) {
-                        void *acs[] = {&s->loc_dg_raw, &W->dloc_G, &W->dloc_dg_raw, &B, &T, &H};
-                        launch_grid(K.cumsum_bth_bwd, B, H, 1, acs);
+                        void *acs[] = {&s->loc_dg_raw, &W->dloc_G, &W->dloc_dg_raw, &B, &T, &H_kv};
+                        launch_grid(K.cumsum_bth_bwd, B, H_kv, 1, acs);
                         CUdeviceptr ddgb = ptr_off(M->g, o->loc_dg_b);
-                        void *ab_dg[] = {&W->dloc_dg_raw, &ddgb, &BT, &H};
-                        launch1d(K.sum_rows_bwd, H, 64, ab_dg);
+                        void *ab_dg[] = {&W->dloc_dg_raw, &ddgb, &BT, &H_kv};
+                        launch1d(K.sum_rows_bwd, H_kv, 64, ab_dg);
                     }
                     if (cfg.use_loc_qk) {
                         gpu_zero(W->dloc_qgr, (size_t)nBTD); gpu_zero(W->dloc_qgi, (size_t)nBTD);
@@ -3924,7 +4350,7 @@ static float model_loss_and_backward_acc(Model *M, Workspace *W, int B, int T, i
                         void *brot[] = {&s->loc_qrr, &s->loc_qri, &s->loc_krr, &s->loc_kri, &lom,
                                         &W->dloc_qrr, &W->dloc_qri, &W->dloc_krr, &W->dloc_kri,
                                         &W->dloc_qgr, &W->dloc_qgi, &W->dloc_kgr, &W->dloc_kgi, &dlom, &B, &T, &H};
-                        PROF_SYNC(10, launch1d(K.cx_loc_rot32_bwd, BT * D, 256, brot));
+                        PROF_SYNC(10, launch1d(cfg.gqa_mode > 0 ? K.cx_loc_rot32_gqa_bwd : K.cx_loc_rot32_bwd, BT * D, 256, brot));
                         CUdeviceptr uqr = ptr_off(M->p, o->loc_uqr), uqi = ptr_off(M->p, o->loc_uqi);
                         CUdeviceptr ukr = ptr_off(M->p, o->loc_ukr), uki = ptr_off(M->p, o->loc_uki);
                         CUdeviceptr duqr = ptr_off(M->g, o->loc_uqr), duqi = ptr_off(M->g, o->loc_uqi);
@@ -3942,44 +4368,63 @@ static float model_loss_and_backward_acc(Model *M, Workspace *W, int B, int T, i
                         void *brot[] = {&s->loc_qrr, &s->loc_qri, &s->loc_krr, &s->loc_kri, &lom,
                                         &W->dloc_qrr, &W->dloc_qri, &W->dloc_krr, &W->dloc_kri,
                                         &W->dqnr, &W->dqni, &W->dknr, &W->dkni, &dlom, &B, &T, &H};
-                        PROF_SYNC(10, launch1d(K.cx_loc_rot32_bwd, BT * D, 256, brot));
+                        PROF_SYNC(10, launch1d(cfg.gqa_mode > 0 ? K.cx_loc_rot32_gqa_bwd : K.cx_loc_rot32_bwd, BT * D, 256, brot));
                     }
                 }
                 }
                 /* Unit-norm V backward -> dvr, dvi */
-                void *uv[] = {&s->vnr, &s->vni, &s->vir, &W->dvnr, &W->dvni, &W->dvr, &W->dvi, &BT, &H};
-                launch_grid(is_r32 ? K.cx_head32_unitnorm_bwd : K.cx_head_unitnorm_bwd, BTH, 1, is_r32 ? DH32 : DH, uv);
+                if (cfg.gqa_mode > 0) {
+                    int chiral = (cfg.gqa_mode == 2);
+                    void *arv[] = {&W->dvnr, &W->dvni, &W->dvn_kvr, &W->dvn_kvi, &BT, &H_kv, &chiral};
+                    launch1d(K.cx_gqa2_reduce_bwd, BTH_kv * DH32, 256, arv);
+                    void *uv[] = {&s->vn_kvr, &s->vn_kvi, &s->vir, &W->dvn_kvr, &W->dvn_kvi, &W->dvr, &W->dvi, &BT, &H_kv};
+                    launch_grid(is_r32 ? K.cx_head32_unitnorm_bwd : K.cx_head_unitnorm_bwd, BTH_kv, 1, is_r32 ? DH32 : DH, uv);
+                } else {
+                    void *uv[] = {&s->vnr, &s->vni, &s->vir, &W->dvnr, &W->dvni, &W->dvr, &W->dvi, &BT, &H};
+                    launch_grid(is_r32 ? K.cx_head32_unitnorm_bwd : K.cx_head_unitnorm_bwd, BTH, 1, is_r32 ? DH32 : DH, uv);
+                }
                 if (cfg.use_v0_skip && k >= 1) {
                     CUdeviceptr vlam = ptr_off(M->p, o->vlam), dvlam = ptr_off(M->g, o->vlam);
                     CUdeviceptr v0r = W->grad_ckpt ? W->v0_r : W->S[0].vr;
                     CUdeviceptr v0i = W->grad_ckpt ? W->v0_i : W->S[0].vi;
                     void *av0b[] = {&v0r, &v0i, &s->vr, &s->vi, &vlam,
-                                    &W->dvr, &W->dvi, &W->dv0r, &W->dv0i, &dvlam, &nBTD};
-                    launch1d(K.v0_blend_bwd, nBTD, 256, av0b);
+                                    &W->dvr, &W->dvi, &W->dv0r, &W->dv0i, &dvlam, &nBTD_kv};
+                    launch1d(K.v0_blend_bwd, nBTD_kv, 256, av0b);
                 } else if (cfg.use_v0_skip && k == 0) {
                     float one = 1.0f;
-                    void *ar[] = {&W->dvr, &W->dv0r, &one, &nBTD}; launch1d(K.add_scaled_vec, nBTD, 256, ar);
-                    void *ai[] = {&W->dvi, &W->dv0i, &one, &nBTD}; launch1d(K.add_scaled_vec, nBTD, 256, ai);
+                    void *ar[] = {&W->dvr, &W->dv0r, &one, &nBTD_kv}; launch1d(K.add_scaled_vec, nBTD_kv, 256, ar);
+                    void *ai[] = {&W->dvi, &W->dv0i, &one, &nBTD_kv}; launch1d(K.add_scaled_vec, nBTD_kv, 256, ai);
                 }
             }
 
             /* Q/K complex unit-norm bwd (optional Spinor Sharpness) */
+            if (cfg.gqa_mode > 0) {
+                int chiral = (cfg.gqa_mode == 2);
+                void *ark[] = {&W->dknr, &W->dkni, &W->dkn_kvr, &W->dkn_kvi, &BT, &H_kv, &chiral};
+                launch1d(K.cx_gqa2_reduce_bwd, BTH_kv * DH32, 256, ark);
+            }
+            CUdeviceptr kn_src_r = (cfg.gqa_mode > 0) ? s->kn_kvr : s->knr;
+            CUdeviceptr kn_src_i = (cfg.gqa_mode > 0) ? s->kn_kvi : s->kni;
+            CUdeviceptr dkn_src_r = (cfg.gqa_mode > 0) ? W->dkn_kvr : W->dknr;
+            CUdeviceptr dkn_src_i = (cfg.gqa_mode > 0) ? W->dkn_kvi : W->dkni;
             if (is_r32 && cfg.use_sharp) {
                 CUdeviceptr qs = ptr_off(M->p, o->q_sharp), dqs = ptr_off(M->g, o->q_sharp);
                 CUdeviceptr ks = ptr_off(M->p, o->k_sharp), dks = ptr_off(M->g, o->k_sharp);
                 void *uq[] = {&s->qr, &s->qi, &qs, &s->qnr, &s->qni, &s->qir, &W->dqnr, &W->dqni, &W->dqr, &W->dqi, &dqs, &BT, &H};
-                void *uk[] = {&s->kr, &s->ki, &ks, &s->knr, &s->kni, &s->kir, &W->dknr, &W->dkni, &W->dkr, &W->dki, &dks, &BT, &H};
+                void *uk[] = {&s->kr, &s->ki, &ks, &kn_src_r, &kn_src_i, &s->kir, &dkn_src_r, &dkn_src_i, &W->dkr, &W->dki, &dks, &BT, &H_kv};
                 launch_grid(K.cx_head32_sharp_unitnorm_bwd, BTH, 1, DH32, uq);
-                launch_grid(K.cx_head32_sharp_unitnorm_bwd, BTH, 1, DH32, uk);
+                launch_grid(K.cx_head32_sharp_unitnorm_bwd, BTH_kv, 1, DH32, uk);
             } else {
                 void *uq[] = {&s->qnr, &s->qni, &s->qir, &W->dqnr, &W->dqni, &W->dqr, &W->dqi, &BT, &H};
-                void *uk[] = {&s->knr, &s->kni, &s->kir, &W->dknr, &W->dkni, &W->dkr, &W->dki, &BT, &H};
+                void *uk[] = {&kn_src_r, &kn_src_i, &s->kir, &dkn_src_r, &dkn_src_i, &W->dkr, &W->dki, &BT, &H_kv};
                 launch_grid(is_r32 ? K.cx_head32_unitnorm_bwd : K.cx_head_unitnorm_bwd, BTH, 1, is_r32 ? DH32 : DH, uq);
-                launch_grid(is_r32 ? K.cx_head32_unitnorm_bwd : K.cx_head_unitnorm_bwd, BTH, 1, is_r32 ? DH32 : DH, uk);
+                launch_grid(is_r32 ? K.cx_head32_unitnorm_bwd : K.cx_head_unitnorm_bwd, BTH_kv, 1, is_r32 ? DH32 : DH, uk);
             }
 
-            CUdeviceptr m1r = (cfg.use_conv4 && cfg.use_bilin_wave) ? s->m1_r : (cfg.use_conv4 ? s->c1_r : s->n1_r);
-            CUdeviceptr m1i = (cfg.use_conv4 && cfg.use_bilin_wave) ? s->m1_i : (cfg.use_conv4 ? s->c1_i : s->n1_i);
+            CUdeviceptr n1_src_r = cfg.use_spin_bilin ? s->in_r : s->n1_r;
+            CUdeviceptr n1_src_i = cfg.use_spin_bilin ? s->in_i : s->n1_i;
+            CUdeviceptr m1r = (cfg.use_conv4 && cfg.use_bilin_wave) ? s->m1_r : (cfg.use_conv4 ? s->c1_r : n1_src_r);
+            CUdeviceptr m1i = (cfg.use_conv4 && cfg.use_bilin_wave) ? s->m1_i : (cfg.use_conv4 ? s->c1_i : n1_src_i);
 
             /* Q, K (+ optional V4-2 kshift4), V complex linear bwd -> tmpr, tmpi (dm1) */
             CUdeviceptr dk_lin_r = W->dkr, dk_lin_i = W->dki;
@@ -3987,23 +4432,23 @@ static float model_loss_and_backward_acc(Model *M, Workspace *W, int B, int T, i
                 CUdeviceptr ksr = ptr_off(M->p, o->kshift_r), ksi = ptr_off(M->p, o->kshift_i);
                 CUdeviceptr dksr = ptr_off(M->g, o->kshift_r), dksi = ptr_off(M->g, o->kshift_i);
                 void *aks[] = {&s->k_pre_r, &s->k_pre_i, &ksr, &ksi, &W->dkr, &W->dki,
-                               &W->tmpr2, &W->tmpi2, &dksr, &dksi, &B, &T, &D};
-                launch1d(K.cx_kshift4_bwd, nBTD, 256, aks);
+                               &W->tmpr2, &W->tmpi2, &dksr, &dksi, &B, &T, &D_kv};
+                launch1d(K.cx_kshift4_bwd, nBTD_kv, 256, aks);
                 dk_lin_r = W->tmpr2; dk_lin_i = W->tmpi2;
             }
             gpu_cx_linear_bwd(BT, D, D, m1r, m1i, ptr_off(M->p, o->wqr), ptr_off(M->p, o->wqi),
                               W->dqr, W->dqi, W->tmpr, W->tmpi, 0.0f, ptr_off(M->g, o->wqr), ptr_off(M->g, o->wqi));
-            v2_cx_linear_bwd_rx(BT, D, D, m1r, m1i, ptr_off(M->p, o->wkr), ptr_off(M->p, o->wki),
+            v2_cx_linear_bwd_rx(BT, D_kv, D, m1r, m1i, ptr_off(M->p, o->wkr), ptr_off(M->p, o->wki),
                               dk_lin_r, dk_lin_i, W->tmpr, W->tmpi, 1.0f, ptr_off(M->g, o->wkr), ptr_off(M->g, o->wki), 1);
-            v2_cx_linear_bwd_rx(BT, D, D, m1r, m1i, ptr_off(M->p, o->wvr), ptr_off(M->p, o->wvi),
+            v2_cx_linear_bwd_rx(BT, D_kv, D, m1r, m1i, ptr_off(M->p, o->wvr), ptr_off(M->p, o->wvi),
                               W->dvr, W->dvi, W->tmpr, W->tmpi, 1.0f, ptr_off(M->g, o->wvr), ptr_off(M->g, o->wvi), 1);
 
             /* V2-4b: data-dependent local Loxo-Rel damping projection bwd -> accumulates into dm1 */
             if (cfg.use_loc_boltz && cfg.use_dyn_gamma) {
-                gpu_gemm(0, 0, BT, D, H, 1.0f, W->dloc_dg_raw, ptr_off(M->p, o->loc_dg_wr), 1.0f, W->tmpr);
-                gpu_gemm(0, 0, BT, D, H, 1.0f, W->dloc_dg_raw, ptr_off(M->p, o->loc_dg_wi), 1.0f, W->tmpi);
-                gpu_gemm(1, 0, H, D, BT, 1.0f, W->dloc_dg_raw, m1r, 1.0f, ptr_off(M->g, o->loc_dg_wr));
-                gpu_gemm(1, 0, H, D, BT, 1.0f, W->dloc_dg_raw, m1i, 1.0f, ptr_off(M->g, o->loc_dg_wi));
+                gpu_gemm(0, 0, BT, D, H_kv, 1.0f, W->dloc_dg_raw, ptr_off(M->p, o->loc_dg_wr), 1.0f, W->tmpr);
+                gpu_gemm(0, 0, BT, D, H_kv, 1.0f, W->dloc_dg_raw, ptr_off(M->p, o->loc_dg_wi), 1.0f, W->tmpi);
+                gpu_gemm(1, 0, H_kv, D, BT, 1.0f, W->dloc_dg_raw, m1r, 1.0f, ptr_off(M->g, o->loc_dg_wr));
+                gpu_gemm(1, 0, H_kv, D, BT, 1.0f, W->dloc_dg_raw, m1i, 1.0f, ptr_off(M->g, o->loc_dg_wi));
             }
 
             /* Delta / dyn / ortho ctrl branch backprop into dm1 (tmpr, tmpi) and ctrl_w, ctrl_b */
@@ -4038,18 +4483,18 @@ static float model_loss_and_backward_acc(Model *M, Workspace *W, int B, int T, i
                     CUdeviceptr dbbr = ptr_off(M->g, o->bilin_br), dbbi = ptr_off(M->g, o->bilin_bi);
                     gpu_zero(W->tmpr2, (size_t)nBTD);
                     gpu_zero(W->tmpi2, (size_t)nBTD);
-                    void *abw[] = {&s->n1_r, &s->n1_i, &s->c1_r, &s->c1_i, &bar, &bai, &bbr, &bbi,
+                    void *abw[] = {&n1_src_r, &n1_src_i, &s->c1_r, &s->c1_i, &bar, &bai, &bbr, &bbi,
                                    &W->tmpr, &W->tmpi, &W->tmpr2, &W->tmpi2, &W->dvr, &W->dvi,
                                    &dbar, &dbai, &dbbr, &dbbi, &BT, &D};
                     launch1d(K.cx_bilin_wave_bwd, nBTD, 256, abw);
-                    void *ac[] = {&s->n1_r, &s->n1_i, &cr, &ci, &W->dvr, &W->dvi, &W->dqr, &W->dqi, &dcr, &dci, &B, &T, &D};
+                    void *ac[] = {&n1_src_r, &n1_src_i, &cr, &ci, &W->dvr, &W->dvi, &W->dqr, &W->dqi, &dcr, &dci, &B, &T, &D};
                     launch1d(fn_conv_b, nBTD, 256, ac);
                     float one = 1.0f;
                     void *ar[] = {&W->dqr, &W->tmpr2, &one, &nBTD}; launch1d(K.add_scaled_vec, nBTD, 256, ar);
                     void *ai[] = {&W->dqi, &W->tmpi2, &one, &nBTD}; launch1d(K.add_scaled_vec, nBTD, 256, ai);
                     dn1r = W->dqr; dn1i = W->dqi;
                 } else {
-                    void *ac[] = {&s->n1_r, &s->n1_i, &cr, &ci, &W->tmpr, &W->tmpi, &W->dqr, &W->dqi, &dcr, &dci, &B, &T, &D};
+                    void *ac[] = {&n1_src_r, &n1_src_i, &cr, &ci, &W->tmpr, &W->tmpi, &W->dqr, &W->dqi, &dcr, &dci, &B, &T, &D};
                     launch1d(fn_conv_b, nBTD, 256, ac);
                     dn1r = W->dqr; dn1i = W->dqi;
                 }
@@ -4057,14 +4502,20 @@ static float model_loss_and_backward_acc(Model *M, Workspace *W, int B, int T, i
 
             /* V2-2: output gate projection bwd -> accumulates directly into dn1r, dn1i */
             if (cfg.use_out_gate) {
-                gpu_cx_linear_bwd(BT, D, D, s->n1_r, s->n1_i, ptr_off(M->p, o->wgr), ptr_off(M->p, o->wgi),
+                gpu_cx_linear_bwd(BT, D, D, n1_src_r, n1_src_i, ptr_off(M->p, o->wgr), ptr_off(M->p, o->wgi),
                                   W->dgr, W->dgi, dn1r, dn1i, 1.0f, ptr_off(M->g, o->wgr), ptr_off(M->g, o->wgi));
             }
 
-            /* Norm 1 bwd accumulates into dzr, dzi */
-            CUdeviceptr nw1 = ptr_off(M->p, o->norm1), dnw1 = ptr_off(M->g, o->norm1);
-            void *an1[] = {&s->in_r, &s->in_i, &nw1, &s->ir1, &dn1r, &dn1i, &W->dzr, &W->dzi, &dnw1, &BT, &D};
-            launch_grid(K.cx_rmsnorm_bwd, BT, 1, norm_blk, an1);
+            /* Norm 1 bwd accumulates into dzr, dzi (bypassed on single-sphere Spin+(2D,1)) */
+            if (cfg.use_spin_bilin) {
+                float one = 1.0f;
+                void *an1r[] = {&W->dzr, &dn1r, &one, &nBTD}; launch1d(K.add_scaled_vec, nBTD, 256, an1r);
+                void *an1i[] = {&W->dzi, &dn1i, &one, &nBTD}; launch1d(K.add_scaled_vec, nBTD, 256, an1i);
+            } else {
+                CUdeviceptr nw1 = ptr_off(M->p, o->norm1), dnw1 = ptr_off(M->g, o->norm1);
+                void *an1[] = {&s->in_r, &s->in_i, &nw1, &s->ir1, &dn1r, &dn1i, &W->dzr, &W->dzi, &dnw1, &BT, &D};
+                launch_grid(K.cx_rmsnorm_bwd, BT, 1, norm_blk, an1);
+            }
 
             /* V2-6: Complex depth-superposition shortcut gradient into x_k (= s->in) */
             if (cfg.use_depth_res) {
@@ -4148,6 +4599,13 @@ static float model_loss_and_backward_acc(Model *M, Workspace *W, int B, int T, i
         launch_grid(K.cx_head32_unitnorm_bwd, BTH, 1, DH32, au0);
         CU_CHK(G.cuMemcpyDtoD(W->dzr, W->tmpr, (size_t)nBTD * sizeof(float)));
         CU_CHK(G.cuMemcpyDtoD(W->dzi, W->tmpi, (size_t)nBTD * sizeof(float)));
+    } else if (cfg.use_spin_bilin && cfg.is_cx) {
+        gpu_zero(W->tmpr, (size_t)nBTD);
+        gpu_zero(W->tmpi, (size_t)nBTD);
+        void *as0[] = {&W->z0_r, &W->z0_i, &W->lie_z0_ir, &W->dzr, &W->dzi, &W->tmpr, &W->tmpi, &BT, &D};
+        launch_grid(K.cx_sphere_bwd, BT, 1, norm_blk, as0);
+        CU_CHK(G.cuMemcpyDtoD(W->dzr, W->tmpr, (size_t)nBTD * sizeof(float)));
+        CU_CHK(G.cuMemcpyDtoD(W->dzi, W->tmpi, (size_t)nBTD * sizeof(float)));
     }
     if (cfg.looped) {
         float one = 1.0f;
@@ -4201,6 +4659,8 @@ static float model_loss_and_backward(Model *M, Workspace *W, int B, int T, int K
     return model_loss_and_backward_acc(M, W, B, T, K_steps, valid_tokens, contract_mu, ce_loss_out, 1, 1);
 }
 
+static void muon_soft_stiefel_wq_cx(Workspace *W, CUdeviceptr wpr, CUdeviceptr wpi, int R, int C, float rho);
+
 static int model_adamw_step(Model *M, Workspace *W, float lr, float wd, int step) {
     int n = (int)M->n_params;
     gpu_zero(W->d_gnorm, 1);
@@ -4225,11 +4685,95 @@ static int model_adamw_step(Model *M, Workspace *W, float lr, float wd, int step
     float bc2 = 1.0f - powf(b2, (float)step);
     void *aa[] = {&M->p, &M->g, &M->m, &M->v, &lr, &wd, &b1, &b2, &bc1, &bc2, &gscale, &n};
     launch1d(K.adamw_step, n, 256, aa);
+    if (M->cfg.huginn_mode && M->cfg.is_cx) {
+        for (int h = 0; h < M->cfg.n_heads; h++) {
+            size_t ho = (size_t)h * DH32 * DH32;
+            muon_soft_stiefel_wq_cx(W, ptr_off(M->p, M->q_cyc_r + ho), ptr_off(M->p, M->q_cyc_i + ho), DH32, DH32, 1.0f);
+        }
+    }
     return 1;
 }
 
+static void muon_soft_stiefel_wq_real(Workspace *W, CUdeviceptr wp, int R, int C, float rho) {
+    int n = R * C;
+    int S = (R <= C) ? R : C;
+    int SS = S * S;
+    CUdeviceptr xr = W->mu_xr, xnr = W->mu_xnr, ar = W->mu_ar, a2r = W->mu_a2r, br = W->mu_br;
+    CU_CHK(G.cuMemcpyDtoD(xr, wp, (size_t)n * sizeof(float)));
+    gpu_zero(W->d_gnorm, 1);
+    void *ad[] = {&xr, &xr, &W->d_gnorm, &n}; launch_grid(K.dot_reduce_partial, 32, 1, 256, ad);
+    void *as[] = {&xr, &W->d_gnorm, &n}; launch1d(K.real_scale_by_inv_sqrt, n, 256, as);
+    for (int it = 0; it < 10; it++) {
+        float a, b, c;
+        slt_polarex_coeffs(it, &a, &b, &c);
+        if (R <= C) gpu_gemm(0, 1, R, R, C, 1.0f, xr, xr, 0.0f, ar);
+        else        gpu_gemm(1, 0, C, C, R, 1.0f, xr, xr, 0.0f, ar);
+        gpu_gemm(0, 0, S, S, S, 1.0f, ar, ar, 0.0f, a2r);
+        void *al[] = {&br, &ar, &b, &a2r, &c, &SS}; launch1d(K.muon_lincomb, SS, 256, al);
+        void *asc[] = {&xnr, &xr, &a, &n}; launch1d(K.scale_vec, n, 256, asc);
+        if (R <= C) gpu_gemm(0, 0, R, C, R, 1.0f, br, xr, 1.0f, xnr);
+        else        gpu_gemm(0, 0, R, C, C, 1.0f, xr, br, 1.0f, xnr);
+        CUdeviceptr tmp = xr; xr = xnr; xnr = tmp;
+    }
+    void *ab[] = {&wp, &xr, &rho, &n}; launch1d(K.muon_soft_stiefel_blend, n, 256, ab);
+}
+
+static void muon_soft_stiefel_wq_cx(Workspace *W, CUdeviceptr wpr, CUdeviceptr wpi, int R, int C, float rho) {
+    int n = R * C;
+    int S = (R <= C) ? R : C;
+    int SS = S * S;
+    CUdeviceptr xr = W->mu_xr, xi = W->mu_xi, xnr = W->mu_xnr, xni = W->mu_xni;
+    CUdeviceptr ar = W->mu_ar, ai = W->mu_ai, a2r = W->mu_a2r, a2i = W->mu_a2i, br = W->mu_br, bi = W->mu_bi;
+    CU_CHK(G.cuMemcpyDtoD(xr, wpr, (size_t)n * sizeof(float)));
+    CU_CHK(G.cuMemcpyDtoD(xi, wpi, (size_t)n * sizeof(float)));
+    gpu_zero(W->d_gnorm, 1);
+    void *adr[] = {&xr, &xr, &W->d_gnorm, &n}; launch_grid(K.dot_reduce_partial, 32, 1, 256, adr);
+    void *adi[] = {&xi, &xi, &W->d_gnorm, &n}; launch_grid(K.dot_reduce_partial, 32, 1, 256, adi);
+    void *asn[] = {&xr, &xi, &W->d_gnorm, &n}; launch1d(K.cx_scale_by_inv_sqrt, n, 256, asn);
+    for (int it = 0; it < 10; it++) {
+        float a, b, c;
+        slt_polarex_coeffs(it, &a, &b, &c);
+        if (R <= C) {
+            gpu_gemm(0, 1, R, R, C,  1.0f, xr, xr, 0.0f, ar);
+            gpu_gemm(0, 1, R, R, C,  1.0f, xi, xi, 1.0f, ar);
+            gpu_gemm(0, 1, R, R, C,  1.0f, xi, xr, 0.0f, ai);
+            gpu_gemm(0, 1, R, R, C, -1.0f, xr, xi, 1.0f, ai);
+        } else {
+            gpu_gemm(1, 0, C, C, R,  1.0f, xr, xr, 0.0f, ar);
+            gpu_gemm(1, 0, C, C, R,  1.0f, xi, xi, 1.0f, ar);
+            gpu_gemm(1, 0, C, C, R,  1.0f, xr, xi, 0.0f, ai);
+            gpu_gemm(1, 0, C, C, R, -1.0f, xi, xr, 1.0f, ai);
+        }
+        gpu_gemm(0, 0, S, S, S,  1.0f, ar, ar, 0.0f, a2r);
+        gpu_gemm(0, 0, S, S, S, -1.0f, ai, ai, 1.0f, a2r);
+        gpu_gemm(0, 0, S, S, S,  1.0f, ar, ai, 0.0f, a2i);
+        gpu_gemm(0, 0, S, S, S,  1.0f, ai, ar, 1.0f, a2i);
+        void *alr[] = {&br, &ar, &b, &a2r, &c, &SS}; launch1d(K.muon_lincomb, SS, 256, alr);
+        void *ali[] = {&bi, &ai, &b, &a2i, &c, &SS}; launch1d(K.muon_lincomb, SS, 256, ali);
+        void *scr[] = {&xnr, &xr, &a, &n}; launch1d(K.scale_vec, n, 256, scr);
+        void *sci[] = {&xni, &xi, &a, &n}; launch1d(K.scale_vec, n, 256, sci);
+        if (R <= C) {
+            gpu_gemm(0, 0, R, C, R,  1.0f, br, xr, 1.0f, xnr);
+            gpu_gemm(0, 0, R, C, R, -1.0f, bi, xi, 1.0f, xnr);
+            gpu_gemm(0, 0, R, C, R,  1.0f, br, xi, 1.0f, xni);
+            gpu_gemm(0, 0, R, C, R,  1.0f, bi, xr, 1.0f, xni);
+        } else {
+            gpu_gemm(0, 0, R, C, C,  1.0f, xr, br, 1.0f, xnr);
+            gpu_gemm(0, 0, R, C, C, -1.0f, xi, bi, 1.0f, xnr);
+            gpu_gemm(0, 0, R, C, C,  1.0f, xr, bi, 1.0f, xni);
+            gpu_gemm(0, 0, R, C, C,  1.0f, xi, br, 1.0f, xni);
+        }
+        CUdeviceptr tr = xr; xr = xnr; xnr = tr;
+        CUdeviceptr ti = xi; xi = xni; xni = ti;
+    }
+    void *abr[] = {&wpr, &xr, &rho, &n}; launch1d(K.muon_soft_stiefel_blend, n, 256, abr);
+    void *abi[] = {&wpi, &xi, &rho, &n}; launch1d(K.muon_soft_stiefel_blend, n, 256, abi);
+}
+
 static void muon_polar_real(Workspace *W, CUdeviceptr wp, CUdeviceptr wg, CUdeviceptr wm,
-                            int R, int C, float mu, float gscale, float lr_m, float wd_m) {
+                            int R, int C, float mu, float gscale,
+                            const SltMuonCfg *sc, SltMatRole role,
+                            float lr_adam, float lr_muon, float wd) {
     int n = R * C;
     CUdeviceptr xr = W->mu_xr, xnr = W->mu_xnr;
     CUdeviceptr ar = W->mu_ar, a2r = W->mu_a2r, br = W->mu_br;
@@ -4263,14 +4807,25 @@ static void muon_polar_real(Workspace *W, CUdeviceptr wp, CUdeviceptr wg, CUdevi
         else        gpu_gemm(0, 0, R, C, C, 1.0f, xr, br, 1.0f, xnr);
         CUdeviceptr tmp = xr; xr = xnr; xnr = tmp;
     }
-    float scale = sqrtf(fmaxf(1.0f, (float)R / (float)C));
-    void *au[] = {&wp, &xr, &lr_m, &wd_m, &scale, &n};
+    float eff_lr = 0.0f, eff_wd = 0.0f, eff_scale = 0.0f;
+    slt_muon_resolve_step(sc, role, R, C, lr_adam, lr_muon, wd, &eff_lr, &eff_wd, &eff_scale);
+    void *au[] = {&wp, &xr, &eff_lr, &eff_wd, &eff_scale, &n};
     launch1d(K.muon_apply_update, n, 256, au);
+    if (role == SLT_MAT_WQ) {
+        float rho = slt_wq_stiefel_rho(sc);
+        if (rho > 0.0f) muon_soft_stiefel_wq_real(W, wp, R, C, rho);
+    } else if (role == SLT_MAT_W3 && sc && sc->w3_floor > 0.0f) {
+        float tau = sc->w3_floor;
+        void *af[] = {&wp, &R, &C, &tau};
+        launch1d(K.muon_w3_col_floor_real, C, 256, af);
+    }
 }
 
 static void muon_polar_cx(Workspace *W, CUdeviceptr wpr, CUdeviceptr wpi,
                           CUdeviceptr wgr, CUdeviceptr wgi, CUdeviceptr wmr, CUdeviceptr wmi,
-                          int R, int C, float mu, float gscale, float lr_m, float wd_m) {
+                          int R, int C, float mu, float gscale,
+                          const SltMuonCfg *sc, SltMatRole role,
+                          float lr_adam, float lr_muon, float wd) {
     int n = R * C;
     CUdeviceptr xr = W->mu_xr, xi = W->mu_xi, xnr = W->mu_xnr, xni = W->mu_xni;
     CUdeviceptr ar = W->mu_ar, ai = W->mu_ai, a2r = W->mu_a2r, a2i = W->mu_a2i, br = W->mu_br, bi = W->mu_bi;
@@ -4327,9 +4882,18 @@ static void muon_polar_cx(Workspace *W, CUdeviceptr wpr, CUdeviceptr wpi,
         CUdeviceptr tr = xr; xr = xnr; xnr = tr;
         CUdeviceptr ti = xi; xi = xni; xni = ti;
     }
-    float scale = sqrtf(fmaxf(1.0f, (float)R / (float)C));
-    void *aur[] = {&wpr, &xr, &lr_m, &wd_m, &scale, &n}; launch1d(K.muon_apply_update, n, 256, aur);
-    void *aui[] = {&wpi, &xi, &lr_m, &wd_m, &scale, &n}; launch1d(K.muon_apply_update, n, 256, aui);
+    float eff_lr = 0.0f, eff_wd = 0.0f, eff_scale = 0.0f;
+    slt_muon_resolve_step(sc, role, R, C, lr_adam, lr_muon, wd, &eff_lr, &eff_wd, &eff_scale);
+    void *aur[] = {&wpr, &xr, &eff_lr, &eff_wd, &eff_scale, &n}; launch1d(K.muon_apply_update, n, 256, aur);
+    void *aui[] = {&wpi, &xi, &eff_lr, &eff_wd, &eff_scale, &n}; launch1d(K.muon_apply_update, n, 256, aui);
+    if (role == SLT_MAT_WQ) {
+        float rho = slt_wq_stiefel_rho(sc);
+        if (rho > 0.0f) muon_soft_stiefel_wq_cx(W, wpr, wpi, R, C, rho);
+    } else if (role == SLT_MAT_W3 && sc && sc->w3_floor > 0.0f) {
+        float tau = sc->w3_floor;
+        void *af[] = {&wpr, &wpi, &R, &C, &tau};
+        launch1d(K.muon_w3_col_floor_cx, C, 256, af);
+    }
 }
 
 static int model_muon_step(Model *M, Workspace *W, float lr_adam, float lr_muon, float wd, int step) {
@@ -4360,27 +4924,31 @@ static int model_muon_step(Model *M, Workspace *W, float lr_adam, float lr_muon,
 
     /* 2. Complex Unitary Polar Muon (or Real Stiefel Muon) on all 2D weight matrices */
     ModelCfg cfg = M->cfg;
-    int D = cfg.dim, F = cfg.ffn_dim;
-    float mu = 0.95f, wd_m = 0.01f;
+    int D = cfg.dim, D_kv = (cfg.gqa_mode > 0) ? (D / 2) : D, F = cfg.ffn_dim;
+    float mu = 0.95f;
+    SltMuonCfg sc = {g_muon_c_rms, g_w3_floor, g_wq_stiefel, g_cur_lr_ratio};
     for (int l = 0; l < cfg.n_layers; l++) {
         LayerOff *o = &M->L[l];
         if (!cfg.is_cx) {
-            #define MR(off, r, c) muon_polar_real(W, ptr_off(M->p, off), ptr_off(M->g, off), ptr_off(M->m, off), (r), (c), mu, gscale, lr_muon, wd_m)
-            MR(o->wqr, D, D); MR(o->wkr, D, D); MR(o->wvr, D, D); MR(o->wor, D, D);
-            MR(o->w1r, F, D); MR(o->w2r, F, D); MR(o->w3r, D, F);
+            #define MR(off, r, c, role) muon_polar_real(W, ptr_off(M->p, off), ptr_off(M->g, off), ptr_off(M->m, off), (r), (c), mu, gscale, &sc, (role), lr_adam, lr_muon, wd)
+            MR(o->wqr, D, D, SLT_MAT_WQ); MR(o->wkr, D_kv, D, SLT_MAT_WK);
+            MR(o->wvr, D_kv, D, SLT_MAT_OTHER); MR(o->wor, D, D, SLT_MAT_OTHER);
+            MR(o->w1r, F, D, SLT_MAT_OTHER); MR(o->w2r, F, D, SLT_MAT_OTHER); MR(o->w3r, D, F, SLT_MAT_W3);
             #undef MR
         } else {
-            #define MC(or_, oi_, r, c) muon_polar_cx(W, ptr_off(M->p, or_), ptr_off(M->p, oi_), ptr_off(M->g, or_), ptr_off(M->g, oi_), ptr_off(M->m, or_), ptr_off(M->m, oi_), (r), (c), mu, gscale, lr_muon, wd_m)
-            MC(o->wqr, o->wqi, D, D); MC(o->wkr, o->wki, D, D); MC(o->wvr, o->wvi, D, D); MC(o->wor, o->woi, D, D);
-            if (cfg.use_out_gate) { MC(o->wgr, o->wgi, D, D); }
+            #define MC(or_, oi_, r, c, role) muon_polar_cx(W, ptr_off(M->p, or_), ptr_off(M->p, oi_), ptr_off(M->g, or_), ptr_off(M->g, oi_), ptr_off(M->m, or_), ptr_off(M->m, oi_), (r), (c), mu, gscale, &sc, (role), lr_adam, lr_muon, wd)
+            MC(o->wqr, o->wqi, D, D, SLT_MAT_WQ); MC(o->wkr, o->wki, D_kv, D, SLT_MAT_WK);
+            MC(o->wvr, o->wvi, D_kv, D, SLT_MAT_OTHER); MC(o->wor, o->woi, D, D, SLT_MAT_OTHER);
+            if (cfg.use_out_gate) { MC(o->wgr, o->wgi, D, D, SLT_MAT_OTHER); }
             if (cfg.use_loc_boltz && cfg.use_loc_qk) {
                 for (int h = 0; h < cfg.n_heads; h++) {
                     size_t ho = (size_t)h * DH32 * DH32;
-                    MC(o->loc_uqr + ho, o->loc_uqi + ho, DH32, DH32);
-                    MC(o->loc_ukr + ho, o->loc_uki + ho, DH32, DH32);
+                    MC(o->loc_uqr + ho, o->loc_uqi + ho, DH32, DH32, SLT_MAT_OTHER);
+                    MC(o->loc_ukr + ho, o->loc_uki + ho, DH32, DH32, SLT_MAT_OTHER);
                 }
             }
-            MC(o->w1r, o->w1i, F, D); MC(o->w2r, o->w2i, F, D); MC(o->w3r, o->w3i, D, F);
+            MC(o->w1r, o->w1i, F, D, SLT_MAT_OTHER); MC(o->w2r, o->w2i, F, D, SLT_MAT_OTHER); MC(o->w3r, o->w3i, D, F, SLT_MAT_W3);
+            if (cfg.use_spin_bilin) { MC(o->wlin_r, o->wlin_i, D, D, SLT_MAT_OTHER); }
             #undef MC
         }
     }
@@ -4389,29 +4957,40 @@ static int model_muon_step(Model *M, Workspace *W, float lr_adam, float lr_muon,
         muon_polar_cx(W, ptr_off(M->p, M->wngr), ptr_off(M->p, M->wngi),
                       ptr_off(M->g, M->wngr), ptr_off(M->g, M->wngi),
                       ptr_off(M->m, M->wngr), ptr_off(M->m, M->wngi),
-                      D, ngd, mu, gscale, lr_muon, wd_m);
+                      D, ngd, mu, gscale, &sc, SLT_MAT_OTHER, lr_adam, lr_muon, wd);
         if (cfg.use_ngram_l1) {
             muon_polar_cx(W, ptr_off(M->p, M->wng1r), ptr_off(M->p, M->wng1i),
                           ptr_off(M->g, M->wng1r), ptr_off(M->g, M->wng1i),
                           ptr_off(M->m, M->wng1r), ptr_off(M->m, M->wng1i),
-                          D, ngd, mu, gscale, lr_muon, wd_m);
+                          D, ngd, mu, gscale, &sc, SLT_MAT_OTHER, lr_adam, lr_muon, wd);
         }
         if (cfg.use_ng_out) {
             muon_polar_cx(W, ptr_off(M->p, M->wngor), ptr_off(M->p, M->wngoi),
                           ptr_off(M->g, M->wngor), ptr_off(M->g, M->wngoi),
                           ptr_off(M->m, M->wngor), ptr_off(M->m, M->wngoi),
-                          D, ngd, mu, gscale, lr_muon, wd_m);
+                          D, ngd, mu, gscale, &sc, SLT_MAT_OTHER, lr_adam, lr_muon, wd);
         }
     }
     if (cfg.use_mtp && cfg.is_cx) {
         muon_polar_cx(W, ptr_off(M->p, M->mtp1_r), ptr_off(M->p, M->mtp1_i),
                       ptr_off(M->g, M->mtp1_r), ptr_off(M->g, M->mtp1_i),
                       ptr_off(M->m, M->mtp1_r), ptr_off(M->m, M->mtp1_i),
-                      D, D, mu, gscale, lr_muon, wd_m);
+                      D, D, mu, gscale, &sc, SLT_MAT_OTHER, lr_adam, lr_muon, wd);
         muon_polar_cx(W, ptr_off(M->p, M->mtp2_r), ptr_off(M->p, M->mtp2_i),
                       ptr_off(M->g, M->mtp2_r), ptr_off(M->g, M->mtp2_i),
                       ptr_off(M->m, M->mtp2_r), ptr_off(M->m, M->mtp2_i),
-                      D, D, mu, gscale, lr_muon, wd_m);
+                      D, D, mu, gscale, &sc, SLT_MAT_OTHER, lr_adam, lr_muon, wd);
+    }
+    if (cfg.huginn_mode && cfg.is_cx) {
+        for (int h = 0; h < cfg.n_heads; h++) {
+            size_t ho = (size_t)h * DH32 * DH32;
+            muon_polar_cx(W, ptr_off(M->p, M->q_cyc_r + ho), ptr_off(M->p, M->q_cyc_i + ho),
+                          ptr_off(M->g, M->q_cyc_r + ho), ptr_off(M->g, M->q_cyc_i + ho),
+                          ptr_off(M->m, M->q_cyc_r + ho), ptr_off(M->m, M->q_cyc_i + ho),
+                          DH32, DH32, mu, gscale, &sc, SLT_MAT_OTHER, lr_adam, lr_muon, wd);
+            muon_soft_stiefel_wq_cx(W, ptr_off(M->p, M->q_cyc_r + ho), ptr_off(M->p, M->q_cyc_i + ho),
+                                    DH32, DH32, 1.0f);
+        }
     }
     return 1;
 }
@@ -4766,7 +5345,9 @@ static void run_verify(const ArmKind *arms, int n_arms, int big) {
             ADD_P(M.lie_hf + (size_t)(cfg.default_K - 1) * cfg.n_heads + 1, "lie_hfL");
         }
         LayerOff *o = &M.L[0];
-        ADD_P(o->norm1 + 1, "norm1"); ADD_P(o->norm2 + 2, "norm2");
+        if (!cfg.use_spin_bilin) {
+            ADD_P(o->norm1 + 1, "norm1"); ADD_P(o->norm2 + 2, "norm2");
+        }
         if (cfg.use_conv4) {
             ADD_P(o->conv_r + 1, "conv_r"); ADD_P(o->conv_i + 5, "conv_i");
             if (cfg.use_conv4 == 16) ADD_P(o->conv_r + 13, "conv_r13");
@@ -4782,7 +5363,15 @@ static void run_verify(const ArmKind *arms, int n_arms, int big) {
             ADD_P(o->wqi + 5, "wqi"); ADD_P(o->woi + 9, "woi");
             if (cfg.use_out_gate) { ADD_P(o->wgr + 13, "wgr"); ADD_P(o->wgi + 17, "wgi"); }
             ADD_P(o->w1i + 7, "w1i");
-            if (!cfg.use_split_glu) ADD_P(o->gate_b + 3, "gate_b");
+            if (cfg.use_spin_bilin) {
+                ADD_P(o->b1r + 3, "b1r"); ADD_P(o->b1i + 5, "b1i");
+                ADD_P(o->b2r + 7, "b2r"); ADD_P(o->b2i + 11, "b2i");
+                ADD_P(o->wlin_r + 13, "wlin_r"); ADD_P(o->wlin_i + 17, "wlin_i");
+                ADD_P(o->spin_m + 0, "spin_m_eta"); ADD_P(o->spin_m + 1, "spin_m_gam");
+                ADD_P(o->spin_f + 0, "spin_f_eta"); ADD_P(o->spin_f + 1, "spin_f_gam");
+            } else if (!cfg.use_split_glu) {
+                ADD_P(o->gate_b + 3, "gate_b");
+            }
         }
         if (cfg.mixer_mode == 0) { ADD_P(o->q_norm + 3, "q_norm"); ADD_P(o->k_norm + 4, "k_norm"); }
         else { ADD_P(o->head_norm + 5, "head_norm"); }
@@ -4823,8 +5412,9 @@ static void run_verify(const ArmKind *arms, int n_arms, int big) {
             if (cfg.use_ffn_conv == 8) ADD_P(o->fconv_r + 6, "fconv_r6");
         }
         if (cfg.use_kshift && cfg.is_cx) {
+            int dkv_p = (cfg.gqa_mode > 0) ? (cfg.dim / 2) : cfg.dim;
             ADD_P(o->kshift_r + 5, "kshift_r");
-            ADD_P(o->kshift_i + cfg.dim + 7, "kshift_i");
+            ADD_P(o->kshift_i + dkv_p + 7, "kshift_i");
         }
         if (cfg.use_sharp) {
             ADD_P(o->q_sharp + 1, "q_sharp");
@@ -4865,6 +5455,10 @@ static void run_verify(const ArmKind *arms, int n_arms, int big) {
             }
             ADD_P(o->loc_gain + 1, "loc_gain");
             if (cfg.use_gsink) ADD_P(o->loc_sink + 1, "loc_sink");
+            if (cfg.gqa_mode > 0) {
+                ADD_P(o->povm_kx + 1, "povm_kx");
+                ADD_P(o->povm_ky + 1, "povm_ky");
+            }
             if (cfg.use_loc_qk) {
                 ADD_P(o->loc_uqr + 35, "loc_uqr");
                 ADD_P(o->loc_uqi + 37, "loc_uqi");
@@ -4890,6 +5484,19 @@ static void run_verify(const ArmKind *arms, int n_arms, int big) {
             ADD_P(M.mid_ridge_alpha + h, "mid_ridge_alpha");
             ADD_P(M.mid_ridge_A0r + (size_t)h * DH32 * DH32 + (size_t)(h * 19 + 7) % 1024, "mid_ridge_A0r");
             ADD_P(M.mid_ridge_A0i + (size_t)h * DH32 * DH32 + (size_t)(h * 31 + 11) % 1024, "mid_ridge_A0i");
+        }
+        if (cfg.huginn_mode && cfg.is_cx) {
+            ADD_P(M.huginn_alpha, "huginn_alpha");
+            ADD_P(M.q_cyc_r + 35, "q_cyc_r0");
+            ADD_P(M.q_cyc_i + DH32 * DH32 + 71, "q_cyc_i1");
+            ADD_P(M.L[1].wqr + 13, "core1_wqr");
+            ADD_P(M.L[1].w3r + 19, "core1_w3r");
+            ADD_P(M.L[1].spin_f + 0, "core1_spinf_eta");
+            ADD_P(M.L[3].wlin_r + 23, "core3_wlin_r");
+            ADD_P(M.L[3].spin_f + 1, "core3_spinf_gam");
+            ADD_P(M.L[4].wqr + 17, "coda4_wqr");
+            ADD_P(M.L[4].w3r + 29, "coda4_w3r");
+            ADD_P(M.L[4].wlin_i + 31, "coda4_wlin_i");
         }
         #undef ADD_P
 
@@ -5163,7 +5770,7 @@ static void generate_raw(Model *M, Workspace *W, int K_steps, const char *prompt
 
 static void generate_sample(Model *M, Workspace *W, int K_steps, const char *dataset, char *out, int max_out) {
     const char *prompt = (strncmp(dataset, "blood", 5) == 0) ? "pub fn " : "Once upon a time, ";
-    char gen[256];
+    char gen[128];
     generate_from_prompt(M, W, K_steps, prompt, 110, 0.7f, 777ULL, gen, sizeof(gen));
     snprintf(out, (size_t)max_out, "%s%s", prompt, gen);
 }
@@ -5413,6 +6020,15 @@ static void run_bench_arm(ArmKind kind, int steps, int B, int T, int grad_accum,
         snprintf(p_tr,  sizeof(p_tr),  "%s/blood_train_v5.bin", data_dir);
         snprintf(p_va,  sizeof(p_va),  "%s/blood_val.bin",      data_dir);
         snprintf(p_ood, sizeof(p_ood), "%s/fw_val.bin",         data_dir);
+    } else if (strcmp(dataset, "blood_v6") == 0) {
+        if (g_train_bin_override && g_train_bin_override[0])
+            snprintf(p_tr, sizeof(p_tr), "%s", g_train_bin_override);
+        else
+            snprintf(p_tr, sizeof(p_tr), "%s/blood_train_v6.bin", data_dir);
+        snprintf(p_va,  sizeof(p_va),  "%s/blood_val.bin",      data_dir);
+        snprintf(p_ood, sizeof(p_ood), "%s/fw_val.bin",         data_dir);
+        if (access(p_ood, R_OK) != 0)
+            snprintf(p_ood, sizeof(p_ood), "%s/blood_val.bin",  data_dir);
     } else if (strcmp(dataset, "blood_v4") == 0) {
         snprintf(p_tr,  sizeof(p_tr),  "%s/blood_train_v4.bin", data_dir);
         snprintf(p_va,  sizeof(p_va),  "%s/blood_val.bin",      data_dir);
@@ -5485,9 +6101,15 @@ static void run_bench_arm(ArmKind kind, int steps, int B, int T, int grad_accum,
             printf("[rlvr] loaded neg_tr=%zu eps (alpha=%.3f)\n", neg_tr_idx.n_eps, g_neg_alpha);
         }
         if (use_prim_mix) {
-            char p_v5[512];
-            snprintf(p_v5, sizeof(p_v5), "%s/blood_train_v5.bin", data_dir);
-            replay_v5_bd = data_open(p_v5);
+            char p_rep[512];
+            if (g_replay_bin_override && g_replay_bin_override[0]) {
+                snprintf(p_rep, sizeof(p_rep), "%s", g_replay_bin_override);
+            } else {
+                snprintf(p_rep, sizeof(p_rep), "%s/blood_train_v6.bin", data_dir);
+                if (access(p_rep, R_OK) != 0)
+                    snprintf(p_rep, sizeof(p_rep), "%s/blood_train_v5.bin", data_dir);
+            }
+            replay_v5_bd = data_open(p_rep);
         }
     }
     if (use_curr4) {
@@ -5512,11 +6134,26 @@ static void run_bench_arm(ArmKind kind, int steps, int B, int T, int grad_accum,
     int *hx = (int *)malloc((size_t)B * T * sizeof(int));
     int *hy = (int *)malloc((size_t)B * T * sizeof(int));
     Rng rng = {(uint64_t)seed * 10007ULL + 13ULL};
+    Rng huginn_rng = {(uint64_t)seed * 6364136223846793005ULL + 1442695040888963407ULL};
 
     printf("arm=%s seed=%d data=%s B=%d T=%d loc_w=%d accumulation=%d steps=%d lr=%g muon=%g wsd=%d grad_ckpt=%d GEMM=%s loss_scale=%g\n",
            ARM_NAMES[kind], seed, dataset, B, T, cfg.loc_w, grad_accum, steps, lr,
            use_muon ? (muon_lr > 0 ? muon_lr : 5.0f * lr) : 0.0f, sched_wsd, W.grad_ckpt,
            g_fp16 == MIXED_HALF ? "fp16" : (g_fp16 ? "bf16" : "fp32/tf32"), loss_scale());
+    float eff_wd = (g_wd_override >= 0.0f) ? g_wd_override : 0.05f;
+    if (cfg.huginn_mode) {
+        printf("  [slt-p1c] Huginn 1-3xR-1 looped trunk: R_eval=%d (%d eff layers), r_pre~Unif{0..%d}, r_bptt=%d\n",
+               cfg.default_K, 2 + 3 * cfg.default_K, g_huginn_r_pre_max, g_huginn_r_bptt);
+    }
+    if (use_muon) {
+        if (g_muon_c_rms > 0.0f) {
+            printf("  [slt-p0] Moonlight RMS-matched Muon: c_rms=%.4g wd=%.4g w3_floor=%.4g wq_stiefel=%.4g\n",
+                   g_muon_c_rms, eff_wd, g_w3_floor, g_wq_stiefel);
+        } else {
+            printf("  [slt-p0] Legacy 10x Muon mode (--legacy-muon): muon_lr=%.4g wd_2d=0.01\n",
+                   muon_lr > 0.0f ? muon_lr : 5.0f * lr);
+        }
+    }
     fflush(stdout);
     int warmup = (g_step_offset > 0) ? 0 : ((steps / 15 > 20) ? (steps / 15) : 20);
     double t0 = now_sec();
@@ -5605,6 +6242,10 @@ static void run_bench_arm(ArmKind kind, int steps, int B, int T, int grad_accum,
             } else {
                 sample_batch(cur_tr, B, T, &rng, hx, hy);
             }
+            if (cfg.huginn_mode) {
+                W.huginn_cur_r_pre  = (g_huginn_r_pre_max > 0) ? (int)(rng_u64(&huginn_rng) % (uint64_t)(g_huginn_r_pre_max + 1)) : 0;
+                W.huginn_cur_r_bptt = (g_huginn_r_bptt > 0) ? g_huginn_r_bptt : 2;
+            }
             CU_CHK(G.cuMemcpyHtoD(W.d_idx, hx, (size_t)B * T * sizeof(int)));
             CU_CHK(G.cuMemcpyHtoD(W.d_tgt, hy, (size_t)B * T * sizeof(int)));
             model_forward(&M, &W, B, T, K_cur, 1, NULL);
@@ -5622,11 +6263,12 @@ static void run_bench_arm(ArmKind kind, int steps, int B, int T, int grad_accum,
         if (bad_step) { fprintf(stderr, "Incomplete run, skipping evaluation.\n"); exit(1); }
         int stepped;
         int opt_step = step + g_step_offset;
+        g_cur_lr_ratio = (lr > 0.0f) ? (cur_lr / lr) : 1.0f;
         if (use_muon) {
             float m_lr = (muon_lr > 0.0f ? muon_lr : 5.0f * lr) * (cur_lr / lr);
-            stepped = model_muon_step(&M, &W, cur_lr, m_lr, 0.05f, opt_step);
+            stepped = model_muon_step(&M, &W, cur_lr, m_lr, eff_wd, opt_step);
         } else {
-            stepped = model_adamw_step(&M, &W, cur_lr, 0.05f, opt_step);
+            stepped = model_adamw_step(&M, &W, cur_lr, eff_wd, opt_step);
         }
         if (g_fp16 == MIXED_HALF) {
             if (stepped) {
@@ -5683,6 +6325,7 @@ static void run_bench_arm(ArmKind kind, int steps, int B, int T, int grad_accum,
             }
         }
     }
+    g_cur_lr_ratio = 1.0f;
     CU_CHK(G.cuCtxSynchronize());
     double train_sec = now_sec() - t0;
     double tok_s = (double)steps * B * T * grad_accum / (train_sec > 1e-6 ? train_sec : 1e-6);
@@ -5787,6 +6430,31 @@ static void run_bench_arm(ArmKind kind, int steps, int B, int T, int grad_accum,
         }
         snprintf(by_k_json + pos, sizeof(by_k_json) - (size_t)pos, "}");
         printf("    n_loops=%d (L=%d) by_K: %s\n", cfg.n_loops, cfg.n_layers, by_k_json);
+    } else if (cfg.huginn_mode) {
+        const int rs[] = {1, 2, 3, 4, 6, 8};
+        const int nrs = 6;
+        int pos = 0;
+        pos += snprintf(by_k_json + pos, sizeof(by_k_json) - (size_t)pos, "{");
+        for (int i = 0; i < nrs; i++) {
+            double rb = 0.0;
+            eval_windows(&M, &We, &va, n1, b1, eval_T1, rs[i], 101, 0, &rb, NULL, NULL, NULL);
+            pos += snprintf(by_k_json + pos, sizeof(by_k_json) - (size_t)pos, "%s\"%d\":%.5f", i ? "," : "", rs[i], rb);
+        }
+        snprintf(by_k_json + pos, sizeof(by_k_json) - (size_t)pos, "}");
+        printf("    [slt-p1c] Huginn val BPB by R_eval: %s\n", by_k_json);
+        if (g_eval_test_flag) {
+            char p_te[512];
+            snprintf(p_te, sizeof(p_te), "%s/blood_test.bin", data_dir);
+            ByteData te = data_open(p_te);
+            const int trs[] = {2, 4, 6, 8};
+            printf("    [LOCKED TEST HUGINN R_eval]");
+            for (int i = 0; i < 4; i++) {
+                double trb = 0.0;
+                eval_windows(&M, &We, &te, n1, b1, eval_T1, trs[i], 505, 0, &trb, NULL, NULL, NULL);
+                printf(" R=%d: %.5f%s", trs[i], trb, (i < 3) ? " |" : "\n");
+            }
+            data_close(&te);
+        }
     }
 
     char sample[256];
@@ -5802,7 +6470,8 @@ static void run_bench_arm(ArmKind kind, int steps, int B, int T, int grad_accum,
     if (of) {
         fprintf(of,
             "{\"arm\":\"%s\",\"opt\":\"%s\",\"dataset\":\"%s\",\"seed\":%d,\"params\":%zu,\"steps\":%d,\"tokens\":%lld,"
-            "\"seq\":%d,\"batch\":%d,\"grad_accum\":%d,\"precision\":\"%s\",\"lr\":%.7g,\"muon_lr\":%.7g,\"wsd\":%d,"
+            "\"seq\":%d,\"batch\":%d,\"grad_accum\":%d,\"precision\":\"%s\",\"lr\":%.7g,\"muon_lr\":%.7g,"
+            "\"muon_c_rms\":%.4g,\"wd\":%.4g,\"w3_floor\":%.4g,\"wq_stiefel\":%.4g,\"wsd\":%d,"
             "\"K_train\":%d,\"contract_mu\":%.4f,\"train_sec\":%.2f,\"tok_per_sec\":%.1f,\"train_bpb\":%.5f,"
             "\"val_bpb\":%.5f,\"val_q1\":%.5f,\"val_q4\":%.5f,"
             "\"bpb_512\":%.5f,\"bpb_512_tail\":%.5f,\"bpb_1024\":%.5f,\"bpb_1024_tail\":%.5f,"
@@ -5811,7 +6480,8 @@ static void run_bench_arm(ArmKind kind, int steps, int B, int T, int grad_accum,
             "\"contract_ratio\":%.5f,\"lyapunov\":%.5f,\"kick_rec_pct\":%.2f,\"by_K\":%s,\"sample\":\"%s\"}\n",
             ARM_NAMES[kind], use_muon ? "muon" : "adamw", dataset, seed, M.n_params, steps, (long long)steps * B * T * grad_accum,
             T, B, grad_accum, g_fp16 == MIXED_HALF ? "fp16" : (g_fp16 ? "bf16" : "fp32/tf32"),
-            lr, use_muon ? (muon_lr > 0 ? muon_lr : 5.0f * lr) : 0.0f, sched_wsd,
+            lr, use_muon ? (muon_lr > 0 ? muon_lr : 5.0f * lr) : 0.0f,
+            use_muon ? g_muon_c_rms : 0.0f, eff_wd, use_muon ? g_w3_floor : 0.0f, use_muon ? g_wq_stiefel : 0.0f, sched_wsd,
             cfg.default_K, contract_mu, train_sec, tok_s, last_bpb,
             val_bpb, val_q1, val_q4,
             bpb_512, bpb_512_t, bpb_1024, bpb_1024_t,
@@ -5879,11 +6549,12 @@ static void run_mqar_arm(ArmKind kind, int steps, int T, int n_pairs, int seed, 
         CU_CHK(G.cuMemcpyHtoD(W.d_tgt, hy, (size_t)B * T * sizeof(int)));
         model_forward(&M, &W, B, T, cfg.default_K, 1, NULL);
         float ml = model_loss_and_backward(&M, &W, B, T, cfg.default_K, B * n_q, 0.0f, NULL);
+        float mqar_wd = (g_wd_override >= 0.0f) ? g_wd_override : 0.01f;
         if (use_muon) {
             float m_lr = (muon_lr > 0.0f) ? muon_lr : 0.015f;
-            model_muon_step(&M, &W, 3e-3f, m_lr, 0.01f, step);
+            model_muon_step(&M, &W, 3e-3f, m_lr, mqar_wd, step);
         } else {
-            model_adamw_step(&M, &W, 3e-3f, 0.01f, step);
+            model_adamw_step(&M, &W, 3e-3f, mqar_wd, step);
         }
         if (step % 300 == 0) {
             printf("    [%s] step %4d/%d  loss=%.4f\n", ARM_NAMES[kind], step, steps, ml);
@@ -5936,7 +6607,17 @@ int main(int argc, char **argv) {
         fprintf(stderr, "Usage: %s <verify|bench|mqar> [opts]\n", argv[0]);
         return 1;
     }
-    const char *base_dir = "/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/microllm";
+    const char *base_dir = NULL;
+    for (int i = 2; i < argc; i++) {
+        if (strcmp(argv[i], "--micro-dir") == 0 && i + 1 < argc) base_dir = argv[++i];
+    }
+    if (!base_dir || !base_dir[0]) base_dir = getenv("SPINOR_MICRO_DIR");
+    if (!base_dir || !base_dir[0]) {
+        if (access("src/kernels_v2.cu", R_OK) == 0) base_dir = ".";
+        else if (access("microllm/src/kernels_v2.cu", R_OK) == 0) base_dir = "microllm";
+        else if (access("../src/kernels_v2.cu", R_OK) == 0) base_dir = "..";
+        else base_dir = "/home/joseph/.t3/scratch/2026-12-18-i-think-i-may-have-9178fd98/microllm";
+    }
     char cu_path[512], ptx_path[512], data_dir[512], out_path[512];
     snprintf(cu_path,  sizeof(cu_path),  "%s/src/kernels_v2.cu", base_dir);
     snprintf(ptx_path, sizeof(ptx_path), "%s/src/kernels_v2.ptx", base_dir);
@@ -5976,8 +6657,18 @@ int main(int argc, char **argv) {
         else if (strcmp(argv[i], "--fp16") == 0) g_fp16 = MIXED_HALF;
         else if (strcmp(argv[i], "--bf16") == 0) g_fp16 = MIXED_BFLOAT;
         else if (strcmp(argv[i], "--muon-lr") == 0 && i + 1 < argc) muon_lr = (float)atof(argv[++i]);
+        else if (strcmp(argv[i], "--muon-c-rms") == 0 && i + 1 < argc) g_muon_c_rms = (float)atof(argv[++i]);
+        else if (strcmp(argv[i], "--legacy-muon") == 0) { g_muon_c_rms = 0.0f; g_w3_floor = 0.0f; g_wq_stiefel = 0.0f; }
+        else if (strcmp(argv[i], "--w3-floor") == 0 && i + 1 < argc) g_w3_floor = (float)atof(argv[++i]);
+        else if (strcmp(argv[i], "--wq-stiefel") == 0 && i + 1 < argc) g_wq_stiefel = (float)atof(argv[++i]);
+        else if (strcmp(argv[i], "--wd") == 0 && i + 1 < argc) g_wd_override = (float)atof(argv[++i]);
+        else if (strcmp(argv[i], "--huginn-r-eval") == 0 && i + 1 < argc) g_huginn_r_eval = atoi(argv[++i]);
+        else if (strcmp(argv[i], "--huginn-r-bptt") == 0 && i + 1 < argc) g_huginn_r_bptt = atoi(argv[++i]);
+        else if (strcmp(argv[i], "--huginn-r-pre-max") == 0 && i + 1 < argc) g_huginn_r_pre_max = atoi(argv[++i]);
+        else if (strcmp(argv[i], "--micro-dir") == 0 && i + 1 < argc) { ++i; }
         else if (strcmp(argv[i], "--dataset") == 0 && i + 1 < argc) dataset = argv[++i];
         else if (strcmp(argv[i], "--train-bin") == 0 && i + 1 < argc) g_train_bin_override = argv[++i];
+        else if (strcmp(argv[i], "--replay-bin") == 0 && i + 1 < argc) g_replay_bin_override = argv[++i];
         else if (strcmp(argv[i], "--neg-bin") == 0 && i + 1 < argc) g_neg_bin_override = argv[++i];
         else if (strcmp(argv[i], "--neg-alpha") == 0 && i + 1 < argc) g_neg_alpha = (float)atof(argv[++i]);
         else if (strcmp(argv[i], "--mix-bin") == 0 && i + 1 < argc) g_mix_bin_override = argv[++i];
@@ -6099,9 +6790,10 @@ int main(int argc, char **argv) {
         CU_CHK(G.cuMemcpyHtoD(W.d_idx, hx, (size_t)B * T * sizeof(int)));
         CU_CHK(G.cuMemcpyHtoD(W.d_tgt, hy, (size_t)B * T * sizeof(int)));
         float ce = 0.0f;
+        float prof_wd = (g_wd_override >= 0.0f) ? g_wd_override : 0.05f;
         model_forward(&M, &W, B, T, cfg.default_K, 1, NULL);
         model_loss_and_backward_acc(&M, &W, B, T, cfg.default_K, B * T, 0.0f, &ce, 1, 1);
-        model_muon_step(&M, &W, 1.8e-3f, 0.015f, 0.05f, 1);
+        model_muon_step(&M, &W, 1.8e-3f, 0.015f, prof_wd, 1);
         CU_CHK(G.cuCtxSynchronize());
         memset(P_ms, 0, sizeof(P_ms));
         g_prof = 1;
@@ -6114,7 +6806,7 @@ int main(int argc, char **argv) {
             model_loss_and_backward_acc(&M, &W, B, T, cfg.default_K, B * T, 0.0f, &ce, 1, 1);
             CU_CHK(G.cuCtxSynchronize());
             double t2 = now_sec();
-            model_muon_step(&M, &W, 1.8e-3f, 0.015f, 0.05f, it + 2);
+            model_muon_step(&M, &W, 1.8e-3f, 0.015f, prof_wd, it + 2);
             CU_CHK(G.cuCtxSynchronize());
             double t3 = now_sec();
             tf += (t1 - t0) * 1e3; tb += (t2 - t1) * 1e3; to += (t3 - t2) * 1e3;
@@ -6136,7 +6828,7 @@ int main(int argc, char **argv) {
         Model M; model_init(&M, cfg, 42ULL);
         if (load_path[0]) model_load(&M, load_path);
         Workspace W; ws_init(&W, cfg, B, T, cfg.default_K);
-        char p_in[512];
+        char p_in[1024];
         if (g_train_bin_override[0]) snprintf(p_in, sizeof(p_in), "%s", g_train_bin_override);
         else snprintf(p_in, sizeof(p_in), "%s/blood_coder_v3_tr.bin", data_dir);
         ByteData bd = data_open(p_in);

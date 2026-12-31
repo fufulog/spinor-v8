@@ -656,12 +656,10 @@ extern "C" __global__ void loxo_diag_bwd(
     int Dc = H * DH;
 
     float sr = 1.0f, si = 0.0f;
-    float dgamma_draw = 0.0f;
     if (mode == 1) {
         float rg = raw_gamma[hc];
         float g = softplusf(rg) + 1e-4f;
         sr = expf(-g);
-        dgamma_draw = sigmoidf_dev(rg);
     } else if (mode == 2) {
         float w = omega[hc];
         sr = cosf(w);
@@ -673,7 +671,6 @@ extern "C" __global__ void loxo_diag_bwd(
         float em = expf(-g);
         sr = em * cosf(w);
         si = em * sinf(w);
-        dgamma_draw = sigmoidf_dev(rg);
     }
 
     /* Shared memory: CK=8 snapshots of M_prev (2048 floats for real, 4096 floats = 16 KB for cx!) */
@@ -5624,6 +5621,65 @@ extern "C" __global__ void muon_apply_update(
     int i = blockIdx.x * blockDim.x + threadIdx.x;
     if (i >= n) return;
     w[i] = w[i] * (1.0f - lr * wd) - lr * scale * x[i];
+}
+
+extern "C" __global__ void real_scale_by_inv_sqrt(float *xr, const float *d_n2, int n) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i < n) xr[i] *= rsqrtf(d_n2[0] + 1e-12f);
+}
+
+extern "C" __global__ void muon_soft_stiefel_blend(
+    float *w, const float *q_polar, float rho, int n
+) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i >= n) return;
+    w[i] = (1.0f - rho) * w[i] + rho * q_polar[i];
+}
+
+extern "C" __global__ void muon_w3_col_floor_real(
+    float *w3, int D, int F, float tau_col
+) {
+    int c = blockIdx.x * blockDim.x + threadIdx.x;
+    if (c >= F || tau_col <= 0.0f) return;
+    float s2 = 0.0f;
+    for (int d = 0; d < D; d++) {
+        float v = w3[d * F + c];
+        s2 += v * v;
+    }
+    float norm = sqrtf(s2);
+    if (norm < tau_col) {
+        if (norm > 1e-12f) {
+            float sc = tau_col / norm;
+            for (int d = 0; d < D; d++) w3[d * F + c] *= sc;
+        } else {
+            w3[(c % D) * F + c] = tau_col;
+        }
+    }
+}
+
+extern "C" __global__ void muon_w3_col_floor_cx(
+    float *w3r, float *w3i, int D, int F, float tau_col
+) {
+    int c = blockIdx.x * blockDim.x + threadIdx.x;
+    if (c >= F || tau_col <= 0.0f) return;
+    float s2 = 0.0f;
+    for (int d = 0; d < D; d++) {
+        float vr = w3r[d * F + c];
+        float vi = w3i[d * F + c];
+        s2 += vr * vr + vi * vi;
+    }
+    float norm = sqrtf(s2);
+    if (norm < tau_col) {
+        if (norm > 1e-12f) {
+            float sc = tau_col / norm;
+            for (int d = 0; d < D; d++) {
+                w3r[d * F + c] *= sc;
+                w3i[d * F + c] *= sc;
+            }
+        } else {
+            w3r[(c % D) * F + c] = tau_col;
+        }
+    }
 }
 
 
@@ -12271,3 +12327,1045 @@ extern "C" __global__ void cx_loc_boltz32_surv_tc_bwd_kv(
         }
     }
 }
+
+/* =========================================================================
+   SLT P1-A: Chiral-Pair 2:1 GQA (k_{2d+1} = i k_{2d}, v_{2d+1} = i v_{2d})
+   vs. Naive 2:1 GQA + 2x2 Hermitian Born-Lowdin SU(2) POVM Matrix Softmax
+   with C^2 Pauli-Radius Ceiling (R0 = 3.0, W = 1.0, R_max = 4.0).
+   ========================================================================= */
+
+__device__ __forceinline__ double slt_sinch_dev(double r) {
+    double r2 = r * r;
+    return (r2 < 1e-4) ? (1.0 + r2 * (1.0 / 6.0 + r2 * (1.0 / 120.0))) : (sinh(r) / r);
+}
+
+__device__ __forceinline__ double slt_psih_dev(double r) {
+    double r2 = r * r;
+    if (r2 < 1e-4) return (1.0 / 3.0) + r2 * ((1.0 / 30.0) + r2 * (1.0 / 840.0));
+    return (cosh(r) - sinh(r) / r) / r2;
+}
+
+struct SltHerm2Dev { double m11, m22, m12r, m12i; };
+
+__device__ __forceinline__ SltHerm2Dev slt_herm2_inv_sqrt_dev(SltHerm2Dev Z) {
+    double det = fmax(Z.m11 * Z.m22 - (Z.m12r * Z.m12r + Z.m12i * Z.m12i), 1e-30);
+    double d = sqrt(det);
+    double s = sqrt(fmax(Z.m11 + Z.m22 + 2.0 * d, 1e-30));
+    double inv = 1.0 / (d * s);
+    SltHerm2Dev S = {(Z.m22 + d) * inv, (Z.m11 + d) * inv, -Z.m12r * inv, -Z.m12i * inv};
+    return S;
+}
+
+__device__ __forceinline__ SltHerm2Dev slt_herm2_sandwich_dev(SltHerm2Dev S, SltHerm2Dev M) {
+    double p11r = M.m11 * S.m11 + M.m12r * S.m12r + M.m12i * S.m12i;
+    double p12r = M.m11 * S.m12r + M.m12r * S.m22;
+    double p12i = M.m11 * S.m12i + M.m12i * S.m22;
+    double p21r = M.m12r * S.m11 + M.m22 * S.m12r;
+    double p21i = -M.m12i * S.m11 - M.m22 * S.m12i;
+    double p22r = (M.m12r * S.m12r + S.m12i * S.m12i) + M.m22 * S.m22;
+    double p22i = (M.m12r * S.m12i - M.m12i * S.m12r);
+    SltHerm2Dev O;
+    O.m11  = (S.m11 * p11r) + (S.m12r * p21r - S.m12i * p21i);
+    O.m22  = (S.m12r * p12r + S.m12i * p12i) + (S.m22 * p22r);
+    O.m12r = (S.m11 * p12r) + (S.m12r * p22r - S.m12i * p22i);
+    O.m12i = (S.m11 * p12i) + (S.m12r * p22i + S.m12i * p22r);
+    return O;
+}
+
+__device__ __forceinline__ SltHerm2Dev slt_herm2_sym_triple_dev(SltHerm2Dev W, SltHerm2Dev S, SltHerm2Dev A) {
+    double q11r = S.m11 * A.m11 + S.m12r * A.m12r + S.m12i * A.m12i;
+    double q11i = S.m12i * A.m12r - S.m12r * A.m12i;
+    double q12r = S.m11 * A.m12r + S.m12r * A.m22;
+    double q12i = S.m11 * A.m12i + S.m12i * A.m22;
+    double q21r = S.m12r * A.m11 + S.m22 * A.m12r;
+    double q21i = -S.m12i * A.m11 - S.m22 * A.m12i;
+    double q22r = (S.m12r * A.m12r + S.m12i * A.m12i) + S.m22 * A.m22;
+    double q22i = (S.m12r * A.m12i - S.m12i * A.m12r);
+    double t11r = W.m11 * q11r + (W.m12r * q21r - W.m12i * q21i);
+    double t22r = (W.m12r * q12r + W.m12i * q12i) + W.m22 * q22r;
+    double t12r = W.m11 * q12r + (W.m12r * q22r - W.m12i * q22i);
+    double t12i = W.m11 * q12i + (W.m12r * q22i + W.m12i * q22r);
+    double t21r = (W.m12r * q11r + W.m12i * q11i) + W.m22 * q21r;
+    double t21i = (W.m12r * q11i - W.m12i * q11r) + W.m22 * q21i;
+    SltHerm2Dev R = {2.0 * t11r, 2.0 * t22r, t12r + t21r, t12i - t21i};
+    return R;
+}
+
+__device__ __forceinline__ SltHerm2Dev slt_herm2_sylvester_dev(SltHerm2Dev S, SltHerm2Dev R) {
+    double tS = 0.5 * (S.m11 + S.m22);
+    double sx = S.m12r, sy = -S.m12i, sz = 0.5 * (S.m11 - S.m22);
+    double detS = fmax(tS * tS - (sx * sx + sy * sy + sz * sz), 1e-30);
+    double tR = 0.5 * (R.m11 + R.m22);
+    double rx = R.m12r, ry = -R.m12i, rz = 0.5 * (R.m11 - R.m22);
+    double tX = (tS * tR - (sx * rx + sy * ry + sz * rz)) / (2.0 * detS);
+    double inv2tS = 1.0 / fmax(2.0 * tS, 1e-30);
+    double xx = (rx - 2.0 * tX * sx) * inv2tS;
+    double xy = (ry - 2.0 * tX * sy) * inv2tS;
+    double xz = (rz - 2.0 * tX * sz) * inv2tS;
+    SltHerm2Dev X = {tX + xz, tX - xz, xx, -xy};
+    return X;
+}
+
+extern "C" __global__ void cx_gqa2_expand_fwd(
+    const float *kvr, const float *kvi, float *outr, float *outi,
+    int BT, int H_kv, int chiral
+) {
+    int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    int total = BT * H_kv * DH32;
+    if (idx >= total) return;
+    int c = idx & 31;
+    int d = (idx >> 5) % H_kv;
+    int bt = (idx >> 5) / H_kv;
+    int Dc = (2 * H_kv) * DH32;
+    int dst0 = bt * Dc + (2 * d) * DH32 + c;
+    int dst1 = dst0 + DH32;
+    float vr = kvr[idx], vi = kvi[idx];
+    outr[dst0] = vr; outi[dst0] = vi;
+    if (chiral) { outr[dst1] = -vi; outi[dst1] = vr; }
+    else        { outr[dst1] = vr;  outi[dst1] = vi; }
+}
+
+extern "C" __global__ void cx_gqa2_reduce_bwd(
+    const float *d_full_r, const float *d_full_i, float *d_kvr, float *d_kvi,
+    int BT, int H_kv, int chiral
+) {
+    int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    int total = BT * H_kv * DH32;
+    if (idx >= total) return;
+    int c = idx & 31;
+    int d = (idx >> 5) % H_kv;
+    int bt = (idx >> 5) / H_kv;
+    int Dc = (2 * H_kv) * DH32;
+    int src0 = bt * Dc + (2 * d) * DH32 + c;
+    int src1 = src0 + DH32;
+    float g0r = d_full_r[src0], g0i = d_full_i[src0];
+    float g1r = d_full_r[src1], g1i = d_full_i[src1];
+    if (chiral) { d_kvr[idx] = g0r + g1i; d_kvi[idx] = g0i - g1r; }
+    else        { d_kvr[idx] = g0r + g1r; d_kvi[idx] = g0i + g1i; }
+}
+
+extern "C" __global__ void cx_loc_rot32_gqa_fwd(
+    const float *qr, const float *qi, const float *kr, const float *ki,
+    const float *omega_kv,
+    float *qrr, float *qri, float *krr, float *kri,
+    int B, int T, int H
+) {
+    int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    int total = B * T * H * DH32;
+    if (idx >= total) return;
+    int c = idx & 31;
+    int h = (idx >> 5) % H;
+    int t = ((idx >> 5) / H) % T;
+    float th = omega_kv[(h >> 1) * DH32 + c] * (float)t;
+    float cs = cosf(th), sn = sinf(th);
+    float q0r = qr[idx], q0i = qi[idx], k0r = kr[idx], k0i = ki[idx];
+    qrr[idx] = cs * q0r + sn * q0i; qri[idx] = cs * q0i - sn * q0r;
+    krr[idx] = cs * k0r + sn * k0i; kri[idx] = cs * k0i - sn * k0r;
+}
+
+extern "C" __global__ void cx_loc_rot32_gqa_bwd(
+    const float *qrr, const float *qri, const float *krr, const float *kri,
+    const float *omega_kv,
+    const float *dqrr, const float *dqri, const float *dkrr, const float *dkri,
+    float *dqr, float *dqi, float *dkr, float *dki, float *domega_kv,
+    int B, int T, int H
+) {
+    int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    int total = B * T * H * DH32;
+    if (idx >= total) return;
+    int c = idx & 31;
+    int h = (idx >> 5) % H;
+    int t = ((idx >> 5) / H) % T;
+    float tf = (float)t;
+    float th = omega_kv[(h >> 1) * DH32 + c] * tf;
+    float cs = cosf(th), sn = sinf(th);
+    float gqr = dqrr[idx], gqi = dqri[idx], gkr = dkrr[idx], gki = dkri[idx];
+    dqr[idx] += cs * gqr - sn * gqi; dqi[idx] += sn * gqr + cs * gqi;
+    dkr[idx] += cs * gkr - sn * gki; dki[idx] += sn * gkr + cs * gki;
+    float dth = (gqr * qri[idx] - gqi * qrr[idx]) + (gkr * kri[idx] - gki * krr[idx]);
+    atomicAdd(&domega_kv[(h >> 1) * DH32 + c], tf * dth);
+}
+
+extern "C" __global__ void cx_povm_boltz32_fwd(
+    const float *qrr, const float *qri,
+    const float *krr, const float *kri,
+    const float *vr,  const float *vi,
+    const float *G_cum,
+    const float *raw_beta,
+    const float *raw_gamma,
+    const float *gain,
+    const float *raw_sink,
+    const float *kappa_x,
+    const float *kappa_y,
+    float *yr, float *yi,
+    float *loc_yr, float *loc_yi,
+    float *povm_st,
+    int B, int T, int H, int loc_w
+) {
+    int n_tb = (T + LOC_TQ - 1) / LOC_TQ;
+    int b = blockIdx.x / n_tb, tb = blockIdx.x % n_tb, d = blockIdx.y;
+    int tx = threadIdx.x, w = tx >> 5, c = tx & 31;
+    int H_kv = H >> 1, Dc = H * DH32;
+    int h1 = 2 * d, h2 = h1 + 1;
+
+    int t_lo = tb * LOC_TQ;
+    int t_hi = (t_lo + LOC_TQ - 1 < T - 1) ? (t_lo + LOC_TQ - 1) : (T - 1);
+    int t = t_lo + w, valid_t = (t < T);
+    int off_t1 = valid_t ? ((b * T + t) * Dc + h1 * DH32 + c) : 0;
+    int off_t2 = valid_t ? ((b * T + t) * Dc + h2 * DH32 + c) : 0;
+    int idx_td = valid_t ? ((b * T + t) * H_kv + d) : 0;
+
+    float q1r = valid_t ? qrr[off_t1] : 0.0f, q1i = valid_t ? qri[off_t1] : 0.0f;
+    float q2r = valid_t ? qrr[off_t2] : 0.0f, q2i = valid_t ? qri[off_t2] : 0.0f;
+    float beta1 = softplusf(raw_beta[h1]), beta2 = softplusf(raw_beta[h2]);
+    float beta12 = sqrtf(beta1 * beta2);
+    float gamma = 0.05f * softplusf(raw_gamma[d]);
+    float gn1 = gain[h1], gn2 = gain[h2];
+    float kx = kappa_x[d], ky = kappa_y[d];
+    float G_t = (G_cum && valid_t) ? G_cum[idx_td] : 0.0f;
+
+    __shared__ float skr1[LOC_BK][DH32], ski1[LOC_BK][DH32], skr2[LOC_BK][DH32], ski2[LOC_BK][DH32];
+    __shared__ float svr1[LOC_BK][DH32], svi1[LOC_BK][DH32], svr2[LOC_BK][DH32], svi2[LOC_BK][DH32];
+    __shared__ float sG[LOC_BK];
+
+    double m_val = raw_sink ? fmax((double)raw_sink[h1], (double)raw_sink[h2]) : -1e30;
+    SltHerm2Dev Z = {0.0, 0.0, 0.0, 0.0};
+    if (raw_sink) {
+        Z.m11 = exp((double)raw_sink[h1] - m_val);
+        Z.m22 = exp((double)raw_sink[h2] - m_val);
+    }
+    float M11_1r = 0.0f, M11_1i = 0.0f, M11_2r = 0.0f, M11_2i = 0.0f;
+    float M22_1r = 0.0f, M22_1i = 0.0f, M22_2r = 0.0f, M22_2i = 0.0f;
+    float Mxr_1r = 0.0f, Mxr_1i = 0.0f, Mxr_2r = 0.0f, Mxr_2i = 0.0f;
+    float Mxi_1r = 0.0f, Mxi_1i = 0.0f, Mxi_2r = 0.0f, Mxi_2i = 0.0f;
+
+    int j_start = (t_lo - loc_w + 1 > 0) ? (t_lo - loc_w + 1) : 0;
+    for (int j0 = j_start; j0 <= t_hi; j0 += LOC_BK) {
+        int klim = (t_hi - j0 + 1 < LOC_BK) ? (t_hi - j0 + 1) : LOC_BK;
+        #pragma unroll
+        for (int m = 0; m < 4; m++) {
+            int k = w + m * 8;
+            if (k < klim) {
+                int oj1 = (b * T + (j0 + k)) * Dc + h1 * DH32 + c;
+                int oj2 = oj1 + DH32;
+                skr1[k][c] = krr[oj1]; ski1[k][c] = kri[oj1];
+                skr2[k][c] = krr[oj2]; ski2[k][c] = kri[oj2];
+                svr1[k][c] = vr[oj1];  svi1[k][c] = vi[oj1];
+                svr2[k][c] = vr[oj2];  svi2[k][c] = vi[oj2];
+                if (c == 0) sG[k] = G_cum ? G_cum[(b * T + (j0 + k)) * H_kv + d] : 0.0f;
+            }
+        }
+        __syncthreads();
+
+        if (valid_t) {
+            int j_min = (t - loc_w + 1 > j0) ? (t - loc_w + 1) : j0;
+            int j_max = (t < j0 + klim - 1) ? t : (j0 + klim - 1);
+            for (int j = j_min; j <= j_max; j++) {
+                int k = j - j0;
+                float k1r = skr1[k][c], k1i = ski1[k][c], k2r = skr2[k][c], k2i = ski2[k][c];
+                float s11 = warp_sum32(q1r * k1r + q1i * k1i);
+                float s22 = warp_sum32(q2r * k2r + q2i * k2i);
+                float c12 = warp_sum32(q1r * k2r + q1i * k2i);
+                float c21 = warp_sum32(q2r * k1r + q2i * k1i);
+                double pen = G_cum ? (double)(G_t - sG[k]) : (double)gamma * (double)(t - j);
+                double l11 = (double)beta1 * (double)s11, l22 = (double)beta2 * (double)s22;
+                double h0 = 0.5 * (l11 + l22) - pen;
+                double hx = 0.5 * (double)beta12 * (double)kx * ((double)c12 + (double)c21);
+                double hy = 0.5 * (double)beta12 * (double)ky * ((double)c12 - (double)c21);
+                double hz = 0.5 * (l11 - l22);
+                double rh = sqrt(hx * hx + hy * hy + hz * hz);
+                double r_til = (rh > 3.0) ? (3.0 + tanh(rh - 3.0)) : rh;
+                double xi_sc = (rh > 3.0) ? (r_til / rh) : 1.0;
+
+                double m_new = fmax(m_val, h0 + r_til);
+                double e_old = exp(m_val - m_new);
+                double e0 = exp(h0 - m_new), ch = cosh(r_til), shc = slt_sinch_dev(r_til);
+                double w11  = e0 * (ch + shc * xi_sc * hz);
+                double w22  = e0 * (ch - shc * xi_sc * hz);
+                double w12r = e0 * shc * xi_sc * hx;
+                double w12i = -e0 * shc * xi_sc * hy;
+
+                Z.m11  = Z.m11  * e_old + w11;
+                Z.m22  = Z.m22  * e_old + w22;
+                Z.m12r = Z.m12r * e_old + w12r;
+                Z.m12i = Z.m12i * e_old + w12i;
+
+                float eo = (float)e_old;
+                float fw11 = (float)w11, fw22 = (float)w22, fwxr = (float)w12r, fwxi = (float)w12i;
+                float v1r = svr1[k][c], v1i = svi1[k][c], v2r = svr2[k][c], v2i = svi2[k][c];
+                M11_1r = fmaf(fw11, v1r, M11_1r * eo); M11_1i = fmaf(fw11, v1i, M11_1i * eo);
+                M11_2r = fmaf(fw11, v2r, M11_2r * eo); M11_2i = fmaf(fw11, v2i, M11_2i * eo);
+                M22_1r = fmaf(fw22, v1r, M22_1r * eo); M22_1i = fmaf(fw22, v1i, M22_1i * eo);
+                M22_2r = fmaf(fw22, v2r, M22_2r * eo); M22_2i = fmaf(fw22, v2i, M22_2i * eo);
+                Mxr_1r = fmaf(fwxr, v1r, Mxr_1r * eo); Mxr_1i = fmaf(fwxr, v1i, Mxr_1i * eo);
+                Mxr_2r = fmaf(fwxr, v2r, Mxr_2r * eo); Mxr_2i = fmaf(fwxr, v2i, Mxr_2i * eo);
+                Mxi_1r = fmaf(fwxi, v1r, Mxi_1r * eo); Mxi_1i = fmaf(fwxi, v1i, Mxi_1i * eo);
+                Mxi_2r = fmaf(fwxi, v2r, Mxi_2r * eo); Mxi_2i = fmaf(fwxi, v2i, Mxi_2i * eo);
+                m_val = m_new;
+            }
+        }
+        __syncthreads();
+    }
+
+    if (valid_t) {
+        SltHerm2Dev S = slt_herm2_inv_sqrt_dev(Z);
+        if (c == 0) {
+            int pst = idx_td * 5;
+            povm_st[pst + 0] = (float)m_val;
+            povm_st[pst + 1] = (float)S.m11;
+            povm_st[pst + 2] = (float)S.m22;
+            povm_st[pst + 3] = (float)S.m12r;
+            povm_st[pst + 4] = (float)S.m12i;
+        }
+        float s11 = (float)S.m11, s22 = (float)S.m22, s12r = (float)S.m12r, s12i = (float)S.m12i;
+        float wu11_r = s11 * M11_1r + (s12r * M11_2r - s12i * M11_2i);
+        float wu11_i = s11 * M11_1i + (s12r * M11_2i + s12i * M11_2r);
+        float w12v1_r = Mxr_1r - Mxi_1i, w12v1_i = Mxr_1i + Mxi_1r;
+        float w12v2_r = Mxr_2r - Mxi_2i, w12v2_i = Mxr_2i + Mxi_2r;
+        float wu12_r = (s12r * w12v1_r + s12i * w12v1_i) + s22 * w12v2_r;
+        float wu12_i = (s12r * w12v1_i - s12i * w12v1_r) + s22 * w12v2_i;
+
+        float w21v1_r = Mxr_1r + Mxi_1i, w21v1_i = Mxr_1i - Mxi_1r;
+        float w21v2_r = Mxr_2r + Mxi_2i, w21v2_i = Mxr_2i - Mxi_2r;
+        float wu21_r = s11 * w21v1_r + (s12r * w21v2_r - s12i * w21v2_i);
+        float wu21_i = s11 * w21v1_i + (s12r * w21v2_i + s12i * w21v2_r);
+        float wu22_r = (s12r * M22_1r + s12i * M22_1i) + s22 * M22_2r;
+        float wu22_i = (s12r * M22_1i - s12i * M22_1r) + s22 * M22_2i;
+
+        float qm1_r = wu11_r + wu12_r, qm1_i = wu11_i + wu12_i;
+        float qm2_r = wu21_r + wu22_r, qm2_i = wu21_i + wu22_i;
+        float o1_r = s11 * qm1_r + (s12r * qm2_r - s12i * qm2_i);
+        float o1_i = s11 * qm1_i + (s12r * qm2_i + s12i * qm2_r);
+        float o2_r = (s12r * qm1_r + s12i * qm1_i) + s22 * qm2_r;
+        float o2_i = (s12r * qm1_i - s12i * qm1_r) + s22 * qm2_i;
+
+        loc_yr[off_t1] = o1_r; loc_yi[off_t1] = o1_i;
+        loc_yr[off_t2] = o2_r; loc_yi[off_t2] = o2_i;
+        yr[off_t1] += gn1 * o1_r; yi[off_t1] += gn1 * o1_i;
+        yr[off_t2] += gn2 * o2_r; yi[off_t2] += gn2 * o2_i;
+    }
+}
+
+extern "C" __global__ void cx_povm_boltz32_bwd_q(
+    const float *qrr, const float *qri,
+    const float *krr, const float *kri,
+    const float *vr,  const float *vi,
+    const float *G_cum,
+    const float *loc_yr, const float *loc_yi,
+    const float *povm_st,
+    const float *raw_beta, const float *raw_gamma, const float *gain, const float *raw_sink,
+    const float *kappa_x, const float *kappa_y,
+    const float *dyr, const float *dyi,
+    float *dqrr, float *dqri,
+    float *povm_zbar,
+    float *dG_cum,
+    float *d_raw_beta, float *d_raw_gamma, float *d_gain, float *d_raw_sink,
+    float *d_kappa_x, float *d_kappa_y,
+    int B, int T, int H, int loc_w
+) {
+    int n_tb = (T + LOC_TQ - 1) / LOC_TQ;
+    int b = blockIdx.x / n_tb, tb = blockIdx.x % n_tb, d = blockIdx.y;
+    int tx = threadIdx.x, w = tx >> 5, c = tx & 31;
+    int H_kv = H >> 1, Dc = H * DH32;
+    int h1 = 2 * d, h2 = h1 + 1;
+
+    int t_lo = tb * LOC_TQ;
+    int t_hi = (t_lo + LOC_TQ - 1 < T - 1) ? (t_lo + LOC_TQ - 1) : (T - 1);
+    int t = t_lo + w, valid_t = (t < T);
+    int off_t1 = valid_t ? ((b * T + t) * Dc + h1 * DH32 + c) : 0;
+    int off_t2 = valid_t ? ((b * T + t) * Dc + h2 * DH32 + c) : 0;
+    int idx_td = valid_t ? ((b * T + t) * H_kv + d) : 0;
+
+    float q1r = valid_t ? qrr[off_t1] : 0.0f, q1i = valid_t ? qri[off_t1] : 0.0f;
+    float q2r = valid_t ? qrr[off_t2] : 0.0f, q2i = valid_t ? qri[off_t2] : 0.0f;
+    float dy1r = valid_t ? dyr[off_t1] : 0.0f, dy1i = valid_t ? dyi[off_t1] : 0.0f;
+    float dy2r = valid_t ? dyr[off_t2] : 0.0f, dy2i = valid_t ? dyi[off_t2] : 0.0f;
+
+    float rb1 = raw_beta[h1], rb2 = raw_beta[h2], rg = raw_gamma[d];
+    float beta1 = softplusf(rb1), beta2 = softplusf(rb2), beta12 = sqrtf(beta1 * beta2);
+    float gamma = 0.05f * softplusf(rg);
+    float gn1 = gain[h1], gn2 = gain[h2];
+    float kx = kappa_x[d], ky = kappa_y[d];
+    float g1r = gn1 * dy1r, g1i = gn1 * dy1i, g2r = gn2 * dy2r, g2i = gn2 * dy2i;
+
+    float dgn1_t = valid_t ? warp_sum32(dy1r * loc_yr[off_t1] + dy1i * loc_yi[off_t1]) : 0.0f;
+    float dgn2_t = valid_t ? warp_sum32(dy2r * loc_yr[off_t2] + dy2i * loc_yi[off_t2]) : 0.0f;
+
+    double m_i = valid_t ? povm_st[idx_td * 5 + 0] : 0.0;
+    SltHerm2Dev S = {1.0, 1.0, 0.0, 0.0};
+    if (valid_t) {
+        S.m11  = povm_st[idx_td * 5 + 1];
+        S.m22  = povm_st[idx_td * 5 + 2];
+        S.m12r = povm_st[idx_td * 5 + 3];
+        S.m12i = povm_st[idx_td * 5 + 4];
+    }
+    float G_t = (G_cum && valid_t) ? G_cum[idx_td] : 0.0f;
+
+    __shared__ float skr1[LOC_BK][DH32], ski1[LOC_BK][DH32], skr2[LOC_BK][DH32], ski2[LOC_BK][DH32];
+    __shared__ float svr1[LOC_BK][DH32], svi1[LOC_BK][DH32], svr2[LOC_BK][DH32], svi2[LOC_BK][DH32];
+    __shared__ float sG[LOC_BK];
+    __shared__ float s_red[9][LOC_TQ];
+
+    int j_start = (t_lo - loc_w + 1 > 0) ? (t_lo - loc_w + 1) : 0;
+
+    SltHerm2Dev R = {0.0, 0.0, 0.0, 0.0};
+    for (int j0 = j_start; j0 <= t_hi; j0 += LOC_BK) {
+        int klim = (t_hi - j0 + 1 < LOC_BK) ? (t_hi - j0 + 1) : LOC_BK;
+        #pragma unroll
+        for (int m = 0; m < 4; m++) {
+            int k = w + m * 8;
+            if (k < klim) {
+                int oj1 = (b * T + (j0 + k)) * Dc + h1 * DH32 + c;
+                int oj2 = oj1 + DH32;
+                skr1[k][c] = krr[oj1]; ski1[k][c] = kri[oj1];
+                skr2[k][c] = krr[oj2]; ski2[k][c] = kri[oj2];
+                svr1[k][c] = vr[oj1];  svi1[k][c] = vi[oj1];
+                svr2[k][c] = vr[oj2];  svi2[k][c] = vi[oj2];
+                if (c == 0) sG[k] = G_cum ? G_cum[(b * T + (j0 + k)) * H_kv + d] : 0.0f;
+            }
+        }
+        __syncthreads();
+        if (valid_t) {
+            int j_min = (t - loc_w + 1 > j0) ? (t - loc_w + 1) : j0;
+            int j_max = (t < j0 + klim - 1) ? t : (j0 + klim - 1);
+            for (int j = j_min; j <= j_max; j++) {
+                int k = j - j0;
+                float s11 = warp_sum32(q1r * skr1[k][c] + q1i * ski1[k][c]);
+                float s22 = warp_sum32(q2r * skr2[k][c] + q2i * ski2[k][c]);
+                float c12 = warp_sum32(q1r * skr2[k][c] + q1i * ski2[k][c]);
+                float c21 = warp_sum32(q2r * skr1[k][c] + q2i * ski1[k][c]);
+                float v1r = svr1[k][c], v1i = svi1[k][c], v2r = svr2[k][c], v2i = svi2[k][c];
+                float gv11  = warp_sum32(g1r * v1r + g1i * v1i);
+                float gv22  = warp_sum32(g2r * v2r + g2i * v2i);
+                float gv12r = warp_sum32(g1r * v2r + g1i * v2i);
+                float gv21r = warp_sum32(g2r * v1r + g2i * v1i);
+                float gv12i = warp_sum32(g1i * v2r - g1r * v2i);
+                float gv21i = warp_sum32(g2i * v1r - g2r * v1i);
+                double pen = G_cum ? (double)(G_t - sG[k]) : (double)gamma * (double)(t - j);
+                double l11 = (double)beta1 * s11, l22 = (double)beta2 * s22;
+                double h0 = 0.5 * (l11 + l22) - pen;
+                double hx = 0.5 * (double)beta12 * kx * (c12 + c21);
+                double hy = 0.5 * (double)beta12 * ky * (c12 - c21);
+                double hz = 0.5 * (l11 - l22);
+                double rh = sqrt(hx * hx + hy * hy + hz * hz);
+                double r_til = (rh > 3.0) ? (3.0 + tanh(rh - 3.0)) : rh;
+                double xi_sc = (rh > 3.0) ? (r_til / rh) : 1.0;
+                double e0 = exp(h0 - m_i), ch = cosh(r_til), shc = slt_sinch_dev(r_til);
+                SltHerm2Dev W = {e0 * (ch + shc * xi_sc * hz), e0 * (ch - shc * xi_sc * hz),
+                                 e0 * shc * xi_sc * hx, -e0 * shc * xi_sc * hy};
+                SltHerm2Dev Abar = {gv11, gv22, 0.5 * ((double)gv12r + gv21r), 0.5 * ((double)gv12i - gv21i)};
+                SltHerm2Dev Rt = slt_herm2_sym_triple_dev(W, S, Abar);
+                R.m11 += Rt.m11; R.m22 += Rt.m22; R.m12r += Rt.m12r; R.m12i += Rt.m12i;
+            }
+        }
+        __syncthreads();
+    }
+
+    SltHerm2Dev Zbar = {0.0, 0.0, 0.0, 0.0};
+    if (valid_t) {
+        SltHerm2Dev X = slt_herm2_sylvester_dev(S, R);
+        SltHerm2Dev Bm = slt_herm2_sandwich_dev(S, X);
+        SltHerm2Dev Zp = slt_herm2_sandwich_dev(S, Bm);
+        Zbar.m11  = -Zp.m11;
+        Zbar.m22  = -Zp.m22;
+        Zbar.m12r = -Zp.m12r;
+        Zbar.m12i = -Zp.m12i;
+        if (c == 0) {
+            int zb = idx_td * 4;
+            povm_zbar[zb + 0] = (float)Zbar.m11;
+            povm_zbar[zb + 1] = (float)Zbar.m22;
+            povm_zbar[zb + 2] = (float)Zbar.m12r;
+            povm_zbar[zb + 3] = (float)Zbar.m12i;
+        }
+    }
+
+    float dq1r_acc = 0.0f, dq1i_acc = 0.0f, dq2r_acc = 0.0f, dq2i_acc = 0.0f;
+    double db1_acc = 0.0, db2_acc = 0.0, dgam_acc = 0.0, dGt_acc = 0.0, dkx_acc = 0.0, dky_acc = 0.0;
+
+    for (int j0 = j_start; j0 <= t_hi; j0 += LOC_BK) {
+        int klim = (t_hi - j0 + 1 < LOC_BK) ? (t_hi - j0 + 1) : LOC_BK;
+        #pragma unroll
+        for (int m = 0; m < 4; m++) {
+            int k = w + m * 8;
+            if (k < klim) {
+                int oj1 = (b * T + (j0 + k)) * Dc + h1 * DH32 + c;
+                int oj2 = oj1 + DH32;
+                skr1[k][c] = krr[oj1]; ski1[k][c] = kri[oj1];
+                skr2[k][c] = krr[oj2]; ski2[k][c] = kri[oj2];
+                svr1[k][c] = vr[oj1];  svi1[k][c] = vi[oj1];
+                svr2[k][c] = vr[oj2];  svi2[k][c] = vi[oj2];
+                if (c == 0) sG[k] = G_cum ? G_cum[(b * T + (j0 + k)) * H_kv + d] : 0.0f;
+            }
+        }
+        __syncthreads();
+        if (valid_t && !(t == 0 && !raw_sink)) {
+            int j_min = (t - loc_w + 1 > j0) ? (t - loc_w + 1) : j0;
+            int j_max = (t < j0 + klim - 1) ? t : (j0 + klim - 1);
+            for (int j = j_min; j <= j_max; j++) {
+                int k = j - j0;
+                float k1r = skr1[k][c], k1i = ski1[k][c], k2r = skr2[k][c], k2i = ski2[k][c];
+                float s11 = warp_sum32(q1r * k1r + q1i * k1i);
+                float s22 = warp_sum32(q2r * k2r + q2i * k2i);
+                float c12 = warp_sum32(q1r * k2r + q1i * k2i);
+                float c21 = warp_sum32(q2r * k1r + q2i * k1i);
+                float v1r = svr1[k][c], v1i = svi1[k][c], v2r = svr2[k][c], v2i = svi2[k][c];
+                float gv11  = warp_sum32(g1r * v1r + g1i * v1i);
+                float gv22  = warp_sum32(g2r * v2r + g2i * v2i);
+                float gv12r = warp_sum32(g1r * v2r + g1i * v2i);
+                float gv21r = warp_sum32(g2r * v1r + g2i * v1i);
+                float gv12i = warp_sum32(g1i * v2r - g1r * v2i);
+                float gv21i = warp_sum32(g2i * v1r - g2r * v1i);
+
+                double del = (double)(t - j);
+                double pen = G_cum ? (double)(G_t - sG[k]) : (double)gamma * del;
+                double l11 = (double)beta1 * s11, l22 = (double)beta2 * s22;
+                double h0 = 0.5 * (l11 + l22) - pen;
+                double hx = 0.5 * (double)beta12 * kx * (c12 + c21);
+                double hy = 0.5 * (double)beta12 * ky * (c12 - c21);
+                double hz = 0.5 * (l11 - l22);
+                double rh = sqrt(hx * hx + hy * hy + hz * hz);
+                double r_til = rh, xi_sc = 1.0, dphi = 1.0;
+                if (rh > 3.0) {
+                    double th = tanh(rh - 3.0);
+                    r_til = 3.0 + th; xi_sc = r_til / rh; dphi = 1.0 - th * th;
+                }
+                double thx = xi_sc * hx, thy = xi_sc * hy, thz = xi_sc * hz;
+                double e0 = exp(h0 - m_i), ch = cosh(r_til), shc = slt_sinch_dev(r_til);
+                double u0 = e0 * ch, ux = e0 * shc * thx, uy = e0 * shc * thy, uz = e0 * shc * thz;
+
+                SltHerm2Dev Abar = {gv11, gv22, 0.5 * ((double)gv12r + gv21r), 0.5 * ((double)gv12i - gv21i)};
+                SltHerm2Dev SA = slt_herm2_sandwich_dev(S, Abar);
+                double wb11 = SA.m11 + Zbar.m11, wb22 = SA.m22 + Zbar.m22;
+                double wb12r = SA.m12r + Zbar.m12r, wb12i = SA.m12i + Zbar.m12i;
+
+                double gu0 = wb11 + wb22, gux = 2.0 * wb12r, guy = -2.0 * wb12i, guz = wb11 - wb22;
+                double gh0 = gu0 * u0 + gux * ux + guy * uy + guz * uz;
+                double radial = gu0 * shc + (gux * thx + guy * thy + guz * thz) * slt_psih_dev(r_til);
+                double gthx = e0 * (shc * gux + radial * thx);
+                double gthy = e0 * (shc * guy + radial * thy);
+                double gthz = e0 * (shc * guz + radial * thz);
+                double ghx = gthx, ghy = gthy, ghz = gthz;
+                if (rh > 3.0) {
+                    double cr = ((dphi - xi_sc) / (rh * rh)) * (gthx * hx + gthy * hy + gthz * hz);
+                    ghx = xi_sc * gthx + cr * hx;
+                    ghy = xi_sc * gthy + cr * hy;
+                    ghz = xi_sc * gthz + cr * hz;
+                }
+
+                double gl11 = 0.5 * (gh0 + ghz), gl22 = 0.5 * (gh0 - ghz);
+                double gpen = -gh0;
+                if (G_cum) dGt_acc += gpen; else dgam_acc += gpen * del;
+                dkx_acc += ghx * 0.5 * (double)beta12 * ((double)c12 + c21);
+                dky_acc += ghy * 0.5 * (double)beta12 * ((double)c12 - c21);
+                float gc12 = (float)(0.5 * (double)beta12 * (kx * ghx + ky * ghy));
+                float gc21 = (float)(0.5 * (double)beta12 * (kx * ghx - ky * ghy));
+                double gb12 = 0.5 * (ghx * kx * ((double)c12 + c21) + ghy * ky * ((double)c12 - c21));
+                db1_acc += gl11 * s11 + gb12 * 0.5 * sqrt((double)beta2 / fmax((double)beta1, 1e-30));
+                db2_acc += gl22 * s22 + gb12 * 0.5 * sqrt((double)beta1 / fmax((double)beta2, 1e-30));
+
+                float gs11 = (float)((double)beta1 * gl11), gs22 = (float)((double)beta2 * gl22);
+                dq1r_acc += gs11 * k1r + gc12 * k2r; dq1i_acc += gs11 * k1i + gc12 * k2i;
+                dq2r_acc += gc21 * k1r + gs22 * k2r; dq2i_acc += gc21 * k1i + gs22 * k2i;
+            }
+        }
+        __syncthreads();
+    }
+
+    if (valid_t) {
+        dqrr[off_t1] = dq1r_acc; dqri[off_t1] = dq1i_acc;
+        dqrr[off_t2] = dq2r_acc; dqri[off_t2] = dq2i_acc;
+    }
+    if (c == 0) {
+        s_red[0][w] = valid_t ? dgn1_t : 0.0f;
+        s_red[1][w] = valid_t ? dgn2_t : 0.0f;
+        s_red[2][w] = valid_t ? (float)db1_acc : 0.0f;
+        s_red[3][w] = valid_t ? (float)db2_acc : 0.0f;
+        s_red[4][w] = valid_t ? (float)dgam_acc : 0.0f;
+        s_red[5][w] = (valid_t && raw_sink) ? (float)(exp((double)raw_sink[h1] - m_i) * Zbar.m11) : 0.0f;
+        s_red[6][w] = (valid_t && raw_sink) ? (float)(exp((double)raw_sink[h2] - m_i) * Zbar.m22) : 0.0f;
+        s_red[7][w] = valid_t ? (float)dkx_acc : 0.0f;
+        s_red[8][w] = valid_t ? (float)dky_acc : 0.0f;
+        if (G_cum && valid_t) dG_cum[idx_td] = (float)dGt_acc;
+    }
+    __syncthreads();
+    if (tx == 0) {
+        float acc[9] = {0};
+        for (int i = 0; i < LOC_TQ; i++)
+            for (int q = 0; q < 9; q++) acc[q] += s_red[q][i];
+        atomicAdd(&d_gain[h1],     acc[0]);
+        atomicAdd(&d_gain[h2],     acc[1]);
+        atomicAdd(&d_raw_beta[h1], acc[2] * sigmoidf_dev(rb1));
+        atomicAdd(&d_raw_beta[h2], acc[3] * sigmoidf_dev(rb2));
+        if (!G_cum) atomicAdd(&d_raw_gamma[d], acc[4] * 0.05f * sigmoidf_dev(rg));
+        if (raw_sink && d_raw_sink) {
+            atomicAdd(&d_raw_sink[h1], acc[5]);
+            atomicAdd(&d_raw_sink[h2], acc[6]);
+        }
+        atomicAdd(&d_kappa_x[d], acc[7]);
+        atomicAdd(&d_kappa_y[d], acc[8]);
+    }
+}
+
+extern "C" __global__ void cx_povm_boltz32_bwd_kv(
+    const float *qrr, const float *qri,
+    const float *krr, const float *kri,
+    const float *vr,  const float *vi,
+    const float *G_cum,
+    const float *povm_st, const float *povm_zbar,
+    const float *raw_beta, const float *raw_gamma, const float *gain, const float *raw_sink,
+    const float *kappa_x, const float *kappa_y,
+    const float *dyr, const float *dyi,
+    float *dkrr, float *dkri,
+    float *dvr,  float *dvi,
+    float *dG_cum,
+    int B, int T, int H, int loc_w
+) {
+    int n_tb = (T + LOC_TQ - 1) / LOC_TQ;
+    int b = blockIdx.x / n_tb, tb = blockIdx.x % n_tb, d = blockIdx.y;
+    int tx = threadIdx.x, w = tx >> 5, c = tx & 31;
+    int H_kv = H >> 1, Dc = H * DH32;
+    int h1 = 2 * d, h2 = h1 + 1;
+
+    int j_lo = tb * LOC_TQ;
+    int j_hi = (j_lo + LOC_TQ - 1 < T - 1) ? (j_lo + LOC_TQ - 1) : (T - 1);
+    int j = j_lo + w, valid_j = (j < T);
+    int off_j1 = valid_j ? ((b * T + j) * Dc + h1 * DH32 + c) : 0;
+    int off_j2 = valid_j ? ((b * T + j) * Dc + h2 * DH32 + c) : 0;
+    int idx_jd = valid_j ? ((b * T + j) * H_kv + d) : 0;
+
+    float k1r = valid_j ? krr[off_j1] : 0.0f, k1i = valid_j ? kri[off_j1] : 0.0f;
+    float k2r = valid_j ? krr[off_j2] : 0.0f, k2i = valid_j ? kri[off_j2] : 0.0f;
+    float v1r = valid_j ? vr[off_j1]  : 0.0f, v1i = valid_j ? vi[off_j1]  : 0.0f;
+    float v2r = valid_j ? vr[off_j2]  : 0.0f, v2i = valid_j ? vi[off_j2]  : 0.0f;
+
+    float beta1 = softplusf(raw_beta[h1]), beta2 = softplusf(raw_beta[h2]);
+    float beta12 = sqrtf(beta1 * beta2);
+    float gamma = 0.05f * softplusf(raw_gamma[d]);
+    float gn1 = gain[h1], gn2 = gain[h2];
+    float kx = kappa_x[d], ky = kappa_y[d];
+    float G_j = (G_cum && valid_j) ? G_cum[idx_jd] : 0.0f;
+
+    __shared__ float sqr1[LOC_BK][DH32], sqi1[LOC_BK][DH32], sqr2[LOC_BK][DH32], sqi2[LOC_BK][DH32];
+    __shared__ float sgr1[LOC_BK][DH32], sgi1[LOC_BK][DH32], sgr2[LOC_BK][DH32], sgi2[LOC_BK][DH32];
+    __shared__ float sst[LOC_BK][5], sbz[LOC_BK][4], sG[LOC_BK];
+
+    float dk1r_acc = 0.0f, dk1i_acc = 0.0f, dk2r_acc = 0.0f, dk2i_acc = 0.0f;
+    float dv1r_acc = 0.0f, dv1i_acc = 0.0f, dv2r_acc = 0.0f, dv2i_acc = 0.0f;
+    double dGj_acc = 0.0;
+
+    int t_end = (j_hi + loc_w - 1 < T - 1) ? (j_hi + loc_w - 1) : (T - 1);
+    for (int t0 = j_lo; t0 <= t_end; t0 += LOC_BK) {
+        int klim = (t_end - t0 + 1 < LOC_BK) ? (t_end - t0 + 1) : LOC_BK;
+        #pragma unroll
+        for (int m = 0; m < 4; m++) {
+            int k = w + m * 8;
+            if (k < klim) {
+                int tt = t0 + k;
+                int ot1 = (b * T + tt) * Dc + h1 * DH32 + c;
+                int ot2 = ot1 + DH32;
+                sqr1[k][c] = qrr[ot1]; sqi1[k][c] = qri[ot1];
+                sqr2[k][c] = qrr[ot2]; sqi2[k][c] = qri[ot2];
+                sgr1[k][c] = gn1 * dyr[ot1]; sgi1[k][c] = gn1 * dyi[ot1];
+                sgr2[k][c] = gn2 * dyr[ot2]; sgi2[k][c] = gn2 * dyi[ot2];
+                int itd = (b * T + tt) * H_kv + d;
+                if (c < 5) sst[k][c] = povm_st[itd * 5 + c];
+                if (c < 4) sbz[k][c] = povm_zbar[itd * 4 + c];
+                if (c == 0) sG[k] = G_cum ? G_cum[itd] : 0.0f;
+            }
+        }
+        __syncthreads();
+
+        if (valid_j) {
+            int t_min = (j > t0) ? j : t0;
+            int t_max = (j + loc_w - 1 < t0 + klim - 1) ? (j + loc_w - 1) : (t0 + klim - 1);
+            for (int t = t_min; t <= t_max; t++) {
+                int k = t - t0;
+                float q1r = sqr1[k][c], q1i = sqi1[k][c], q2r = sqr2[k][c], q2i = sqi2[k][c];
+                float g1r = sgr1[k][c], g1i = sgi1[k][c], g2r = sgr2[k][c], g2i = sgi2[k][c];
+                float s11 = warp_sum32(q1r * k1r + q1i * k1i);
+                float s22 = warp_sum32(q2r * k2r + q2i * k2i);
+                float c12 = warp_sum32(q1r * k2r + q1i * k2i);
+                float c21 = warp_sum32(q2r * k1r + q2i * k1i);
+
+                double pen = G_cum ? (double)(sG[k] - G_j) : (double)gamma * (double)(t - j);
+                double l11 = (double)beta1 * s11, l22 = (double)beta2 * s22;
+                double h0 = 0.5 * (l11 + l22) - pen;
+                double hx = 0.5 * (double)beta12 * kx * (c12 + c21);
+                double hy = 0.5 * (double)beta12 * ky * (c12 - c21);
+                double hz = 0.5 * (l11 - l22);
+                double rh = sqrt(hx * hx + hy * hy + hz * hz);
+                double r_til = rh, xi_sc = 1.0, dphi = 1.0;
+                if (rh > 3.0) {
+                    double th = tanh(rh - 3.0);
+                    r_til = 3.0 + th; xi_sc = r_til / rh; dphi = 1.0 - th * th;
+                }
+                double thx = xi_sc * hx, thy = xi_sc * hy, thz = xi_sc * hz;
+                double m_i = sst[k][0];
+                SltHerm2Dev S = {sst[k][1], sst[k][2], sst[k][3], sst[k][4]};
+                double e0 = exp(h0 - m_i), ch = cosh(r_til), shc = slt_sinch_dev(r_til);
+                double u0 = e0 * ch, ux = e0 * shc * thx, uy = e0 * shc * thy, uz = e0 * shc * thz;
+                SltHerm2Dev W = {u0 + uz, u0 - uz, ux, -uy};
+                SltHerm2Dev A = slt_herm2_sandwich_dev(S, W);
+
+                dv1r_acc += (float)A.m11 * g1r + ((float)A.m12r * g2r - (float)A.m12i * g2i);
+                dv1i_acc += (float)A.m11 * g1i + ((float)A.m12r * g2i + (float)A.m12i * g2r);
+                dv2r_acc += ((float)A.m12r * g1r + (float)A.m12i * g1i) + (float)A.m22 * g2r;
+                dv2i_acc += ((float)A.m12r * g1i - (float)A.m12i * g1r) + (float)A.m22 * g2i;
+
+                if (t == 0 && !raw_sink) continue;
+
+                float gv11  = warp_sum32(g1r * v1r + g1i * v1i);
+                float gv22  = warp_sum32(g2r * v2r + g2i * v2i);
+                float gv12r = warp_sum32(g1r * v2r + g1i * v2i);
+                float gv21r = warp_sum32(g2r * v1r + g2i * v1i);
+                float gv12i = warp_sum32(g1i * v2r - g1r * v2i);
+                float gv21i = warp_sum32(g2i * v1r - g2r * v1i);
+                SltHerm2Dev Abar = {gv11, gv22, 0.5 * ((double)gv12r + gv21r), 0.5 * ((double)gv12i - gv21i)};
+                SltHerm2Dev SA = slt_herm2_sandwich_dev(S, Abar);
+                double wb11 = SA.m11 + sbz[k][0], wb22 = SA.m22 + sbz[k][1];
+                double wb12r = SA.m12r + sbz[k][2], wb12i = SA.m12i + sbz[k][3];
+
+                double gu0 = wb11 + wb22, gux = 2.0 * wb12r, guy = -2.0 * wb12i, guz = wb11 - wb22;
+                double gh0 = gu0 * u0 + gux * ux + guy * uy + guz * uz;
+                double radial = gu0 * shc + (gux * thx + guy * thy + guz * thz) * slt_psih_dev(r_til);
+                double gthx = e0 * (shc * gux + radial * thx);
+                double gthy = e0 * (shc * guy + radial * thy);
+                double gthz = e0 * (shc * guz + radial * thz);
+                double ghx = gthx, ghy = gthy, ghz = gthz;
+                if (rh > 3.0) {
+                    double cr = ((dphi - xi_sc) / (rh * rh)) * (gthx * hx + gthy * hy + gthz * hz);
+                    ghx = xi_sc * gthx + cr * hx;
+                    ghy = xi_sc * gthy + cr * hy;
+                    ghz = xi_sc * gthz + cr * hz;
+                }
+                double gl11 = 0.5 * (gh0 + ghz), gl22 = 0.5 * (gh0 - ghz);
+                if (G_cum) dGj_acc += gh0;
+
+                float gc12 = (float)(0.5 * (double)beta12 * (kx * ghx + ky * ghy));
+                float gc21 = (float)(0.5 * (double)beta12 * (kx * ghx - ky * ghy));
+                float gs11 = (float)((double)beta1 * gl11), gs22 = (float)((double)beta2 * gl22);
+                dk1r_acc += gs11 * q1r + gc21 * q2r; dk1i_acc += gs11 * q1i + gc21 * q2i;
+                dk2r_acc += gc12 * q1r + gs22 * q2r; dk2i_acc += gc12 * q1i + gs22 * q2i;
+            }
+        }
+        __syncthreads();
+    }
+
+    if (valid_j) {
+        dkrr[off_j1] = dk1r_acc; dkri[off_j1] = dk1i_acc;
+        dkrr[off_j2] = dk2r_acc; dkri[off_j2] = dk2i_acc;
+        dvr[off_j1] += dv1r_acc; dvi[off_j1] += dv1i_acc;
+        dvr[off_j2] += dv2r_acc; dvi[off_j2] += dv2i_acc;
+        if (G_cum && c == 0) dG_cum[idx_jd] += (float)dGj_acc;
+    }
+}
+
+/* =========================================================================
+   SLT P1-B: Single-Sphere Spin+(2*Dc, 1) Conformal Mobius + Rodrigues-Cayley
+   Update & Activation-Free Pure Bilinear FFN (W1, W2, b1, b2, W_lin, W3)
+   ========================================================================= */
+
+__device__ __forceinline__ double warp_sum32_d(double v) {
+    #pragma unroll
+    for (int offset = 16; offset > 0; offset >>= 1)
+        v += __shfl_down_sync(0xffffffff, v, offset);
+    return v;
+}
+
+__device__ __forceinline__ double block_sum_d(double v, double *sm) {
+    int tid = threadIdx.x;
+    int nw = blockDim.x >> 5;
+    v = warp_sum32_d(v);
+    if ((tid & 31) == 0) sm[tid >> 5] = v;
+    __syncthreads();
+    if (tid < 32) {
+        double wv = (tid < nw) ? sm[tid] : 0.0;
+        wv = warp_sum32_d(wv);
+        if (tid == 0) sm[0] = wv;
+    }
+    __syncthreads();
+    double res = sm[0];
+    __syncthreads();
+    return res;
+}
+
+/* Grid: BT, Block: norm_blk (128 or 256) */
+extern "C" __global__ void cx_spin_mobius_step_fwd(
+    const float *zr, const float *zi,
+    const float *fr, const float *fi,
+    const float *spin_par, /* [eta_sub, gamma_g] */
+    float *yr, float *yi,
+    int BT, int Dc
+) {
+    int bt = blockIdx.x;
+    int tid = threadIdx.x;
+    if (bt >= BT) return;
+    int base = bt * Dc;
+
+    const double R_S = sqrt((double)Dc);
+    const double inv_RS = 1.0 / R_S;
+    const double eta = (double)spin_par[0];
+    const double gam_g = (double)spin_par[1];
+    const double b_sc = eta * inv_RS;
+    const double vmax = 0.40;
+    const double inv_vmax2 = 1.0 / (vmax * vmax);
+
+    __shared__ double sm[32];
+
+    double nz2_l = 0.0, zfre_l = 0.0, zfim_l = 0.0;
+    for (int d = tid; d < Dc; d += blockDim.x) {
+        double zrd = (double)zr[base + d], zid = (double)zi[base + d];
+        double frd = (double)fr[base + d], fid = (double)fi[base + d];
+        nz2_l  += zrd * zrd + zid * zid;
+        zfre_l += zrd * frd + zid * fid;
+        zfim_l += zrd * fid - zid * frd;
+    }
+    double nz2   = block_sum_d(nz2_l, sm);
+    double zf_re = block_sum_d(zfre_l, sm);
+    double zf_im = block_sum_d(zfim_l, sm);
+
+    double inv_z = 1.0 / sqrt(fmax(nz2, 1e-24));
+    double alpha = inv_z * b_sc * zf_re;
+    double beta  = inv_z * b_sc * zf_im;
+
+    double rb2_l = 0.0;
+    for (int d = tid; d < Dc; d += blockDim.x) {
+        double bpr = b_sc * (double)fr[base + d] - alpha * inv_z * (double)zr[base + d];
+        double bpi = b_sc * (double)fi[base + d] - alpha * inv_z * (double)zi[base + d];
+        rb2_l += bpr * bpr + bpi * bpi;
+    }
+    double rb2 = block_sum_d(rb2_l, sm);
+
+    double xi = rb2 * inv_vmax2;
+    double eta_p, v2;
+    if (xi < 1e-4) {
+        eta_p = 1.0 - xi * ((1.0 / 3.0) - xi * (2.0 / 15.0));
+        v2 = rb2 * eta_p * eta_p;
+    } else {
+        double x = sqrt(xi);
+        double th = tanh(x);
+        eta_p = th / x;
+        double v = vmax * th;
+        v2 = v * v;
+    }
+    double inv_gp = sqrt(fmax(1.0 - v2, 1e-12));
+
+    double omega_eff = (gam_g * inv_RS) * beta;
+    double u = 0.5 * omega_eff;
+    double inv_1pu2 = 1.0 / (1.0 + u * u);
+    double c_w = (1.0 - u * u) * inv_1pu2;
+    double s_w = (2.0 * u) * inv_1pu2;
+
+    double a_s = inv_gp - eta_p * alpha;
+    double a_b = eta_p;
+    double K1 = c_w * a_s, K2 = s_w * a_s, K3 = c_w * a_b, K4 = s_w * a_b;
+
+    for (int d = tid; d < Dc; d += blockDim.x) {
+        double srd = (double)zr[base + d] * inv_z;
+        double sid = (double)zi[base + d] * inv_z;
+        double brd = (double)fr[base + d] * b_sc;
+        double bid = (double)fi[base + d] * b_sc;
+        yr[base + d] = (float)(R_S * (K1 * srd - K2 * sid + K3 * brd - K4 * bid));
+        yi[base + d] = (float)(R_S * (K1 * sid + K2 * srd + K3 * bid + K4 * brd));
+    }
+}
+
+/* Grid: BT, Block: norm_blk (128 or 256) */
+extern "C" __global__ void cx_spin_mobius_step_bwd(
+    const float *zr, const float *zi,
+    const float *fr, const float *fi,
+    const float *spin_par,
+    const float *dyr, const float *dyi,
+    float *dzr, float *dzi, /* WRITES d(z) */
+    float *dfr, float *dfi, /* WRITES d(f) */
+    float *d_spin_par,      /* atomicAdd onto [d_eta_sub, d_gamma_g] */
+    int BT, int Dc
+) {
+    int bt = blockIdx.x;
+    int tid = threadIdx.x;
+    if (bt >= BT) return;
+    int base = bt * Dc;
+
+    const double R_S = sqrt((double)Dc);
+    const double inv_RS = 1.0 / R_S;
+    const double eta = (double)spin_par[0];
+    const double gam_g = (double)spin_par[1];
+    const double b_sc = eta * inv_RS;
+    const double vmax = 0.40;
+    const double inv_vmax2 = 1.0 / (vmax * vmax);
+
+    __shared__ double sm[32];
+
+    double nz2_l = 0.0, zfre_l = 0.0, zfim_l = 0.0;
+    for (int d = tid; d < Dc; d += blockDim.x) {
+        double zrd = (double)zr[base + d], zid = (double)zi[base + d];
+        double frd = (double)fr[base + d], fid = (double)fi[base + d];
+        nz2_l  += zrd * zrd + zid * zid;
+        zfre_l += zrd * frd + zid * fid;
+        zfim_l += zrd * fid - zid * frd;
+    }
+    double nz2   = block_sum_d(nz2_l, sm);
+    double zf_re = block_sum_d(zfre_l, sm);
+    double zf_im = block_sum_d(zfim_l, sm);
+
+    double inv_z = 1.0 / sqrt(fmax(nz2, 1e-24));
+    double alpha = inv_z * b_sc * zf_re;
+    double beta  = inv_z * b_sc * zf_im;
+
+    double rb2_l = 0.0;
+    for (int d = tid; d < Dc; d += blockDim.x) {
+        double bpr = b_sc * (double)fr[base + d] - alpha * inv_z * (double)zr[base + d];
+        double bpi = b_sc * (double)fi[base + d] - alpha * inv_z * (double)zi[base + d];
+        rb2_l += bpr * bpr + bpi * bpi;
+    }
+    double rb2 = block_sum_d(rb2_l, sm);
+
+    double xi = rb2 * inv_vmax2;
+    double eta_p, v2, deta_drb2, dv2_drb2;
+    if (xi < 1e-4) {
+        eta_p = 1.0 - xi * ((1.0 / 3.0) - xi * (2.0 / 15.0));
+        v2 = rb2 * eta_p * eta_p;
+        deta_drb2 = inv_vmax2 * (-(1.0 / 3.0) + (4.0 / 15.0) * xi);
+        dv2_drb2  = eta_p * eta_p + 2.0 * rb2 * eta_p * deta_drb2;
+    } else {
+        double x = sqrt(xi);
+        double th = tanh(x);
+        double sech2 = 1.0 - th * th;
+        eta_p = th / x;
+        double v = vmax * th;
+        v2 = v * v;
+        deta_drb2 = inv_vmax2 * ((sech2 - eta_p) / (2.0 * xi));
+        dv2_drb2  = eta_p * sech2;
+    }
+    double inv_gp = sqrt(fmax(1.0 - v2, 1e-12));
+    double dinvgp_drb2 = -0.5 * dv2_drb2 / inv_gp;
+
+    double omega_eff = (gam_g * inv_RS) * beta;
+    double u = 0.5 * omega_eff;
+    double inv_1pu2 = 1.0 / (1.0 + u * u);
+    double c_w = (1.0 - u * u) * inv_1pu2;
+    double s_w = (2.0 * u) * inv_1pu2;
+
+    double a_s = inv_gp - eta_p * alpha;
+    double a_b = eta_p;
+    double K1 = c_w * a_s, K2 = s_w * a_s, K3 = c_w * a_b, K4 = s_w * a_b;
+
+    double dK1_l = 0.0, dK2_l = 0.0, dK3_l = 0.0, dK4_l = 0.0;
+    for (int d = tid; d < Dc; d += blockDim.x) {
+        double srd = (double)zr[base + d] * inv_z;
+        double sid = (double)zi[base + d] * inv_z;
+        double brd = (double)fr[base + d] * b_sc;
+        double bid = (double)fi[base + d] * b_sc;
+        double gyrd = R_S * (double)dyr[base + d];
+        double gyid = R_S * (double)dyi[base + d];
+        dK1_l += gyrd * srd + gyid * sid;
+        dK2_l += gyid * srd - gyrd * sid;
+        dK3_l += gyrd * brd + gyid * bid;
+        dK4_l += gyid * brd - gyrd * bid;
+    }
+    double dK1 = block_sum_d(dK1_l, sm);
+    double dK2 = block_sum_d(dK2_l, sm);
+    double dK3 = block_sum_d(dK3_l, sm);
+    double dK4 = block_sum_d(dK4_l, sm);
+
+    double dc_w = dK1 * a_s + dK3 * a_b;
+    double ds_w = dK2 * a_s + dK4 * a_b;
+    double da_s = dK1 * c_w + dK2 * s_w;
+    double da_b = dK3 * c_w + dK4 * s_w;
+
+    double domega = inv_1pu2 * (c_w * ds_w - s_w * dc_w);
+    double dgam_bt = domega * inv_RS * beta;
+    double dbeta = domega * (gam_g * inv_RS);
+
+    double dinv_gp = da_s;
+    double deta_p  = da_b - alpha * da_s;
+    double dalpha  = -eta_p * da_s;
+    double drb2    = deta_p * deta_drb2 + dinv_gp * dinvgp_drb2;
+
+    double sds_l = 0.0, bdf_l = 0.0;
+    for (int d = tid; d < Dc; d += blockDim.x) {
+        double srd = (double)zr[base + d] * inv_z;
+        double sid = (double)zi[base + d] * inv_z;
+        double frd = (double)fr[base + d];
+        double fid = (double)fi[base + d];
+        double brd = frd * b_sc;
+        double bid = fid * b_sc;
+        double bpr = brd - alpha * srd;
+        double bpi = bid - alpha * sid;
+        double gyrd = R_S * (double)dyr[base + d];
+        double gyid = R_S * (double)dyi[base + d];
+
+        double dsr = (K1 * gyrd + K2 * gyid) - 2.0 * drb2 * alpha * bpr + dalpha * brd + dbeta * bid;
+        double dsi = (K1 * gyid - K2 * gyrd) - 2.0 * drb2 * alpha * bpi + dalpha * bid - dbeta * brd;
+        double dbr = (K3 * gyrd + K4 * gyid) + 2.0 * drb2 * bpr + dalpha * srd - dbeta * sid;
+        double dbi = (K3 * gyid - K4 * gyrd) + 2.0 * drb2 * bpi + dalpha * sid + dbeta * srd;
+
+        sds_l += dsr * srd + dsi * sid;
+        bdf_l += dbr * frd + dbi * fid;
+        dfr[base + d] = (float)(b_sc * dbr);
+        dfi[base + d] = (float)(b_sc * dbi);
+    }
+    double s_dot_ds = block_sum_d(sds_l, sm);
+    double b_dot_f  = block_sum_d(bdf_l, sm);
+
+    for (int d = tid; d < Dc; d += blockDim.x) {
+        double srd = (double)zr[base + d] * inv_z;
+        double sid = (double)zi[base + d] * inv_z;
+        double brd = (double)fr[base + d] * b_sc;
+        double bid = (double)fi[base + d] * b_sc;
+        double bpr = brd - alpha * srd;
+        double bpi = bid - alpha * sid;
+        double gyrd = R_S * (double)dyr[base + d];
+        double gyid = R_S * (double)dyi[base + d];
+
+        double dsr = (K1 * gyrd + K2 * gyid) - 2.0 * drb2 * alpha * bpr + dalpha * brd + dbeta * bid;
+        double dsi = (K1 * gyid - K2 * gyrd) - 2.0 * drb2 * alpha * bpi + dalpha * bid - dbeta * brd;
+        dzr[base + d] = (float)(inv_z * (dsr - s_dot_ds * srd));
+        dzi[base + d] = (float)(inv_z * (dsi - s_dot_ds * sid));
+    }
+
+    if (tid == 0) {
+        atomicAdd(&d_spin_par[0], (float)(inv_RS * b_dot_f));
+        atomicAdd(&d_spin_par[1], (float)dgam_bt);
+    }
+}
+
+extern "C" __global__ void cx_bilin_hadamard_fwd(
+    const float *u0r, const float *u0i,
+    const float *v0r, const float *v0i,
+    const float *b1r, const float *b1i,
+    const float *b2r, const float *b2i,
+    float *sr, float *si,
+    int BT, int F
+) {
+    int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    int total = BT * F;
+    if (idx >= total) return;
+    int f = idx % F;
+    float ur = u0r[idx] + b1r[f], ui = u0i[idx] + b1i[f];
+    float vr = v0r[idx] + b2r[f], vi = v0i[idx] + b2i[f];
+    sr[idx] = ur * vr;
+    si[idx] = ui * vi;
+}
+
+extern "C" __global__ void cx_bilin_hadamard_bwd(
+    const float *u0r, const float *u0i,
+    const float *v0r, const float *v0i,
+    const float *b1r, const float *b1i,
+    const float *b2r, const float *b2i,
+    const float *dsr, const float *dsi,
+    float *dur, float *dui,
+    float *dfr, float *dfi,
+    int BT, int F
+) {
+    int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    int total = BT * F;
+    if (idx >= total) return;
+    int f = idx % F;
+    float ur = u0r[idx] + b1r[f], ui = u0i[idx] + b1i[f];
+    float vr = v0r[idx] + b2r[f], vi = v0i[idx] + b2i[f];
+    float gr = dsr[idx], gi = dsi[idx];
+    dur[idx] = gr * vr; dui[idx] = gi * vi;
+    dfr[idx] = gr * ur; dfi[idx] = gi * ui;
+}
+
