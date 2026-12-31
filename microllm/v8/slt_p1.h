@@ -604,4 +604,273 @@ static inline void slt_povm_boltz32_bwd_cpu(
     }
 }
 
+/* =========================================================================
+   SLT P1-B: Single-Sphere Spin+(2*Dc, 1) Conformal Mobius + Rodrigues-Cayley
+   Update & Activation-Free Pure Bilinear FFN (W1, W2, b1, b2, W_lin, W3)
+   ========================================================================= */
+
+#define SLT_SPIN_VMAX 0.40
+
+/* Single-sphere Spin+(2*Dc, 1) conformal Mobius translation + gyroscopic
+ * Rodrigues-Cayley rotation on radius R_S = sqrt(Dc) sphere in C^{Dc} ~ R^{2*Dc}.
+ * spin_par[0] = eta_sub (tangent drive scale), spin_par[1] = gamma_g (gyroscopic scale).
+ * Collapses in O(Dc) to R_S * (K1 * s + K2 * J s + K3 * b + K4 * J b), J(xr,xi)=(-xi,xr).
+ */
+static inline void slt_spin_mobius_step_fwd_cpu(
+    const float *zr, const float *zi,
+    const float *fr, const float *fi,
+    const float *spin_par,
+    float *yr, float *yi,
+    int BT, int Dc
+) {
+    const double R_S = sqrt((double)Dc);
+    const double inv_RS = 1.0 / R_S;
+    const double eta = (double)spin_par[0];
+    const double gam_g = (double)spin_par[1];
+    const double b_sc = eta * inv_RS;
+    const double inv_vmax2 = 1.0 / (SLT_SPIN_VMAX * SLT_SPIN_VMAX);
+
+    for (int bt = 0; bt < BT; bt++) {
+        int base = bt * Dc;
+        double nz2 = 0.0, zf_re = 0.0, zf_im = 0.0;
+        for (int d = 0; d < Dc; d++) {
+            double zrd = zr[base + d], zid = zi[base + d];
+            double frd = fr[base + d], fid = fi[base + d];
+            nz2   += zrd * zrd + zid * zid;
+            zf_re += zrd * frd + zid * fid;
+            zf_im += zrd * fid - zid * frd;
+        }
+        double inv_z = 1.0 / sqrt(fmax(nz2, 1e-24));
+        double alpha = inv_z * b_sc * zf_re;
+        double beta  = inv_z * b_sc * zf_im;
+
+        double rb2 = 0.0;
+        for (int d = 0; d < Dc; d++) {
+            double bpr = b_sc * (double)fr[base + d] - alpha * inv_z * (double)zr[base + d];
+            double bpi = b_sc * (double)fi[base + d] - alpha * inv_z * (double)zi[base + d];
+            rb2 += bpr * bpr + bpi * bpi;
+        }
+
+        double xi = rb2 * inv_vmax2;
+        double eta_p, v2;
+        if (xi < 1e-4) {
+            eta_p = 1.0 - xi * ((1.0 / 3.0) - xi * (2.0 / 15.0));
+            v2 = rb2 * eta_p * eta_p;
+        } else {
+            double x = sqrt(xi);
+            double th = tanh(x);
+            eta_p = th / x;
+            double v = SLT_SPIN_VMAX * th;
+            v2 = v * v;
+        }
+        double inv_gp = sqrt(fmax(1.0 - v2, 1e-12));
+
+        double omega_eff = (gam_g * inv_RS) * beta;
+        double u = 0.5 * omega_eff;
+        double inv_1pu2 = 1.0 / (1.0 + u * u);
+        double c_w = (1.0 - u * u) * inv_1pu2;
+        double s_w = (2.0 * u) * inv_1pu2;
+
+        double a_s = inv_gp - eta_p * alpha;
+        double a_b = eta_p;
+        double K1 = c_w * a_s, K2 = s_w * a_s, K3 = c_w * a_b, K4 = s_w * a_b;
+
+        for (int d = 0; d < Dc; d++) {
+            double srd = (double)zr[base + d] * inv_z;
+            double sid = (double)zi[base + d] * inv_z;
+            double brd = (double)fr[base + d] * b_sc;
+            double bid = (double)fi[base + d] * b_sc;
+            yr[base + d] = (float)(R_S * (K1 * srd - K2 * sid + K3 * brd - K4 * bid));
+            yi[base + d] = (float)(R_S * (K1 * sid + K2 * srd + K3 * bid + K4 * brd));
+        }
+    }
+}
+
+static inline void slt_spin_mobius_step_bwd_cpu(
+    const float *zr, const float *zi,
+    const float *fr, const float *fi,
+    const float *spin_par,
+    const float *dyr, const float *dyi,
+    float *dzr, float *dzi,
+    float *dfr, float *dfi,
+    float *d_spin_par, /* ADDS onto [d_eta_sub, d_gamma_g] */
+    int BT, int Dc
+) {
+    const double R_S = sqrt((double)Dc);
+    const double inv_RS = 1.0 / R_S;
+    const double eta = (double)spin_par[0];
+    const double gam_g = (double)spin_par[1];
+    const double b_sc = eta * inv_RS;
+    const double inv_vmax2 = 1.0 / (SLT_SPIN_VMAX * SLT_SPIN_VMAX);
+
+    double deta_acc = 0.0, dgam_acc = 0.0;
+
+    for (int bt = 0; bt < BT; bt++) {
+        int base = bt * Dc;
+        double nz2 = 0.0, zf_re = 0.0, zf_im = 0.0;
+        for (int d = 0; d < Dc; d++) {
+            double zrd = zr[base + d], zid = zi[base + d];
+            double frd = fr[base + d], fid = fi[base + d];
+            nz2   += zrd * zrd + zid * zid;
+            zf_re += zrd * frd + zid * fid;
+            zf_im += zrd * fid - zid * frd;
+        }
+        double inv_z = 1.0 / sqrt(fmax(nz2, 1e-24));
+        double alpha = inv_z * b_sc * zf_re;
+        double beta  = inv_z * b_sc * zf_im;
+
+        double rb2 = 0.0;
+        for (int d = 0; d < Dc; d++) {
+            double bpr = b_sc * (double)fr[base + d] - alpha * inv_z * (double)zr[base + d];
+            double bpi = b_sc * (double)fi[base + d] - alpha * inv_z * (double)zi[base + d];
+            rb2 += bpr * bpr + bpi * bpi;
+        }
+
+        double xi = rb2 * inv_vmax2;
+        double eta_p, v2, deta_drb2, dv2_drb2;
+        if (xi < 1e-4) {
+            eta_p = 1.0 - xi * ((1.0 / 3.0) - xi * (2.0 / 15.0));
+            v2 = rb2 * eta_p * eta_p;
+            deta_drb2 = inv_vmax2 * (-(1.0 / 3.0) + (4.0 / 15.0) * xi);
+            dv2_drb2  = eta_p * eta_p + 2.0 * rb2 * eta_p * deta_drb2;
+        } else {
+            double x = sqrt(xi);
+            double th = tanh(x);
+            double sech2 = 1.0 - th * th;
+            eta_p = th / x;
+            double v = SLT_SPIN_VMAX * th;
+            v2 = v * v;
+            deta_drb2 = inv_vmax2 * ((sech2 - eta_p) / (2.0 * xi));
+            dv2_drb2  = eta_p * sech2;
+        }
+        double inv_gp = sqrt(fmax(1.0 - v2, 1e-12));
+        double dinvgp_drb2 = -0.5 * dv2_drb2 / inv_gp;
+
+        double omega_eff = (gam_g * inv_RS) * beta;
+        double u = 0.5 * omega_eff;
+        double inv_1pu2 = 1.0 / (1.0 + u * u);
+        double c_w = (1.0 - u * u) * inv_1pu2;
+        double s_w = (2.0 * u) * inv_1pu2;
+
+        double a_s = inv_gp - eta_p * alpha;
+        double a_b = eta_p;
+        double K1 = c_w * a_s, K2 = s_w * a_s, K3 = c_w * a_b, K4 = s_w * a_b;
+
+        double dK1 = 0.0, dK2 = 0.0, dK3 = 0.0, dK4 = 0.0;
+        for (int d = 0; d < Dc; d++) {
+            double srd = (double)zr[base + d] * inv_z;
+            double sid = (double)zi[base + d] * inv_z;
+            double brd = (double)fr[base + d] * b_sc;
+            double bid = (double)fi[base + d] * b_sc;
+            double gyrd = R_S * (double)dyr[base + d];
+            double gyid = R_S * (double)dyi[base + d];
+            dK1 += gyrd * srd + gyid * sid;
+            dK2 += gyid * srd - gyrd * sid;
+            dK3 += gyrd * brd + gyid * bid;
+            dK4 += gyid * brd - gyrd * bid;
+        }
+
+        double dc_w = dK1 * a_s + dK3 * a_b;
+        double ds_w = dK2 * a_s + dK4 * a_b;
+        double da_s = dK1 * c_w + dK2 * s_w;
+        double da_b = dK3 * c_w + dK4 * s_w;
+
+        double domega = inv_1pu2 * (c_w * ds_w - s_w * dc_w);
+        dgam_acc += domega * inv_RS * beta;
+        double dbeta = domega * (gam_g * inv_RS);
+
+        double dinv_gp = da_s;
+        double deta_p  = da_b - alpha * da_s;
+        double dalpha  = -eta_p * da_s;
+        double drb2    = deta_p * deta_drb2 + dinv_gp * dinvgp_drb2;
+
+        double s_dot_ds = 0.0, b_dot_f = 0.0;
+        for (int d = 0; d < Dc; d++) {
+            double srd = (double)zr[base + d] * inv_z;
+            double sid = (double)zi[base + d] * inv_z;
+            double frd = (double)fr[base + d];
+            double fid = (double)fi[base + d];
+            double brd = frd * b_sc;
+            double bid = fid * b_sc;
+            double bpr = brd - alpha * srd;
+            double bpi = bid - alpha * sid;
+            double gyrd = R_S * (double)dyr[base + d];
+            double gyid = R_S * (double)dyi[base + d];
+
+            double dsr = (K1 * gyrd + K2 * gyid) - 2.0 * drb2 * alpha * bpr + dalpha * brd + dbeta * bid;
+            double dsi = (K1 * gyid - K2 * gyrd) - 2.0 * drb2 * alpha * bpi + dalpha * bid - dbeta * brd;
+            double dbr = (K3 * gyrd + K4 * gyid) + 2.0 * drb2 * bpr + dalpha * srd - dbeta * sid;
+            double dbi = (K3 * gyid - K4 * gyrd) + 2.0 * drb2 * bpi + dalpha * sid + dbeta * srd;
+
+            s_dot_ds += dsr * srd + dsi * sid;
+            b_dot_f  += dbr * frd + dbi * fid;
+
+            /* Store dsr/dsi temporarily in dzr/dzi before tangent projection */
+            dzr[base + d] = (float)dsr;
+            dzi[base + d] = (float)dsi;
+            dfr[base + d] = (float)(b_sc * dbr);
+            dfi[base + d] = (float)(b_sc * dbi);
+        }
+        deta_acc += inv_RS * b_dot_f;
+
+        for (int d = 0; d < Dc; d++) {
+            double srd = (double)zr[base + d] * inv_z;
+            double sid = (double)zi[base + d] * inv_z;
+            dzr[base + d] = (float)(inv_z * ((double)dzr[base + d] - s_dot_ds * srd));
+            dzi[base + d] = (float)(inv_z * ((double)dzi[base + d] - s_dot_ds * sid));
+        }
+    }
+
+    d_spin_par[0] += (float)deta_acc;
+    d_spin_par[1] += (float)dgam_acc;
+}
+
+/* Pure Bilinear Hadamard kernel: s = ((u0_r + b1r) * (v0_r + b2r), (u0_i + b1i) * (v0_i + b2i)) */
+static inline void slt_bilin_hadamard_fwd_cpu(
+    const float *u0r, const float *u0i,
+    const float *v0r, const float *v0i,
+    const float *b1r, const float *b1i,
+    const float *b2r, const float *b2i,
+    float *sr, float *si,
+    int BT, int F
+) {
+    for (int bt = 0; bt < BT; bt++) {
+        for (int f = 0; f < F; f++) {
+            int idx = bt * F + f;
+            float ur = u0r[idx] + b1r[f], ui = u0i[idx] + b1i[f];
+            float vr = v0r[idx] + b2r[f], vi = v0i[idx] + b2i[f];
+            sr[idx] = ur * vr;
+            si[idx] = ui * vi;
+        }
+    }
+}
+
+static inline void slt_bilin_hadamard_bwd_cpu(
+    const float *u0r, const float *u0i,
+    const float *v0r, const float *v0i,
+    const float *b1r, const float *b1i,
+    const float *b2r, const float *b2i,
+    const float *dsr, const float *dsi,
+    float *dur, float *dui,
+    float *dfr, float *dfi,
+    float *db1r, float *db1i,
+    float *db2r, float *db2i,
+    int BT, int F
+) {
+    for (int bt = 0; bt < BT; bt++) {
+        for (int f = 0; f < F; f++) {
+            int idx = bt * F + f;
+            float ur = u0r[idx] + b1r[f], ui = u0i[idx] + b1i[f];
+            float vr = v0r[idx] + b2r[f], vi = v0i[idx] + b2i[f];
+            float gr = dsr[idx], gi = dsi[idx];
+            float gu_r = gr * vr, gu_i = gi * vi;
+            float gv_r = gr * ur, gv_i = gi * ui;
+            dur[idx] = gu_r; dui[idx] = gu_i;
+            dfr[idx] = gv_r; dfi[idx] = gv_i;
+            db1r[f] += gu_r; db1i[f] += gu_i;
+            db2r[f] += gv_r; db2i[f] += gv_i;
+        }
+    }
+}
+
 #endif /* SLT_P1_H */

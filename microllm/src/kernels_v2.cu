@@ -656,12 +656,10 @@ extern "C" __global__ void loxo_diag_bwd(
     int Dc = H * DH;
 
     float sr = 1.0f, si = 0.0f;
-    float dgamma_draw = 0.0f;
     if (mode == 1) {
         float rg = raw_gamma[hc];
         float g = softplusf(rg) + 1e-4f;
         sr = expf(-g);
-        dgamma_draw = sigmoidf_dev(rg);
     } else if (mode == 2) {
         float w = omega[hc];
         sr = cosf(w);
@@ -673,7 +671,6 @@ extern "C" __global__ void loxo_diag_bwd(
         float em = expf(-g);
         sr = em * cosf(w);
         si = em * sinf(w);
-        dgamma_draw = sigmoidf_dev(rg);
     }
 
     /* Shared memory: CK=8 snapshots of M_prev (2048 floats for real, 4096 floats = 16 KB for cx!) */
@@ -12695,9 +12692,13 @@ extern "C" __global__ void cx_povm_boltz32_bwd_q(
     float dgn2_t = valid_t ? warp_sum32(dy2r * loc_yr[off_t2] + dy2i * loc_yi[off_t2]) : 0.0f;
 
     double m_i = valid_t ? povm_st[idx_td * 5 + 0] : 0.0;
-    SltHerm2Dev S = valid_t ? (SltHerm2Dev){povm_st[idx_td * 5 + 1], povm_st[idx_td * 5 + 2],
-                                            povm_st[idx_td * 5 + 3], povm_st[idx_td * 5 + 4]}
-                            : (SltHerm2Dev){1.0, 1.0, 0.0, 0.0};
+    SltHerm2Dev S = {1.0, 1.0, 0.0, 0.0};
+    if (valid_t) {
+        S.m11  = povm_st[idx_td * 5 + 1];
+        S.m22  = povm_st[idx_td * 5 + 2];
+        S.m12r = povm_st[idx_td * 5 + 3];
+        S.m12i = povm_st[idx_td * 5 + 4];
+    }
     float G_t = (G_cum && valid_t) ? G_cum[idx_td] : 0.0f;
 
     __shared__ float skr1[LOC_BK][DH32], ski1[LOC_BK][DH32], skr2[LOC_BK][DH32], ski2[LOC_BK][DH32];
@@ -12765,7 +12766,10 @@ extern "C" __global__ void cx_povm_boltz32_bwd_q(
         SltHerm2Dev X = slt_herm2_sylvester_dev(S, R);
         SltHerm2Dev Bm = slt_herm2_sandwich_dev(S, X);
         SltHerm2Dev Zp = slt_herm2_sandwich_dev(S, Bm);
-        Zbar = (SltHerm2Dev){-Zp.m11, -Zp.m22, -Zp.m12r, -Zp.m12i};
+        Zbar.m11  = -Zp.m11;
+        Zbar.m22  = -Zp.m22;
+        Zbar.m12r = -Zp.m12r;
+        Zbar.m12i = -Zp.m12i;
         if (c == 0) {
             int zb = idx_td * 4;
             povm_zbar[zb + 0] = (float)Zbar.m11;
@@ -13055,3 +13059,313 @@ extern "C" __global__ void cx_povm_boltz32_bwd_kv(
         if (G_cum && c == 0) dG_cum[idx_jd] += (float)dGj_acc;
     }
 }
+
+/* =========================================================================
+   SLT P1-B: Single-Sphere Spin+(2*Dc, 1) Conformal Mobius + Rodrigues-Cayley
+   Update & Activation-Free Pure Bilinear FFN (W1, W2, b1, b2, W_lin, W3)
+   ========================================================================= */
+
+__device__ __forceinline__ double warp_sum32_d(double v) {
+    #pragma unroll
+    for (int offset = 16; offset > 0; offset >>= 1)
+        v += __shfl_down_sync(0xffffffff, v, offset);
+    return v;
+}
+
+__device__ __forceinline__ double block_sum_d(double v, double *sm) {
+    int tid = threadIdx.x;
+    int nw = blockDim.x >> 5;
+    v = warp_sum32_d(v);
+    if ((tid & 31) == 0) sm[tid >> 5] = v;
+    __syncthreads();
+    if (tid < 32) {
+        double wv = (tid < nw) ? sm[tid] : 0.0;
+        wv = warp_sum32_d(wv);
+        if (tid == 0) sm[0] = wv;
+    }
+    __syncthreads();
+    double res = sm[0];
+    __syncthreads();
+    return res;
+}
+
+/* Grid: BT, Block: norm_blk (128 or 256) */
+extern "C" __global__ void cx_spin_mobius_step_fwd(
+    const float *zr, const float *zi,
+    const float *fr, const float *fi,
+    const float *spin_par, /* [eta_sub, gamma_g] */
+    float *yr, float *yi,
+    int BT, int Dc
+) {
+    int bt = blockIdx.x;
+    int tid = threadIdx.x;
+    if (bt >= BT) return;
+    int base = bt * Dc;
+
+    const double R_S = sqrt((double)Dc);
+    const double inv_RS = 1.0 / R_S;
+    const double eta = (double)spin_par[0];
+    const double gam_g = (double)spin_par[1];
+    const double b_sc = eta * inv_RS;
+    const double vmax = 0.40;
+    const double inv_vmax2 = 1.0 / (vmax * vmax);
+
+    __shared__ double sm[32];
+
+    double nz2_l = 0.0, zfre_l = 0.0, zfim_l = 0.0;
+    for (int d = tid; d < Dc; d += blockDim.x) {
+        double zrd = (double)zr[base + d], zid = (double)zi[base + d];
+        double frd = (double)fr[base + d], fid = (double)fi[base + d];
+        nz2_l  += zrd * zrd + zid * zid;
+        zfre_l += zrd * frd + zid * fid;
+        zfim_l += zrd * fid - zid * frd;
+    }
+    double nz2   = block_sum_d(nz2_l, sm);
+    double zf_re = block_sum_d(zfre_l, sm);
+    double zf_im = block_sum_d(zfim_l, sm);
+
+    double inv_z = 1.0 / sqrt(fmax(nz2, 1e-24));
+    double alpha = inv_z * b_sc * zf_re;
+    double beta  = inv_z * b_sc * zf_im;
+
+    double rb2_l = 0.0;
+    for (int d = tid; d < Dc; d += blockDim.x) {
+        double bpr = b_sc * (double)fr[base + d] - alpha * inv_z * (double)zr[base + d];
+        double bpi = b_sc * (double)fi[base + d] - alpha * inv_z * (double)zi[base + d];
+        rb2_l += bpr * bpr + bpi * bpi;
+    }
+    double rb2 = block_sum_d(rb2_l, sm);
+
+    double xi = rb2 * inv_vmax2;
+    double eta_p, v2;
+    if (xi < 1e-4) {
+        eta_p = 1.0 - xi * ((1.0 / 3.0) - xi * (2.0 / 15.0));
+        v2 = rb2 * eta_p * eta_p;
+    } else {
+        double x = sqrt(xi);
+        double th = tanh(x);
+        eta_p = th / x;
+        double v = vmax * th;
+        v2 = v * v;
+    }
+    double inv_gp = sqrt(fmax(1.0 - v2, 1e-12));
+
+    double omega_eff = (gam_g * inv_RS) * beta;
+    double u = 0.5 * omega_eff;
+    double inv_1pu2 = 1.0 / (1.0 + u * u);
+    double c_w = (1.0 - u * u) * inv_1pu2;
+    double s_w = (2.0 * u) * inv_1pu2;
+
+    double a_s = inv_gp - eta_p * alpha;
+    double a_b = eta_p;
+    double K1 = c_w * a_s, K2 = s_w * a_s, K3 = c_w * a_b, K4 = s_w * a_b;
+
+    for (int d = tid; d < Dc; d += blockDim.x) {
+        double srd = (double)zr[base + d] * inv_z;
+        double sid = (double)zi[base + d] * inv_z;
+        double brd = (double)fr[base + d] * b_sc;
+        double bid = (double)fi[base + d] * b_sc;
+        yr[base + d] = (float)(R_S * (K1 * srd - K2 * sid + K3 * brd - K4 * bid));
+        yi[base + d] = (float)(R_S * (K1 * sid + K2 * srd + K3 * bid + K4 * brd));
+    }
+}
+
+/* Grid: BT, Block: norm_blk (128 or 256) */
+extern "C" __global__ void cx_spin_mobius_step_bwd(
+    const float *zr, const float *zi,
+    const float *fr, const float *fi,
+    const float *spin_par,
+    const float *dyr, const float *dyi,
+    float *dzr, float *dzi, /* WRITES d(z) */
+    float *dfr, float *dfi, /* WRITES d(f) */
+    float *d_spin_par,      /* atomicAdd onto [d_eta_sub, d_gamma_g] */
+    int BT, int Dc
+) {
+    int bt = blockIdx.x;
+    int tid = threadIdx.x;
+    if (bt >= BT) return;
+    int base = bt * Dc;
+
+    const double R_S = sqrt((double)Dc);
+    const double inv_RS = 1.0 / R_S;
+    const double eta = (double)spin_par[0];
+    const double gam_g = (double)spin_par[1];
+    const double b_sc = eta * inv_RS;
+    const double vmax = 0.40;
+    const double inv_vmax2 = 1.0 / (vmax * vmax);
+
+    __shared__ double sm[32];
+
+    double nz2_l = 0.0, zfre_l = 0.0, zfim_l = 0.0;
+    for (int d = tid; d < Dc; d += blockDim.x) {
+        double zrd = (double)zr[base + d], zid = (double)zi[base + d];
+        double frd = (double)fr[base + d], fid = (double)fi[base + d];
+        nz2_l  += zrd * zrd + zid * zid;
+        zfre_l += zrd * frd + zid * fid;
+        zfim_l += zrd * fid - zid * frd;
+    }
+    double nz2   = block_sum_d(nz2_l, sm);
+    double zf_re = block_sum_d(zfre_l, sm);
+    double zf_im = block_sum_d(zfim_l, sm);
+
+    double inv_z = 1.0 / sqrt(fmax(nz2, 1e-24));
+    double alpha = inv_z * b_sc * zf_re;
+    double beta  = inv_z * b_sc * zf_im;
+
+    double rb2_l = 0.0;
+    for (int d = tid; d < Dc; d += blockDim.x) {
+        double bpr = b_sc * (double)fr[base + d] - alpha * inv_z * (double)zr[base + d];
+        double bpi = b_sc * (double)fi[base + d] - alpha * inv_z * (double)zi[base + d];
+        rb2_l += bpr * bpr + bpi * bpi;
+    }
+    double rb2 = block_sum_d(rb2_l, sm);
+
+    double xi = rb2 * inv_vmax2;
+    double eta_p, v2, deta_drb2, dv2_drb2;
+    if (xi < 1e-4) {
+        eta_p = 1.0 - xi * ((1.0 / 3.0) - xi * (2.0 / 15.0));
+        v2 = rb2 * eta_p * eta_p;
+        deta_drb2 = inv_vmax2 * (-(1.0 / 3.0) + (4.0 / 15.0) * xi);
+        dv2_drb2  = eta_p * eta_p + 2.0 * rb2 * eta_p * deta_drb2;
+    } else {
+        double x = sqrt(xi);
+        double th = tanh(x);
+        double sech2 = 1.0 - th * th;
+        eta_p = th / x;
+        double v = vmax * th;
+        v2 = v * v;
+        deta_drb2 = inv_vmax2 * ((sech2 - eta_p) / (2.0 * xi));
+        dv2_drb2  = eta_p * sech2;
+    }
+    double inv_gp = sqrt(fmax(1.0 - v2, 1e-12));
+    double dinvgp_drb2 = -0.5 * dv2_drb2 / inv_gp;
+
+    double omega_eff = (gam_g * inv_RS) * beta;
+    double u = 0.5 * omega_eff;
+    double inv_1pu2 = 1.0 / (1.0 + u * u);
+    double c_w = (1.0 - u * u) * inv_1pu2;
+    double s_w = (2.0 * u) * inv_1pu2;
+
+    double a_s = inv_gp - eta_p * alpha;
+    double a_b = eta_p;
+    double K1 = c_w * a_s, K2 = s_w * a_s, K3 = c_w * a_b, K4 = s_w * a_b;
+
+    double dK1_l = 0.0, dK2_l = 0.0, dK3_l = 0.0, dK4_l = 0.0;
+    for (int d = tid; d < Dc; d += blockDim.x) {
+        double srd = (double)zr[base + d] * inv_z;
+        double sid = (double)zi[base + d] * inv_z;
+        double brd = (double)fr[base + d] * b_sc;
+        double bid = (double)fi[base + d] * b_sc;
+        double gyrd = R_S * (double)dyr[base + d];
+        double gyid = R_S * (double)dyi[base + d];
+        dK1_l += gyrd * srd + gyid * sid;
+        dK2_l += gyid * srd - gyrd * sid;
+        dK3_l += gyrd * brd + gyid * bid;
+        dK4_l += gyid * brd - gyrd * bid;
+    }
+    double dK1 = block_sum_d(dK1_l, sm);
+    double dK2 = block_sum_d(dK2_l, sm);
+    double dK3 = block_sum_d(dK3_l, sm);
+    double dK4 = block_sum_d(dK4_l, sm);
+
+    double dc_w = dK1 * a_s + dK3 * a_b;
+    double ds_w = dK2 * a_s + dK4 * a_b;
+    double da_s = dK1 * c_w + dK2 * s_w;
+    double da_b = dK3 * c_w + dK4 * s_w;
+
+    double domega = inv_1pu2 * (c_w * ds_w - s_w * dc_w);
+    double dgam_bt = domega * inv_RS * beta;
+    double dbeta = domega * (gam_g * inv_RS);
+
+    double dinv_gp = da_s;
+    double deta_p  = da_b - alpha * da_s;
+    double dalpha  = -eta_p * da_s;
+    double drb2    = deta_p * deta_drb2 + dinv_gp * dinvgp_drb2;
+
+    double sds_l = 0.0, bdf_l = 0.0;
+    for (int d = tid; d < Dc; d += blockDim.x) {
+        double srd = (double)zr[base + d] * inv_z;
+        double sid = (double)zi[base + d] * inv_z;
+        double frd = (double)fr[base + d];
+        double fid = (double)fi[base + d];
+        double brd = frd * b_sc;
+        double bid = fid * b_sc;
+        double bpr = brd - alpha * srd;
+        double bpi = bid - alpha * sid;
+        double gyrd = R_S * (double)dyr[base + d];
+        double gyid = R_S * (double)dyi[base + d];
+
+        double dsr = (K1 * gyrd + K2 * gyid) - 2.0 * drb2 * alpha * bpr + dalpha * brd + dbeta * bid;
+        double dsi = (K1 * gyid - K2 * gyrd) - 2.0 * drb2 * alpha * bpi + dalpha * bid - dbeta * brd;
+        double dbr = (K3 * gyrd + K4 * gyid) + 2.0 * drb2 * bpr + dalpha * srd - dbeta * sid;
+        double dbi = (K3 * gyid - K4 * gyrd) + 2.0 * drb2 * bpi + dalpha * sid + dbeta * srd;
+
+        sds_l += dsr * srd + dsi * sid;
+        bdf_l += dbr * frd + dbi * fid;
+        dfr[base + d] = (float)(b_sc * dbr);
+        dfi[base + d] = (float)(b_sc * dbi);
+    }
+    double s_dot_ds = block_sum_d(sds_l, sm);
+    double b_dot_f  = block_sum_d(bdf_l, sm);
+
+    for (int d = tid; d < Dc; d += blockDim.x) {
+        double srd = (double)zr[base + d] * inv_z;
+        double sid = (double)zi[base + d] * inv_z;
+        double brd = (double)fr[base + d] * b_sc;
+        double bid = (double)fi[base + d] * b_sc;
+        double bpr = brd - alpha * srd;
+        double bpi = bid - alpha * sid;
+        double gyrd = R_S * (double)dyr[base + d];
+        double gyid = R_S * (double)dyi[base + d];
+
+        double dsr = (K1 * gyrd + K2 * gyid) - 2.0 * drb2 * alpha * bpr + dalpha * brd + dbeta * bid;
+        double dsi = (K1 * gyid - K2 * gyrd) - 2.0 * drb2 * alpha * bpi + dalpha * bid - dbeta * brd;
+        dzr[base + d] = (float)(inv_z * (dsr - s_dot_ds * srd));
+        dzi[base + d] = (float)(inv_z * (dsi - s_dot_ds * sid));
+    }
+
+    if (tid == 0) {
+        atomicAdd(&d_spin_par[0], (float)(inv_RS * b_dot_f));
+        atomicAdd(&d_spin_par[1], (float)dgam_bt);
+    }
+}
+
+extern "C" __global__ void cx_bilin_hadamard_fwd(
+    const float *u0r, const float *u0i,
+    const float *v0r, const float *v0i,
+    const float *b1r, const float *b1i,
+    const float *b2r, const float *b2i,
+    float *sr, float *si,
+    int BT, int F
+) {
+    int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    int total = BT * F;
+    if (idx >= total) return;
+    int f = idx % F;
+    float ur = u0r[idx] + b1r[f], ui = u0i[idx] + b1i[f];
+    float vr = v0r[idx] + b2r[f], vi = v0i[idx] + b2i[f];
+    sr[idx] = ur * vr;
+    si[idx] = ui * vi;
+}
+
+extern "C" __global__ void cx_bilin_hadamard_bwd(
+    const float *u0r, const float *u0i,
+    const float *v0r, const float *v0i,
+    const float *b1r, const float *b1i,
+    const float *b2r, const float *b2i,
+    const float *dsr, const float *dsi,
+    float *dur, float *dui,
+    float *dfr, float *dfi,
+    int BT, int F
+) {
+    int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    int total = BT * F;
+    if (idx >= total) return;
+    int f = idx % F;
+    float ur = u0r[idx] + b1r[f], ui = u0i[idx] + b1i[f];
+    float vr = v0r[idx] + b2r[f], vi = v0i[idx] + b2i[f];
+    float gr = dsr[idx], gi = dsi[idx];
+    dur[idx] = gr * vr; dui[idx] = gi * vi;
+    dfr[idx] = gr * ur; dfi[idx] = gi * ui;
+}
+

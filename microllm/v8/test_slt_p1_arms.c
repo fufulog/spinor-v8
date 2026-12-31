@@ -315,9 +315,412 @@ static int test_p1a_chiral_povm(void) {
     return 0;
 }
 
+static void cx_linear_fwd_cpu(int M, int Out, int In,
+                              const float *Xr, const float *Xi,
+                              const float *Wr, const float *Wi,
+                              float *Yr, float *Yi, float beta_y) {
+    for (int m = 0; m < M; m++) {
+        for (int o = 0; o < Out; o++) {
+            double sr = 0.0, si = 0.0;
+            for (int k = 0; k < In; k++) {
+                double xr = Xr[m * In + k], xi = Xi[m * In + k];
+                double wr = Wr[o * In + k], wi = Wi[o * In + k];
+                sr += xr * wr - xi * wi;
+                si += xr * wi + xi * wr;
+            }
+            if (beta_y == 0.0f) {
+                Yr[m * Out + o] = (float)sr;
+                Yi[m * Out + o] = (float)si;
+            } else {
+                Yr[m * Out + o] = beta_y * Yr[m * Out + o] + (float)sr;
+                Yi[m * Out + o] = beta_y * Yi[m * Out + o] + (float)si;
+            }
+        }
+    }
+}
+
+static void cx_linear_bwd_cpu(int M, int Out, int In,
+                              const float *Xr, const float *Xi,
+                              const float *Wr, const float *Wi,
+                              const float *dYr, const float *dYi,
+                              float *dXr, float *dXi, float beta_x,
+                              float *dWr, float *dWi) {
+    for (int m = 0; m < M; m++) {
+        for (int k = 0; k < In; k++) {
+            double sr = 0.0, si = 0.0;
+            for (int o = 0; o < Out; o++) {
+                double gr = dYr[m * Out + o], gi = dYi[m * Out + o];
+                double wr = Wr[o * In + k],   wi = Wi[o * In + k];
+                sr += gr * wr + gi * wi;
+                si += gi * wr - gr * wi;
+            }
+            if (beta_x == 0.0f) {
+                dXr[m * In + k] = (float)sr;
+                dXi[m * In + k] = (float)si;
+            } else {
+                dXr[m * In + k] = beta_x * dXr[m * In + k] + (float)sr;
+                dXi[m * In + k] = beta_x * dXi[m * In + k] + (float)si;
+            }
+        }
+    }
+    for (int o = 0; o < Out; o++) {
+        for (int k = 0; k < In; k++) {
+            double sr = 0.0, si = 0.0;
+            for (int m = 0; m < M; m++) {
+                double gr = dYr[m * Out + o], gi = dYi[m * Out + o];
+                double xr = Xr[m * In + k],   xi = Xi[m * In + k];
+                sr += gr * xr + gi * xi;
+                si += gi * xr - gr * xi;
+            }
+            dWr[o * In + k] += (float)sr;
+            dWi[o * In + k] += (float)si;
+        }
+    }
+}
+
+static double eval_p1b_block_loss(
+    int BT, int Dc, int F,
+    const float *zr, const float *zi,
+    const float *w1r, const float *w1i,
+    const float *w2r, const float *w2i,
+    const float *b1r, const float *b1i,
+    const float *b2r, const float *b2i,
+    const float *w3r, const float *w3i,
+    const float *wlin_r, const float *wlin_i,
+    const float *spin_par,
+    const float *dyr, const float *dyi
+) {
+    float *u0r = (float *)malloc((size_t)BT * F * sizeof(float));
+    float *u0i = (float *)malloc((size_t)BT * F * sizeof(float));
+    float *v0r = (float *)malloc((size_t)BT * F * sizeof(float));
+    float *v0i = (float *)malloc((size_t)BT * F * sizeof(float));
+    float *sr  = (float *)malloc((size_t)BT * F * sizeof(float));
+    float *si  = (float *)malloc((size_t)BT * F * sizeof(float));
+    float *fr  = (float *)malloc((size_t)BT * Dc * sizeof(float));
+    float *fi  = (float *)malloc((size_t)BT * Dc * sizeof(float));
+    float *yr  = (float *)malloc((size_t)BT * Dc * sizeof(float));
+    float *yi  = (float *)malloc((size_t)BT * Dc * sizeof(float));
+
+    cx_linear_fwd_cpu(BT, F, Dc, zr, zi, w1r, w1i, u0r, u0i, 0.0f);
+    cx_linear_fwd_cpu(BT, F, Dc, zr, zi, w2r, w2i, v0r, v0i, 0.0f);
+    slt_bilin_hadamard_fwd_cpu(u0r, u0i, v0r, v0i, b1r, b1i, b2r, b2i, sr, si, BT, F);
+    cx_linear_fwd_cpu(BT, Dc, F, sr, si, w3r, w3i, fr, fi, 0.0f);
+    cx_linear_fwd_cpu(BT, Dc, Dc, zr, zi, wlin_r, wlin_i, fr, fi, 1.0f);
+    slt_spin_mobius_step_fwd_cpu(zr, zi, fr, fi, spin_par, yr, yi, BT, Dc);
+
+    double loss = 0.0;
+    for (int i = 0; i < BT * Dc; i++) {
+        loss += (double)yr[i] * (double)dyr[i] + (double)yi[i] * (double)dyi[i];
+    }
+    free(u0r); free(u0i); free(v0r); free(v0i); free(sr); free(si);
+    free(fr); free(fi); free(yr); free(yi);
+    return loss;
+}
+
+static int test_p1b_spin_bilinear(void) {
+    /* Gate B1: Spin+(512,1) Conformal Mobius + Rodrigues-Cayley exact radius R_S = 16.0
+       preservation (< 1e-6 across 64 steps & 100x overdrive), r_b=0 smoothness, & U(1)-equivariance */
+    {
+        const int BT = 4, Dc = 256;
+        const double R_S = sqrt((double)Dc); /* 16.0 */
+        Rng64 rng = {20260201ULL};
+        float *zr = (float *)malloc((size_t)BT * Dc * sizeof(float));
+        float *zi = (float *)malloc((size_t)BT * Dc * sizeof(float));
+        float *fr = (float *)malloc((size_t)BT * Dc * sizeof(float));
+        float *fi = (float *)malloc((size_t)BT * Dc * sizeof(float));
+        float *yr = (float *)malloc((size_t)BT * Dc * sizeof(float));
+        float *yi = (float *)malloc((size_t)BT * Dc * sizeof(float));
+
+        for (int bt = 0; bt < BT; bt++) {
+            double n2 = 0.0;
+            for (int d = 0; d < Dc; d++) {
+                zr[bt * Dc + d] = rng64_normal(&rng);
+                zi[bt * Dc + d] = rng64_normal(&rng);
+                n2 += (double)zr[bt * Dc + d] * zr[bt * Dc + d] + (double)zi[bt * Dc + d] * zi[bt * Dc + d];
+            }
+            float sc = (float)(R_S / sqrt(n2));
+            for (int d = 0; d < Dc; d++) {
+                zr[bt * Dc + d] *= sc;
+                zi[bt * Dc + d] *= sc;
+            }
+        }
+
+        /* 64 iterated steps including extreme 100x overdrive + exact zero drive */
+        float spin_par[2] = {1.15f, 1.85f};
+        double max_rad_err = 0.0;
+        for (int step = 0; step < 64; step++) {
+            float f_scale = (step == 0) ? 0.0f : ((step == 31) ? 100.0f : 1.0f);
+            for (int i = 0; i < BT * Dc; i++) {
+                fr[i] = f_scale * rng64_normal(&rng);
+                fi[i] = f_scale * rng64_normal(&rng);
+            }
+            slt_spin_mobius_step_fwd_cpu(zr, zi, fr, fi, spin_par, yr, yi, BT, Dc);
+            for (int bt = 0; bt < BT; bt++) {
+                double n2 = 0.0;
+                for (int d = 0; d < Dc; d++) {
+                    double r = yr[bt * Dc + d], im = yi[bt * Dc + d];
+                    CHECK(isfinite(r) && isfinite(im), "Non-finite Spin+(512,1) output at step %d!", step);
+                    n2 += r * r + im * im;
+                }
+                double rad_err = fabs(sqrt(n2) - R_S);
+                if (rad_err > max_rad_err) max_rad_err = rad_err;
+            }
+            memcpy(zr, yr, (size_t)BT * Dc * sizeof(float));
+            memcpy(zi, yi, (size_t)BT * Dc * sizeof(float));
+        }
+        CHECK(max_rad_err < 1e-5, "Spin+(512,1) radius drifted from R_S=16.0: err=%.3e", max_rad_err);
+
+        /* Exact U(1) global phase equivariance: (z, f) -> e^{i theta} (z, f) => y -> e^{i theta} y */
+        float *zr_rot = (float *)malloc((size_t)BT * Dc * sizeof(float));
+        float *zi_rot = (float *)malloc((size_t)BT * Dc * sizeof(float));
+        float *fr_rot = (float *)malloc((size_t)BT * Dc * sizeof(float));
+        float *fi_rot = (float *)malloc((size_t)BT * Dc * sizeof(float));
+        float *yr_rot = (float *)malloc((size_t)BT * Dc * sizeof(float));
+        float *yi_rot = (float *)malloc((size_t)BT * Dc * sizeof(float));
+        double th = 1.1379, cs = cos(th), sn = sin(th);
+        for (int i = 0; i < BT * Dc; i++) {
+            zr_rot[i] = (float)(cs * zr[i] - sn * zi[i]);
+            zi_rot[i] = (float)(sn * zr[i] + cs * zi[i]);
+            fr_rot[i] = (float)(cs * fr[i] - sn * fi[i]);
+            fi_rot[i] = (float)(sn * fr[i] + cs * fi[i]);
+        }
+        slt_spin_mobius_step_fwd_cpu(zr, zi, fr, fi, spin_par, yr, yi, BT, Dc);
+        slt_spin_mobius_step_fwd_cpu(zr_rot, zi_rot, fr_rot, fi_rot, spin_par, yr_rot, yi_rot, BT, Dc);
+        double max_u1_err = 0.0;
+        for (int i = 0; i < BT * Dc; i++) {
+            double exp_r = cs * yr[i] - sn * yi[i];
+            double exp_i = sn * yr[i] + cs * yi[i];
+            double err = hypot(yr_rot[i] - exp_r, yi_rot[i] - exp_i);
+            if (err > max_u1_err) max_u1_err = err;
+        }
+        CHECK(max_u1_err < 5e-6, "Spin+(512,1) U(1) equivariance error too large: %.3e", max_u1_err);
+        printf("  [PASS] Gate B1: Spin+(512,1) 64-step radius err=%.2e (<1e-5, R_S=16.0) & U(1) equivariance err=%.2e\n",
+               max_rad_err, max_u1_err);
+
+        free(zr); free(zi); free(fr); free(fi); free(yr); free(yi);
+        free(zr_rot); free(zi_rot); free(fr_rot); free(fi_rot); free(yr_rot); free(yi_rot);
+    }
+
+    /* Gate B2: Pure Bilinear FFN variance conservation at R_S = sqrt(Dc) = 16.0
+       (verifies E[|W1 z|^2] ~ 1.0 and E[|h|^2] = E[(u_r v_r)^2 + (u_i v_i)^2] ~ 0.50 without extra factors) */
+    {
+        const int BT = 64, Dc = 256, F = 810;
+        const double R_S = sqrt((double)Dc);
+        const float w_std = 1.0f / sqrtf(2.0f * (float)Dc);
+        Rng64 rng = {20260202ULL};
+        float *zr  = (float *)malloc((size_t)BT * Dc * sizeof(float));
+        float *zi  = (float *)malloc((size_t)BT * Dc * sizeof(float));
+        float *w1r = (float *)malloc((size_t)F * Dc * sizeof(float));
+        float *w1i = (float *)malloc((size_t)F * Dc * sizeof(float));
+        float *w2r = (float *)malloc((size_t)F * Dc * sizeof(float));
+        float *w2i = (float *)malloc((size_t)F * Dc * sizeof(float));
+        float *ur  = (float *)malloc((size_t)BT * F * sizeof(float));
+        float *ui  = (float *)malloc((size_t)BT * F * sizeof(float));
+        float *vr  = (float *)malloc((size_t)BT * F * sizeof(float));
+        float *vi  = (float *)malloc((size_t)BT * F * sizeof(float));
+        float *hr  = (float *)malloc((size_t)BT * F * sizeof(float));
+        float *hi  = (float *)malloc((size_t)BT * F * sizeof(float));
+        float *bz  = (float *)calloc((size_t)F, sizeof(float));
+
+        for (int bt = 0; bt < BT; bt++) {
+            double n2 = 0.0;
+            for (int d = 0; d < Dc; d++) {
+                zr[bt * Dc + d] = rng64_normal(&rng);
+                zi[bt * Dc + d] = rng64_normal(&rng);
+                n2 += (double)zr[bt * Dc + d] * zr[bt * Dc + d] + (double)zi[bt * Dc + d] * zi[bt * Dc + d];
+            }
+            float sc = (float)(R_S / sqrt(n2));
+            for (int d = 0; d < Dc; d++) { zr[bt * Dc + d] *= sc; zi[bt * Dc + d] *= sc; }
+        }
+        for (int i = 0; i < F * Dc; i++) {
+            w1r[i] = w_std * rng64_normal(&rng); w1i[i] = w_std * rng64_normal(&rng);
+            w2r[i] = w_std * rng64_normal(&rng); w2i[i] = w_std * rng64_normal(&rng);
+        }
+        cx_linear_fwd_cpu(BT, F, Dc, zr, zi, w1r, w1i, ur, ui, 0.0f);
+        cx_linear_fwd_cpu(BT, F, Dc, zr, zi, w2r, w2i, vr, vi, 0.0f);
+        slt_bilin_hadamard_fwd_cpu(ur, ui, vr, vi, bz, bz, bz, bz, hr, hi, BT, F);
+
+        double u_var = 0.0, h_var = 0.0;
+        for (int i = 0; i < BT * F; i++) {
+            u_var += (double)ur[i] * ur[i] + (double)ui[i] * ui[i];
+            h_var += (double)hr[i] * hr[i] + (double)hi[i] * hi[i];
+        }
+        u_var /= (double)(BT * F);
+        h_var /= (double)(BT * F);
+        CHECK(fabs(u_var - 1.0) < 0.06, "Expected unit complex variance on W1*z at R_S=16, got %.4f", u_var);
+        CHECK(fabs(h_var - 0.5) < 0.05, "Expected Hadamard complex variance ~0.50 at R_S=16, got %.4f", h_var);
+        printf("  [PASS] Gate B2: Pure Bilinear FFN (F=810) R_S=16 variance check: E[|W1 z|^2]=%.4f, E[|u*v|^2]=%.4f\n",
+               u_var, h_var);
+
+        free(zr); free(zi); free(w1r); free(w1i); free(w2r); free(w2i);
+        free(ur); free(ui); free(vr); free(vi); free(hr); free(hi); free(bz);
+    }
+
+    /* Gate B3: End-to-End Analytical vs. Central Finite-Difference Gradcheck across ALL
+       P1-B tensors (z, W1, W2, b1, b2, W3, W_lin, spin_eta, spin_gamma) including saturated v_max regime & r_b ~ 0 */
+    for (int regime = 0; regime < 2; regime++) {
+        const int BT = 3, Dc = 16, F = 20;
+        const double R_S = sqrt((double)Dc);
+        Rng64 rng = {20260203ULL + (uint64_t)regime * 99ULL};
+
+        float *zr = (float *)malloc((size_t)BT * Dc * sizeof(float));
+        float *zi = (float *)malloc((size_t)BT * Dc * sizeof(float));
+        float *dyr = (float *)malloc((size_t)BT * Dc * sizeof(float));
+        float *dyi = (float *)malloc((size_t)BT * Dc * sizeof(float));
+        float *w1r = (float *)malloc((size_t)F * Dc * sizeof(float));
+        float *w1i = (float *)malloc((size_t)F * Dc * sizeof(float));
+        float *w2r = (float *)malloc((size_t)F * Dc * sizeof(float));
+        float *w2i = (float *)malloc((size_t)F * Dc * sizeof(float));
+        float *b1r = (float *)malloc((size_t)F * sizeof(float));
+        float *b1i = (float *)malloc((size_t)F * sizeof(float));
+        float *b2r = (float *)malloc((size_t)F * sizeof(float));
+        float *b2i = (float *)malloc((size_t)F * sizeof(float));
+        float *w3r = (float *)malloc((size_t)Dc * F * sizeof(float));
+        float *w3i = (float *)malloc((size_t)Dc * F * sizeof(float));
+        float *wlin_r = (float *)malloc((size_t)Dc * Dc * sizeof(float));
+        float *wlin_i = (float *)malloc((size_t)Dc * Dc * sizeof(float));
+
+        for (int bt = 0; bt < BT; bt++) {
+            double n2 = 0.0;
+            for (int d = 0; d < Dc; d++) {
+                zr[bt * Dc + d] = rng64_normal(&rng);
+                zi[bt * Dc + d] = rng64_normal(&rng);
+                n2 += (double)zr[bt * Dc + d] * zr[bt * Dc + d] + (double)zi[bt * Dc + d] * zi[bt * Dc + d];
+                dyr[bt * Dc + d] = (float)(1.0 / R_S) * rng64_normal(&rng);
+                dyi[bt * Dc + d] = (float)(1.0 / R_S) * rng64_normal(&rng);
+            }
+            float sc = (float)(R_S / sqrt(n2));
+            for (int d = 0; d < Dc; d++) { zr[bt * Dc + d] *= sc; zi[bt * Dc + d] *= sc; }
+        }
+        /* regime 0: normal/saturated drive (r_b > v_max=0.40); regime 1: near-zero Taylor basin (xi < 1e-4) */
+        float drive_sc = (regime == 0) ? 0.55f : 1e-3f;
+        for (int i = 0; i < F * Dc; i++) {
+            w1r[i] = 0.35f * rng64_normal(&rng); w1i[i] = 0.35f * rng64_normal(&rng);
+            w2r[i] = 0.35f * rng64_normal(&rng); w2i[i] = 0.35f * rng64_normal(&rng);
+            w3r[i] = drive_sc * rng64_normal(&rng); w3i[i] = drive_sc * rng64_normal(&rng);
+        }
+        for (int f = 0; f < F; f++) {
+            b1r[f] = 0.2f * rng64_normal(&rng); b1i[f] = 0.2f * rng64_normal(&rng);
+            b2r[f] = 0.2f * rng64_normal(&rng); b2i[f] = 0.2f * rng64_normal(&rng);
+        }
+        for (int i = 0; i < Dc * Dc; i++) {
+            wlin_r[i] = drive_sc * 0.4f * rng64_normal(&rng);
+            wlin_i[i] = drive_sc * 0.4f * rng64_normal(&rng);
+        }
+        float spin_par[2] = {1.35f, -1.65f};
+
+        /* Forward + analytical backward */
+        float *u0r = (float *)calloc((size_t)BT * F, sizeof(float));
+        float *u0i = (float *)calloc((size_t)BT * F, sizeof(float));
+        float *v0r = (float *)calloc((size_t)BT * F, sizeof(float));
+        float *v0i = (float *)calloc((size_t)BT * F, sizeof(float));
+        float *sr  = (float *)calloc((size_t)BT * F, sizeof(float));
+        float *si  = (float *)calloc((size_t)BT * F, sizeof(float));
+        float *fr  = (float *)calloc((size_t)BT * Dc, sizeof(float));
+        float *fi  = (float *)calloc((size_t)BT * Dc, sizeof(float));
+        float *yr  = (float *)calloc((size_t)BT * Dc, sizeof(float));
+        float *yi  = (float *)calloc((size_t)BT * Dc, sizeof(float));
+
+        cx_linear_fwd_cpu(BT, F, Dc, zr, zi, w1r, w1i, u0r, u0i, 0.0f);
+        cx_linear_fwd_cpu(BT, F, Dc, zr, zi, w2r, w2i, v0r, v0i, 0.0f);
+        slt_bilin_hadamard_fwd_cpu(u0r, u0i, v0r, v0i, b1r, b1i, b2r, b2i, sr, si, BT, F);
+        cx_linear_fwd_cpu(BT, Dc, F, sr, si, w3r, w3i, fr, fi, 0.0f);
+        cx_linear_fwd_cpu(BT, Dc, Dc, zr, zi, wlin_r, wlin_i, fr, fi, 1.0f);
+        slt_spin_mobius_step_fwd_cpu(zr, zi, fr, fi, spin_par, yr, yi, BT, Dc);
+
+        float *dzr = (float *)calloc((size_t)BT * Dc, sizeof(float));
+        float *dzi = (float *)calloc((size_t)BT * Dc, sizeof(float));
+        float *dfr = (float *)calloc((size_t)BT * Dc, sizeof(float));
+        float *dfi = (float *)calloc((size_t)BT * Dc, sizeof(float));
+        float *dsr = (float *)calloc((size_t)BT * F, sizeof(float));
+        float *dsi = (float *)calloc((size_t)BT * F, sizeof(float));
+        float *dur = (float *)calloc((size_t)BT * F, sizeof(float));
+        float *dui = (float *)calloc((size_t)BT * F, sizeof(float));
+        float *dvr = (float *)calloc((size_t)BT * F, sizeof(float));
+        float *dvi = (float *)calloc((size_t)BT * F, sizeof(float));
+        float *dw1r = (float *)calloc((size_t)F * Dc, sizeof(float));
+        float *dw1i = (float *)calloc((size_t)F * Dc, sizeof(float));
+        float *dw2r = (float *)calloc((size_t)F * Dc, sizeof(float));
+        float *dw2i = (float *)calloc((size_t)F * Dc, sizeof(float));
+        float *db1r = (float *)calloc((size_t)F, sizeof(float));
+        float *db1i = (float *)calloc((size_t)F, sizeof(float));
+        float *db2r = (float *)calloc((size_t)F, sizeof(float));
+        float *db2i = (float *)calloc((size_t)F, sizeof(float));
+        float *dw3r = (float *)calloc((size_t)Dc * F, sizeof(float));
+        float *dw3i = (float *)calloc((size_t)Dc * F, sizeof(float));
+        float *dwlin_r = (float *)calloc((size_t)Dc * Dc, sizeof(float));
+        float *dwlin_i = (float *)calloc((size_t)Dc * Dc, sizeof(float));
+        float dspin[2] = {0.0f, 0.0f};
+
+        slt_spin_mobius_step_bwd_cpu(zr, zi, fr, fi, spin_par, dyr, dyi, dzr, dzi, dfr, dfi, dspin, BT, Dc);
+        cx_linear_bwd_cpu(BT, Dc, Dc, zr, zi, wlin_r, wlin_i, dfr, dfi, dzr, dzi, 1.0f, dwlin_r, dwlin_i);
+        cx_linear_bwd_cpu(BT, Dc, F, sr, si, w3r, w3i, dfr, dfi, dsr, dsi, 0.0f, dw3r, dw3i);
+        slt_bilin_hadamard_bwd_cpu(u0r, u0i, v0r, v0i, b1r, b1i, b2r, b2i, dsr, dsi,
+                                   dur, dui, dvr, dvi, db1r, db1i, db2r, db2i, BT, F);
+        cx_linear_bwd_cpu(BT, F, Dc, zr, zi, w1r, w1i, dur, dui, dzr, dzi, 1.0f, dw1r, dw1i);
+        cx_linear_bwd_cpu(BT, F, Dc, zr, zi, w2r, w2i, dvr, dvi, dzr, dzi, 1.0f, dw2r, dw2i);
+
+        double max_rel = 0.0;
+        #define FD_P1B(arr, idx, an_val, label) do { \
+            float orig = (arr)[idx]; \
+            float eps_i = (fabsf(an_val) > 0.05f) ? 1e-3f : 3e-3f; \
+            (arr)[idx] = orig + eps_i; \
+            double lp = eval_p1b_block_loss(BT, Dc, F, zr, zi, w1r, w1i, w2r, w2i, b1r, b1i, b2r, b2i, \
+                                            w3r, w3i, wlin_r, wlin_i, spin_par, dyr, dyi); \
+            (arr)[idx] = orig - eps_i; \
+            double lm = eval_p1b_block_loss(BT, Dc, F, zr, zi, w1r, w1i, w2r, w2i, b1r, b1i, b2r, b2i, \
+                                            w3r, w3i, wlin_r, wlin_i, spin_par, dyr, dyi); \
+            (arr)[idx] = orig; \
+            double fd = (lp - lm) / (2.0 * (double)eps_i); \
+            double an = (double)(an_val); \
+            double rel = fabs(fd - an) / fmax(fmax(fabs(fd), fabs(an)), 1e-2); \
+            if (rel > max_rel) max_rel = rel; \
+            CHECK(rel < 4e-3, "P1-B Gradcheck FAIL [%s reg=%d idx=%d]: an=%.6f fd=%.6f rel=%.4e", \
+                  label, regime, (int)(idx), an, fd, rel); \
+        } while (0)
+
+        for (int p = 0; p < 8; p++) {
+            int iz = (p * 7 + 3) % (BT * Dc);
+            int iw = (p * 37 + 5) % (F * Dc);
+            int il = (p * 29 + 1) % (Dc * Dc);
+            int ib = (p * 3 + 1) % F;
+            FD_P1B(zr, iz, dzr[iz], "zr");
+            FD_P1B(zi, iz, dzi[iz], "zi");
+            FD_P1B(w1r, iw, dw1r[iw], "w1r");
+            FD_P1B(w1i, iw, dw1i[iw], "w1i");
+            FD_P1B(w2r, iw, dw2r[iw], "w2r");
+            FD_P1B(w2i, iw, dw2i[iw], "w2i");
+            FD_P1B(w3r, iw, dw3r[iw], "w3r");
+            FD_P1B(w3i, iw, dw3i[iw], "w3i");
+            FD_P1B(wlin_r, il, dwlin_r[il], "wlin_r");
+            FD_P1B(wlin_i, il, dwlin_i[il], "wlin_i");
+            FD_P1B(b1r, ib, db1r[ib], "b1r");
+            FD_P1B(b1i, ib, db1i[ib], "b1i");
+            FD_P1B(b2r, ib, db2r[ib], "b2r");
+            FD_P1B(b2i, ib, db2i[ib], "b2i");
+        }
+        FD_P1B(spin_par, 0, dspin[0], "spin_eta");
+        FD_P1B(spin_par, 1, dspin[1], "spin_gamma");
+        #undef FD_P1B
+
+        printf("  [PASS] Gate B3 (Spin+(512,1) + Pure Bilinear FFN gradcheck, %s): max_rel_err = %.3e\n",
+               regime == 0 ? "saturated v_max" : "near-zero Taylor", max_rel);
+
+        free(zr); free(zi); free(dyr); free(dyi);
+        free(w1r); free(w1i); free(w2r); free(w2i); free(b1r); free(b1i); free(b2r); free(b2i);
+        free(w3r); free(w3i); free(wlin_r); free(wlin_i);
+        free(u0r); free(u0i); free(v0r); free(v0i); free(sr); free(si); free(fr); free(fi); free(yr); free(yi);
+        free(dzr); free(dzi); free(dfr); free(dfi); free(dsr); free(dsi); free(dur); free(dui); free(dvr); free(dvi);
+        free(dw1r); free(dw1i); free(dw2r); free(dw2i); free(db1r); free(db1i); free(db2r); free(db2i);
+        free(dw3r); free(dw3i); free(dwlin_r); free(dwlin_i);
+    }
+    return 0;
+}
+
 int main(void) {
     printf("=== Spinor-V8 SLT P1 Architecture Arms Verification ===\n");
     if (test_p1a_chiral_povm() != 0) return 1;
+    if (test_p1b_spin_bilinear() != 0) return 1;
     printf("ALL ACTIVE SLT-P1 VERIFICATION GATES PASSED.\n");
     return 0;
 }
